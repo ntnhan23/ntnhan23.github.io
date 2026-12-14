@@ -1,11 +1,11 @@
 /* Hand-written styles for the parts built in React: post cards, blog list, table of contents, markdown. */
 
-.postcard{padding:32px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink)}
+.postcard{padding:32px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;text-decoration:none;color:var(--ink)}
+.postcard-text{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.lmps{flex:none;display:flex;gap:10px}
 .postcard:hover{color:var(--ink)}
 .postrow{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;padding:36px 12px;text-decoration:none;color:var(--ink)}
 .postrow:hover{color:var(--ink)}
-.postgo{flex:none;color:var(--gold-t);transition:translate .3s}
-.postrow:hover .postgo{translate:6px 0}
 .tagb.on{border-color:var(--gold-t);color:var(--gold-t)}
 
 .footbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;border-top:1px solid var(--hair);padding-top:22px;padding-bottom:36px;color:var(--mute);font-size:11.5px}
@@ -46,3 +46,8 @@
 .md th{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .md .katex{font-size:1.04em}
 .md .katex-display{margin:1em 0;padding:4px 0;overflow-x:auto;overflow-y:hidden}
+
+/* figures inside a post (src/posts/figures) */
+.md .fig{margin:1.6em 0;padding:20px 18px 14px;background:var(--tile);border:1px solid var(--hair);border-radius:16px;transition:background-color .6s}
+.md .fig svg{display:block;width:100%;height:auto;max-width:700px;margin:0 auto}
+.md .fig figcaption{margin-top:12px;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--mute);text-align:center;text-wrap:balance}

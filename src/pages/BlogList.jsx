@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import { getAllPosts } from '../utils/markdownParser';
 import { formatDate } from '../utils/text';
+import Raw from '../components/Raw';
+import lamps from '../partials/lamps.html?raw';
 
 const TITLE = ['Notes', 'from', 'the'];
 
@@ -48,7 +50,7 @@ export default function BlogList() {
                   {(post.metadata.tags || []).map((t) => <span className="chip" key={t}>{t}</span>)}
                 </div>
               </div>
-              <span className="mono postgo" aria-hidden="true">Read →</span>
+              <Raw className="lmps" aria-hidden="true" html={lamps} />
             </Link>
           ))}
         </div>

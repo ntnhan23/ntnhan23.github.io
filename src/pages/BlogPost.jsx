@@ -7,8 +7,19 @@ import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import CodeBlock from '../components/CodeBlock';
+import Raw from '../components/Raw';
 import { getPostBySlug } from '../utils/markdownParser';
 import { formatDate, outline } from '../utils/text';
+
+// Hand-drawn figures: an image whose path is figures/<name>.svg is drawn inline from
+// src/posts/figures, so its colours follow the night / day theme. The alt text is the caption.
+const figures = import.meta.glob('../posts/figures/*.svg', { query: '?raw', import: 'default', eager: true });
+const figureOf = (node) => {
+  const img = node.children.length === 1 && node.children[0].tagName === 'img' ? node.children[0] : null;
+  const m = img && /^figures\/([\w-]+)\.svg$/.exec(img.properties.src || '');
+  const svg = m && figures[`../posts/figures/${m[1]}.svg`];
+  return svg ? { svg, caption: img.properties.alt || '' } : null;
+};
 
 const textOf = (node) => (node.type === 'text' ? node.value : (node.children || []).map(textOf).join(''));
 
@@ -71,9 +82,9 @@ export default function BlogPost() {
     <>
       <BlogTop />
       <main className="wrap post-main">
-        <nav aria-label="Mục lục" className="tocnav">
+        <nav aria-label="Table of contents" className="tocnav">
           <Link to="/blog" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Blog</Link>
-          {toc.length > 0 && <div className="mono" style={{ color: 'var(--mute)', padding: '18px 0 8px' }}>Trong bài này</div>}
+          {toc.length > 0 && <div className="mono" style={{ color: 'var(--mute)', padding: '18px 0 8px' }}>In this post</div>}
           {toc.map((h) => (
             <a key={h.id} href={`#${h.id}`} className={'toc' + (h.level > top ? ' sub' : '') + (h.id === active ? ' on' : '')}>{h.text}</a>
           ))}
@@ -94,6 +105,16 @@ export default function BlogPost() {
                 h2: heading('h3'),
                 h3: heading('h4'),
                 h4: heading('h5'),
+                p({ node, children }) {
+                  const fig = figureOf(node);
+                  if (!fig) return <p>{children}</p>;
+                  return (
+                    <figure className="fig">
+                      <Raw html={fig.svg} />
+                      {fig.caption && <figcaption>{fig.caption}</figcaption>}
+                    </figure>
+                  );
+                },
                 pre({ node }) {
                   const code = node.children.find((c) => c.tagName === 'code') || node;
                   const cls = (code.properties && code.properties.className) || [];

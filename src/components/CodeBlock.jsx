@@ -40,7 +40,7 @@ export default function CodeBlock({ code, lang }) {
             <rect x="9" y="9" width="12" height="12" rx="2.5" />
             <path d="M5 15V5.5A2.5 2.5 0 0 1 7.5 3H15" />
           </svg>
-          <span>{state === 'done' ? 'Đã copy ✓' : state === 'failed' ? 'Chưa copy được' : 'Copy'}</span>
+          <span>{state === 'done' ? 'Copied ✓' : state === 'failed' ? 'Copy failed' : 'Copy'}</span>
         </button>
       </div>
       <div className="cbb">

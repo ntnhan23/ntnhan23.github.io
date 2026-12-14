@@ -11,6 +11,7 @@ import milestones from '../partials/milestones.html?raw';
 import work from '../partials/work.html?raw';
 import stack from '../partials/stack.html?raw';
 import footer from '../partials/footer.html?raw';
+import lamps from '../partials/lamps.html?raw';
 
 // The hero partial holds the street scene; the navigation is shared with the blog pages.
 const heroHtml = hero.replace('<!--nav-->', nav);
@@ -28,12 +29,14 @@ function LatestWriting() {
       </div>
       {post && (
         <Link to={`/blog/${post.slug}`} className="card rv postcard">
-          <div className="mono" style={{ color: 'var(--mute)' }}>
-            {[formatDate(post.metadata.date), ...(post.metadata.tags || [])].join(' · ')}
+          <div className="postcard-text">
+            <div className="mono" style={{ color: 'var(--mute)' }}>
+              {[formatDate(post.metadata.date), ...(post.metadata.tags || [])].join(' · ')}
+            </div>
+            <h3 className="h" style={{ fontSize: 'clamp(24px, 3vw, 34px)' }}>{post.metadata.title}</h3>
+            {post.metadata.summary && <p style={{ margin: 0, color: 'var(--mute)', maxWidth: '60ch' }}>{post.metadata.summary}</p>}
           </div>
-          <h3 className="h" style={{ fontSize: 'clamp(24px, 3vw, 34px)' }}>{post.metadata.title}</h3>
-          {post.metadata.summary && <p style={{ margin: 0, color: 'var(--mute)', maxWidth: '60ch' }}>{post.metadata.summary}</p>}
-          <span className="mono" style={{ color: 'var(--gold-t)' }}>Read the post →</span>
+          <Raw className="lmps" aria-hidden="true" html={lamps} />
         </Link>
       )}
     </section>

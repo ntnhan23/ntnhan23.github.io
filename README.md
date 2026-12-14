@@ -65,7 +65,16 @@ int main() {
 ```
 ````
 
-### Bước 4: Deploy (Cập nhật lên Web)
+### Bước 4: Chèn hình minh hoạ vẽ tay (không bắt buộc)
+Đặt file SVG vào `src/posts/figures/` rồi chèn như một ảnh bình thường, phần chữ trong ngoặc vuông là chú thích:
+
+```markdown
+![Hình 1. Ba trạng thái của một bóng đèn.](figures/den-trang-thai.svg)
+```
+
+Hình được vẽ thẳng vào trang nên tự đổi màu theo theme sáng tối.
+
+### Bước 5: Deploy (Cập nhật lên Web)
 Sau khi viết xong file `.md`, bạn chỉ cần Push Code lên Github. Hệ thống **Gihub Actions** sẽ tự động build lại toàn bộ Web và cập nhật bài viết mới lên cho bạn.
 
 ---
