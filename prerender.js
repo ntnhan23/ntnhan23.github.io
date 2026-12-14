@@ -7,7 +7,7 @@ const toAbsolute = (p) => path.resolve(__dirname, p)
 
 // Wait for both builds to finish before running this
 const template = fs.readFileSync(toAbsolute('dist/index.html'), 'utf-8')
-const { render, getRoutes } = await import(new URL('./dist/server/entry-server.js', import.meta.url))
+const { render, getRoutes, getMeta } = await import(new URL('./dist/server/entry-server.js', import.meta.url))
 
 const routesToPrerender = getRoutes()
 
@@ -20,6 +20,18 @@ for (const url of routesToPrerender) {
 
   const canonicalUrl = `${domain}${url === '/' ? '/' : url + '/'}`;
   let finalHtml = template.replace(`<!--app-html-->`, html)
+  const meta = getMeta(url)
+  if (meta) {
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+    finalHtml = finalHtml
+      .replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
+      .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(meta.title)}`)
+    if (meta.description) {
+      finalHtml = finalHtml
+        .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(meta.description)}`)
+        .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(meta.description)}`)
+    }
+  }
   finalHtml = finalHtml.replace('</head>', `  <link rel="canonical" href="${canonicalUrl}" />\n  </head>`)
 
   let filePath;

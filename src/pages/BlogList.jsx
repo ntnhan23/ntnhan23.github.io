@@ -1,72 +1,59 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import { getAllPosts } from '../utils/markdownParser';
-import ParticleNetwork from '../components/ParticleNetwork';
+import { formatDate } from '../utils/text';
+
+const TITLE = ['Notes', 'from', 'the'];
 
 export default function BlogList() {
   const posts = getAllPosts();
+  const tags = useMemo(() => [...new Set(posts.flatMap((p) => p.metadata.tags || []))], [posts]);
+  const [tag, setTag] = useState(null);
+  const shown = tag ? posts.filter((p) => (p.metadata.tags || []).includes(tag)) : posts;
 
   return (
-    <div className="relative min-h-screen pt-32 px-6 overflow-hidden md:ml-20 flex flex-col items-center">
-      <div className="absolute inset-0 -z-20 opacity-40 mix-blend-multiply">
-        <ParticleNetwork />
-      </div>
-
-      <div className="max-w-4xl mx-auto w-full relative z-20 flex-1">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="mb-16 mt-8"
-        >
-          <h1 className="text-5xl md:text-[5rem] font-clash font-medium text-neutral-900 tracking-tight leading-[1.1] select-none mb-6">
-            My <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500">
-              blog
-            </span>
+    <>
+      <BlogTop />
+      <main className="wrap blog-main">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div className="mono" style={{ color: 'var(--mute)' }}>Blog</div>
+          <h1 className="h" style={{ fontSize: 'clamp(44px, 7vw, 88px)' }}>
+            {TITLE.map((w, i) => <span key={w}><span className="wd" style={{ '--i': i }}>{w}</span>{' '}</span>)}
+            <em><span className="wd" style={{ '--i': 3 }}>contest</span> <span className="wd" style={{ '--i': 4 }}>floor</span></em>.
           </h1>
-          <p className="text-lg text-slate-500">Documenting my journey through competitive programming and web development.</p>
-        </motion.div>
+          <p style={{ margin: 0, fontSize: 19, color: 'var(--mute)', maxWidth: '56ch' }}>
+            Competitive programming and backend engineering, written down.
+          </p>
+        </div>
 
-        <div className="grid gap-8 pb-20">
-          {posts.map((post, idx) => (
-            <motion.article 
-              key={post.slug}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: idx * 0.1 }}
-              className="bg-white/60 backdrop-blur-md rounded-2xl p-8 border border-neutral-200/60 shadow-sm hover:shadow-md transition-shadow group"
-            >
-              <Link to={`/blog/${post.slug}`} className="block">
-                <div className="flex items-center gap-4 text-slate-500 font-sans text-sm tracking-wide mb-4">
-                  <span>{post.metadata.date}</span>
-                  {post.metadata.tags && post.metadata.tags.length > 0 && (
-                    <div className="flex gap-2 items-center">
-                      <span>•</span>
-                      {post.metadata.tags.map(tag => (
-                        <span key={tag} className="text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full text-xs">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+        {tags.length > 1 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {[null, ...tags].map((t) => (
+              <button key={t || 'all'} type="button" className={'btn tagb' + (t === tag ? ' on' : '')} aria-pressed={t === tag} onClick={() => setTag(t)}>
+                {t || 'All'}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div style={{ display: 'flex', flexDirection: 'column', borderBottom: '1px solid var(--hair)' }}>
+          {shown.map((post) => (
+            <Link key={post.slug} to={`/blog/${post.slug}`} className="row up postrow">
+              <div className="mono" style={{ flex: '0 0 110px', color: 'var(--mute)' }}>{formatDate(post.metadata.date)}</div>
+              <div style={{ flex: '999 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <h2 className="h" style={{ fontSize: 'clamp(26px, 3.2vw, 38px)' }}>{post.metadata.title}</h2>
+                {post.metadata.summary && <p style={{ margin: 0, color: 'var(--mute)', maxWidth: '60ch' }}>{post.metadata.summary}</p>}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {(post.metadata.tags || []).map((t) => <span className="chip" key={t}>{t}</span>)}
                 </div>
-                <h2 className="text-2xl font-sans font-bold text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors">
-                  {post.metadata.title}
-                </h2>
-                <p className="text-slate-600 leading-relaxed font-sans line-clamp-3">
-                  {post.metadata.summary || "Read more about this topic..."}
-                </p>
-                <div className="mt-6 flex items-center text-indigo-500 text-sm font-semibold tracking-wide">
-                  READ ARTICLE
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2 group-hover:translate-x-1 transition-transform"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </div>
-              </Link>
-            </motion.article>
+              </div>
+              <span className="mono postgo" aria-hidden="true">Read →</span>
+            </Link>
           ))}
         </div>
-      </div>
-    </div>
+      </main>
+      <BlogFoot />
+    </>
   );
 }

@@ -1,136 +1,115 @@
-import React, { useEffect, useState } from 'react';
+import { createElement, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
-import SyntaxHighlighter from 'react-syntax-highlighter';
-import { vs } from 'react-syntax-highlighter/dist/esm/styles/hljs';
+import { BlogTop, BlogFoot } from '../components/BlogChrome';
+import CodeBlock from '../components/CodeBlock';
 import { getPostBySlug } from '../utils/markdownParser';
-import ParticleNetwork from '../components/ParticleNetwork';
+import { formatDate, outline } from '../utils/text';
+
+const textOf = (node) => (node.type === 'text' ? node.value : (node.children || []).map(textOf).join(''));
 
 export default function BlogPost() {
   const { slug } = useParams();
-  const [post, setPost] = useState(null);
+  const post = getPostBySlug(slug);
+  const headings = useMemo(() => (post ? outline(post.content) : []), [post]);
+  const [active, setActive] = useState('');
+
+  // The table of contents lists the two shallowest heading levels of the post.
+  const top = headings.length ? Math.min(...headings.map((h) => h.level)) : 1;
+  const toc = headings.filter((h) => h.level <= top + 1);
 
   useEffect(() => {
-    // Scroll to top on mount
-    window.scrollTo(0, 0);
-    const data = getPostBySlug(slug);
-    setPost(data);
-  }, [slug]);
+    if (post) document.title = `${post.metadata.title} | Nhan Nguyen`;
+    return () => { document.title = 'Nhan Nguyen | Portfolio'; };
+  }, [post]);
+
+  // Highlight the section being read.
+  useEffect(() => {
+    if (!toc.length) return undefined;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let current = '';
+      for (const h of toc) {
+        const el = document.getElementById(h.id);
+        if (el && el.getBoundingClientRect().top <= 140) current = h.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!post) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-slate-500">
-        Article not found or is being loaded.
-      </div>
+      <>
+        <BlogTop />
+        <main className="wrap blog-main">
+          <h1 className="h" style={{ fontSize: 'clamp(36px, 5vw, 60px)' }}>This post is <em>not here</em>.</h1>
+          <p style={{ margin: 0, color: 'var(--mute)' }}>It may have been renamed or removed.</p>
+          <div><Link className="btn" to="/blog">Back to the blog</Link></div>
+        </main>
+        <BlogFoot />
+      </>
     );
   }
 
+  const idByLine = Object.fromEntries(headings.map((h) => [h.line, h.id]));
+  const heading = (tag) => function Heading({ node, children }) {
+    return createElement(tag, { id: idByLine[node.position && node.position.start.line] }, children);
+  };
+
+  const { title, date, author, tags = [] } = post.metadata;
+
   return (
-    <div className="relative min-h-screen pt-32 px-6 overflow-hidden md:ml-20 flex flex-col items-center">
-      <div className="absolute inset-0 -z-20 opacity-30 mix-blend-multiply">
-        <ParticleNetwork />
-      </div>
+    <>
+      <BlogTop />
+      <main className="wrap post-main">
+        <nav aria-label="Mục lục" className="tocnav">
+          <Link to="/blog" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Blog</Link>
+          {toc.length > 0 && <div className="mono" style={{ color: 'var(--mute)', padding: '18px 0 8px' }}>Trong bài này</div>}
+          {toc.map((h) => (
+            <a key={h.id} href={`#${h.id}`} className={'toc' + (h.level > top ? ' sub' : '') + (h.id === active ? ' on' : '')}>{h.text}</a>
+          ))}
+        </nav>
 
-      <div className="max-w-5xl mx-auto w-full relative z-20 flex-1 bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 p-8 md:p-12 lg:p-16 mb-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="mb-16"
-        >
-          <Link to="/blog" className="text-indigo-500 hover:text-indigo-600 font-sans text-sm tracking-widest flex items-center gap-2 mb-8 group w-fit transition-all duration-300">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:-translate-x-1 transition-transform"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-            ALL ARTICLES
-          </Link>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-sans font-bold text-slate-900 tracking-tight leading-tight mb-6">
-            {post.metadata.title}
-          </h1>
-          <div className="flex flex-wrap items-center gap-4 text-slate-500 font-sans text-sm tracking-wide border-b border-neutral-200 pb-8">
-            {post.metadata.author && (
-              <>
-                <span>By {post.metadata.author}</span>
-                <span className="hidden sm:inline">•</span>
-              </>
-            )}
-            <span>{post.metadata.date}</span>
-            {post.metadata.tags && post.metadata.tags.length > 0 && (
-              <div className="flex gap-2 items-center">
-                <span>•</span>
-                {post.metadata.tags.map(tag => (
-                  <span key={tag} className="text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full text-xs">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+        <article className="art f0">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="mono" style={{ color: 'var(--mute)' }}>{[formatDate(date), author, ...tags].filter(Boolean).join(' · ')}</div>
+            <h1 className="h up" style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
           </div>
-        </motion.div>
-
-        {/* Khối nội dung Typography Markdown chuẩn cho Light Mode */}
-        <motion.article
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.2 }}
-          className="prose prose-neutral prose-lg md:prose-xl max-w-none pb-20
-          prose-h1:font-sans prose-h1:font-bold prose-h1:text-4xl prose-h1:text-transparent prose-h1:bg-clip-text prose-h1:bg-gradient-to-r prose-h1:from-indigo-600 prose-h1:to-cyan-600 prose-h1:mt-16 prose-h1:mb-8
-          prose-h2:font-sans prose-h2:font-bold prose-h2:text-3xl prose-h2:text-transparent prose-h2:bg-clip-text prose-h2:bg-gradient-to-r prose-h2:from-purple-600 prose-h2:to-indigo-500 prose-h2:mt-12 prose-h2:mb-6
-          prose-h3:font-sans prose-h3:font-bold prose-h3:text-2xl prose-h3:text-slate-800 prose-h3:mt-8 prose-h3:mb-4
-          prose-p:text-slate-700 prose-p:leading-relaxed prose-p:font-sans
-          prose-a:text-indigo-600 hover:prose-a:text-indigo-700 prose-a:no-underline hover:prose-a:underline
-          prose-strong:text-slate-900 prose-strong:font-semibold
-          prose-li:text-slate-700 marker:prose-li:text-indigo-500
-          prose-code:before:content-none prose-code:after:content-none"
-        >
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm, remarkMath]}
-            rehypePlugins={[rehypeKatex]}
-            components={{
-              a(props) {
-                return <a {...props} target="_blank" rel="noopener noreferrer" />;
-              },
-              pre({ children }) {
-                return <div className="my-10 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-neutral-200 bg-white relative group z-10">{children}</div>;
-              },
-              code({ node, inline, className, children, ...props }) {
-                const match = /language-(\w+)/.exec(className || '')
-                return !inline && match ? (
-                  <>
-                    <div className="bg-[#F3F4F6] px-4 py-3 flex items-center gap-2 border-b border-neutral-200 relative z-10">
-                      <div className="flex gap-2 z-10">
-                        <div className="w-3 h-3 rounded-full bg-[#ff5f56] border border-[#e0443e]"></div>
-                        <div className="w-3 h-3 rounded-full bg-[#ffbd2e] border border-[#dea123]"></div>
-                        <div className="w-3 h-3 rounded-full bg-[#27c93f] border border-[#1aab29]"></div>
-                      </div>
-                      <div className="absolute inset-x-0 text-center text-slate-500 text-[11px] font-mono font-semibold tracking-widest uppercase">
-                        {match[1]}
-                      </div>
-                    </div>
-                    <SyntaxHighlighter
-                      {...props}
-                      children={String(children).replace(/\n$/, '')}
-                      style={vs}
-                      language={match[1]}
-                      PreTag="div"
-                      customStyle={{ margin: 0, padding: '1.5rem', background: '#FFFFFF', fontSize: '0.9rem', lineHeight: '1.7', fontFamily: "'JetBrains Mono', monospace" }}
-                    />
-                  </>
-                ) : (
-                  <code {...props} className="text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md font-medium text-[0.9em] font-sans">
-                    {children}
-                  </code>
-                )
-              }
-            }}
-          >
-            {post.content}
-          </ReactMarkdown>
-        </motion.article>
-      </div>
-    </div>
+          <div className="md">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm, remarkMath]}
+              rehypePlugins={[rehypeKatex]}
+              components={{
+                a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />, // eslint-disable-line no-unused-vars
+                h1: heading('h2'), // the page title is the only h1
+                h2: heading('h3'),
+                h3: heading('h4'),
+                h4: heading('h5'),
+                pre({ node }) {
+                  const code = node.children.find((c) => c.tagName === 'code') || node;
+                  const cls = (code.properties && code.properties.className) || [];
+                  const lang = (cls.find((c) => String(c).startsWith('language-')) || '').slice(9);
+                  return <CodeBlock code={textOf(code).replace(/\n$/, '')} lang={lang} />;
+                },
+                code: ({ node, ...props }) => <code className="cd" {...props} />, // eslint-disable-line no-unused-vars
+                table: ({ node, ...props }) => <div className="tblw"><table {...props} /></div>, // eslint-disable-line no-unused-vars
+              }}
+            >
+              {post.content}
+            </ReactMarkdown>
+          </div>
+        </article>
+      </main>
+      <BlogFoot />
+    </>
   );
 }

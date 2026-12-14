@@ -1,39 +1,60 @@
-import React, { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import HeroSection from '../components/HeroSection';
-import AboutSection from '../components/AboutSection';
-import MilestoneSection from '../components/MilestoneSection';
-import ProjectSection from '../components/ProjectSection';
-import TechStackSection from '../components/TechStackSection';
-import ContactSection from '../components/ContactSection';
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import Raw from '../components/Raw';
+import { getAllPosts } from '../utils/markdownParser';
+import { formatDate } from '../utils/text';
+import { loadJudgeStats } from '../lib/site';
+import nav from '../partials/nav.html?raw';
+import hero from '../partials/hero.html?raw';
+import intro from '../partials/intro.html?raw';
+import milestones from '../partials/milestones.html?raw';
+import work from '../partials/work.html?raw';
+import stack from '../partials/stack.html?raw';
+import footer from '../partials/footer.html?raw';
+
+// The hero partial holds the street scene; the navigation is shared with the blog pages.
+const heroHtml = hero.replace('<!--nav-->', nav);
+
+function LatestWriting() {
+  const post = getAllPosts()[0];
+  return (
+    <section className="wrap sec-writing">
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
+        <div className="rv" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="mono" style={{ color: 'var(--mute)' }}>03 · Blog</div>
+          <h2 className="h" style={{ fontSize: 'clamp(36px, 4.6vw, 56px)' }}>Latest <em>writing</em>.</h2>
+        </div>
+        <Link className="btn" to="/blog">All posts</Link>
+      </div>
+      {post && (
+        <Link to={`/blog/${post.slug}`} className="card rv postcard">
+          <div className="mono" style={{ color: 'var(--mute)' }}>
+            {[formatDate(post.metadata.date), ...(post.metadata.tags || [])].join(' · ')}
+          </div>
+          <h3 className="h" style={{ fontSize: 'clamp(24px, 3vw, 34px)' }}>{post.metadata.title}</h3>
+          {post.metadata.summary && <p style={{ margin: 0, color: 'var(--mute)', maxWidth: '60ch' }}>{post.metadata.summary}</p>}
+          <span className="mono" style={{ color: 'var(--gold-t)' }}>Read the post →</span>
+        </Link>
+      )}
+    </section>
+  );
+}
 
 export default function Home() {
-  const { hash } = useLocation();
-
-  useEffect(() => {
-    if (hash) {
-      setTimeout(() => {
-        const id = hash.replace('#', '');
-        const element = document.getElementById(id);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, [hash]);
+  const main = useRef(null);
+  useEffect(() => { loadJudgeStats(main.current); }, []);
 
   return (
-    <div className="relative w-full">
-      <main className="md:ml-20">
-        <HeroSection />
-        <AboutSection />
-        <MilestoneSection />
-        <ProjectSection />
-        <TechStackSection />
+    <>
+      <Raw tag="section" html={heroHtml} />
+      <main className="home-main" ref={main}>
+        <Raw tag="section" className="wrap rv sec-intro" html={intro} />
+        <Raw tag="section" id="milestones" className="wrap sec-milestones" html={milestones} />
+        <Raw tag="section" id="work" className="wrap sec-work" html={work} />
+        <Raw tag="section" className="wrap rv sec-stack" html={stack} />
+        <LatestWriting />
       </main>
-      <ContactSection />
-    </div>
+      <Raw tag="footer" id="contact" html={footer} />
+    </>
   );
 }

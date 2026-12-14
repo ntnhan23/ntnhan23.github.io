@@ -1,16 +1,28 @@
-# NAHN | Minimalist Developer Portfolio
+# NAHN | Portfolio "Hẻm Sài Gòn"
 
-Một giao diện Portfolio và Blog cá nhân được thiết kế theo phong cách tối giản, sang trọng (Minimalist Editorial Light Theme). 
-Dự án được xây dựng dựa trên React, Vite, và TailwindCSS, bao gồm đầy đủ hệ thống Render Markdown cho kho Blog.
+Portfolio và blog cá nhân với một con hẻm Sài Gòn vẽ bằng nét: ban đêm nền xanh navy và ánh đèn vàng, ban ngày nền giấy kem.
+Dự án dùng React + Vite, mọi trang được render sẵn thành HTML tĩnh lúc build, blog viết bằng Markdown.
 
 ---
 
 ## Tính năng nổi bật
 
-- 🎨 **Minimalist Design**: Tập trung vào Typography mạnh mẽ, hiệu ứng kính (Glassmorphism), và không gian hiển thị (Whitespace).
-- 🌠 **Particle Network**: Hiệu ứng nền 3D tương tác.
-- 💻 **Terminal About Me**: Hiệu ứng Terminal dòng lệnh kết hợp ID Card 3D cực kỳ sáng tạo.
-- 📝 **Markdown Blog Engine**: Hệ thống đọc và render Blog tự động từ thư mục Local. Hỗ trợ tô màu Code chuẩn Mac OS.
+- **Cảnh phố vẽ tay**: bấm vào cửa sổ để bật tắt đèn, bóng phản chiếu dưới đường đổi theo.
+- **Đổi sáng tối**: theme mới lan ra từ nút bấm, lựa chọn được nhớ cho lần sau.
+- **Rating trực tiếp**: Codeforces và LeetCode tự cập nhật; VNOJ và AtCoder sửa tay trong `src/partials/intro.html`.
+- **Blog Markdown**: chữ Libertinus kiểu Typst/LaTeX, công thức KaTeX, khối code C++ có màu, số dòng và nút Copy, mục lục tự sinh.
+
+## Sửa nội dung ở đâu
+
+| Muốn sửa | File |
+| --- | --- |
+| Menu trên cùng | `src/partials/nav.html` |
+| Phần đầu trang và cảnh phố | `src/partials/hero.html` |
+| Câu giới thiệu, danh sách judge | `src/partials/intro.html` |
+| Huy chương, dự án, tech stack | `src/partials/milestones.html`, `work.html`, `stack.html` |
+| Phần liên hệ cuối trang | `src/partials/footer.html` |
+| Màu sắc, hiệu ứng | `src/styles/site.css` (giao diện chung), `src/styles/pages.css` (blog, bài viết) |
+| Hành vi (đổi theme, bật đèn, rating) | `src/lib/site.js` |
 
 ---
 
@@ -39,7 +51,7 @@ Bạn cứ dùng `# H1`, `## H2` hoặc tuỳ ý như một file Text bình thư
 ```
 
 ### Bước 3: Chèn Cửa Sổ Code (Code Block)
-Để chèn các đoạn Code C++, Python hay Java. Bạn cứ đặt code vào giữa cặp 3 dấu backticks quen thuộc (kèm tên ngôn ngữ). Hệ thống sẽ tự động vẽ một cái **Khung Cửa Sổ Mac OS** bọc lấy đoạn Code siêu đỉnh!
+Để chèn code (C++ được tô màu, ngôn ngữ khác hiện chữ thường kèm số dòng và nút Copy). Bạn cứ đặt code vào giữa cặp 3 dấu backticks quen thuộc (kèm tên ngôn ngữ). Hệ thống sẽ tự động vẽ một cái **Khung Cửa Sổ Mac OS** bọc lấy đoạn Code siêu đỉnh!
 
 ````markdown
 ```cpp

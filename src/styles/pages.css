@@ -1,0 +1,48 @@
+/* Hand-written styles for the parts built in React: post cards, blog list, table of contents, markdown. */
+
+.postcard{padding:32px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink)}
+.postcard:hover{color:var(--ink)}
+.postrow{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;padding:36px 12px;text-decoration:none;color:var(--ink)}
+.postrow:hover{color:var(--ink)}
+.postgo{flex:none;color:var(--gold-t);transition:translate .3s}
+.postrow:hover .postgo{translate:6px 0}
+.tagb.on{border-color:var(--gold-t);color:var(--gold-t)}
+
+.footbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;border-top:1px solid var(--hair);padding-top:22px;padding-bottom:36px;color:var(--mute);font-size:11.5px}
+.footbar .hand{font-size:18px;text-transform:none;letter-spacing:0}
+.footbar a{padding:12px 0;text-decoration:none}
+
+/* table of contents */
+.tocnav{flex:1 1 190px;min-width:0;display:flex;flex-direction:column}
+.toc{padding:10px 14px;border-left:2px solid var(--hair);text-decoration:none;color:var(--mute);font-size:15px;line-height:1.35}
+.toc.sub{padding:6px 14px 6px 28px;font-size:13.5px}
+.toc.sub:hover{padding-left:34px!important}
+.toc.on{border-left-color:var(--gold-t);color:var(--ink);font-weight:600}
+@media (min-width:900px){.tocnav{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin}}
+@media (max-width:899px){.toc.sub{display:none}}
+
+/* article body: a typeset-document feel (Libertinus, like Typst / LaTeX) */
+.art{flex:999 1 560px;min-width:0;max-width:720px;display:flex;flex-direction:column;gap:34px}
+.md{font-family:var(--bf);font-size:var(--bs);line-height:var(--bl);overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md p{margin:0 0 .9em;text-wrap:pretty}
+.md h2,.md h3,.md h4,.md h5{font-family:'Fraunces',Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.2;text-wrap:balance;scroll-margin-top:24px}
+.md h2{font-size:30px;margin:2.4em 0 .7em;padding-top:26px;border-top:1px solid var(--hair)}
+.md h3{font-size:23px;margin:1.7em 0 .55em}
+.md h4{font-size:19px;margin:1.5em 0 .5em;color:var(--gold-t)}
+.md h5{font-family:var(--bf);font-size:1em;font-weight:700;letter-spacing:0;margin:1.3em 0 .4em}
+.md a{color:var(--gold-t);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.md ul,.md ol{margin:0 0 .9em;padding-left:1.4em}
+.md li{margin:.25em 0}
+.md li>p{margin:0 0 .4em}
+.md strong{font-weight:700}
+.md blockquote{margin:1.2em 0;padding:2px 0 2px 18px;border-left:3px solid var(--gold-t);color:var(--mute)}
+.md hr{border:0;border-top:1px solid var(--hair);margin:2.2em 0}
+.md img{max-width:100%;height:auto;border-radius:12px}
+.md .cb{margin:1.3em 0}
+.md .tblw{overflow-x:auto;margin:1.2em 0}
+.md table{border-collapse:collapse;font-size:.92em}
+.md th,.md td{padding:8px 14px;border-bottom:1px solid var(--hair);text-align:left}
+.md th{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.md .katex{font-size:1.04em}
+.md .katex-display{margin:1em 0;padding:4px 0;overflow-x:auto;overflow-y:hidden}
