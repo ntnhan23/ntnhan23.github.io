@@ -77,6 +77,14 @@ export function getMeta(url) {
     }
   }
 
+  if (url === '/learn') {
+    return {
+      ...base,
+      title: pageTitle(url),
+      description: 'Class notes, drawn out: one notebook per university subject, every chapter built on one worked example, some with a figure you can drag.',
+    }
+  }
+
   if (url === '/blog') {
     return {
       ...base,

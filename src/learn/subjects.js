@@ -37,9 +37,10 @@ export const SUBJECTS = [
   },
 ];
 
-// Spines that are still blank: subjects waiting for their notes.
+// Spines that are still blank: subjects waiting for their notes. They can be picked too;
+// the notebook then turns to an empty page.
 export const BLANKS = [
-  { w: 58, h: 288 },
-  { w: 70, h: 250, lean: true },
-  { w: 50, h: 310 },
+  { id: 'blank-1', no: '02', blank: true, w: 58, h: 288 },
+  { id: 'blank-2', no: '03', blank: true, w: 70, h: 250, lean: true },
+  { id: 'blank-3', no: '04', blank: true, w: 50, h: 310 },
 ];

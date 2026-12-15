@@ -150,13 +150,127 @@ const HOW = [
   'a memory card to keep',
 ];
 
-export default function Learn() {
-  const shelf = useRef(null);
-  const [open, setOpen] = useState(SUBJECTS[0].id);
-  const s = SUBJECTS.find((x) => x.id === open) || SUBJECTS[0];
+const ALL = [...SUBJECTS, ...BLANKS];
+const byId = (id) => ALL.find((x) => x.id === id) || SUBJECTS[0];
+
+// The two pages of the open notebook. They are separate pieces because, while a page is
+// being turned, the sheet in the air carries the old right page on its front and the new
+// left page on its back.
+function LeftPage({ s }) {
+  if (s.blank) {
+    return (
+      <div className="lr-pg">
+        <div className="mono" style={{ color: 'var(--mute)' }}>Subject {s.no}</div>
+        <h2 className="h" style={{ fontSize: 'clamp(32px, 3.6vw, 46px)' }}>Not written yet</h2>
+        <p className="lr-blurb">This notebook is still empty. Pages land here chapter by chapter, as each subject gets revised.</p>
+        <p className="lr-next hand">
+          <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 8C14 2 30 6 38 22M38 22l-9-3M38 22l2-10" /></svg>
+          for now, the first notebook on the shelf is the one to read
+        </p>
+      </div>
+    );
+  }
   const lessons = s.parts.flatMap((p) => p.lessons || []);
   const first = s.parts.find((p) => p.lessons);
+  return (
+    <div className="lr-pg">
+      <div className="mono" style={{ color: 'var(--mute)' }}>Subject {s.no}</div>
+      <h2 className="h" style={{ fontSize: 'clamp(32px, 3.6vw, 46px)' }}>{s.title}</h2>
+      <p className="lr-blurb">{s.blurb}</p>
+      <dl className="lr-facts">
+        <div><dt>{s.parts.length}</dt><dd>parts</dd></div>
+        <div><dt>{lessons.filter((l) => l.kind === 'notebook').length}</dt><dd>chapters with a figure to drag, so far</dd></div>
+      </dl>
+      <div className="lr-how">
+        <div className="mono" style={{ color: 'var(--mute)' }}>Every chapter has</div>
+        <ul className="hand">
+          {HOW.map((t) => (
+            <li key={t}><svg viewBox="0 0 22 20" width="22" height="20" aria-hidden="true"><path d="M3 11l5 5L19 3" /></svg>{t}</li>
+          ))}
+        </ul>
+      </div>
+      <p className="lr-next hand">
+        <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 8C14 2 30 6 38 22M38 22l-9-3M38 22l2-10" /></svg>
+        first up: {first.lessons[0].no} {first.lessons[0].title}
+      </p>
+    </div>
+  );
+}
+
+function RightPage({ s }) {
+  if (s.blank) {
+    return (
+      <div className="lr-pg lr-empty">
+        <span className="lr-soon hand">soon.</span>
+        <svg viewBox="0 0 150 44" width="150" height="44" aria-hidden="true">
+          <path d="M6 34L104 10l10 14L16 40Z" className="pc" />
+          <path d="M104 10l22-5l-12 19M6 34l-4 8l14-2M96 12l10 14" />
+        </svg>
+        <i /><i /><i />
+      </div>
+    );
+  }
+  const first = s.parts.find((p) => p.lessons);
   const rest = s.parts.filter((p) => !p.lessons);
+  return (
+    <div className="lr-pg">
+      <div className="lr-part"><span className="mono">Part {first.no}</span><h3 className="h">{first.title}</h3></div>
+      <div className="lr-list">{first.lessons.map((l) => <Lesson key={l.no} l={l} />)}</div>
+      <div className="lr-part" style={{ marginTop: 14 }}><span className="mono">Then</span><h3 className="h">From the lectures</h3></div>
+      <ol className="lr-parts">
+        {rest.map((p) => <li key={p.no}><span className="lr-no">{p.no}</span>{p.title}</li>)}
+      </ol>
+    </div>
+  );
+}
+
+export default function Learn() {
+  const shelf = useRef(null);
+  const nb = useRef(null);
+  const [open, setOpen] = useState(SUBJECTS[0].id); // the notebook picked on the shelf
+  const [shown, setShown] = useState(SUBJECTS[0].id); // what the open notebook shows once settled
+  const [turn, setTurn] = useState(null); // { from, to, key } while a page is in the air
+
+  const pick = (id) => {
+    if (id === open) return;
+    setOpen(id);
+    const plain = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 860px)').matches;
+    if (plain) { setShown(id); setTurn(null); return; }
+    const from = turn ? turn.to : shown;
+    if (turn) setShown(turn.to);
+    nb.current.style.height = nb.current.offsetHeight + 'px'; // the notebook keeps its size while the page turns
+    setTurn({ from, to: id, key: Date.now() });
+  };
+  const landed = (e) => {
+    if (e.target !== e.currentTarget || !turn) return;
+    setShown(turn.to);
+    setTurn(null);
+  };
+  // After the page lands, the notebook eases to the height of its new pages.
+  useEffect(() => {
+    const el = nb.current;
+    if (turn || !el || !el.style.height) return undefined;
+    const from = el.offsetHeight;
+    el.style.height = '';
+    const to = el.offsetHeight;
+    if (from === to) return undefined;
+    el.style.height = from + 'px';
+    void el.offsetHeight;
+    el.style.transition = 'height .45s cubic-bezier(.2,.8,.2,1)';
+    el.style.height = to + 'px';
+    const done = (e) => {
+      if (e.target !== el || e.propertyName !== 'height') return;
+      el.style.transition = '';
+      el.style.height = '';
+      el.removeEventListener('transitionend', done);
+    };
+    el.addEventListener('transitionend', done);
+    return () => el.removeEventListener('transitionend', done);
+  }, [turn]);
+
+  const left = byId(turn ? turn.from : shown);
+  const right = byId(turn ? turn.to : shown);
+  const label = byId(open);
 
   return (
     <>
@@ -188,7 +302,7 @@ export default function Learn() {
                 className={'lr-bk' + (b.id === open ? ' on' : '')}
                 style={{ '--hue': b.hue }}
                 aria-pressed={b.id === open}
-                onClick={() => setOpen(b.id)}
+                onClick={() => pick(b.id)}
               >
                 <span className="lr-bk-in">
                   <span className="lr-spine">
@@ -205,10 +319,18 @@ export default function Learn() {
                 </span>
               </button>
             ))}
-            {BLANKS.map((g, i) => (
-              <span key={i} className={'lr-blank' + (g.lean ? ' lean' : '')} style={{ '--w': g.w + 'px', '--h': g.h + 'px' }} title="A subject still waiting for its notes">
+            {BLANKS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className={'lr-blank' + (g.lean ? ' lean' : '') + (g.id === open ? ' on' : '')}
+                style={{ '--w': g.w + 'px', '--h': g.h + 'px' }}
+                aria-pressed={g.id === open}
+                aria-label={`Subject ${g.no}, not written yet`}
+                onClick={() => pick(g.id)}
+              >
                 <span className="hand">soon</span>
-              </span>
+              </button>
             ))}
             {CUP}
             <Cat />
@@ -219,37 +341,16 @@ export default function Learn() {
           </div>
         </section>
 
-        <section className="lr-nb" aria-label={s.title}>
-          <div className="lr-pg">
-            <div className="mono" style={{ color: 'var(--mute)' }}>Subject {s.no}</div>
-            <h2 className="h" style={{ fontSize: 'clamp(32px, 3.6vw, 46px)' }}>{s.title}</h2>
-            <p className="lr-blurb">{s.blurb}</p>
-            <dl className="lr-facts">
-              <div><dt>{s.parts.length}</dt><dd>parts</dd></div>
-              <div><dt>{lessons.filter((l) => l.kind === 'notebook').length}</dt><dd>chapters with a figure to drag, so far</dd></div>
-            </dl>
-            <div className="lr-how">
-              <div className="mono" style={{ color: 'var(--mute)' }}>Every chapter has</div>
-              <ul className="hand">
-                {HOW.map((t) => (
-                  <li key={t}><svg viewBox="0 0 22 20" width="22" height="20" aria-hidden="true"><path d="M3 11l5 5L19 3" /></svg>{t}</li>
-                ))}
-              </ul>
-            </div>
-            <p className="lr-next hand">
-              <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 8C14 2 30 6 38 22M38 22l-9-3M38 22l2-10" /></svg>
-              first up: {first.lessons[0].no} {first.lessons[0].title}
-            </p>
-          </div>
+        <section className={'lr-nb' + (turn ? ' turning' : '')} aria-label={label.blank ? `Subject ${label.no}` : label.title} ref={nb}>
+          <LeftPage s={left} />
           <div className="lr-ring" aria-hidden="true" />
-          <div className="lr-pg">
-            <div className="lr-part"><span className="mono">Part {first.no}</span><h3 className="h">{first.title}</h3></div>
-            <div className="lr-list">{first.lessons.map((l) => <Lesson key={l.no} l={l} />)}</div>
-            <div className="lr-part" style={{ marginTop: 14 }}><span className="mono">Then</span><h3 className="h">From the lectures</h3></div>
-            <ol className="lr-parts">
-              {rest.map((p) => <li key={p.no}><span className="lr-no">{p.no}</span>{p.title}</li>)}
-            </ol>
-          </div>
+          <RightPage s={right} />
+          {turn && (
+            <div className="lr-sheet" key={turn.key} onAnimationEnd={landed} aria-hidden="true">
+              <div className="lr-face"><RightPage s={byId(turn.from)} /></div>
+              <div className="lr-face back"><LeftPage s={byId(turn.to)} /></div>
+            </div>
+          )}
         </section>
       </main>
       <BlogFoot />

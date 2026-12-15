@@ -3,7 +3,7 @@ import Raw from '../components/Raw';
 import { getAllPosts } from '../utils/markdownParser';
 import { formatDate } from '../utils/text';
 import { loadJudgeStats } from '../lib/site';
-import nav from '../partials/nav.html?raw';
+import nav from '../components/navHtml';
 import hero from '../partials/hero.html?raw';
 import intro from '../partials/intro.html?raw';
 import milestones from '../partials/milestones.html?raw';

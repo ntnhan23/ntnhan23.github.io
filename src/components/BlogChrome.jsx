@@ -1,5 +1,5 @@
 import Raw from './Raw';
-import nav from '../partials/nav.html?raw';
+import nav from './navHtml';
 import Backdrop from './Backdrop';
 
 // Top of the blog pages: the whole-page sky and the same navigation as the home page.

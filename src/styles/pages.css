@@ -264,8 +264,10 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 .lr-bk.on{margin:0 202px 0 12px}
 .lr-bk.on .lr-bk-in,.lr-bk.on:hover .lr-bk-in{transform:translateY(-14px) rotateY(-56deg)}
 
-.lr-blank{flex:none;width:var(--w);height:var(--h);box-sizing:border-box;border:2px dashed color-mix(in srgb,var(--art) 50%,transparent);border-radius:7px 3px 3px 7px;background:color-mix(in srgb,var(--sf) 55%,transparent);display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.lr-blank{flex:none;width:var(--w);height:var(--h);margin:0;padding:0;font:inherit;cursor:pointer;transition:translate .45s cubic-bezier(.2,.85,.2,1),border-color .3s;box-sizing:border-box;border:2px dashed color-mix(in srgb,var(--art) 50%,transparent);border-radius:7px 3px 3px 7px;background:color-mix(in srgb,var(--sf) 55%,transparent);display:flex;align-items:center;justify-content:center;color:var(--mute)}
 .lr-blank .hand{writing-mode:vertical-rl;font-size:19px}
+.lr-blank:hover,.lr-blank:focus-visible{translate:0 -8px;outline:none}
+.lr-blank.on{translate:0 -14px;border-style:solid;border-color:var(--gold);color:var(--gold-t)}
 .lr-blank.lean{transform-origin:0 100%;transform:rotate(-8deg);margin:0 4px 0 34px}
 
 .lr-cat{position:relative;flex:none;margin:0 0 -2px auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;line-height:0}
@@ -300,7 +302,21 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 .lr-how svg{flex:none;stroke:var(--ok);stroke-width:2.6}
 
 /* the open notebook under the shelf */
-.lr-nb{display:grid;grid-template-columns:minmax(0,5fr) 38px minmax(0,7fr);border:2px solid var(--art);border-radius:18px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) 0 -1px/26px 26px,linear-gradient(90deg,color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) -1px 0/26px 26px,var(--sf);transition:background-color .6s}
+.lr-nb{--paper:linear-gradient(color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) 0 -1px/26px 26px,linear-gradient(90deg,color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) -1px 0/26px 26px,var(--sf);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:520px;box-sizing:border-box;border:2px solid var(--art);border-radius:18px;background:var(--paper);perspective:2600px;transition:background-color .6s}
+.lr-nb.turning>.lr-pg{overflow:hidden}
+/* a page in the air: old right page on the front, new left page on the back, hinged on the rings */
+.lr-sheet{position:absolute;z-index:2;top:0;bottom:0;left:calc(50% + 19px);right:0;transform-origin:-19px 50%;transform-style:preserve-3d;animation:lr-turn 1s cubic-bezier(.5,.05,.25,1) forwards;will-change:transform}
+.lr-face{position:absolute;inset:0;display:flex;overflow:hidden;border-radius:0 16px 16px 0;background:var(--paper);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--art) 45%,transparent)}
+.lr-face.back{transform:rotateY(180deg)}
+.lr-face>.lr-pg{flex:1}
+.lr-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,10,20,.34),rgba(6,10,20,.06) 55%,transparent);opacity:0;animation:lr-shade 1s ease-in-out}
+@keyframes lr-turn{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes lr-shade{45%,55%{opacity:1}}
+.lr-empty{align-items:center;justify-content:center;gap:22px}
+.lr-soon{font-size:64px;line-height:1;color:var(--gold-t);rotate:-5deg}
+.lr-empty i{display:block;width:62%;border-top:2px dashed var(--hair)}
+.lr-empty i:nth-of-type(2){width:48%}
+.lr-empty i:nth-of-type(3){width:55%}
 .lr-pg{display:flex;flex-direction:column;gap:14px;padding:36px 34px 40px;min-width:0}
 .lr-ring{background:radial-gradient(circle,var(--sf) 0 4.5px,var(--art) 5px 6.6px,transparent 7.2px) 50% 6px/38px 30px repeat-y,linear-gradient(90deg,transparent,color-mix(in srgb,var(--art) 16%,transparent) 50%,transparent)}
 .lr-blurb{margin:0;font-family:'Libertinus Serif',Georgia,serif;font-size:19.5px;line-height:1.5;color:var(--ink)}
@@ -314,12 +330,12 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 .lr-part .mono{color:var(--mute)}
 .lr-part h3{font-size:27px}
 .lr-list{display:flex;flex-direction:column}
-.lr-ls{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:6px 12px;padding:11px 2px;border-bottom:1.5px dashed var(--hair);color:var(--ink);text-decoration:none}
+.lr-ls{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 2px;border-bottom:1.5px dashed var(--hair);color:var(--ink);text-decoration:none}
 .lr-no{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;color:var(--gold-t)}
 .lr-lt{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:20px;line-height:1.2}
 .lr-kind{font-family:'Patrick Hand',cursive;font-size:16.5px;line-height:1;padding:5px 11px 4px;border:1.5px solid var(--art);border-radius:999px;white-space:nowrap}
 .lr-kind.notebook{background:color-mix(in oklab,var(--gold) 42%,var(--sf))}
-.lr-state{display:flex;align-items:center;gap:7px;min-width:112px;font-size:14px;color:var(--mute);white-space:nowrap}
+.lr-state{grid-column:2/-1;display:flex;align-items:center;gap:7px;font-size:14px;color:var(--mute);white-space:nowrap}
 .lr-state::before{content:"";width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--mute)}
 .lr-state.writing{color:var(--ink)}
 .lr-state.writing::before{border:0;background:var(--gold);animation:lr-pulse 1.8s ease-in-out infinite}
@@ -339,7 +355,8 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
   .lr-nb{grid-template-columns:minmax(0,1fr)}
   .lr-ring{display:none}
   .lr-pg+.lr-ring+.lr-pg{border-top:2px dashed var(--hair)}
-  .lr-blank:nth-of-type(n+2){display:none}
+  .lr-blank.lean,.lr-blank.lean~.lr-blank{display:none}
+  .lr-nb{min-height:0}
 }
 @media (max-width:620px){
   .lr-row{padding:0 6px;min-height:290px}
