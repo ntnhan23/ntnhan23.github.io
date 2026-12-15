@@ -18,7 +18,7 @@ export function render(url) {
 
 export function getRoutes() {
   const posts = getAllPosts();
-  return ['/', '/blog', ...posts.map(p => `/blog/${p.slug}`)];
+  return ['/', '/blog', '/learn', ...posts.map(p => `/blog/${p.slug}`)];
 }
 
 // ── What search engines and link previews read ──────────────────────────────

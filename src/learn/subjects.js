@@ -1,0 +1,45 @@
+// The Learn shelf: one notebook per university subject. A lesson is a blog-style article;
+// `kind: 'notebook'` marks the ones built around a figure the reader can drag.
+// `slug` is filled in when the lesson is published; until then the row shows its state.
+export const SUBJECTS = [
+  {
+    id: 'computer-vision',
+    code: 'CV',
+    no: '01',
+    title: 'Computer Vision',
+    hue: '#4C7BE8',
+    blurb: 'From pixels to detectors: camera models, features, matching, tracking, CNNs and transformers. Written while revising for the final, foundations first.',
+    parts: [
+      {
+        no: '0',
+        title: 'Foundations',
+        lessons: [
+          { no: '0.1', title: 'Vectors and matrices', kind: 'notebook', state: 'writing' },
+          { no: '0.2', title: 'Derivatives, gradient, chain rule', kind: 'article', state: 'planned' },
+          { no: '0.3', title: 'Probability and statistics', kind: 'article', state: 'planned' },
+          { no: '0.4', title: 'Machine learning basics', kind: 'article', state: 'planned' },
+          { no: '0.5', title: 'Digital images and convolution', kind: 'notebook', state: 'planned' },
+        ],
+      },
+      { no: '1', title: 'Camera models and calibration' },
+      { no: '2', title: 'Edges and contours' },
+      { no: '3', title: 'Corners and blobs' },
+      { no: '4', title: 'SIFT and HOG' },
+      { no: '5', title: 'Similarity measures' },
+      { no: '6', title: 'Global features' },
+      { no: '7', title: 'Homography, RANSAC and tracking filters' },
+      { no: '8', title: 'Neural networks and CNNs' },
+      { no: '9', title: 'Object detection' },
+      { no: '10', title: 'Attention and Vision Transformers' },
+      { no: '11', title: 'GANs' },
+      { no: '12', title: 'Multi-object tracking' },
+    ],
+  },
+];
+
+// Spines that are still blank: subjects waiting for their notes.
+export const BLANKS = [
+  { w: 58, h: 288 },
+  { w: 70, h: 250, lean: true },
+  { w: 50, h: 310 },
+];

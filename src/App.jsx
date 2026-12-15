@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, useNavigate, useNavigationType } from 'reac
 import Home from './pages/Home';
 import BlogList from './pages/BlogList';
 import BlogPost from './pages/BlogPost';
+import Learn from './pages/Learn';
 import { initSite, pageChanged } from './lib/site';
 import { pageTitle } from './lib/seo';
 
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/blog" element={<BlogList />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/learn" element={<Learn />} />
       </Routes>
     </div>
   );

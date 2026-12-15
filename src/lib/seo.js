@@ -36,5 +36,6 @@ export function pageTitle(pathname) {
   const post = m && getPostBySlug(decodeURIComponent(m[1]))
   if (post) return `${post.metadata.title} | ${SITE.brand}`
   if (path === '/blog') return `Blog · ${SITE.brand}`
+  if (path === '/learn') return `Learn · ${SITE.brand}`
   return SITE.title
 }
