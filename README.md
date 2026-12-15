@@ -20,7 +20,7 @@ Mỗi lần push lên `main`, sau khi deploy xong, workflow tự gửi link bài
 
 ## Viết bài: khối và tô sáng
 
-Bài viết dùng một kiểu đọc duy nhất, giống tài liệu LaTeX/Typst (chữ Libertinus, công thức KaTeX). Khối có vạch màu bên trái và nhãn chữ nhỏ, tag là viên tròn viền màu, cả sáng lẫn tối.
+Bài viết dùng một kiểu đọc duy nhất, giống tài liệu LaTeX/Typst (chữ Libertinus, công thức KaTeX). Khối có khung viền đậm bo góc và nhãn viết tay nằm trên mép, tag là viên tròn viền màu, cả sáng lẫn tối.
 
 ```markdown
 > [!def] Định nghĩa

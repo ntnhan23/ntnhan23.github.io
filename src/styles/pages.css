@@ -109,11 +109,14 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 
 /* ── Boxes, highlights, tags and complexity lines ── */
 .md mark{background:var(--c,var(--c-yellow));color:inherit;padding:1px 4px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-/* A quiet document box: coloured bar on the left, a small label on top */
-.md .callout{margin:1.5em 0;padding:14px 20px 4px 20px;border-left:4px solid var(--a,var(--a-blue));border-radius:4px 12px 12px 4px;background:color-mix(in srgb,var(--c,var(--c-blue)) 75%,transparent);color:var(--ink)}
-.md .callout::before{content:attr(data-label);display:block;margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;color:var(--a,var(--a-blue))}
-.md .callout>:last-child{margin-bottom:.9em}
-.t-day .md .callout{background:color-mix(in srgb,var(--c,var(--c-blue)) 58%,transparent)}
+/* A box with a dark hand-drawn-ish frame and a label tab sitting on its top edge */
+.t-day{--bx-line:#262D63;--bx-tab:#FFFDF8}
+.t-night{--bx-line:#5A6A9A;--bx-tab:#111A2C}
+.md .callout{position:relative;margin:2.3em 0 1.5em;padding:26px 24px 6px;border:2px solid var(--bx-line);border-radius:16px;background:var(--c,var(--c-blue));color:var(--ink)}
+.t-day .md .callout{background:color-mix(in srgb,var(--c,var(--c-blue)) 70%,#FFFDF8)}
+.md .callout::before{content:attr(data-label);position:absolute;top:-18px;left:18px;padding:0 12px;font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:20px;line-height:32px;background:var(--bx-tab);border:2px solid var(--bx-line);border-radius:9px;color:var(--bx-line)}
+.t-night .md .callout::before{color:var(--a,var(--ink))}
+.md .callout>:last-child{margin-bottom:1em}
 .md .ptags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 1.1em}
 .md .ptags-l{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:2px}
 .md .ptag,.arttags .chip{display:inline-flex;align-items:center;min-height:28px;padding:0 13px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--a,var(--hair)) 55%,transparent);background:transparent;color:var(--a,var(--ink));font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
