@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import BlogList from './pages/BlogList';
 import BlogPost from './pages/BlogPost';
 import { initSite, pageChanged } from './lib/site';
+import { pageTitle } from './lib/seo';
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -14,6 +15,7 @@ function useSite() {
   const last = useRef(null);
 
   useEffect(() => initSite(navigate), [navigate]);
+  useEffect(() => { document.title = pageTitle(pathname); }, [pathname]);
 
   // After a route change, before the browser paints: place the scroll, then let the
   // page transition (if one is waiting) take its picture of the new page.

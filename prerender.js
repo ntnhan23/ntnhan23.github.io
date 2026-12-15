@@ -7,32 +7,54 @@ const toAbsolute = (p) => path.resolve(__dirname, p)
 
 // Wait for both builds to finish before running this
 const template = fs.readFileSync(toAbsolute('dist/index.html'), 'utf-8')
-const { render, getRoutes, getMeta } = await import(new URL('./dist/server/entry-server.js', import.meta.url))
+const { render, getRoutes, getMeta, getFeed, getSite } = await import(new URL('./dist/server/entry-server.js', import.meta.url))
+const SITE = getSite()
 
 const routesToPrerender = getRoutes()
 
-const domain = 'https://ntnhan23.github.io';
+const domain = SITE.url;
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// Everything a search engine or a link preview reads from the <head> of one page.
+function headTags(meta) {
+  const og = (name, value) => `<meta property="${name}" content="${esc(value)}" />`
+  const tags = [
+    `<title>${esc(meta.title)}</title>`,
+    `<meta name="description" content="${esc(meta.description)}" />`,
+    `<meta name="author" content="${esc(SITE.name)}" />`,
+    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+    `<link rel="canonical" href="${esc(meta.url)}" />`,
+    `<link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)} · Blog" href="${domain}/rss.xml" />`,
+    og('og:site_name', SITE.name),
+    og('og:type', meta.type),
+    og('og:title', meta.title),
+    og('og:description', meta.description),
+    og('og:url', meta.url),
+    og('og:image', meta.image),
+    og('og:image:width', '1200'),
+    og('og:image:height', '630'),
+    og('og:locale', meta.lang === 'vi' ? 'vi_VN' : 'en_US'),
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(meta.title)}" />`,
+    `<meta name="twitter:description" content="${esc(meta.description)}" />`,
+    `<meta name="twitter:image" content="${esc(meta.image)}" />`,
+  ]
+  if (meta.published) tags.push(og('article:published_time', meta.published), og('article:author', SITE.name))
+  for (const tag of meta.tags || []) tags.push(og('article:tag', tag))
+  for (const data of meta.jsonLd || []) tags.push(`<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`)
+  return tags.map((t) => '    ' + t).join('\n')
+}
 
 console.log(`Starting prerender for ${routesToPrerender.length} routes...`)
 
 for (const url of routesToPrerender) {
   const { html } = render(url)
 
-  const canonicalUrl = `${domain}${url === '/' ? '/' : url + '/'}`;
-  let finalHtml = template.replace(`<!--app-html-->`, html)
-  const meta = getMeta(url)
-  if (meta) {
-    const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-    finalHtml = finalHtml
-      .replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
-      .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(meta.title)}`)
-    if (meta.description) {
-      finalHtml = finalHtml
-        .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(meta.description)}`)
-        .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(meta.description)}`)
-    }
-  }
-  finalHtml = finalHtml.replace('</head>', `  <link rel="canonical" href="${canonicalUrl}" />\n  </head>`)
+  const seoBlock = /[ \t]*<!-- seo:start[\s\S]*?<!-- seo:end -->/
+  if (!seoBlock.test(template)) throw new Error('index.html lost its seo:start / seo:end block')
+  const finalHtml = template
+    .replace(`<!--app-html-->`, () => html)
+    .replace(seoBlock, () => headTags(getMeta(url)))
 
   let filePath;
   if (url === '/') {
@@ -51,19 +73,38 @@ for (const url of routesToPrerender) {
 }
 
 // Generate sitemap.xml
-const date = new Date().toISOString();
+const date = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routesToPrerender.map(url => `  <url>
     <loc>${domain}${url === '/' ? '/' : url + '/'}</loc>
     <lastmod>${date}</lastmod>
-    <changefreq>${url === '/' ? 'daily' : 'weekly'}</changefreq>
-    <priority>${url === '/' ? '1.0' : '0.8'}</priority>
   </url>`).join('\n')}
 </urlset>`;
 
 fs.writeFileSync(toAbsolute('dist/sitemap.xml'), sitemap, 'utf-8');
 console.log('Sitemap generated: dist/sitemap.xml');
+
+// RSS feed of the blog, for feed readers and as one more way for crawlers to find new posts
+const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>${esc(SITE.name)} · Blog</title>
+  <link>${domain}/blog/</link>
+  <description>${esc(SITE.blogDescription)}</description>
+  <atom:link href="${domain}/rss.xml" rel="self" type="application/rss+xml" />
+${getFeed().map((post) => `  <item>
+    <title>${esc(post.title)}</title>
+    <link>${post.url}</link>
+    <guid>${post.url}</guid>
+    <pubDate>${new Date(post.date).toUTCString()}</pubDate>
+    <description>${esc(post.summary)}</description>
+${post.tags.map((tag) => `    <category>${esc(tag)}</category>`).join('\n')}
+  </item>`).join('\n')}
+</channel>
+</rss>`;
+fs.writeFileSync(toAbsolute('dist/rss.xml'), rss, 'utf-8');
+console.log('Feed generated: dist/rss.xml');
 
 // Remove dist/server because we don't need it on Github Pages
 fs.rmSync(toAbsolute('dist/server'), { recursive: true, force: true })

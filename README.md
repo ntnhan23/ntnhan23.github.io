@@ -12,6 +12,10 @@ Dự án dùng React + Vite, mọi trang được render sẵn thành HTML tĩnh
 - **Rating trực tiếp**: Codeforces và LeetCode tự cập nhật; VNOJ và AtCoder sửa tay trong `src/partials/intro.html`.
 - **Blog Markdown**: chữ Libertinus kiểu Typst/LaTeX, công thức KaTeX, khối code C++ có màu, số dòng và nút Copy, mục lục tự sinh.
 
+## SEO
+
+Mỗi trang được render sẵn kèm tiêu đề, mô tả, link chuẩn (canonical), thẻ chia sẻ (Open Graph) và dữ liệu có cấu trúc (hồ sơ cá nhân ở trang chủ, `BlogPosting` ở từng bài). Lúc build còn sinh `sitemap.xml` và `rss.xml`. Với bài viết, mô tả trên Google lấy từ dòng `summary` trong frontmatter, nên hãy viết `summary` thành một câu có đủ từ khoá người ta sẽ tìm.
+
 ## Sửa nội dung ở đâu
 
 | Muốn sửa | File |
@@ -23,6 +27,7 @@ Dự án dùng React + Vite, mọi trang được render sẵn thành HTML tĩnh
 | Phần liên hệ cuối trang | `src/partials/footer.html` |
 | Màu sắc, hiệu ứng | `src/styles/site.css` (giao diện chung), `src/styles/pages.css` (blog, bài viết) |
 | Hành vi (đổi theme, bật đèn, rating) | `src/lib/site.js` |
+| Tiêu đề, mô tả hiện trên Google và khi chia sẻ link | `src/lib/seo.js` (ảnh xem trước: `public/og.png`) |
 
 ---
 

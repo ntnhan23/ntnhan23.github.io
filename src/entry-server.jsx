@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router'
 import App from './App.jsx'
 import { getAllPosts, getPostBySlug } from './utils/markdownParser'
+import { SITE, langOf, pageTitle } from './lib/seo'
 
 export function render(url) {
   const html = renderToString(
@@ -20,10 +21,93 @@ export function getRoutes() {
   return ['/', '/blog', ...posts.map(p => `/blog/${p.slug}`)];
 }
 
-// Title and description for the <head> of each pre-rendered page.
+// ── What search engines and link previews read ──────────────────────────────
+// prerender.js turns this into the <head> tags, the sitemap and the RSS feed.
+const person = {
+  '@type': 'Person',
+  '@id': `${SITE.url}/#me`,
+  name: SITE.name,
+  alternateName: [SITE.fullName, 'ntnhan23', 'nahn', 'fan_lamu'],
+  url: `${SITE.url}/`,
+  image: SITE.url + SITE.image,
+  jobTitle: 'Backend developer',
+  description: 'Backend developer and competitive programmer. Co-founder of CPPro Online Judge.',
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Science, VNU-HCM (HCMUS)' },
+  knowsAbout: ['Competitive programming', 'Algorithms', 'Backend development', 'Online judges', 'C++', 'Django'],
+  sameAs: SITE.profiles,
+}
+
 export function getMeta(url) {
+  const path = url === '/' ? '/' : `${url}/`
+  const base = { url: SITE.url + path, image: SITE.url + SITE.image, type: 'website', lang: 'en' }
   const post = url.startsWith('/blog/') ? getPostBySlug(url.slice('/blog/'.length)) : null
-  if (post) return { title: `${post.metadata.title} | Nhan Nguyen`, description: post.metadata.summary || '' }
-  if (url === '/blog') return { title: 'Blog | Nhan Nguyen', description: 'Competitive programming and backend engineering, written down.' }
-  return null
+
+  if (post) {
+    const { title, summary = '', date, tags = [] } = post.metadata
+    const lang = langOf(post)
+    return {
+      ...base,
+      type: 'article',
+      lang,
+      title: pageTitle(url),
+      description: summary,
+      published: date,
+      tags,
+      jsonLd: [{
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description: summary,
+        datePublished: date,
+        inLanguage: lang,
+        keywords: tags.join(', '),
+        url: base.url,
+        mainEntityOfPage: base.url,
+        image: base.image,
+        author: { '@type': 'Person', '@id': `${SITE.url}/#me`, name: SITE.name, url: `${SITE.url}/` },
+      }, {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE.url}/blog/` },
+          { '@type': 'ListItem', position: 3, name: title, item: base.url },
+        ],
+      }],
+    }
+  }
+
+  if (url === '/blog') {
+    return {
+      ...base,
+      title: pageTitle(url),
+      description: SITE.blogDescription,
+      jsonLd: [{
+        '@context': 'https://schema.org',
+        '@type': 'Blog',
+        name: `Blog · ${SITE.name}`,
+        description: SITE.blogDescription,
+        url: base.url,
+        author: { '@id': `${SITE.url}/#me` },
+        blogPost: getAllPosts().map((p) => ({ '@type': 'BlogPosting', headline: p.metadata.title, datePublished: p.metadata.date, url: `${SITE.url}/blog/${p.slug}/` })),
+      }],
+    }
+  }
+
+  return {
+    ...base,
+    type: 'profile',
+    title: pageTitle(url),
+    description: SITE.description,
+    jsonLd: [
+      { '@context': 'https://schema.org', ...person },
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: 'nahn.', url: `${SITE.url}/`, author: { '@id': `${SITE.url}/#me` } },
+    ],
+  }
+}
+
+export const getSite = () => SITE
+
+export function getFeed() {
+  return getAllPosts().map((p) => ({ title: p.metadata.title, summary: p.metadata.summary || '', date: p.metadata.date, tags: p.metadata.tags || [], url: `${SITE.url}/blog/${p.slug}/` }))
 }

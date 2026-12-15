@@ -11,6 +11,7 @@ import Raw from '../components/Raw';
 import { getPostBySlug } from '../utils/markdownParser';
 import { formatDate, outline } from '../utils/text';
 import { titleIsMorphing } from '../lib/site';
+import { langOf } from '../lib/seo';
 
 // Hand-drawn figures: an image whose path is figures/<name>.svg is drawn inline from
 // src/posts/figures, so its colours follow the night / day theme. The alt text is the caption.
@@ -35,11 +36,6 @@ export default function BlogPost() {
   // The table of contents lists the two shallowest heading levels of the post.
   const top = headings.length ? Math.min(...headings.map((h) => h.level)) : 1;
   const toc = headings.filter((h) => h.level <= top + 1);
-
-  useEffect(() => {
-    if (post) document.title = `${post.metadata.title} | Nhan Nguyen`;
-    return () => { document.title = 'Nhan Nguyen | Portfolio'; };
-  }, [post]);
 
   // Highlight the section being read.
   useEffect(() => {
@@ -118,6 +114,7 @@ export default function BlogPost() {
   }
 
   const { title, date, author, tags = [] } = post.metadata;
+  const lang = langOf(post);
 
   return (
     <>
@@ -131,7 +128,7 @@ export default function BlogPost() {
           ))}
         </nav>
 
-        <article className="art f0">
+        <article className="art f0" lang={lang}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="mono" style={{ color: 'var(--mute)' }}>{[formatDate(date), author, ...tags].filter(Boolean).join(' · ')}</div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
