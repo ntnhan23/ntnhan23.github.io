@@ -115,7 +115,8 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .md .callout{position:relative;margin:2.3em 0 1.5em;padding:26px 24px 6px;border:2px solid var(--bx-line);border-radius:16px;background:var(--c,var(--c-blue));color:var(--ink)}
 .t-day .md .callout{background:color-mix(in srgb,var(--c,var(--c-blue)) 70%,#FFFDF8)}
 .md .callout::before{content:attr(data-label);position:absolute;top:-18px;left:18px;padding:0 12px;font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:20px;line-height:32px;background:var(--bx-tab);border:2px solid var(--bx-line);border-radius:9px;color:var(--bx-line)}
-.t-night .md .callout::before{color:var(--a,var(--ink))}
+.t-night .md .callout{border-color:color-mix(in srgb,var(--a,var(--a-blue)) 70%,transparent);background:color-mix(in srgb,var(--a,var(--a-blue)) 13%,#0F1626);box-shadow:0 0 0 1px color-mix(in srgb,var(--a,var(--a-blue)) 12%,transparent),0 10px 30px -18px color-mix(in srgb,var(--a,var(--a-blue)) 60%,transparent)}
+.t-night .md .callout::before{color:var(--a,var(--ink));border-color:color-mix(in srgb,var(--a,var(--a-blue)) 70%,transparent);background:color-mix(in srgb,var(--a,var(--a-blue)) 20%,#0F1626)}
 .md .callout>:last-child{margin-bottom:1em}
 .md .ptags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 1.1em}
 .md .ptags-l{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:2px}
