@@ -1,107 +1,120 @@
 import { useEffect, useRef } from 'react';
 
-// Whole-page sky behind the blog pages. Day: clouds, a kite, birds and a paper plane.
-// Night: moon, stars, snow, fireflies, sky lanterns and the odd shooting star.
-// Fixed to the viewport, faded behind the text column (pages.css), two layers drift
-// with the scroll for depth, and everything that moves stops for reduced motion.
+// The sky behind every blog page. Day: a sun, clouds that cross the whole window, a kite
+// and a flock of birds. Night: stars, a crescent moon, snow, sky lanterns, shooting stars.
+//
+// Rules that keep it smooth and out of the reader's way:
+// - every moving part is an HTML box animated with transform/opacity only, so the browser
+//   moves ready-made layers instead of repainting (no SVG masks, no filters);
+// - a veil in the page colour sits over the reading column, so things pass behind the
+//   text like behind a sheet of paper; on narrow screens the veil covers almost everything;
+// - sizes are in vw/vh/% so the scene fits any window;
+// - reduced motion: everything is drawn but stands still.
 function rng(seed) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-const W = 1600, H = 1000;
-const f = (n) => n.toFixed(0);
+// Places are given as a share of the side margin (--m, set in pages.css): 0 = window edge,
+// 1 = edge of the text column. That keeps every object whole at any window width.
+const L = (f, w) => `left:calc(var(--m) * ${f} - ${w / 2}px)`;
+const R = (f, w) => `left:calc(100% - var(--m) * ${f} - ${w / 2}px)`;
 
-function cloud(x, y, k) {
-  const w = 120 * k, h = 20 * k;
-  return `M${f(x)} ${f(y)}h${f(w)}q${f(-4 * k)} ${f(-h * 1.3)} ${f(-28 * k)} ${f(-h * 0.9)}q${f(-12 * k)} ${f(-h * 1.1)} ${f(-36 * k)} ${f(-h * 0.2)}q${f(-18 * k)} ${f(-h * 0.7)} ${f(-30 * k)} ${f(h * 0.4)}q${f(-12 * k)} ${f(-h * 0.1)} ${f(-14 * k)} ${f(h * 0.75)}z`;
-}
+const CLOUDS = [
+  ['0 0 200 80', 'M24 66H176C192 66 196 48 182 44C186 28 166 20 152 28C146 10 116 6 104 22C92 10 64 12 58 30C42 24 26 34 30 48C14 50 10 66 24 66Z', 'M72 42c6-8 18-9 25-3M122 36c8-6 19-4 23 4'],
+  ['0 0 200 80', 'M30 64H168C184 64 186 46 172 44C174 30 154 24 144 34C136 14 104 12 96 30C84 20 62 26 62 42C46 38 34 48 38 58C28 58 22 64 30 64Z', 'M108 40c7-7 17-6 22 1'],
+  ['0 0 200 80', 'M20 62H180C192 62 194 50 184 46C186 34 170 30 162 36C158 24 138 22 130 32C122 16 92 14 84 32C74 26 58 30 58 42C46 38 32 44 34 54C22 52 12 62 20 62Z', 'M92 44c7-8 20-8 26-1M140 44c5-4 12-4 16 1'],
+];
+const cloudSvg = (v) => `<svg viewBox="${CLOUDS[v][0]}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><path d="${CLOUDS[v][1]}" class="bs-cf"/><path d="${CLOUDS[v][2]}" class="bs-ch"/></svg>`;
 
-function tiled(draw) {
-  // draw the layer twice, one screen apart, so the scroll offset can wrap seamlessly
-  return draw(0) + draw(H);
-}
+const SUN_RAYS = `<svg viewBox="-60 -60 120 120" width="100%" height="100%">${Array.from({ length: 12 }, (_, i) => {
+  const a = (i * Math.PI) / 6, r1 = 33, r2 = i % 2 ? 43 : 49;
+  return `<path d="M${(Math.cos(a) * r1).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)}L${(Math.cos(a) * r2).toFixed(1)} ${(Math.sin(a) * r2).toFixed(1)}" class="bs-ln"/>`;
+}).join('')}</svg>`;
+const SUN_DISC = '<svg viewBox="-60 -60 120 120" width="100%" height="100%"><circle r="24" class="bs-sd"/><path d="M-12 -8a16 16 0 0 1 14 -10" class="bs-ch"/></svg>';
+const KITE_STRING = '<svg class="bs-kstr" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0C8 38 44 76 100 100" class="bs-ln" style="stroke-width:1;opacity:.55;vector-effect:non-scaling-stroke"/></svg>';
+const KITE_BODY = '<svg viewBox="0 0 104 116" width="104" height="116"><path d="M52 4L92 50L52 112L12 50Z" class="bs-k1"/><path d="M52 4L92 50L52 112Z" class="bs-k2"/><path d="M52 4V112M12 50H92" class="bs-ln" style="stroke-width:1.2"/></svg>';
+const KITE_TAIL = '<svg viewBox="0 0 60 130" width="60" height="130"><path d="M30 0q-16 18 2 36q18 18 0 38q-16 18 2 40" class="bs-ln"/><path d="M26 34l-10-6v12zM34 34l10-6v12zM26 72l-10-6v12zM34 72l10-6v12zM28 110l-10-6v12zM36 110l10-6v12z" class="bs-kb"/></svg>';
+const BIRD = '<svg viewBox="0 0 34 14" width="100%" height="100%"><path d="M2 11q7-10 15-1q8-9 15 1" class="bs-ln" style="stroke-width:1.7"/></svg>';
+const MOON = '<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M90 78A34 34 0 1 1 55 28A30 30 0 1 0 90 78Z" class="bs-mo"/><circle cx="44" cy="62" r="2.6" class="bs-mc"/><circle cx="54" cy="80" r="1.8" class="bs-mc"/><circle cx="40" cy="78" r="1.2" class="bs-mc"/></svg>';
+const lantern = (i) => `<svg viewBox="0 0 60 88" width="100%" height="100%"><defs><linearGradient id="bsl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9743B"/><stop offset=".62" stop-color="#F7A94C"/><stop offset="1" stop-color="#FFE39A"/></linearGradient></defs><path d="M10 30C10 6 50 6 50 30L43 66H17Z" fill="url(#bsl${i})" class="bs-lb"/><path d="M22 14C20 30 20 48 22 66M38 14C40 30 40 48 38 66M30 10V66" class="bs-lr"/><path d="M17 66H43L41 72H19Z" class="bs-lf"/><path d="M30 70q-5 7 0 12q5-5 0-12Z" class="bs-fl"/></svg>`;
+
+const two = (make) => `<div class="bs-t">${make()}</div><div class="bs-t bs-t2">${make()}</div>`;
 
 function build() {
   const r = rng(20261216);
   const o = [];
-  o.push('<defs><radialGradient id="bff"><stop offset="0" stop-color="#F6F2A0"/><stop offset=".35" stop-color="#D9E86A" stop-opacity=".55"/><stop offset="1" stop-color="#D9E86A" stop-opacity="0"/></radialGradient>'
-    + '<radialGradient id="blt"><stop offset="0" stop-color="#FFD27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs>');
 
-  // ---------- day ----------
-  o.push('<g class="d">');
-  const far = [[60, 180], [300, 470], [1330, 260], [1500, 640], [180, 820]].map(([x, y]) => [x, y, 0.5 + r() * 0.3]);
-  const near = [[110, 90], [230, 360], [70, 610], [1300, 120], [1460, 430], [1350, 800]].map(([x, y]) => [x, y, 0.8 + r() * 0.5]);
-  o.push('<g class="bpl" data-rate="0.03">' + tiled((dy) => far.map(([x, y, k]) =>
-    `<g class="bc" style="--du:${f(90 + r() * 60)}s;--de:-${f(r() * 80)}s;--bx:${f(20 + r() * 30)}px"><path d="${cloud(x, y + dy, k)}" class="cf far"/></g>`).join('')) + '</g>');
-  o.push('<g class="bpl" data-rate="0.08">' + tiled((dy) => near.map(([x, y, k]) =>
-    `<g class="bc" style="--du:${f(70 + r() * 50)}s;--de:-${f(r() * 60)}s;--bx:${f(30 + r() * 50)}px"><path d="${cloud(x, y + dy, k)}" class="cf"/></g>`).join('')) + '</g>');
-  // kite on the right margin, string running off the bottom corner
-  o.push('<g class="kite"><path d="M1478 268 Q1530 520 1640 1010" class="s kstr"/>'
-    + '<g class="ksw"><path d="M1478 200 L1508 236 L1478 290 L1448 236 Z" class="kb"/><path d="M1478 200 V290 M1448 236 H1508" class="s" style="stroke-width:1"/>'
-    + '<path d="M1478 290 q-10 18 4 34 q14 16 0 34 q-12 16 2 30" class="s ktail"/><path d="M1474 318 l-7 -4 v8 z M1486 318 l7 -4 v8 z M1474 352 l-7 -4 v8 z M1486 352 l7 -4 v8 z" class="kbow"/></g></g>');
-  // birds crossing the top now and then
-  o.push('<g class="birds">' + [[0, 0], [26, 12], [52, -4], [18, -18], [44, 20]].map(([x, y], i) =>
-    `<path d="M${40 + x} ${150 + y}q7 -7 14 0q7 -7 14 0" class="s bird" style="--de:-${(i * 0.17).toFixed(2)}s"/>`).join('') + '</g>');
-  // paper plane gliding across the lower half
-  o.push('<g class="plane"><path d="M0 0 L34 10 L0 20 L8 10 Z M8 10 L34 10" class="s pp"/></g>');
-  o.push('</g>');
+  // ---------------- day ----------------
+  o.push('<div class="bs-day">');
+  const cloudRow = (far, tops) => () => tops.map((top, i) => {
+    const k = far ? 0.5 + r() * 0.25 : 0.85 + r() * 0.5;
+    const w = (9.5 * k).toFixed(2); // vw, with a floor in CSS
+    const p = ((i + 0.15 + r() * 0.7) / tops.length).toFixed(3); // where on its path it starts
+    const du = far ? 150 + r() * 60 : 95 + r() * 40;
+    return `<div class="bs-c${far ? ' bs-far' : ''}" style="top:${top + Math.round(r() * 5)}vh;width:max(${Math.round(110 * k)}px,${w}vw);--p:${p};--du:${du.toFixed(0)}s">${cloudSvg(Math.floor(r() * 3))}</div>`;
+  }).join('');
+  const farMake = (() => { const html = cloudRow(true, [9, 33, 57, 80])(); return () => html; })();
+  const nearMake = (() => { const html = cloudRow(false, [3, 22, 45, 69, 88])(); return () => html; })();
+  o.push(`<div class="bs-sun"><div class="bs-halo"></div><div class="bs-rays">${SUN_RAYS}</div><div class="bs-disc">${SUN_DISC}</div></div>`);
+  o.push(`<div class="bs-l" data-rate="0.03">${two(farMake)}</div>`);
+  o.push(`<div class="bs-l" data-rate="0.07">${two(nearMake)}</div>`);
+  o.push(`<div class="bs-kite"><div class="bs-kswing">${KITE_STRING}<div class="bs-ktail">${KITE_TAIL}</div><div class="bs-kbody">${KITE_BODY}</div></div></div>`);
+  o.push(`<div class="bs-flock">${[[0, 0, 1], [34, 16, 0.85], [70, -4, 0.9], [22, -22, 0.7], [58, 30, 0.75], [104, 12, 0.65]].map(([x, y, k], i) => `<i style="left:${x}px;top:${y}px;width:${Math.round(30 * k)}px;height:${Math.round(13 * k)}px;--de:-${(i * 0.13).toFixed(2)}s">${BIRD}</i>`).join('')}</div>`);
+  o.push('</div>');
 
-  // ---------- night ----------
-  o.push('<g class="n">');
-    o.push('<g class="bpl" data-rate="0.025">' + tiled((dy) => {
+  // ---------------- night ----------------
+  o.push('<div class="bs-night">');
+  const starsHtml = (() => {
     let s = '';
-    for (let i = 0; i < 60; i++) {
-      const x = r() * W, y = r() * H + dy, rad = [0.8, 1, 1.3, 1.6][Math.floor(r() * 4)];
-      s += `<circle cx="${f(x)}" cy="${f(y)}" r="${rad}" class="st" style="animation-delay:-${(r() * 5).toFixed(1)}s"/>`;
+    for (let i = 0; i < 84; i++) {
+      const sz = [1, 1.5, 1.5, 2, 2.5][Math.floor(r() * 5)];
+      const tw = r() < 0.22 ? ` class="bs-tw" style="--de:-${(r() * 5).toFixed(1)}s;--du:${(2.6 + r() * 2.6).toFixed(1)}s;` : ' style="';
+      s += `<i${tw}left:${(r() * 100).toFixed(2)}%;top:${(r() * 100).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${(0.35 + r() * 0.55).toFixed(2)}"></i>`;
     }
     return s;
-  }) + '</g>');
-  for (let i = 0; i < 40; i++) {
-    const x = r() * W, rad = (0.9 + r() * 1.4).toFixed(1);
-    o.push(`<circle cx="${f(x)}" cy="0" r="${rad}" class="sn" style="--du:${(16 + r() * 14).toFixed(1)}s;--de:-${(r() * 30).toFixed(1)}s;--dx:${f(-50 + r() * 70)}px;--fall:${H + 40}px"/>`);
+  })();
+  o.push(`<div class="bs-l bs-stars" data-rate="0.02">${two(() => starsHtml)}</div>`);
+  o.push(`<div class="bs-moon"><div class="bs-halo"></div>${MOON}</div>`);
+  // snow: separate small flakes (cheap to move), three sizes for depth
+  for (let i = 0; i < 36; i++) {
+    const tier = i % 3, sz = [3, 4.5, 6.5][tier] + r() * 1.5, du = [30, 22, 15][tier] + r() * 8;
+    o.push(`<i class="bs-fk" style="left:${(r() * 100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${[0.5, 0.7, 0.85][tier]};--du:${du.toFixed(1)}s;--de:-${(r() * du).toFixed(1)}s;--dx:${(-6 + r() * 10).toFixed(1)}vw"></i>`);
   }
-  // moon drawn over the star layer so no star sits on it
-  o.push('<g class="moon"><circle cx="1460" cy="166" r="58" fill="url(#blt)" opacity=".8"/><path d="M1496.6 173.9 A30 30 0 1 1 1465.5 130.3 A27 27 0 1 0 1496.6 173.9 Z" class="mo2"/></g>');
-  // fireflies in the lower margins
-  o.push('<g class="bpl" data-rate="0.06">' + tiled((dy) => {
-    let s = '';
-    for (let i = 0; i < 9; i++) {
-      const left = i % 2 === 0;
-      const x = left ? 40 + r() * 260 : 1300 + r() * 260, y = 520 + r() * 440 + dy;
-      s += `<g class="ffw" style="--du:${f(9 + r() * 8)}s;--de:-${f(r() * 10)}s;--fx:${f(-30 + r() * 60)}px;--fy:${f(-30 + r() * 40)}px"><circle cx="${f(x)}" cy="${f(y)}" r="9" fill="url(#bff)" class="ff" style="--bl:${(2.2 + r() * 2).toFixed(1)}s;--bd:-${(r() * 3).toFixed(1)}s"/></g>`;
-    }
-    return s;
-  }) + '</g>');
-  // sky lanterns rising slowly up the margins
-  [[200, 0], [1400, -22], [90, -41]].forEach(([x, d]) => {
-    o.push(`<g class="lan" style="--de:${d}s"><g class="lsw"><circle cx="${x}" cy="1040" r="26" fill="url(#blt)"/><path d="M${x - 9} 1030 h18 l4 22 h-26 z" class="lb"/><path d="M${x - 6} 1052 h12" class="s" style="stroke-width:1"/></g></g>`);
+  [[L(0.62, 54), 0, 58], [R(0.6, 54), -21, 66], [L(0.24, 54), -39, 74], [R(0.26, 54), -52, 62]].forEach(([left, de, du], i) => {
+    o.push(`<div class="bs-lan" style="${left};--de:${de}s;--du:${du}s"><div class="bs-lsway"><div class="bs-lglow"></div>${lantern(i)}</div></div>`);
   });
-  [[1470, 300, 0], [330, 190, -9], [1520, 560, -17]].forEach(([x, y, d], i) => {
-    o.push(`<linearGradient id="bss${i}" gradientUnits="userSpaceOnUse" x1="${x}" y1="${y}" x2="${x + 120}" y2="${y - 70}"><stop offset="0" stop-color="#FFF4D6"/><stop offset=".25" stop-color="#FFD27A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></linearGradient>`);
-    o.push(`<g class="ss" style="--de:${d}s"><line x1="${x}" y1="${y}" x2="${x + 120}" y2="${y - 70}" stroke="url(#bss${i})"/><circle cx="${x}" cy="${y}" r="1.8" class="sh"/></g>`);
+  [[R(0.35, 0), 12, 0], [L(0.75, 0), 9, -6.5], [R(0.2, 0), 40, -12]].forEach(([left, top, de]) => {
+    o.push(`<i class="bs-shoot" style="${left};top:${top}vh;--de:${de}s"></i>`);
   });
-  o.push('</g>');
+  o.push('</div>');
+
+  o.push('<div class="bs-veil"></div>');
   return o.join('');
 }
 
-const svg = `<svg class="sc bsky-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${build()}</svg>`;
+const html = build();
 
 export default function Backdrop() {
   const ref = useRef(null);
   useEffect(() => {
-    const layers = [...ref.current.querySelectorAll(".bpl")].map((g) => [g, +g.dataset.rate]);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const layers = [...ref.current.querySelectorAll('.bs-l')].map((el) => [el, +el.dataset.rate]);
     let raf = 0;
     const paint = () => {
       raf = 0;
-      const y = window.scrollY;
-      for (const [g, rate] of layers) g.setAttribute('transform', `translate(0 ${-((y * rate) % H).toFixed(1)})`);
+      const y = window.scrollY, h = window.innerHeight;
+      for (const [el, rate] of layers) el.style.transform = `translate3d(0,${(-((y * rate) % h)).toFixed(1)}px,0)`;
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };
     paint();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      cancelAnimationFrame(raf);
+    };
   }, []);
-  return <div ref={ref} className="bsky" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div ref={ref} className="bsky" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 }

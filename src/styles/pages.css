@@ -123,43 +123,70 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .md .ptag,.arttags .chip{display:inline-flex;align-items:center;min-height:28px;padding:0 13px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--a,var(--hair)) 55%,transparent);background:transparent;color:var(--a,var(--ink));font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
 .md .cx{width:fit-content;max-width:100%;padding:0 0 0 12px;border-left:3px solid var(--a-green)}
 
-/* whole-page sky behind blog pages (Backdrop.jsx) */
+/* whole-page sky behind blog pages (Backdrop.jsx). Only transform and opacity animate. */
 .pg:has(>.bsky){isolation:isolate}
-.bsky{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(50% - 660px),rgba(0,0,0,.07) calc(50% - 560px),rgba(0,0,0,.07) calc(50% + 540px),#000 calc(50% + 640px));
-  mask-image:linear-gradient(90deg,#000 calc(50% - 660px),rgba(0,0,0,.07) calc(50% - 560px),rgba(0,0,0,.07) calc(50% + 540px),#000 calc(50% + 640px))}
-.bsky-svg{width:100%;height:100%;display:block}
-.bsky .bc{animation:bcd var(--du,90s) ease-in-out var(--de,0s) infinite alternate}
-@keyframes bcd{from{transform:translateX(0)}to{transform:translateX(var(--bx,50px))}}
-.bsky .cf{fill:var(--sf);fill-opacity:.9;stroke:var(--art);stroke-width:1.5;stroke-linejoin:round;stroke-opacity:.6}
-.bsky .cf.far{stroke-opacity:.35;fill-opacity:.6}
-.bsky .kite{opacity:.85;transform:translate(1478px,268px) scale(.62) translate(-1478px,-268px)}.bsky .kstr{stroke-width:.8;opacity:.5}
-.bsky .ksw{transform-origin:1478px 290px;animation:ksw 6s ease-in-out infinite alternate}
-@keyframes ksw{from{transform:rotate(-5deg) translate(-4px,2px)}to{transform:rotate(6deg) translate(5px,-4px)}}
-.bsky .kb{fill:#E8836B;stroke:var(--art);stroke-width:1.4;stroke-linejoin:round}
-.bsky .ktail{stroke-width:1;animation:ktl 2.4s ease-in-out infinite alternate;transform-origin:1478px 290px}
-@keyframes ktl{from{transform:skewX(-6deg)}to{transform:skewX(7deg)}}
-.bsky .kbow{fill:var(--gold);stroke:var(--art);stroke-width:.8}
-.bsky .birds{animation:birds 36s linear -6s infinite}
-@keyframes birds{0%{transform:translate(-120px,0)}55%{transform:translate(1700px,-60px)}100%{transform:translate(1700px,-60px)}}
-.bsky .bird{stroke-width:1.3;transform-box:fill-box;transform-origin:center;animation:flap .5s ease-in-out var(--de,0s) infinite alternate}
-@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.5)}}
-.bsky .plane{animation:plane 48s linear -30s infinite}
-.bsky .pp{fill:var(--sf);stroke-width:1.2}
-@keyframes plane{0%{transform:translate(-60px,760px) rotate(-4deg)}12%{transform:translate(240px,700px) rotate(6deg)}24%{transform:translate(520px,760px) rotate(-6deg)}36%{transform:translate(860px,690px) rotate(5deg)}48%{transform:translate(1200px,740px) rotate(-3deg)}60%{transform:translate(1680px,680px) rotate(4deg)}100%{transform:translate(1680px,680px)}}
-.bsky .st{opacity:.8}
-.bsky .mo2{fill:var(--glow);stroke:#F5C35C;stroke-width:.8}
-.bsky .ffw{animation:ffw var(--du,12s) ease-in-out var(--de,0s) infinite alternate}
-@keyframes ffw{from{transform:translate(0,0)}to{transform:translate(var(--fx,20px),var(--fy,-20px))}}
-.bsky .ff{animation:ffb var(--bl,3s) ease-in-out var(--bd,0s) infinite}
-@keyframes ffb{0%,100%{opacity:.1}45%,60%{opacity:1}}
-.bsky .lan{animation:lan 62s linear var(--de,0s) infinite}
-@keyframes lan{0%{transform:translateY(0);opacity:0}5%{opacity:1}85%{opacity:.8}100%{transform:translateY(-1150px);opacity:0}}
-.bsky .lsw{animation:lsw 5s ease-in-out infinite alternate}
-@keyframes lsw{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
-.bsky .lb{fill:#F2A65A;stroke:var(--art);stroke-width:1;stroke-linejoin:round}
-.bsky .ss{opacity:0;animation:shoot 26s linear var(--de,0s) infinite}
-@keyframes shoot{0%{opacity:0;transform:translate(0,0)}1%{opacity:.9}5%{opacity:0;transform:translate(-300px,175px)}100%{opacity:0;transform:translate(-300px,175px)}}
-.bsky .ss line{stroke-width:1.8;stroke-linecap:round}.bsky .ss .sh{fill:#FFF4D6;filter:drop-shadow(0 0 4px rgba(255,210,122,.9))}
-@media (max-width:1100px){.bsky{-webkit-mask-image:none;mask-image:none;opacity:.22}}
-@media (prefers-reduced-motion:reduce){.bsky *{animation:none!important}.bsky .ss,.bsky .lan,.bsky .birds,.bsky .plane{display:none}}
+.bsky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;--m:calc((100vw - 1080px) / 2)}
+.bsky div,.bsky i{position:absolute;display:block}
+.bsky svg{display:block;overflow:visible}
+.bs-day,.bs-night{inset:0}
+.t-day .bs-night,.t-night .bs-day{display:none}
+.bs-l{left:0;top:0;width:100%;height:200vh;will-change:transform}
+.bs-t{left:0;top:0;width:100%;height:100vh}.bs-t2{top:100vh}
+.bs-ln{fill:none;stroke:var(--art);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bs-veil{top:0;bottom:0;left:50%;width:min(100%,1170px);transform:translateX(-50%);opacity:.97;
+  background:linear-gradient(90deg,transparent,var(--bg) 45px,var(--bg) calc(100% - 45px),transparent)}
+/* no room beside the text: the big objects go away, the rest stays as a faint life behind the page */
+@media (max-width:1259px){.bs-veil{width:100%;background:var(--bg);opacity:.88}.bs-sun,.bs-kite,.bs-moon,.bs-lan,.bs-shoot{display:none!important}}
+/* day */
+.bs-c{left:0;aspect-ratio:200/80;transform:translate3d(-100%,0,0);animation:bs-drift var(--du,120s) linear calc(var(--p,0) * var(--du,120s) * -1) infinite;will-change:transform}
+@keyframes bs-drift{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(100vw,0,0)}}
+.bs-cf{fill:var(--sf);stroke:var(--art);stroke-width:1.5;stroke-opacity:.62;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bs-ch{fill:none;stroke:var(--art);stroke-width:1.2;stroke-opacity:.3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.bs-far{opacity:.55}
+.bs-sun{--z:clamp(84px,calc(var(--m) * .5),150px);width:var(--z);height:var(--z);left:calc(var(--m) * .46 - var(--z) / 2);top:max(84px,11vh)}
+.bs-sun .bs-halo{inset:-26%;border-radius:50%;background:radial-gradient(circle,rgba(247,203,98,.42),rgba(247,203,98,0) 68%);animation:bs-breathe 7s ease-in-out infinite alternate}
+.bs-rays,.bs-disc{inset:0}
+.bs-rays{animation:bs-spin 80s linear infinite}
+.bs-rays .bs-ln{stroke:#C98A1B;stroke-width:1.8}
+.bs-sd{fill:#F7CB62;stroke:var(--art);stroke-width:1.5}
+@keyframes bs-spin{to{transform:rotate(360deg)}}
+@keyframes bs-breathe{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+.bs-kite{--k:1;top:22vh;right:calc(var(--m) * .16);width:calc(clamp(100px,calc(var(--m) * .66),340px) / var(--k));height:calc(88vh / var(--k));transform:scale(var(--k));transform-origin:100% 0}
+@media (max-width:1899px){.bs-kite{--k:.76}}@media (max-width:1599px){.bs-kite{--k:.6}}@media (max-width:1499px){.bs-kite{display:none}}
+.bs-kstr{position:absolute;left:52px;top:110px;width:calc(100% - 52px);height:calc(100% - 110px)}
+.bs-kswing{inset:0;transform-origin:100% 100%;animation:bs-kswing 9s ease-in-out infinite alternate;will-change:transform}
+@keyframes bs-kswing{from{transform:rotate(-5deg)}to{transform:rotate(6.5deg)}}
+.bs-kbody{left:0;top:0;width:104px;height:116px;transform-origin:52px 112px;animation:bs-kwob 2.7s ease-in-out infinite alternate}
+@keyframes bs-kwob{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
+.bs-ktail{left:22px;top:110px;width:60px;height:130px;transform-origin:30px 0;animation:bs-ktail 1.9s ease-in-out infinite alternate}
+@keyframes bs-ktail{from{transform:rotate(-14deg) skewX(8deg)}to{transform:rotate(12deg) skewX(-8deg)}}
+.bs-k1{fill:#E8836B;stroke:var(--art);stroke-width:1.5;stroke-linejoin:round}.bs-k2{fill:#D96A55}
+.bs-kb{fill:var(--gold);stroke:var(--art);stroke-width:.9;stroke-linejoin:round}
+.bs-flock{left:0;top:17vh;width:140px;height:60px;animation:bs-flock 34s linear -12s infinite;will-change:transform}
+@keyframes bs-flock{0%{transform:translate3d(-160px,6vh,0)}60%,100%{transform:translate3d(calc(100vw + 160px),-9vh,0)}}
+.bs-flock i{animation:bs-flap .42s ease-in-out var(--de,0s) infinite alternate}
+@keyframes bs-flap{from{transform:scaleY(1)}to{transform:scaleY(-.5)}}
+/* night */
+.bs-stars i{border-radius:50%;background:#DCE5FF}
+.bs-stars .bs-tw{animation:bs-tw var(--du,3.4s) ease-in-out var(--de,0s) infinite}
+@keyframes bs-tw{0%,100%{opacity:.15}50%{opacity:1}}
+.bs-moon{--z:clamp(84px,calc(var(--m) * .5),150px);width:var(--z);height:var(--z);left:calc(100% - var(--m) * .46 - var(--z) / 2);top:max(84px,9vh)}
+.bs-moon .bs-halo{inset:-46%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.3),rgba(255,210,122,.08) 42%,rgba(255,210,122,0) 68%);animation:bs-breathe 8s ease-in-out infinite alternate}
+.bs-mo{fill:#FFD27A;stroke:#F2BC55;stroke-width:1}.bs-mc{fill:#E9B65A;opacity:.55}
+.bs-fk{top:-12px;border-radius:50%;background:radial-gradient(circle,#F4F7FF 0 45%,rgba(244,247,255,0) 72%);animation:bs-fall var(--du,20s) linear var(--de,0s) infinite;will-change:transform}
+@keyframes bs-fall{to{transform:translate3d(var(--dx,2vw),calc(100vh + 24px),0)}}
+.bs-lan{top:100%;width:54px;height:80px;animation:bs-rise var(--du,60s) linear var(--de,0s) infinite;will-change:transform,opacity}
+@keyframes bs-rise{0%{transform:translate3d(0,20px,0) scale(1);opacity:0}4%{opacity:1}80%{opacity:.9}100%{transform:translate3d(0,calc(-100vh - 140px),0) scale(.72);opacity:0}}
+.bs-lsway{inset:0;animation:bs-lsway 5.5s ease-in-out infinite alternate}
+@keyframes bs-lsway{from{transform:translate3d(-14px,0,0) rotate(-4deg)}to{transform:translate3d(14px,0,0) rotate(4deg)}}
+.bs-lglow{inset:-46px -52px -30px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.5),rgba(255,170,80,.14) 45%,rgba(255,170,80,0) 70%);animation:bs-flick 2.3s ease-in-out infinite alternate}
+@keyframes bs-flick{0%{opacity:.6}40%{opacity:1}70%{opacity:.75}100%{opacity:.95}}
+.bs-lb{stroke:#9C4A22;stroke-width:1.2;stroke-linejoin:round}.bs-lr{fill:none;stroke:#B85E2C;stroke-width:.9;opacity:.55}
+.bs-lf{fill:#8A4A22}.bs-fl{fill:#FFF1B8}
+.bs-shoot{width:180px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(255,226,160,.85) 12%,rgba(255,210,122,0));transform-origin:0 50%;opacity:0;animation:bs-shoot 19s linear var(--de,0s) infinite;will-change:transform,opacity}
+@keyframes bs-shoot{0%{opacity:0;transform:translate3d(0,0,0) rotate(-28deg)}.8%{opacity:1}4.5%{opacity:0;transform:translate3d(-330px,176px,0) rotate(-28deg)}100%{opacity:0;transform:translate3d(-330px,176px,0) rotate(-28deg)}}
+@media (prefers-reduced-motion:reduce){.bsky *{animation:none!important}.bs-c{transform:translate3d(calc(var(--p,0) * 100vw),0,0)}.bs-shoot,.bs-lan,.bs-flock,.bs-fk{display:none}}
+
+/* wide screens: let the street scene and the string of lights grow instead of being cropped */
+svg.sc[data-lamp]{height:clamp(300px,34vw,max(480px,30vw))!important}
+svg.sc[viewBox="0 0 1600 60"]{height:max(60px,3.75vw)!important;overflow:visible}
