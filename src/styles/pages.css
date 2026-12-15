@@ -51,3 +51,12 @@
 .md .fig{margin:1.6em 0;padding:20px 18px 14px;background:var(--tile);border:1px solid var(--hair);border-radius:16px;transition:background-color .6s}
 .md .fig svg{display:block;width:100%;height:auto;max-width:700px;margin:0 auto}
 .md .fig figcaption{margin-top:12px;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--mute);text-align:center;text-wrap:balance}
+
+/* social icons: one highlight that glides between the icons (positions come from src/lib/site.js).
+   Without JavaScript the plain per-icon hover in site.css still applies. */
+.rp{position:relative}
+.rp::before{content:'';position:absolute;left:0;top:0;width:46px;height:46px;border-radius:999px;background:var(--gold);box-shadow:0 8px 22px -10px rgba(232,184,74,.9);pointer-events:none;translate:var(--hx,0) var(--hy,0);opacity:var(--ho,0);scale:calc(.7 + var(--ho,0)*.46);transition:translate .42s cubic-bezier(.3,1.45,.5,1),opacity .25s,scale .4s cubic-bezier(.3,1.7,.5,1)}
+.rp.snap::before{transition:none}
+.rp.live .ri{z-index:1;scale:calc(1 + var(--k,0)*.24);transition:color .25s,scale .16s ease-out}
+.rp.live .ri:hover,.rp.live .ri:focus-visible{z-index:2;background:transparent;border-color:transparent;box-shadow:none;color:#1B2233;scale:calc(1 + var(--k,0)*.24)}
+@media (prefers-reduced-motion:reduce){.rp::before{transition:opacity .2s}.rp.live .ri{scale:none}}

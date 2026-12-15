@@ -59,6 +59,32 @@ function tilt(e, el) {
   el.style.setProperty('--sy', (y * 100).toFixed(1) + '%');
 }
 
+// Social icons: a single gold highlight glides from icon to icon instead of each one
+// lighting up on its own, and the icons near the cursor swell a little, like a dock.
+function moveHighlight(pill, icon) {
+  const entering = pill.style.getPropertyValue('--ho') !== '1';
+  pill.classList.add('live');
+  if (entering) pill.classList.add('snap'); // first contact: appear in place, do not slide in from the corner
+  pill.style.setProperty('--hx', icon.offsetLeft + 'px');
+  pill.style.setProperty('--hy', icon.offsetTop + 'px');
+  if (entering) { void pill.offsetWidth; pill.classList.remove('snap'); }
+  pill.style.setProperty('--ho', '1');
+}
+
+function swell(pill, e) {
+  const vertical = !!pill.closest('.rail');
+  pill.querySelectorAll('.ri').forEach((icon) => {
+    const r = icon.getBoundingClientRect();
+    const d = vertical ? e.clientY - (r.top + r.height / 2) : e.clientX - (r.left + r.width / 2);
+    icon.style.setProperty('--k', Math.max(0, 1 - Math.abs(d) / 96).toFixed(3));
+  });
+}
+
+function restPill(pill) {
+  pill.style.setProperty('--ho', '0');
+  pill.querySelectorAll('.ri').forEach((icon) => icon.style.setProperty('--k', '0'));
+}
+
 export function initSite(navigate) {
   let raf = 0;
 
@@ -88,6 +114,8 @@ export function initSite(navigate) {
     if (!(e.target instanceof Element)) return;
     const card = e.target.closest('[data-tilt]');
     if (card) tilt(e, card);
+    const pill = e.target.closest('.rp');
+    if (pill) swell(pill, e);
     if (raf) return;
     const x = e.clientX;
     const y = e.clientY;
@@ -102,11 +130,28 @@ export function initSite(navigate) {
     });
   };
 
+  const onEnter = (e) => {
+    const icon = e.target instanceof Element && e.target.closest('.rp .ri');
+    if (icon) moveHighlight(icon.closest('.rp'), icon);
+  };
+  const onLeave = (e) => {
+    const pill = e.target instanceof Element && e.target.closest('.rp');
+    if (pill && !(e.relatedTarget instanceof Node && pill.contains(e.relatedTarget))) restPill(pill);
+  };
+
   document.addEventListener('click', onClick);
   document.addEventListener('mousemove', onMove, { passive: true });
+  document.addEventListener('mouseover', onEnter);
+  document.addEventListener('focusin', onEnter);
+  document.addEventListener('mouseout', onLeave);
+  document.addEventListener('focusout', onLeave);
   return () => {
     document.removeEventListener('click', onClick);
     document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseover', onEnter);
+    document.removeEventListener('focusin', onEnter);
+    document.removeEventListener('mouseout', onLeave);
+    document.removeEventListener('focusout', onLeave);
     if (raf) cancelAnimationFrame(raf);
   };
 }
