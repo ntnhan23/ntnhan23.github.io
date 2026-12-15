@@ -220,3 +220,8 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 }
 @keyframes bs-depth{to{transform:translate3d(0,-100vh,0)}}
 @keyframes sbar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* the sky answers the pointer (Backdrop.jsx) */
+.bs-flock i{transition:translate 2.4s cubic-bezier(.4,0,.2,1)}
+.bs-flock.bs-scat i{transition:translate .6s cubic-bezier(.1,.7,.2,1);animation-duration:.17s}
+.bs-shot{position:absolute;width:190px;height:2px;margin-top:-1px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(255,226,160,.9) 14%,rgba(255,210,122,0));transform-origin:0 50%;animation:bs-shot .95s cubic-bezier(.2,.6,.3,1) forwards;will-change:transform,opacity}
+@keyframes bs-shot{0%{opacity:0;transform:scaleX(var(--dir,1)) rotate(-24deg) translate3d(0,0,0) scaleX(.2)}18%{opacity:1}100%{opacity:0;transform:scaleX(var(--dir,1)) rotate(-24deg) translate3d(-300px,0,0) scaleX(1)}}

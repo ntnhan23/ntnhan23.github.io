@@ -119,5 +119,95 @@ export default function Backdrop() {
       cancelAnimationFrame(raf);
     };
   }, []);
+  // The sky answers the pointer, only out in the side margins so a reader is never pulled
+  // away: brushing past the kite or a lantern pushes it and it springs back, birds scatter
+  // when you get close, and a click on the night sky sends a shooting star from that spot.
+  useEffect(() => {
+    const root = ref.current;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return undefined;
+    const kite = root.querySelector('.bs-kite');
+    const body = root.querySelector('.bs-kbody');
+    const flock = root.querySelector('.bs-flock');
+    const night = root.querySelector('.bs-night');
+    const springs = [
+      { el: kite, hit: body, k: 16, c: 2.4, reach: 230, gain: 55, kite: true },
+      ...[...root.querySelectorAll('.bs-lan')].map((el) => ({ el, hit: el, k: 9, c: 1.7, reach: 130, gain: 38 })),
+    ].map((sp) => ({ ...sp, x: 0, v: 0 }));
+    let raf = 0, last = 0, px = null, pt = 0, calmUntil = 0;
+
+    const step = (t) => {
+      const dt = Math.min(0.032, (t - last) / 1000 || 0.016);
+      last = t;
+      let alive = false;
+      for (const sp of springs) {
+        sp.v += (-sp.k * sp.x - sp.c * sp.v) * dt;
+        sp.x += sp.v * dt;
+        if (Math.abs(sp.x) + Math.abs(sp.v) < 0.08) { sp.x = 0; sp.v = 0; } else alive = true;
+        sp.el.style.translate = sp.x ? `${sp.x.toFixed(1)}px ${(-Math.abs(sp.x) * (sp.kite ? 0.28 : 0.1)).toFixed(1)}px` : '';
+        if (sp.kite) body.style.rotate = sp.x ? `${(sp.x * 0.16).toFixed(2)}deg` : '';
+      }
+      raf = alive ? requestAnimationFrame(step) : 0;
+    };
+    const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+    const inMargin = (x) => { const m = (innerWidth - 1080) / 2; return innerWidth >= 1260 && (x < m || x > innerWidth - m); };
+    const shown = (el) => el.offsetParent !== null || getComputedStyle(el).display !== 'none';
+
+    const scatter = (x, y) => {
+      const now = performance.now();
+      if (now < calmUntil) return;
+      calmUntil = now + 5200;
+      flock.classList.add('bs-scat');
+      [...flock.children].forEach((b, i) => {
+        const r = b.getBoundingClientRect();
+        const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
+        const d = Math.hypot(dx, dy) || 1;
+        const far = 90 + ((i * 37) % 70);
+        b.style.translate = `${((dx / d) * far).toFixed(0)}px ${((dy / d) * far - 30 - i * 6).toFixed(0)}px`;
+      });
+      setTimeout(() => { flock.classList.remove('bs-scat'); [...flock.children].forEach((b) => { b.style.translate = ''; }); }, 1500);
+    };
+
+    const move = (e) => {
+      const now = performance.now();
+      const x = e.clientX, y = e.clientY;
+      if (px !== null && now - pt < 90 && inMargin(x)) {
+        const vx = Math.max(-2.5, Math.min(2.5, (x - px) / Math.max(4, now - pt)));
+        for (const sp of springs) {
+          if (!shown(sp.el)) continue;
+          const r = sp.hit.getBoundingClientRect();
+          const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+          if (d < sp.reach) { sp.v += vx * sp.gain * (1 - d / sp.reach); wake(); }
+        }
+        if (shown(flock)) {
+          const r = flock.getBoundingClientRect();
+          if (Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < 120) scatter(x, y);
+        }
+      }
+      px = x; pt = now;
+    };
+    const click = (e) => {
+      if (!inMargin(e.clientX) || (e.target.closest && e.target.closest('a,button,input,textarea,select,summary,[role="button"]'))) return;
+      if (shown(flock)) {
+        const r = flock.getBoundingClientRect();
+        if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < 260) scatter(e.clientX, e.clientY);
+      }
+      if (shown(night) && night.querySelectorAll('.bs-shot').length < 4) {
+        const star = document.createElement('i');
+        star.className = 'bs-shot';
+        const back = e.clientX > innerWidth / 2; // streak towards the outer edge of the window
+        star.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--dir:${back ? -1 : 1}`;
+        star.addEventListener('animationend', () => star.remove());
+        night.appendChild(star);
+      }
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('click', click);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('click', click);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return <div ref={ref} className="bsky" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 }
