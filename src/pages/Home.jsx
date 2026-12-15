@@ -12,8 +12,24 @@ import stack from '../partials/stack.html?raw';
 import footer from '../partials/footer.html?raw';
 import lamps from '../partials/lamps.html?raw';
 
+// Night snow over the hero. Each flake is an HTML box moved with transform only, so the
+// browser slides ready-made layers; as SVG circles the same snow kept the main thread busy
+// on every frame and made fast scrolling stutter.
+function snow() {
+  let s = 20261224;
+  const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const o = [];
+  for (let i = 0; i < 64; i++) {
+    const tier = i % 3; // far, middle, near
+    const sz = [3, 4.5, 6.5][tier] + r() * 1.5;
+    const du = [26, 19, 13][tier] + r() * 6;
+    o.push(`<i style="left:${(r() * 100).toFixed(1)}%;--sz:${sz.toFixed(1)}px;opacity:${[0.45, 0.65, 0.85][tier]};--du:${du.toFixed(1)}s;--de:-${(r() * du).toFixed(1)}s;--dx:${(-4 + r() * 9).toFixed(1)}vw"></i>`);
+  }
+  return `<div class="hsn" aria-hidden="true">${o.join('')}</div>`;
+}
+
 // The hero partial holds the street scene; the navigation is shared with the blog pages.
-const heroHtml = hero.replace('<!--nav-->', nav);
+const heroHtml = snow() + hero.replace('<!--nav-->', nav);
 
 function LatestWriting() {
   const post = getAllPosts()[0];
@@ -48,7 +64,7 @@ export default function Home() {
 
   return (
     <>
-      <Raw tag="section" html={heroHtml} />
+      <Raw tag="section" className="herosec" html={heroHtml} />
       <main className="home-main" ref={main}>
         <Raw tag="section" className="wrap rv sec-intro" html={intro} />
         <Raw tag="section" id="milestones" className="wrap sec-milestones" html={milestones} />

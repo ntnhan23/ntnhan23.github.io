@@ -190,3 +190,33 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 /* wide screens: let the street scene and the string of lights grow instead of being cropped */
 svg.sc[data-lamp]{height:clamp(300px,34vw,max(480px,30vw))!important}
 svg.sc[viewBox="0 0 1600 60"]{height:max(60px,3.75vw)!important;overflow:visible}
+
+/* ---------- smooth scrolling ---------- */
+/* SVG parts are animated on the main thread. A scene that is off screen stands still (site.js
+   sets .sc-off), and the hero snow is HTML flakes moved as layers instead of 160 SVG circles. */
+svg.sc.sc-off,svg.sc.sc-off *,.hsn.sc-off i{animation-play-state:paused!important}
+/* one star in three twinkles: the sky still shimmers at a third of the per-frame work */
+.sc .st:nth-of-type(3n),.sc .st:nth-of-type(3n+1){animation:none}
+.sc .sn{display:none!important}
+.herosec{position:relative}
+.hsn{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.t-day .hsn{display:none}
+.hsn i{position:absolute;top:0;width:var(--sz);height:100%;background:radial-gradient(circle,#F4F7FF 0 45%,rgba(244,247,255,0) 72%) top/var(--sz) var(--sz) no-repeat;animation:hsn-fall var(--du,18s) linear var(--de,0s) infinite;will-change:transform}
+@keyframes hsn-fall{from{transform:translate3d(0,-14px,0)}to{transform:translate3d(var(--dx,2vw),100%,0)}}
+/* scrolled past in a hurry: blocks fade in at once instead of rising a second late */
+html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fast .wk{animation:rv-fade .22s ease-out backwards}
+@keyframes rv-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hsn{display:none}}
+/* Depth and the reading bar follow the scroll position in CSS where the browser can do it:
+   they move with the page on the same frame, however fast the wheel is spun. A layer two
+   screens tall slides up by one screen over --run of scrolling. */
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .bs-l{animation:bs-depth linear both;animation-timeline:scroll(root block);animation-range:0 var(--run,4000vh)}
+    .bs-l[data-rate="0.05"]{--run:2000vh}
+    .bs-l.bs-stars{--run:6600vh}
+  }
+  .sbar{animation:sbar-grow linear both;animation-timeline:scroll(root block)}
+}
+@keyframes bs-depth{to{transform:translate3d(0,-100vh,0)}}
+@keyframes sbar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}

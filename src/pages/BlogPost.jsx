@@ -44,9 +44,11 @@ export default function BlogPost() {
   // Highlight the section being read.
   useEffect(() => {
     if (!toc.length) return undefined;
-    let raf = 0;
+    // Checked a few times a second, not on every frame: while the page is flying past,
+    // nothing should ask the browser to stop and measure.
+    let timer = 0;
     const update = () => {
-      raf = 0;
+      timer = 0;
       let current = '';
       for (const h of toc) {
         const el = document.getElementById(h.id);
@@ -54,10 +56,10 @@ export default function BlogPost() {
       }
       setActive(current);
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const onScroll = () => { if (!timer) timer = setTimeout(update, 110); };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(timer); };
   }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The post body is drawn once per post: scrolling only moves the highlight in the

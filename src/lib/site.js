@@ -173,8 +173,13 @@ export function pageChanged(newPage) {
 // scrolled to, a few at a time. Done with IntersectionObserver so it works in every browser.
 const REVEAL = '.rv, .jr, .tb, .stl, .md .fig';
 let watcher = null;
+let scenes = null;
 let skies = [];
 let bar = null;
+let room = 0;      // how far the page can scroll; measured when the page changes size, not on every frame
+let speed = 0;     // px per second, smoothed: a hard flick of the wheel shows blocks at once
+let lastY = 0;
+let lastT = 0;
 
 function countUp(el) {
   const to = parseInt(el.textContent, 10);
@@ -196,21 +201,38 @@ function countUp(el) {
 }
 
 function reveal(el, order) {
-  el.style.setProperty('--rd', Math.min(order, 6) * 90 + 'ms');
+  // Flying past: a block that rises a second late reads as lag, so it is simply there.
+  if (el.getBoundingClientRect().bottom < 0) {
+    el.classList.remove('rv-wait');
+    if (el.classList.contains('jr')) el.querySelectorAll('.jv').forEach(countUp);
+    return;
+  }
+  const fast = speed > 2200;
+  el.style.setProperty('--rd', fast ? '0ms' : Math.min(order, 6) * 90 + 'ms');
   el.classList.remove('rv-wait');
   el.classList.add('rv-in');
+  if (fast) el.classList.add('rv-fast');
   const done = (e) => {
     if (e.target !== el) return;
-    el.classList.remove('rv-in');
+    el.classList.remove('rv-in', 'rv-fast');
     el.removeEventListener('animationend', done);
   };
   el.addEventListener('animationend', done);
   if (el.classList.contains('jr')) el.querySelectorAll('.jv').forEach(countUp);
 }
 
+function measure() {
+  room = document.documentElement.scrollHeight - innerHeight;
+  if (bar) bar.style.opacity = room > innerHeight * 0.6 ? '' : '0';
+}
+
 function scanPage() {
   skies = [...document.querySelectorAll('.sc .sky')];
+  measure();
   onScrollFrame();
+  // The scenes are SVG, and SVG parts are animated on the main thread, every frame, seen
+  // or not. One that is off screen stands still, so scrolling has the thread to itself.
+  if (scenes) document.querySelectorAll('svg.sc, .hsn').forEach((el) => scenes.observe(el));
   if (!watcher) return;
   document.querySelectorAll(REVEAL).forEach((el) => {
     if (el.dataset.rv) return;
@@ -221,15 +243,19 @@ function scanPage() {
   });
 }
 
+// Where the browser can tie an animation to the scroll position itself (scroll-driven
+// animations), the progress bar and the sky's depth are CSS and never wait for script.
+const scrollLinked = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: scroll()');
+let skyAt = 0;
+
 function onScrollFrame() {
   const y = window.scrollY;
-  const room = document.documentElement.scrollHeight - innerHeight;
-  if (bar) {
-    bar.style.transform = `scaleX(${room > 0 ? Math.min(1, y / room).toFixed(4) : 0})`;
-    bar.style.opacity = room > innerHeight * 0.6 ? '' : '0';
-  }
+  if (bar && !scrollLinked) bar.style.transform = `scaleX(${room > 0 ? Math.min(1, y / room).toFixed(4) : 0})`;
   // Stars and moon drift down more slowly than the page: a little depth in the sky.
-  if (!calm()) skies.forEach((el) => { el.style.translate = `0 ${(Math.min(y, 900) * 0.22).toFixed(1)}px`; });
+  if (!calm() && skies.length && (y < 900 || skyAt < 900)) {
+    skyAt = Math.min(y, 900);
+    skies.forEach((el) => { el.style.translate = `0 ${(skyAt * 0.22).toFixed(1)}px`; });
+  }
 }
 
 function initScroll() {
@@ -246,17 +272,41 @@ function initScroll() {
     }, { rootMargin: '0px 0px -9% 0px' });
   }
 
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; onScrollFrame(); }); };
+  if ('IntersectionObserver' in window) {
+    scenes = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle('sc-off', !e.isIntersecting));
+    }, { rootMargin: '160px 0px' });
+  }
+  let settle = 0;
+  const onScroll = () => {
+    const y = window.scrollY;
+    const now = performance.now();
+    if (lastT) speed = speed * 0.5 + (Math.abs(y - lastY) / Math.max(8, now - lastT)) * 500;
+    lastY = y;
+    lastT = now;
+    clearTimeout(settle);
+    settle = setTimeout(() => { speed = 0; lastT = 0; }, 160);
+    // A frame of script is asked for only when script has something to move.
+    const work = !scrollLinked || (skies.length && (y < 900 || skyAt < 900));
+    if (work && !raf) raf = requestAnimationFrame(() => { raf = 0; onScrollFrame(); });
+  };
+  const onResize = () => { measure(); onScroll(); };
+  const sized = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
+  if (sized) sized.observe(document.body);
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
   scanPage();
 
   return () => {
     window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', onScroll);
+    window.removeEventListener('resize', onResize);
     if (raf) cancelAnimationFrame(raf);
+    clearTimeout(settle);
+    if (sized) sized.disconnect();
     if (watcher) watcher.disconnect();
+    if (scenes) scenes.disconnect();
     watcher = null;
+    scenes = null;
     document.documentElement.classList.remove('js-rv');
     document.querySelectorAll('.rv-wait, [data-rv]').forEach((el) => { el.classList.remove('rv-wait'); delete el.dataset.rv; });
     bar.remove();

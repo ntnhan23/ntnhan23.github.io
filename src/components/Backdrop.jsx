@@ -57,8 +57,8 @@ function build() {
   const farMake = (() => { const html = cloudRow(true, [9, 33, 57, 80])(); return () => html; })();
   const nearMake = (() => { const html = cloudRow(false, [3, 22, 45, 69, 88])(); return () => html; })();
   o.push(`<div class="bs-sun"><div class="bs-halo"></div><div class="bs-rays">${SUN_RAYS}</div><div class="bs-disc">${SUN_DISC}</div></div>`);
-  o.push(`<div class="bs-l" data-rate="0.03">${two(farMake)}</div>`);
-  o.push(`<div class="bs-l" data-rate="0.07">${two(nearMake)}</div>`);
+  o.push(`<div class="bs-l" data-rate="0.025">${two(farMake)}</div>`);
+  o.push(`<div class="bs-l" data-rate="0.05">${two(nearMake)}</div>`);
   o.push(`<div class="bs-kite"><div class="bs-kswing">${KITE_STRING}<div class="bs-ktail">${KITE_TAIL}</div><div class="bs-kbody">${KITE_BODY}</div></div></div>`);
   o.push(`<div class="bs-flock">${[[0, 0, 1], [34, 16, 0.85], [70, -4, 0.9], [22, -22, 0.7], [58, 30, 0.75], [104, 12, 0.65]].map(([x, y, k], i) => `<i style="left:${x}px;top:${y}px;width:${Math.round(30 * k)}px;height:${Math.round(13 * k)}px;--de:-${(i * 0.13).toFixed(2)}s">${BIRD}</i>`).join('')}</div>`);
   o.push('</div>');
@@ -74,7 +74,7 @@ function build() {
     }
     return s;
   })();
-  o.push(`<div class="bs-l bs-stars" data-rate="0.02">${two(() => starsHtml)}</div>`);
+  o.push(`<div class="bs-l bs-stars" data-rate="0.015">${two(() => starsHtml)}</div>`);
   o.push(`<div class="bs-moon"><div class="bs-halo"></div>${MOON}</div>`);
   // snow: separate small flakes (cheap to move), three sizes for depth
   for (let i = 0; i < 36; i++) {
@@ -99,6 +99,9 @@ export default function Backdrop() {
   const ref = useRef(null);
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    // Browsers with scroll-driven animations move the layers in CSS (pages.css), in step
+    // with the scroll itself. This script is only the fallback for the others.
+    if (CSS.supports && CSS.supports('animation-timeline: scroll()')) return undefined;
     const layers = [...ref.current.querySelectorAll('.bs-l')].map((el) => [el, +el.dataset.rate]);
     let raf = 0;
     const paint = () => {
