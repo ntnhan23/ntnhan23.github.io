@@ -154,11 +154,11 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .bs-kite{--k:1;top:22vh;right:calc(var(--m) * .16);width:calc(clamp(100px,calc(var(--m) * .66),340px) / var(--k));height:calc(88vh / var(--k));transform:scale(var(--k));transform-origin:100% 0}
 @media (max-width:1899px){.bs-kite{--k:.76}}@media (max-width:1599px){.bs-kite{--k:.6}}@media (max-width:1499px){.bs-kite{display:none}}
 .bs-kstr{position:absolute;left:52px;top:110px;width:calc(100% - 52px);height:calc(100% - 110px)}
-.bs-kswing{inset:0;transform-origin:100% 100%;animation:bs-kswing 9s ease-in-out infinite alternate;will-change:transform}
-@keyframes bs-kswing{from{transform:rotate(-5deg)}to{transform:rotate(6.5deg)}}
-.bs-kbody{left:0;top:0;width:104px;height:116px;transform-origin:52px 112px;animation:bs-kwob 2.7s ease-in-out infinite alternate}
+.bs-kswing{inset:0;transform-origin:100% 100%;animation:bs-kswing 10s ease-in-out infinite;will-change:transform}
+@keyframes bs-kswing{0%,100%{transform:rotate(-5.5deg)}21%{transform:rotate(5deg)}38%{transform:rotate(.5deg)}60%{transform:rotate(8deg)}79%{transform:rotate(-2deg)}}
+.bs-kbody{left:0;top:0;width:104px;height:116px;transform-origin:52px 112px;animation:bs-kwob 1.6s ease-in-out infinite alternate}
 @keyframes bs-kwob{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
-.bs-ktail{left:22px;top:110px;width:60px;height:130px;transform-origin:30px 0;animation:bs-ktail 1.9s ease-in-out infinite alternate}
+.bs-ktail{left:22px;top:110px;width:60px;height:130px;transform-origin:30px 0;animation:bs-ktail 1.05s ease-in-out infinite alternate}
 @keyframes bs-ktail{from{transform:rotate(-14deg) skewX(8deg)}to{transform:rotate(12deg) skewX(-8deg)}}
 .bs-k1{fill:#E8836B;stroke:var(--art);stroke-width:1.5;stroke-linejoin:round}.bs-k2{fill:#D96A55}
 .bs-kb{fill:var(--gold);stroke:var(--art);stroke-width:.9;stroke-linejoin:round}
