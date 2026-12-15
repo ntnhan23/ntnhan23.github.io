@@ -8,7 +8,7 @@ export const SITE = {
   name: 'Nhan Nguyen',
   fullName: 'Nguyễn Thành Nhân',
   fullNamePlain: 'Nguyen Thanh Nhan',
-  title: 'nahn · Nhan Nguyen, backend developer & competitive programmer',
+  title: 'nahn · Nhan Nguyen',
   description: 'nahn is Nhan Nguyen (Nguyễn Thành Nhân, ntnhan23): backend developer and competitive programmer at HCMUS, co-founder of CPPro Online Judge, VOI and ICPC medalist.',
   blogDescription: 'Notes on competitive programming and backend engineering by nahn (Nhan Nguyen): contest editorials (VOI, ICPC), algorithms and system internals.',
   image: '/og.png',
