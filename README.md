@@ -18,6 +18,25 @@ Mỗi trang được render sẵn kèm tiêu đề, mô tả, link chuẩn (cano
 
 Mỗi lần push lên `main`, sau khi deploy xong, workflow tự gửi link bài mới hoặc bài vừa sửa cho các công cụ tìm kiếm dùng IndexNow (Bing, Yandex...) bằng `scripts/indexnow.mjs`. Google không nhận kiểu báo này: Google tự tìm bài mới qua `sitemap.xml`, muốn nhanh hơn thì dán link bài vào URL inspection trong Search Console rồi bấm Request indexing.
 
+## Viết bài: khối và tô sáng
+
+Bài viết có hai kiểu đọc, người đọc tự chọn bằng nút **Notebook / Paper** ở đầu bài (mặc định Notebook: chữ JetBrains Mono, giấy kẻ ô, tiêu đề tô màu). Trong Markdown có thêm:
+
+```markdown
+> [!def] Định nghĩa
+> - **Merge conflict**: hai người sửa cùng một đoạn code.
+
+> [!idea]
+> Chỉ cần đếm số bóng vàng và số bóng đỏ.
+
+Đây là ==chữ được tô vàng==.
+```
+
+- Loại khối: `def` (tím), `note` (vàng), `idea` (xanh lá), `tip` (xanh dương), `warn` (đỏ), `ex` (ví dụ), `key` (ý chính).
+- Chữ sau `[!loại]` là nhãn của khối; bỏ trống thì dùng nhãn mặc định theo ngôn ngữ bài. Ghi chữ khác trong ngoặc, ví dụ `> [!Nhận xét]`, thì chữ đó thành nhãn.
+- Một dấu `>` bình thường cũng thành khối "Ghi chú".
+- Dòng bắt đầu bằng `**ĐPT**` hoặc `**Complexity**` tự được tô nổi.
+
 ## Sửa nội dung ở đâu
 
 | Muốn sửa | File |

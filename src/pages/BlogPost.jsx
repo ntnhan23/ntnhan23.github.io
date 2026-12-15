@@ -7,6 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import CodeBlock from '../components/CodeBlock';
+import remarkNotebook from '../utils/remarkNotebook';
 import Raw from '../components/Raw';
 import { getPostBySlug } from '../utils/markdownParser';
 import { formatDate, outline } from '../utils/text';
@@ -22,6 +23,9 @@ const figureOf = (node) => {
   const svg = m && figures[`../posts/figures/${m[1]}.svg`];
   return svg ? { svg, caption: img.properties.alt || '' } : null;
 };
+
+// "**ĐPT**: O(...)" / "**Complexity**: ..." lines get their own highlighted look.
+const COMPLEXITY = /^(ĐPT|Độ phức tạp|Complexity)/i;
 
 const textOf = (node) => (node.type === 'text' ? node.value : (node.children || []).map(textOf).join(''));
 
@@ -66,7 +70,7 @@ export default function BlogPost() {
     };
     return (
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={[remarkGfm, remarkMath, [remarkNotebook, { lang: langOf(post) }]]}
         rehypePlugins={[rehypeKatex]}
         components={{
           a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />, // eslint-disable-line no-unused-vars
@@ -76,7 +80,11 @@ export default function BlogPost() {
           h4: heading('h5'),
           p({ node, children }) {
             const fig = figureOf(node);
-            if (!fig) return <p>{children}</p>;
+            if (!fig) {
+              const lead = node.children[0];
+              const cx = lead && lead.tagName === 'strong' && COMPLEXITY.test(textOf(lead));
+              return <p className={cx ? 'cx' : undefined}>{children}</p>;
+            }
             return (
               <figure className="fig">
                 <Raw html={fig.svg} />
@@ -129,10 +137,17 @@ export default function BlogPost() {
         </nav>
 
         <article className="art f0" lang={lang}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="mono" style={{ color: 'var(--mute)' }}>{[formatDate(date), author, ...tags].filter(Boolean).join(' · ')}</div>
+          <header className="arthead">
+            <div className="artmeta">
+              <div className="mono" style={{ color: 'var(--mute)' }}>{[formatDate(date), author].filter(Boolean).join(' · ')}</div>
+              <div className="pstyle mono" role="group" aria-label="Reading style">
+                <button type="button" data-post-style="notebook">Notebook</button>
+                <button type="button" data-post-style="paper">Paper</button>
+              </div>
+            </div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
-          </div>
+            {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className="chip" key={t}>{t}</span>)}</div>}
+          </header>
           <div className="md">
             {body}
           </div>
