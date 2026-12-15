@@ -24,8 +24,8 @@ function headTags(meta) {
     `<meta name="author" content="${esc(SITE.name)}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large" />`,
     `<link rel="canonical" href="${esc(meta.url)}" />`,
-    `<link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)} · Blog" href="${domain}/rss.xml" />`,
-    og('og:site_name', SITE.name),
+    `<link rel="alternate" type="application/rss+xml" title="${esc(SITE.brand)} · Blog" href="${domain}/rss.xml" />`,
+    og('og:site_name', SITE.brand),
     og('og:type', meta.type),
     og('og:title', meta.title),
     og('og:description', meta.description),
@@ -89,7 +89,7 @@ console.log('Sitemap generated: dist/sitemap.xml');
 const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-  <title>${esc(SITE.name)} · Blog</title>
+  <title>${esc(SITE.brand)} · Blog</title>
   <link>${domain}/blog/</link>
   <description>${esc(SITE.blogDescription)}</description>
   <atom:link href="${domain}/rss.xml" rel="self" type="application/rss+xml" />

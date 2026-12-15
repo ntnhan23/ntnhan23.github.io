@@ -27,7 +27,7 @@ const person = {
   '@type': 'Person',
   '@id': `${SITE.url}/#me`,
   name: SITE.name,
-  alternateName: [SITE.fullName, 'ntnhan23', 'nahn', 'fan_lamu'],
+  alternateName: [SITE.brand, SITE.fullName, SITE.fullNamePlain, 'ntnhan23', 'fan_lamu'],
   url: `${SITE.url}/`,
   image: SITE.url + SITE.image,
   jobTitle: 'Backend developer',
@@ -85,7 +85,7 @@ export function getMeta(url) {
       jsonLd: [{
         '@context': 'https://schema.org',
         '@type': 'Blog',
-        name: `Blog · ${SITE.name}`,
+        name: `Blog · ${SITE.brand}`,
         description: SITE.blogDescription,
         url: base.url,
         author: { '@id': `${SITE.url}/#me` },
@@ -101,7 +101,7 @@ export function getMeta(url) {
     description: SITE.description,
     jsonLd: [
       { '@context': 'https://schema.org', ...person },
-      { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: 'nahn.', url: `${SITE.url}/`, author: { '@id': `${SITE.url}/#me` } },
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.brand, alternateName: [SITE.name, SITE.fullName], url: `${SITE.url}/`, author: { '@id': `${SITE.url}/#me` } },
     ],
   }
 }

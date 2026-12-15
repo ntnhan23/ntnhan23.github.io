@@ -4,11 +4,13 @@ import { getPostBySlug } from '../utils/markdownParser'
 
 export const SITE = {
   url: 'https://ntnhan23.github.io',
+  brand: 'nahn', // the name shown in tab titles and link previews
   name: 'Nhan Nguyen',
-  fullName: 'Nguyen Thanh Nhan',
-  title: 'Nhan Nguyen · Backend developer & competitive programmer',
-  description: 'Nhan Nguyen (Nguyen Thanh Nhan, ntnhan23): backend developer and competitive programmer at HCMUS, co-founder of CPPro Online Judge, VOI and ICPC medalist.',
-  blogDescription: 'Notes on competitive programming and backend engineering by Nhan Nguyen: contest editorials (VOI, ICPC), algorithms and system internals.',
+  fullName: 'Nguyễn Thành Nhân',
+  fullNamePlain: 'Nguyen Thanh Nhan',
+  title: 'nahn · Nhan Nguyen, backend developer & competitive programmer',
+  description: 'nahn is Nhan Nguyen (Nguyễn Thành Nhân, ntnhan23): backend developer and competitive programmer at HCMUS, co-founder of CPPro Online Judge, VOI and ICPC medalist.',
+  blogDescription: 'Notes on competitive programming and backend engineering by nahn (Nhan Nguyen): contest editorials (VOI, ICPC), algorithms and system internals.',
   image: '/og.png',
   profiles: [
     'https://github.com/ntnhan23',
@@ -32,7 +34,7 @@ export function pageTitle(pathname) {
   const path = pathname.replace(/\/+$/, '')
   const m = /^\/blog\/([^/]+)$/.exec(path)
   const post = m && getPostBySlug(decodeURIComponent(m[1]))
-  if (post) return `${post.metadata.title} | ${SITE.name}`
-  if (path === '/blog') return `Blog · ${SITE.name}`
+  if (post) return `${post.metadata.title} | ${SITE.brand}`
+  if (path === '/blog') return `Blog · ${SITE.brand}`
   return SITE.title
 }
