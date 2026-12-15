@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import { SUBJECTS, BLANKS } from '../learn/subjects';
 
@@ -150,8 +150,89 @@ const HOW = [
   'a memory card to keep',
 ];
 
+// Something to keep the lower shelves from looking bare: one piece at the far end of each.
+const DECOR = [
+  <svg className="lr-dc" key="globe" viewBox="0 0 100 132" width="100" height="132" aria-hidden="true">
+    <path d="M79.600 22.800A46 46 0 0 1 20.400 93.200" />
+    <path d="M73.100 30.400L79.600 22.800M26.900 85.600L20.400 93.200M50 104V118" />
+    <path className="fl" d="M28 129C30 118 70 118 72 129Z" />
+    <circle className="fl" cx="50" cy="58" r="36" />
+    <path className="lf" d="M30 40C38 33 49 36 50 44C51 52 42 54 38 62C34 67 26 61 24 52C23 46 26 43 30 40Z" />
+    <path className="lf" d="M60 60C68 55 79 60 78 68C76 78 68 85 62 80C56 76 56 66 60 60Z" />
+    <path className="lf" d="M58 28C63 26 69 30 68 35C64 38 58 36 56 32Z" />
+  </svg>,
+  <svg className="lr-dc" key="mug" viewBox="0 0 150 112" width="150" height="112" aria-hidden="true">
+    <path className="b1" d="M6 84H144V110H6Z" />
+    <path d="M24 84V110M118 97H134" />
+    <path className="b2" d="M18 60H132V84H18Z" />
+    <path d="M112 60V84M30 72H54" />
+    <path className="fl" d="M56 26H94V54C94 62 56 62 56 54Z" />
+    <path d="M94 32C107 32 107 50 94 50" />
+    <path d="M67 17C62 11 71 9 66 2M82 17C77 11 86 9 81 2" />
+  </svg>,
+  <svg className="lr-dc" key="cactus" viewBox="0 0 80 118" width="80" height="118" aria-hidden="true">
+    <path className="lf" d="M32 78V28C32 13 48 13 48 28V78Z" />
+    <path className="lf" d="M32 64C19 64 15 57 15 43C15 36 24 36 24 43C24 51 26 53 32 53Z" />
+    <path className="lf" d="M48 52C59 52 63 47 63 35C63 28 55 28 55 35C55 41 53 43 48 43Z" />
+    <path d="M40 26V32M40 42V48M40 58V64" />
+    <circle className="pc" cx="40" cy="12" r="4.500" />
+    <path className="fl" d="M20 78H60V88H20Z" />
+    <path className="fl" d="M24 88H56L52 116H28Z" />
+  </svg>,
+];
+
+// The title down a spine. Its size follows its length; a long one goes on two lines.
+function SpineTitle({ text }) {
+  const two = text.length > 18;
+  return (
+    <span className={'lr-st' + (two ? ' two' : '')} style={{ '--n': two ? Math.ceil(text.length / 2) + 3 : text.length }}>
+      <span>{text}</span>
+    </span>
+  );
+}
+
 const ALL = [...SUBJECTS, ...BLANKS];
 const byId = (id) => ALL.find((x) => x.id === id) || SUBJECTS[0];
+
+// How many notebooks fit on one shelf depends on the window, so the shelf is measured and
+// the notebooks are dealt onto as many shelves as they need. Every shelf keeps room for one
+// notebook to be pulled out and turned; the top shelf also holds the plant, the cup and the cat.
+function useTiers(shelf) {
+  const [w, setW] = useState(1064);
+  useEffect(() => {
+    const el = shelf.current;
+    if (!el) return undefined;
+    const read = () => setW(el.clientWidth);
+    read();
+    if (!('ResizeObserver' in window)) return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [shelf]);
+  return useMemo(() => {
+    const phone = w < 566, mid = w < 966; // the same steps as the media queries in pages.css
+    const inner = w - (phone ? 6 : mid ? 18 : 46) * 2;
+    const turned = phone ? 12 : 214;
+    const top = (mid ? 0 : 199) + (phone ? 157 : 239);
+    const width = (b) => (b.blank ? b.w + 7 + (b.lean ? 38 : 0) : (phone ? 78 : 92) + 7);
+    // a few px over is fine: the row has side padding to spill into
+    const room = (t) => inner - turned - (t === 0 ? top : mid ? 0 : 176) + 20;
+    const tiers = [[]];
+    let used = 0;
+    for (const b of SUBJECTS) {
+      if (used + width(b) > room(tiers.length - 1) && tiers[tiers.length - 1].length) { tiers.push([]); used = 0; }
+      tiers[tiers.length - 1].push(b);
+      used += width(b);
+    }
+    // "soon" spines only fill what is left of the last shelf; they never open a shelf of their own
+    for (const b of BLANKS) {
+      if (used + width(b) > room(tiers.length - 1)) break;
+      tiers[tiers.length - 1].push(b);
+      used += width(b);
+    }
+    return { tiers, decor: !mid };
+  }, [w]);
+}
 
 // The two pages of the open notebook. They are separate pieces because, while a page is
 // being turned, the sheet in the air carries the old right page on its front and the new
@@ -227,6 +308,7 @@ function RightPage({ s }) {
 export default function Learn() {
   const shelf = useRef(null);
   const nb = useRef(null);
+  const { tiers, decor } = useTiers(shelf);
   const [open, setOpen] = useState(SUBJECTS[0].id); // the notebook picked on the shelf
   const [shown, setShown] = useState(SUBJECTS[0].id); // what the open notebook shows once settled
   const [turn, setTurn] = useState(null); // { from, to, key } while a page is in the air
@@ -234,8 +316,12 @@ export default function Learn() {
   const pick = (id) => {
     if (id === open) return;
     setOpen(id);
-    const plain = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 860px)').matches;
-    if (plain) { setShown(id); setTurn(null); return; }
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // picked from a shelf far above the open notebook: bring its first lines into view,
+    // with the shelf the pick came from still showing above it
+    const top = nb.current.getBoundingClientRect().top;
+    if (top > innerHeight - 220) scrollTo({ top: scrollY + top - innerHeight * 0.42, behavior: still ? 'auto' : 'smooth' });
+    if (still || matchMedia('(max-width: 860px)').matches) { setShown(id); setTurn(null); return; }
     const from = turn ? turn.to : shown;
     if (turn) setShown(turn.to);
     nb.current.style.height = nb.current.offsetHeight + 'px'; // the notebook keeps its size while the page turns
@@ -293,52 +379,56 @@ export default function Learn() {
             pick a notebook
             <svg viewBox="0 0 60 44" width="60" height="44"><path d="M4 6C24 2 44 12 50 36M50 36l-9-6M50 36l5-10" /></svg>
           </p>
-          <div className="lr-row">
-            {PLANT}
-            {SUBJECTS.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                className={'lr-bk' + (b.id === open ? ' on' : '')}
-                style={{ '--hue': b.hue }}
-                aria-pressed={b.id === open}
-                onClick={() => pick(b.id)}
-              >
-                <span className="lr-bk-in">
-                  <span className="lr-spine">
-                    <i className="lr-band" />
-                    <span className="lr-st">{b.title}</span>
-                    <span className="lr-code hand">{b.code}</span>
-                    <i className="lr-band" />
-                  </span>
-                  <span className="lr-cover" aria-hidden="true">
-                    <span className="mono">nahn&apos;s notes · {b.no}</span>
-                    {COVER_ART}
-                    <span className="lr-ct">{b.title}</span>
-                  </span>
-                </span>
-              </button>
-            ))}
-            {BLANKS.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                className={'lr-blank' + (g.lean ? ' lean' : '') + (g.id === open ? ' on' : '')}
-                style={{ '--w': g.w + 'px', '--h': g.h + 'px' }}
-                aria-pressed={g.id === open}
-                aria-label={`Subject ${g.no}, not written yet`}
-                onClick={() => pick(g.id)}
-              >
-                <span className="hand">soon</span>
-              </button>
-            ))}
-            {CUP}
-            <Cat />
-          </div>
-          <div className="lr-plank" aria-hidden="true">
-            <svg viewBox="0 0 34 36" width="34" height="36"><path d="M3 2V34M3 2H31M3 28L27 2" /></svg>
-            <svg viewBox="0 0 34 36" width="34" height="36"><path d="M31 2V34M31 2H3M31 28L7 2" /></svg>
-          </div>
+          {tiers.map((tier, t) => (
+            <div className="lr-tier" key={t}>
+              <div className="lr-row">
+                {t === 0 && PLANT}
+                {tier.map((b, i) => (b.blank ? (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={'lr-blank' + (b.lean && i > 0 ? ' lean' : '') + (b.id === open ? ' on' : '')}
+                    style={{ '--w': b.w + 'px', '--h': b.h + 'px' }}
+                    aria-pressed={b.id === open}
+                    aria-label={`Subject ${b.no}, not written yet`}
+                    onClick={() => pick(b.id)}
+                  >
+                    <span className="hand">soon</span>
+                  </button>
+                ) : (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={'lr-bk' + (b.id === open ? ' on' : '')}
+                    style={{ '--hue': b.hue }}
+                    aria-pressed={b.id === open}
+                    onClick={() => pick(b.id)}
+                  >
+                    <span className="lr-bk-in">
+                      <span className="lr-spine">
+                        <i className="lr-band" />
+                        <SpineTitle text={b.spine || b.title} />
+                        <span className="lr-code hand">{b.code}</span>
+                        <i className="lr-band" />
+                      </span>
+                      <span className="lr-cover" aria-hidden="true">
+                        <span className="mono">nahn&apos;s notes · {b.no}</span>
+                        {b.art || COVER_ART}
+                        <span className="lr-ct">{b.title}</span>
+                      </span>
+                    </span>
+                  </button>
+                )))}
+                {t === 0 && CUP}
+                {t === 0 && <Cat />}
+                {t > 0 && decor && DECOR[(t - 1) % DECOR.length]}
+              </div>
+              <div className="lr-plank" aria-hidden="true">
+                <svg viewBox="0 0 34 36" width="34" height="36"><path d="M3 2V34M3 2H31M3 28L27 2" /></svg>
+                <svg viewBox="0 0 34 36" width="34" height="36"><path d="M31 2V34M31 2H3M31 28L7 2" /></svg>
+              </div>
+            </div>
+          ))}
         </section>
 
         <section className={'lr-nb' + (turn ? ' turning' : '')} aria-label={label.blank ? `Subject ${label.no}` : label.title} ref={nb}>

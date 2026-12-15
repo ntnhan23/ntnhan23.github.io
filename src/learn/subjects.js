@@ -1,6 +1,8 @@
 // The Learn shelf: one notebook per university subject. A lesson is a blog-style article;
 // `kind: 'notebook'` marks the ones built around a figure the reader can drag.
 // `slug` is filled in when the lesson is published; until then the row shows its state.
+// A subject may set `spine` (a shorter title for the spine) and `art` (its own cover drawing).
+// The shelf adds rows by itself as subjects are added.
 export const SUBJECTS = [
   {
     id: 'computer-vision',
@@ -40,7 +42,7 @@ export const SUBJECTS = [
 // Spines that are still blank: subjects waiting for their notes. They can be picked too;
 // the notebook then turns to an empty page.
 export const BLANKS = [
-  { id: 'blank-1', no: '02', blank: true, w: 58, h: 288 },
-  { id: 'blank-2', no: '03', blank: true, w: 70, h: 250, lean: true },
-  { id: 'blank-3', no: '04', blank: true, w: 50, h: 310 },
-];
+  { id: 'blank-1', blank: true, w: 58, h: 288 },
+  { id: 'blank-2', blank: true, w: 70, h: 250, lean: true },
+  { id: 'blank-3', blank: true, w: 50, h: 310 },
+].map((b, i) => ({ ...b, no: String(SUBJECTS.length + 1 + i).padStart(2, '0') }));
