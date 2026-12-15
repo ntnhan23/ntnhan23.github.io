@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import { getAllPosts } from '../utils/markdownParser';
 import { formatDate } from '../utils/text';
@@ -41,7 +40,7 @@ export default function BlogList() {
 
         <div style={{ display: 'flex', flexDirection: 'column', borderBottom: '1px solid var(--hair)' }}>
           {shown.map((post) => (
-            <Link key={post.slug} to={`/blog/${post.slug}`} className="row up postrow">
+            <a key={post.slug} href={`/blog/${post.slug}`} className="row up postrow">
               <div className="mono" style={{ flex: '0 0 110px', color: 'var(--mute)' }}>{formatDate(post.metadata.date)}</div>
               <div style={{ flex: '999 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <h2 className="h" style={{ fontSize: 'clamp(26px, 3.2vw, 38px)' }}>{post.metadata.title}</h2>
@@ -51,7 +50,7 @@ export default function BlogList() {
                 </div>
               </div>
               <Raw className="lmps" aria-hidden="true" html={lamps} />
-            </Link>
+            </a>
           ))}
         </div>
       </main>

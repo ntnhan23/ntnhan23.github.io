@@ -46,7 +46,10 @@ export function parseFrontmatter(fileName, markdownContent) {
 /**
  * Loads all posts from the `src/posts` directory using Vite's glob import
  */
+let cachedPosts = null; // the files are bundled at build time, so one parse is enough
+
 export function getAllPosts() {
+  if (cachedPosts) return cachedPosts;
   // Use Vite's eager raw import to load content at build time
   const markdownFiles = import.meta.glob('../posts/*.md', { query: '?raw', import: 'default', eager: true });
   const posts = [];
@@ -64,6 +67,7 @@ export function getAllPosts() {
     return dateB - dateA;
   });
 
+  cachedPosts = posts;
   return posts;
 }
 

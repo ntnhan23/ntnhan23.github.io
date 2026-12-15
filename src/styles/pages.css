@@ -60,3 +60,39 @@
 .rp.live .ri{z-index:1;scale:calc(1 + var(--k,0)*.24);transition:color .25s,scale .16s ease-out}
 .rp.live .ri:hover,.rp.live .ri:focus-visible{z-index:2;background:transparent;border-color:transparent;box-shadow:none;color:#1B2233;scale:calc(1 + var(--k,0)*.24)}
 @media (prefers-reduced-motion:reduce){.rp::before{transition:opacity .2s}.rp.live .ri{scale:none}}
+
+/* ── Page-to-page transitions (View Transitions API, started in lib/site.js) ── */
+html.vt-nav .navbar{view-transition-name:site-nav}
+html.vt-nav::view-transition-old(root){animation:vt-out .32s cubic-bezier(.5,0,.85,.45) both}
+html.vt-nav::view-transition-new(root){animation:vt-in .68s cubic-bezier(.18,.8,.2,1) .18s both}
+html.vt-nav.vt-back::view-transition-old(root){animation-name:vt-out-back}
+html.vt-nav.vt-back::view-transition-new(root){animation-name:vt-in-back}
+@keyframes vt-out{to{opacity:0;transform:translateY(-34px) scale(.985)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(70px)}}
+@keyframes vt-out-back{to{opacity:0;transform:translateY(34px) scale(.985)}}
+@keyframes vt-in-back{from{opacity:0;transform:translateY(-70px)}}
+html.vt-nav::view-transition-group(post-title){animation-duration:.72s;animation-timing-function:cubic-bezier(.3,1.05,.3,1)}
+html.vt-nav::view-transition-old(post-title){animation-duration:.18s}
+html.vt-nav::view-transition-new(post-title){animation-duration:.3s}
+html.vt-nav::view-transition-group(site-nav){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* Back / forward buttons and browsers without view transitions */
+.pg.pg-enter>*{animation:pg-in .55s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes pg-in{from{opacity:0;transform:translateY(22px)}}
+
+/* ── While scrolling: blocks rise into place the first time they come into view ── */
+html.js-rv .rv{animation:none}
+html.js-rv .rv-wait{opacity:0}
+html.js-rv .rv-in.rv-in{animation:rv-rise .95s cubic-bezier(.2,.75,.2,1) var(--rd,0ms) backwards}
+html.js-rv .rv-in.rv-in:has(>.card3){animation-name:rv-deal}
+html.js-rv .jr.rv-in{animation-name:rv-side;animation-duration:.8s}
+html.js-rv .stl.rv-in{animation-name:rv-pop;animation-duration:.7s}
+html.js-rv .row.rv-in .num{animation:rv-pop .7s cubic-bezier(.3,1.6,.5,1) calc(var(--rd,0ms) + .28s) backwards}
+html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(var(--rd,0ms) + .2s) backwards}
+@keyframes rv-rise{from{opacity:0;transform:translateY(44px)}}
+@keyframes rv-deal{from{opacity:0;transform:translateY(64px) rotate(3.5deg) scale(.95)}}
+@keyframes rv-side{from{opacity:0;transform:translateX(30px)}}
+@keyframes rv-pop{from{opacity:0;transform:scale(.72)}}
+.jv{font-variant-numeric:tabular-nums}
+
+/* Reading progress along the top edge */
+.sbar{position:fixed;left:0;right:0;top:0;height:2px;z-index:60;background:var(--gold-t);transform-origin:0 50%;transform:scaleX(0);pointer-events:none;transition:opacity .4s}

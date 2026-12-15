@@ -1,24 +1,37 @@
-import { useEffect, useRef } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Routes, Route, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import Home from './pages/Home';
 import BlogList from './pages/BlogList';
 import BlogPost from './pages/BlogPost';
-import { initSite } from './lib/site';
+import { initSite, pageChanged } from './lib/site';
+
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function useSite() {
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
-  const first = useRef(true);
+  const kind = useNavigationType();
+  const last = useRef(null);
 
   useEffect(() => initSite(navigate), [navigate]);
 
-  // After a route change: jump to the #section if there is one, else to the top.
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
-    if (el) el.scrollIntoView();
-    else window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, hash]);
+  // After a route change, before the browser paints: place the scroll, then let the
+  // page transition (if one is waiting) take its picture of the new page.
+  useBrowserLayoutEffect(() => {
+    const prev = last.current;
+    const here = pathname + hash;
+    if (prev && prev.here === here) return;
+    last.current = { pathname, here };
+    if (!prev) return; // first paint: the browser already placed the page
+    const samePage = prev.pathname === pathname;
+    if (kind !== 'POP') { // back / forward: the browser restores the old position itself
+      const behavior = samePage ? 'smooth' : 'instant';
+      const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) el.scrollIntoView({ behavior });
+      else window.scrollTo({ top: 0, behavior });
+    }
+    pageChanged(!samePage);
+  }, [pathname, hash, kind]);
 }
 
 export default function App() {

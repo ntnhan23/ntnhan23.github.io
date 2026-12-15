@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import Raw from '../components/Raw';
 import { getAllPosts } from '../utils/markdownParser';
 import { formatDate } from '../utils/text';
@@ -25,10 +24,10 @@ function LatestWriting() {
           <div className="mono" style={{ color: 'var(--mute)' }}>03 · Blog</div>
           <h2 className="h" style={{ fontSize: 'clamp(36px, 4.6vw, 56px)' }}>Latest <em>writing</em>.</h2>
         </div>
-        <Link className="btn" to="/blog">All posts</Link>
+        <a className="btn" href="/blog">All posts</a>
       </div>
       {post && (
-        <Link to={`/blog/${post.slug}`} className="card rv postcard">
+        <a href={`/blog/${post.slug}`} className="card rv postcard">
           <div className="postcard-text">
             <div className="mono" style={{ color: 'var(--mute)' }}>
               {[formatDate(post.metadata.date), ...(post.metadata.tags || [])].join(' · ')}
@@ -37,7 +36,7 @@ function LatestWriting() {
             {post.metadata.summary && <p style={{ margin: 0, color: 'var(--mute)', maxWidth: '60ch' }}>{post.metadata.summary}</p>}
           </div>
           <Raw className="lmps" aria-hidden="true" html={lamps} />
-        </Link>
+        </a>
       )}
     </section>
   );

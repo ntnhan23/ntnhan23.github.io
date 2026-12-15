@@ -1,5 +1,5 @@
 import { createElement, useEffect, useMemo, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -10,6 +10,7 @@ import CodeBlock from '../components/CodeBlock';
 import Raw from '../components/Raw';
 import { getPostBySlug } from '../utils/markdownParser';
 import { formatDate, outline } from '../utils/text';
+import { titleIsMorphing } from '../lib/site';
 
 // Hand-drawn figures: an image whose path is figures/<name>.svg is drawn inline from
 // src/posts/figures, so its colours follow the night / day theme. The alt text is the caption.
@@ -28,6 +29,8 @@ export default function BlogPost() {
   const post = getPostBySlug(slug);
   const headings = useMemo(() => (post ? outline(post.content) : []), [post]);
   const [active, setActive] = useState('');
+  // When the title flies in from the list, it must not also play its own entrance.
+  const [flownIn] = useState(titleIsMorphing);
 
   // The table of contents lists the two shallowest heading levels of the post.
   const top = headings.length ? Math.min(...headings.map((h) => h.level)) : 1;
@@ -57,6 +60,49 @@ export default function BlogPost() {
     return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
   }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The post body is drawn once per post: scrolling only moves the highlight in the
+  // table of contents and must not rebuild every formula, figure and code block.
+  const body = useMemo(() => {
+    if (!post) return null;
+    const idByLine = Object.fromEntries(headings.map((h) => [h.line, h.id]));
+    const heading = (tag) => function Heading({ node, children }) {
+      return createElement(tag, { id: idByLine[node.position && node.position.start.line] }, children);
+    };
+    return (
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex]}
+        components={{
+          a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />, // eslint-disable-line no-unused-vars
+          h1: heading('h2'), // the page title is the only h1
+          h2: heading('h3'),
+          h3: heading('h4'),
+          h4: heading('h5'),
+          p({ node, children }) {
+            const fig = figureOf(node);
+            if (!fig) return <p>{children}</p>;
+            return (
+              <figure className="fig">
+                <Raw html={fig.svg} />
+                {fig.caption && <figcaption>{fig.caption}</figcaption>}
+              </figure>
+            );
+          },
+          pre({ node }) {
+            const code = node.children.find((c) => c.tagName === 'code') || node;
+            const cls = (code.properties && code.properties.className) || [];
+            const lang = (cls.find((c) => String(c).startsWith('language-')) || '').slice(9);
+            return <CodeBlock code={textOf(code).replace(/\n$/, '')} lang={lang} />;
+          },
+          code: ({ node, ...props }) => <code className="cd" {...props} />, // eslint-disable-line no-unused-vars
+          table: ({ node, ...props }) => <div className="tblw"><table {...props} /></div>, // eslint-disable-line no-unused-vars
+        }}
+      >
+        {post.content}
+      </ReactMarkdown>
+    );
+  }, [post, headings]);
+
   if (!post) {
     return (
       <>
@@ -64,17 +110,12 @@ export default function BlogPost() {
         <main className="wrap blog-main">
           <h1 className="h" style={{ fontSize: 'clamp(36px, 5vw, 60px)' }}>This post is <em>not here</em>.</h1>
           <p style={{ margin: 0, color: 'var(--mute)' }}>It may have been renamed or removed.</p>
-          <div><Link className="btn" to="/blog">Back to the blog</Link></div>
+          <div><a className="btn" href="/blog">Back to the blog</a></div>
         </main>
         <BlogFoot />
       </>
     );
   }
-
-  const idByLine = Object.fromEntries(headings.map((h) => [h.line, h.id]));
-  const heading = (tag) => function Heading({ node, children }) {
-    return createElement(tag, { id: idByLine[node.position && node.position.start.line] }, children);
-  };
 
   const { title, date, author, tags = [] } = post.metadata;
 
@@ -83,7 +124,7 @@ export default function BlogPost() {
       <BlogTop />
       <main className="wrap post-main">
         <nav aria-label="Table of contents" className="tocnav">
-          <Link to="/blog" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Blog</Link>
+          <a href="/blog" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Blog</a>
           {toc.length > 0 && <div className="mono" style={{ color: 'var(--mute)', padding: '18px 0 8px' }}>In this post</div>}
           {toc.map((h) => (
             <a key={h.id} href={`#${h.id}`} className={'toc' + (h.level > top ? ' sub' : '') + (h.id === active ? ' on' : '')}>{h.text}</a>
@@ -93,40 +134,10 @@ export default function BlogPost() {
         <article className="art f0">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="mono" style={{ color: 'var(--mute)' }}>{[formatDate(date), author, ...tags].filter(Boolean).join(' · ')}</div>
-            <h1 className="h up" style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
+            <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
           </div>
           <div className="md">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm, remarkMath]}
-              rehypePlugins={[rehypeKatex]}
-              components={{
-                a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />, // eslint-disable-line no-unused-vars
-                h1: heading('h2'), // the page title is the only h1
-                h2: heading('h3'),
-                h3: heading('h4'),
-                h4: heading('h5'),
-                p({ node, children }) {
-                  const fig = figureOf(node);
-                  if (!fig) return <p>{children}</p>;
-                  return (
-                    <figure className="fig">
-                      <Raw html={fig.svg} />
-                      {fig.caption && <figcaption>{fig.caption}</figcaption>}
-                    </figure>
-                  );
-                },
-                pre({ node }) {
-                  const code = node.children.find((c) => c.tagName === 'code') || node;
-                  const cls = (code.properties && code.properties.className) || [];
-                  const lang = (cls.find((c) => String(c).startsWith('language-')) || '').slice(9);
-                  return <CodeBlock code={textOf(code).replace(/\n$/, '')} lang={lang} />;
-                },
-                code: ({ node, ...props }) => <code className="cd" {...props} />, // eslint-disable-line no-unused-vars
-                table: ({ node, ...props }) => <div className="tblw"><table {...props} /></div>, // eslint-disable-line no-unused-vars
-              }}
-            >
-              {post.content}
-            </ReactMarkdown>
+            {body}
           </div>
         </article>
       </main>

@@ -1,5 +1,6 @@
 // Small behaviours shared by every page: theme switch, clickable windows in the
-// street scene, cursor glow, tilt on the medal cards and client-side links.
+// street scene, cursor glow, tilt on the medal cards, client-side links with
+// page-to-page transitions, and blocks that rise into place while scrolling.
 
 const KEY = 'theme';
 
@@ -85,8 +86,187 @@ function restPill(pill) {
   pill.querySelectorAll('.ri').forEach((icon) => icon.style.setProperty('--k', '0'));
 }
 
+// ── Page-to-page transitions ────────────────────────────────────────────────
+// A click on an internal link freezes the current page, lets the router draw the next
+// one, then the browser animates between the two pictures (View Transitions API).
+// The navigation bar stays put, and a post title flies between the list and the post.
+let routeDone = null; // set while a transition waits for the router to finish drawing
+let titleMorph = false;
+let trip = 0;
+
+export const titleIsMorphing = () => titleMorph;
+
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const depthOf = (path) => path.split('/').filter(Boolean).length;
+const samePath = (a, b) => a.replace(/\/+$/, '') === b.replace(/\/+$/, '');
+const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+
+function travel(navigate, url, link) {
+  const to = url.pathname + url.hash;
+  if (!document.startViewTransition || calm()) return navigate(to);
+
+  const root = document.documentElement.classList;
+  const from = location.pathname;
+  const mine = ++trip;
+  const named = [];
+  const name = (el) => { if (el) { el.style.viewTransitionName = 'post-title'; named.push(el); } };
+  const unname = () => { while (named.length) named.pop().style.viewTransitionName = ''; };
+
+  // Which title travels: the one on the clicked card, or the post's own on the way back to the list.
+  const card = link.closest('.postrow, .postcard');
+  const backToList = /^\/blog\/[^/]+\/?$/.test(from) && samePath(url.pathname, '/blog');
+  if (card) name(card.querySelector('h2, h3'));
+  else if (backToList) { const h1 = document.querySelector('.art h1'); if (h1 && onScreen(h1)) name(h1); }
+  titleMorph = named.length > 0;
+
+  root.add('vt-nav');
+  root.toggle('vt-back', depthOf(url.pathname) < depthOf(from));
+
+  const transition = document.startViewTransition(() => new Promise((resolve) => {
+    const arrived = () => {
+      clearTimeout(timer);
+      if (routeDone === arrived) routeDone = null;
+      const morph = named.length > 0;
+      unname();
+      if (morph) {
+        const slug = from.split('/').filter(Boolean).pop();
+        const target = card
+          ? document.querySelector('.art h1')
+          : [...document.querySelectorAll('a.postrow')].find((a) => a.getAttribute('href').replace(/\/+$/, '').endsWith('/' + slug));
+        const title = target && (card ? target : target.querySelector('h2'));
+        if (title && onScreen(title)) name(title);
+      }
+      resolve();
+    };
+    const timer = setTimeout(arrived, 1500); // never leave the page frozen
+    routeDone = arrived;
+    navigate(to);
+  }));
+
+  transition.finished.catch(() => {}).then(() => {
+    unname();
+    if (mine !== trip) return; // a newer click took over
+    titleMorph = false;
+    root.remove('vt-nav', 'vt-back');
+  });
+}
+
+// Called by the app once the router has drawn the new page (and placed the scroll).
+export function pageChanged(newPage) {
+  const inTransition = !!routeDone;
+  if (routeDone) routeDone();
+  if (newPage && !inTransition && !calm()) {
+    // Browser back / forward, or a browser without view transitions: a plain fade-up.
+    const pg = document.querySelector('.pg');
+    if (pg) {
+      pg.classList.remove('pg-enter');
+      void pg.offsetWidth;
+      pg.classList.add('pg-enter');
+      setTimeout(() => pg.classList.remove('pg-enter'), 700);
+    }
+  }
+  scanPage();
+}
+
+// ── While scrolling ─────────────────────────────────────────────────────────
+// Blocks below the fold wait hidden and rise into place the first time they are
+// scrolled to, a few at a time. Done with IntersectionObserver so it works in every browser.
+const REVEAL = '.rv, .jr, .tb, .stl, .md .fig';
+let watcher = null;
+let skies = [];
+let bar = null;
+
+function countUp(el) {
+  const to = parseInt(el.textContent, 10);
+  if (!Number.isFinite(to) || el.dataset.counting) return;
+  el.dataset.counting = '1';
+  el.dataset.to = String(to);
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / 1300);
+    const goal = Number(el.dataset.to); // a live rating may arrive while counting
+    el.textContent = String(Math.round(goal * (1 - Math.pow(1 - k, 4))));
+    if (k < 1) return requestAnimationFrame(step);
+    el.textContent = el.dataset.to;
+    delete el.dataset.counting;
+    return 0;
+  };
+  el.textContent = '0';
+  requestAnimationFrame(step);
+}
+
+function reveal(el, order) {
+  el.style.setProperty('--rd', Math.min(order, 6) * 90 + 'ms');
+  el.classList.remove('rv-wait');
+  el.classList.add('rv-in');
+  const done = (e) => {
+    if (e.target !== el) return;
+    el.classList.remove('rv-in');
+    el.removeEventListener('animationend', done);
+  };
+  el.addEventListener('animationend', done);
+  if (el.classList.contains('jr')) el.querySelectorAll('.jv').forEach(countUp);
+}
+
+function scanPage() {
+  skies = [...document.querySelectorAll('.sc .sky')];
+  onScrollFrame();
+  if (!watcher) return;
+  document.querySelectorAll(REVEAL).forEach((el) => {
+    if (el.dataset.rv) return;
+    el.dataset.rv = '1';
+    if (el.getBoundingClientRect().top < innerHeight * 0.92) return; // already in view: leave it alone
+    el.classList.add('rv-wait');
+    watcher.observe(el);
+  });
+}
+
+function onScrollFrame() {
+  const y = window.scrollY;
+  const room = document.documentElement.scrollHeight - innerHeight;
+  if (bar) {
+    bar.style.transform = `scaleX(${room > 0 ? Math.min(1, y / room).toFixed(4) : 0})`;
+    bar.style.opacity = room > innerHeight * 0.6 ? '' : '0';
+  }
+  // Stars and moon drift down more slowly than the page: a little depth in the sky.
+  if (!calm()) skies.forEach((el) => { el.style.translate = `0 ${(Math.min(y, 900) * 0.22).toFixed(1)}px`; });
+}
+
+function initScroll() {
+  let raf = 0;
+  bar = document.createElement('div');
+  bar.className = 'sbar';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  if ('IntersectionObserver' in window && !calm()) {
+    document.documentElement.classList.add('js-rv');
+    watcher = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => { watcher.unobserve(e.target); reveal(e.target, i); });
+    }, { rootMargin: '0px 0px -9% 0px' });
+  }
+
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; onScrollFrame(); }); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  scanPage();
+
+  return () => {
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    if (raf) cancelAnimationFrame(raf);
+    if (watcher) watcher.disconnect();
+    watcher = null;
+    document.documentElement.classList.remove('js-rv');
+    document.querySelectorAll('.rv-wait, [data-rv]').forEach((el) => { el.classList.remove('rv-wait'); delete el.dataset.rv; });
+    bar.remove();
+    bar = null;
+  };
+}
+
 export function initSite(navigate) {
   let raf = 0;
+  const stopScroll = initScroll();
 
   const onClick = (e) => {
     if (e.defaultPrevented || !(e.target instanceof Element)) return;
@@ -107,7 +287,8 @@ export function initSite(navigate) {
       if (el) el.scrollIntoView(); else window.scrollTo({ top: 0 });
       return;
     }
-    navigate(url.pathname + url.hash);
+    if (samePath(url.pathname, location.pathname)) navigate(url.pathname + url.hash);
+    else travel(navigate, url, a);
   };
 
   const onMove = (e) => {
@@ -153,6 +334,7 @@ export function initSite(navigate) {
     document.removeEventListener('mouseout', onLeave);
     document.removeEventListener('focusout', onLeave);
     if (raf) cancelAnimationFrame(raf);
+    stopScroll();
   };
 }
 
@@ -164,7 +346,12 @@ const CF_RANKS = [
 ];
 
 export function loadJudgeStats(root = document) {
-  const put = (name, text) => { const el = root.querySelector(`[data-live="${name}"]`); if (el) el.textContent = text; };
+  const put = (name, text) => {
+    const el = root.querySelector(`[data-live="${name}"]`);
+    if (!el) return;
+    if (el.dataset.counting) el.dataset.to = text; // the count-up is running: let it land on the live number
+    else el.textContent = text;
+  };
 
   fetch('https://codeforces.com/api/user.info?handles=fan_lamu')
     .then((res) => res.json())
