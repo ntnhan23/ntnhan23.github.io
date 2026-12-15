@@ -130,13 +130,36 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
   mask-image:linear-gradient(90deg,#000 calc(50% - 660px),rgba(0,0,0,.07) calc(50% - 560px),rgba(0,0,0,.07) calc(50% + 540px),#000 calc(50% + 640px))}
 .bsky-svg{width:100%;height:100%;display:block}
 .bsky .bc{animation:bcd var(--du,90s) ease-in-out var(--de,0s) infinite alternate}
-.bsky .bc .s{opacity:.5}
-.bsky .bb{opacity:.45;animation:bbf 9s ease-in-out var(--de,0s) infinite}
 @keyframes bcd{from{transform:translateX(0)}to{transform:translateX(var(--bx,50px))}}
-@keyframes bbf{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-8px)}}
+.bsky .cf{fill:var(--sf);fill-opacity:.9;stroke:var(--art);stroke-width:1.5;stroke-linejoin:round;stroke-opacity:.6}
+.bsky .cf.far{stroke-opacity:.35;fill-opacity:.6}
+.bsky .kite{opacity:.85;transform:translate(1478px,268px) scale(.62) translate(-1478px,-268px)}.bsky .kstr{stroke-width:.8;opacity:.5}
+.bsky .ksw{transform-origin:1478px 290px;animation:ksw 6s ease-in-out infinite alternate}
+@keyframes ksw{from{transform:rotate(-5deg) translate(-4px,2px)}to{transform:rotate(6deg) translate(5px,-4px)}}
+.bsky .kb{fill:#E8836B;stroke:var(--art);stroke-width:1.4;stroke-linejoin:round}
+.bsky .ktail{stroke-width:1;animation:ktl 2.4s ease-in-out infinite alternate;transform-origin:1478px 290px}
+@keyframes ktl{from{transform:skewX(-6deg)}to{transform:skewX(7deg)}}
+.bsky .kbow{fill:var(--gold);stroke:var(--art);stroke-width:.8}
+.bsky .birds{animation:birds 36s linear -6s infinite}
+@keyframes birds{0%{transform:translate(-120px,0)}55%{transform:translate(1700px,-60px)}100%{transform:translate(1700px,-60px)}}
+.bsky .bird{stroke-width:1.3;transform-box:fill-box;transform-origin:center;animation:flap .5s ease-in-out var(--de,0s) infinite alternate}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.5)}}
+.bsky .plane{animation:plane 48s linear -30s infinite}
+.bsky .pp{fill:var(--sf);stroke-width:1.2}
+@keyframes plane{0%{transform:translate(-60px,760px) rotate(-4deg)}12%{transform:translate(240px,700px) rotate(6deg)}24%{transform:translate(520px,760px) rotate(-6deg)}36%{transform:translate(860px,690px) rotate(5deg)}48%{transform:translate(1200px,740px) rotate(-3deg)}60%{transform:translate(1680px,680px) rotate(4deg)}100%{transform:translate(1680px,680px)}}
 .bsky .st{opacity:.8}
+.bsky .mo2{fill:var(--glow)}.bsky .mocut{fill:var(--bg)}
+.bsky .ffw{animation:ffw var(--du,12s) ease-in-out var(--de,0s) infinite alternate}
+@keyframes ffw{from{transform:translate(0,0)}to{transform:translate(var(--fx,20px),var(--fy,-20px))}}
+.bsky .ff{animation:ffb var(--bl,3s) ease-in-out var(--bd,0s) infinite}
+@keyframes ffb{0%,100%{opacity:.1}45%,60%{opacity:1}}
+.bsky .lan{animation:lan 62s linear var(--de,0s) infinite}
+@keyframes lan{0%{transform:translateY(0);opacity:0}5%{opacity:1}85%{opacity:.8}100%{transform:translateY(-1150px);opacity:0}}
+.bsky .lsw{animation:lsw 5s ease-in-out infinite alternate}
+@keyframes lsw{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+.bsky .lb{fill:#F2A65A;stroke:var(--art);stroke-width:1;stroke-linejoin:round}
 .bsky .ss{opacity:0;animation:shoot 26s linear var(--de,0s) infinite}
 @keyframes shoot{0%{opacity:0;transform:translate(0,0)}1%{opacity:.9}5%{opacity:0;transform:translate(-300px,175px)}100%{opacity:0;transform:translate(-300px,175px)}}
 .bsky .ss line{stroke-width:1.8;stroke-linecap:round}.bsky .ss .sh{fill:#FFF4D6;filter:drop-shadow(0 0 4px rgba(255,210,122,.9))}
 @media (max-width:1100px){.bsky{-webkit-mask-image:none;mask-image:none;opacity:.22}}
-@media (prefers-reduced-motion:reduce){.bsky .bc,.bsky .bb{animation:none}.bsky .ss{display:none}}
+@media (prefers-reduced-motion:reduce){.bsky *{animation:none!important}.bsky .ss,.bsky .lan,.bsky .birds,.bsky .plane{display:none}}
