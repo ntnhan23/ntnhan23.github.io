@@ -140,10 +140,6 @@ export default function BlogPost() {
           <header className="arthead">
             <div className="artmeta">
               <div className="mono" style={{ color: 'var(--mute)' }}>{[formatDate(date), author].filter(Boolean).join(' · ')}</div>
-              <div className="pstyle mono" role="group" aria-label="Reading style">
-                <button type="button" data-post-style="notebook">Notebook</button>
-                <button type="button" data-post-style="paper">Paper</button>
-              </div>
             </div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
             {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className={`chip c-${tagColor(t)}`} key={t}>{t}</span>)}</div>}

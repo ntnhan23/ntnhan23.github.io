@@ -50,26 +50,6 @@ function toggleWindow(e, svg) {
   if (k) svg.querySelectorAll('.g' + k.slice(1)).forEach((n) => n.classList.toggle('off', !on));
 }
 
-// Posts can be read as a typeset "paper" or as a "notebook" page. The choice is a class
-// on <html> (set before the first paint by index.html) so the right look is there at once.
-const STYLE_KEY = 'post-style';
-function markPostStyle() {
-  const paper = document.documentElement.classList.contains('ps-paper');
-  document.querySelectorAll('[data-post-style]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.postStyle === 'paper') === paper)));
-}
-function setPostStyle(style) {
-  const root = document.documentElement.classList;
-  if (root.contains('ps-paper') === (style === 'paper')) return;
-  const swap = () => {
-    root.toggle('ps-paper', style === 'paper');
-    try { localStorage.setItem(STYLE_KEY, style); } catch { /* private mode */ }
-    markPostStyle();
-  };
-  if (!document.startViewTransition || calm()) return swap();
-  root.add('vt-style');
-  document.startViewTransition(swap).finished.catch(() => {}).then(() => root.remove('vt-style'));
-}
-
 function tilt(e, el) {
   const r = el.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width;
@@ -229,7 +209,6 @@ function reveal(el, order) {
 }
 
 function scanPage() {
-  markPostStyle();
   skies = [...document.querySelectorAll('.sc .sky')];
   onScrollFrame();
   if (!watcher) return;
@@ -293,8 +272,6 @@ export function initSite(navigate) {
     if (e.defaultPrevented || !(e.target instanceof Element)) return;
     const toggle = e.target.closest('[data-theme-toggle]');
     if (toggle) return flipTheme(toggle);
-    const style = e.target.closest('[data-post-style]');
-    if (style) return setPostStyle(style.dataset.postStyle);
     const scene = e.target.closest('[data-lamp]');
     if (scene) return toggleWindow(e, scene);
 

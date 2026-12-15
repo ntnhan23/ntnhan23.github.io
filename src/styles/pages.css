@@ -97,60 +97,24 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 /* Reading progress along the top edge */
 .sbar{position:fixed;left:0;right:0;top:0;height:2px;z-index:60;background:var(--gold-t);transform-origin:0 50%;transform:scaleX(0);pointer-events:none;transition:opacity .4s}
 
-/* ── Post header: meta line, reading-style switch, tags ── */
+/* ── Post header: meta line, tags ── */
 .arthead{display:flex;flex-direction:column;gap:16px}
 .artmeta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
 .arttags{display:flex;flex-wrap:wrap;gap:8px}
-.pstyle{display:inline-flex;padding:3px;border:1px solid var(--hair);border-radius:999px;gap:2px}
-.pstyle button{font:inherit;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:none;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;transition:background-color .25s,color .25s}
-.pstyle button:hover{color:var(--ink)}
-:root:not(.ps-paper) .pstyle [data-post-style=notebook],:root.ps-paper .pstyle [data-post-style=paper]{background:var(--gold);color:#1B2233}
-html.vt-style::view-transition-old(root){animation:vt-fade-out .22s ease-in both}
-html.vt-style::view-transition-new(root){animation:vt-fade-in .38s ease-out .1s both}
-@keyframes vt-fade-out{to{opacity:0}}
-@keyframes vt-fade-in{from{opacity:0}}
 
 /* ── Colours shared by boxes, highlights and tags (both themes) ── */
-.t-day{--c-yellow:#FFF0A3;--c-green:#D9F2CB;--c-blue:#D6E6FC;--c-purple:#E9E6FB;--c-pink:#FBDCEA;--c-orange:#FDE1C6;--c-red:#F8D0CA;--c-teal:#CFEFEA;--c-gray:#ECE8E0;--nb-line:#262D63;--nb-paper:#FFFDF8;--nb-grid:rgba(38,45,99,.075)}
-.t-night{--c-yellow:rgba(240,196,80,.22);--c-green:rgba(91,214,138,.19);--c-blue:rgba(110,160,255,.22);--c-purple:rgba(160,140,255,.24);--c-pink:rgba(255,120,180,.21);--c-orange:rgba(255,150,80,.23);--c-red:rgba(245,105,95,.27);--c-teal:rgba(80,210,200,.19);--c-gray:rgba(185,198,230,.11);--nb-line:#4A5A88;--nb-paper:#111A2C;--nb-grid:rgba(185,198,230,.045)}
-.c-yellow{--c:var(--c-yellow)}.c-green{--c:var(--c-green)}.c-blue{--c:var(--c-blue)}.c-purple{--c:var(--c-purple)}.c-pink{--c:var(--c-pink)}.c-orange{--c:var(--c-orange)}.c-red{--c:var(--c-red)}.c-teal{--c:var(--c-teal)}.c-gray{--c:var(--c-gray)}
+.t-day{--c-yellow:#F6E6AE;--c-green:#DDE8CB;--c-blue:#D7E2EE;--c-purple:#E5DDF0;--c-pink:#F3DBDC;--c-orange:#F6DFC6;--c-red:#F1D2C8;--c-teal:#D3E7E0;--c-gray:#E8E1D5;--a-yellow:#B8890F;--a-green:#5B8F45;--a-blue:#41709F;--a-purple:#6E58AA;--a-pink:#B35270;--a-orange:#C26C22;--a-red:#B5473A;--a-teal:#2F8578;--a-gray:#7D7667}
+.t-night{--c-yellow:rgba(232,184,74,.19);--c-green:rgba(125,200,130,.16);--c-blue:rgba(120,160,230,.18);--c-purple:rgba(165,145,235,.19);--c-pink:rgba(235,130,165,.17);--c-orange:rgba(240,150,85,.18);--c-red:rgba(235,110,95,.2);--c-teal:rgba(90,200,185,.16);--c-gray:rgba(185,198,230,.1);--a-yellow:#E8B84A;--a-green:#7FCB88;--a-blue:#86AEF0;--a-purple:#AE9AF2;--a-pink:#EE93B6;--a-orange:#F2A363;--a-red:#EE8273;--a-teal:#63CDBE;--a-gray:#9AA6BF}
+.c-yellow{--c:var(--c-yellow);--a:var(--a-yellow)}.c-green{--c:var(--c-green);--a:var(--a-green)}.c-blue{--c:var(--c-blue);--a:var(--a-blue)}.c-purple{--c:var(--c-purple);--a:var(--a-purple)}.c-pink{--c:var(--c-pink);--a:var(--a-pink)}.c-orange{--c:var(--c-orange);--a:var(--a-orange)}.c-red{--c:var(--c-red);--a:var(--a-red)}.c-teal{--c:var(--c-teal);--a:var(--a-teal)}.c-gray{--c:var(--c-gray);--a:var(--a-gray)}
 
-/* ── Boxes, highlights, tags and complexity lines: shared by both styles ── */
+/* ── Boxes, highlights, tags and complexity lines ── */
 .md mark{background:var(--c,var(--c-yellow));color:inherit;padding:1px 4px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.md .callout{position:relative;margin:2em 0 1.3em;padding:22px 22px 8px;border:1.5px solid var(--hair);border-radius:14px;background:var(--c,var(--c-blue));color:var(--ink)}
-.md .callout::before{content:attr(data-label);position:absolute;top:-14px;left:18px;padding:1px 11px;font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:18px;line-height:1.4;background:var(--sf);border:1.5px solid var(--hair);border-radius:9px;color:var(--ink)}
+/* A quiet document box: coloured bar on the left, a small label on top */
+.md .callout{margin:1.5em 0;padding:14px 20px 4px 20px;border-left:4px solid var(--a,var(--a-blue));border-radius:4px 12px 12px 4px;background:color-mix(in srgb,var(--c,var(--c-blue)) 75%,transparent);color:var(--ink)}
+.md .callout::before{content:attr(data-label);display:block;margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;color:var(--a,var(--a-blue))}
 .md .callout>:last-child{margin-bottom:.9em}
+.t-day .md .callout{background:color-mix(in srgb,var(--c,var(--c-blue)) 58%,transparent)}
 .md .ptags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 1.1em}
 .md .ptags-l{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:2px}
-.md .ptag,.arttags .chip{display:inline-flex;align-items:center;min-height:28px;padding:0 13px;border-radius:999px;border:1.5px solid var(--hair);background:var(--c,transparent);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
-.md .cx{width:fit-content;max-width:100%;padding:3px 12px;border-radius:999px;background:var(--c-green)}
-/* ── Notebook style (default): a study page on grid paper ── */
-.pg{overflow-x:clip}
-:root:not(.ps-paper) .post-main{position:relative;isolation:isolate}
-:root:not(.ps-paper) .post-main::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image:linear-gradient(var(--nb-grid) 1px,transparent 1px),linear-gradient(90deg,var(--nb-grid) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:linear-gradient(transparent,#000 120px);mask-image:linear-gradient(transparent,#000 120px)}
-:root:not(.ps-paper) .post-main .art{--bf:'JetBrains Mono',ui-monospace,monospace;--bs:15px;--bl:1.85;max-width:800px;gap:26px;padding:40px 48px 30px;background:var(--nb-paper);border:2.5px solid var(--nb-line);border-radius:22px;box-shadow:6px 8px 0 var(--nb-line);transition:background-color .6s,border-color .6s,box-shadow .6s}
-:root:not(.ps-paper) .post-main .arthead{padding-bottom:22px;border-bottom:2px dashed var(--hair)}
-:root:not(.ps-paper) .post-main .art h1{font-family:'Patrick Hand','Comic Sans MS',cursive;font-weight:400;font-size:clamp(36px,4.4vw,52px)!important;line-height:1.08;letter-spacing:0}
-:root:not(.ps-paper) .post-main .arttags .chip,:root:not(.ps-paper) .post-main .md .ptag{border:2px solid var(--nb-line)}
-:root:not(.ps-paper) .post-main .md{letter-spacing:-.005em}
-:root:not(.ps-paper) .post-main .md h2,:root:not(.ps-paper) .post-main .md h3,:root:not(.ps-paper) .post-main .md h4,:root:not(.ps-paper) .post-main .md h5{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;letter-spacing:-.01em;line-height:1.35;max-width:100%;border:0}
-/* each problem gets its own colour, its sub-headings follow along */
-:root:not(.ps-paper) .post-main .md h2{--c:var(--c-red);width:fit-content;font-size:27px;margin:2.1em 0 .8em;padding:3px 12px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 2px var(--nb-line)}
-:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n+2){--c:var(--c-blue)}
-:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n+3){--c:var(--c-green)}
-:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n+4){--c:var(--c-purple)}
-:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n){--c:var(--c-orange)}
-:root:not(.ps-paper) .post-main .md>h2:first-child{margin-top:.2em}
-:root:not(.ps-paper) .post-main .md h3{width:fit-content;font-size:21px;margin:1.7em 0 .6em;padding:1px 9px;border-radius:6px;background:var(--c-teal)}
-:root:not(.ps-paper) .post-main .md h4{font-size:17px;margin:1.6em 0 .5em;padding-left:12px;border-left:4px solid var(--gold-t);color:var(--ink)}
-:root:not(.ps-paper) .post-main .md h5{font-size:15px;margin:1.4em 0 .4em}
-:root:not(.ps-paper) .post-main .md .cd{background:var(--tile);border:1.5px solid var(--hair);border-radius:6px;padding:1px 6px;font-size:.94em}
-:root:not(.ps-paper) .post-main .md a .cd{background:none}
-:root:not(.ps-paper) .post-main .md strong{font-weight:700}
-:root:not(.ps-paper) .post-main .md .katex{font-size:1.14em}
-:root:not(.ps-paper) .post-main .md .callout{border:2px solid var(--nb-line);padding:26px 24px 10px;margin-top:2.2em}
-:root:not(.ps-paper) .post-main .md .callout::before{background:var(--nb-paper);border:2px solid var(--nb-line);font-size:19px;top:-17px}
-:root:not(.ps-paper) .post-main .md hr{border-top:2px dashed var(--hair)}
-:root:not(.ps-paper) .post-main .md th{font-size:11.5px}
-:root:not(.ps-paper) .post-main .tocnav>.mono:not(:first-child){font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink)}
-@media (max-width:700px){:root:not(.ps-paper) .post-main .art{padding:26px 18px 18px;border-radius:16px;box-shadow:4px 5px 0 var(--nb-line)}:root:not(.ps-paper) .post-main .md h2{font-size:22px}:root:not(.ps-paper) .post-main .md h3{font-size:18px}}
+.md .ptag,.arttags .chip{display:inline-flex;align-items:center;min-height:28px;padding:0 13px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--a,var(--hair)) 55%,transparent);background:transparent;color:var(--a,var(--ink));font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.md .cx{width:fit-content;max-width:100%;padding:0 0 0 12px;border-left:3px solid var(--a-green)}

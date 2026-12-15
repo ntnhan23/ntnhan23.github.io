@@ -20,7 +20,7 @@ Mỗi lần push lên `main`, sau khi deploy xong, workflow tự gửi link bài
 
 ## Viết bài: khối và tô sáng
 
-Bài viết có hai kiểu đọc, người đọc tự chọn bằng nút **Notebook / Paper** ở đầu bài (mặc định Notebook: chữ JetBrains Mono, giấy kẻ ô, tiêu đề tô màu). Trong Markdown có thêm:
+Bài viết dùng một kiểu đọc duy nhất, giống tài liệu LaTeX/Typst (chữ Libertinus, công thức KaTeX). Khối có vạch màu bên trái và nhãn chữ nhỏ, tag là viên tròn viền màu, cả sáng lẫn tối.
 
 ```markdown
 > [!def] Định nghĩa
