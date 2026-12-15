@@ -122,3 +122,21 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .md .ptags-l{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:2px}
 .md .ptag,.arttags .chip{display:inline-flex;align-items:center;min-height:28px;padding:0 13px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--a,var(--hair)) 55%,transparent);background:transparent;color:var(--a,var(--ink));font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
 .md .cx{width:fit-content;max-width:100%;padding:0 0 0 12px;border-left:3px solid var(--a-green)}
+
+/* whole-page sky behind blog pages (Backdrop.jsx) */
+.pg:has(>.bsky){isolation:isolate}
+.bsky{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(50% - 660px),rgba(0,0,0,.07) calc(50% - 560px),rgba(0,0,0,.07) calc(50% + 540px),#000 calc(50% + 640px));
+  mask-image:linear-gradient(90deg,#000 calc(50% - 660px),rgba(0,0,0,.07) calc(50% - 560px),rgba(0,0,0,.07) calc(50% + 540px),#000 calc(50% + 640px))}
+.bsky-svg{width:100%;height:100%;display:block}
+.bsky .bc{animation:bcd var(--du,90s) ease-in-out var(--de,0s) infinite alternate}
+.bsky .bc .s{opacity:.5}
+.bsky .bb{opacity:.45;animation:bbf 9s ease-in-out var(--de,0s) infinite}
+@keyframes bcd{from{transform:translateX(0)}to{transform:translateX(var(--bx,50px))}}
+@keyframes bbf{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-8px)}}
+.bsky .st{opacity:.8}
+.bsky .ss{opacity:0;animation:shoot 26s linear var(--de,0s) infinite}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0)}1%{opacity:.9}5%{opacity:0;transform:translate(-300px,175px)}100%{opacity:0;transform:translate(-300px,175px)}}
+.bsky .ss line{stroke-width:1.8;stroke-linecap:round}.bsky .ss .sh{fill:#FFF4D6;filter:drop-shadow(0 0 4px rgba(255,210,122,.9))}
+@media (max-width:1100px){.bsky{-webkit-mask-image:none;mask-image:none;opacity:.22}}
+@media (prefers-reduced-motion:reduce){.bsky .bc,.bsky .bb{animation:none}.bsky .ss{display:none}}

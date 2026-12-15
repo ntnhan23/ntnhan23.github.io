@@ -1,12 +1,12 @@
 import Raw from './Raw';
 import nav from '../partials/nav.html?raw';
-import sky from '../partials/sky.html?raw';
+import Backdrop from './Backdrop';
 
-// Top of the blog pages: a strip of night sky and the same navigation as the home page.
+// Top of the blog pages: the whole-page sky and the same navigation as the home page.
 export function BlogTop() {
   return (
     <>
-      <Raw html={sky} />
+      <Backdrop />
       <Raw tag="header" className="wrap navbar" html={nav} />
     </>
   );
