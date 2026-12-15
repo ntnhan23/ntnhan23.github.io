@@ -58,3 +58,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Báo cho các công cụ tìm kiếm dùng IndexNow (Bing, Yandex...) khi có bài viết mới hoặc bài được sửa.
+  # Google không dùng IndexNow: Google tự tìm bài mới qua sitemap.xml. Bước này lỗi cũng không ảnh hưởng tới deploy.
+  notify-search-engines:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    name: Báo bài mới cho công cụ tìm kiếm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Gửi link mới qua IndexNow
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          ALL: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: node scripts/indexnow.mjs

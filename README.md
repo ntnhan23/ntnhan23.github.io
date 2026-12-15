@@ -16,6 +16,8 @@ Dự án dùng React + Vite, mọi trang được render sẵn thành HTML tĩnh
 
 Mỗi trang được render sẵn kèm tiêu đề, mô tả, link chuẩn (canonical), thẻ chia sẻ (Open Graph) và dữ liệu có cấu trúc (hồ sơ cá nhân ở trang chủ, `BlogPosting` ở từng bài). Lúc build còn sinh `sitemap.xml` và `rss.xml`. Với bài viết, mô tả trên Google lấy từ dòng `summary` trong frontmatter, nên hãy viết `summary` thành một câu có đủ từ khoá người ta sẽ tìm.
 
+Mỗi lần push lên `main`, sau khi deploy xong, workflow tự gửi link bài mới hoặc bài vừa sửa cho các công cụ tìm kiếm dùng IndexNow (Bing, Yandex...) bằng `scripts/indexnow.mjs`. Google không nhận kiểu báo này: Google tự tìm bài mới qua `sitemap.xml`, muốn nhanh hơn thì dán link bài vào URL inspection trong Search Console rồi bấm Request indexing.
+
 ## Sửa nội dung ở đâu
 
 | Muốn sửa | File |
