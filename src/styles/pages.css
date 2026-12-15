@@ -110,43 +110,46 @@ html.vt-style::view-transition-new(root){animation:vt-fade-in .38s ease-out .1s 
 @keyframes vt-fade-out{to{opacity:0}}
 @keyframes vt-fade-in{from{opacity:0}}
 
-/* ── Boxes, highlights and complexity lines: shared by both styles ── */
-.md mark{background:var(--hl-y);color:inherit;padding:1px 3px;border-radius:3px}
-.md .callout{--co:var(--hl-p);position:relative;margin:2em 0 1.3em;padding:22px 22px 8px;border:1.5px solid var(--hair);border-radius:14px;background:var(--co);color:var(--ink)}
+/* ── Colours shared by boxes, highlights and tags (both themes) ── */
+.t-day{--c-yellow:#FFF0A3;--c-green:#D9F2CB;--c-blue:#D6E6FC;--c-purple:#E9E6FB;--c-pink:#FBDCEA;--c-orange:#FDE1C6;--c-red:#F8D0CA;--c-teal:#CFEFEA;--c-gray:#ECE8E0;--nb-line:#262D63;--nb-paper:#FFFDF8;--nb-grid:rgba(38,45,99,.075)}
+.t-night{--c-yellow:rgba(240,196,80,.22);--c-green:rgba(91,214,138,.19);--c-blue:rgba(110,160,255,.22);--c-purple:rgba(160,140,255,.24);--c-pink:rgba(255,120,180,.21);--c-orange:rgba(255,150,80,.23);--c-red:rgba(245,105,95,.27);--c-teal:rgba(80,210,200,.19);--c-gray:rgba(185,198,230,.11);--nb-line:#4A5A88;--nb-paper:#111A2C;--nb-grid:rgba(185,198,230,.045)}
+.c-yellow{--c:var(--c-yellow)}.c-green{--c:var(--c-green)}.c-blue{--c:var(--c-blue)}.c-purple{--c:var(--c-purple)}.c-pink{--c:var(--c-pink)}.c-orange{--c:var(--c-orange)}.c-red{--c:var(--c-red)}.c-teal{--c:var(--c-teal)}.c-gray{--c:var(--c-gray)}
+
+/* ── Boxes, highlights, tags and complexity lines: shared by both styles ── */
+.md mark{background:var(--c,var(--c-yellow));color:inherit;padding:1px 4px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.md .callout{position:relative;margin:2em 0 1.3em;padding:22px 22px 8px;border:1.5px solid var(--hair);border-radius:14px;background:var(--c,var(--c-blue));color:var(--ink)}
 .md .callout::before{content:attr(data-label);position:absolute;top:-14px;left:18px;padding:1px 11px;font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:18px;line-height:1.4;background:var(--sf);border:1.5px solid var(--hair);border-radius:9px;color:var(--ink)}
 .md .callout>:last-child{margin-bottom:.9em}
-.md .callout-note{--co:var(--hl-y)}
-.md .callout-idea{--co:var(--hl-g)}
-.md .callout-tip{--co:var(--hl-b)}
-.md .callout-warn{--co:var(--hl-r)}
-.md .callout-ex{--co:var(--tile)}
-.md .callout-key{--co:var(--hl-y)}
-.md .cx{width:fit-content;max-width:100%;padding:3px 10px;border-radius:6px;background:var(--hl-y)}
-.t-night{--hl-y:rgba(232,184,74,.22);--hl-p:rgba(157,183,255,.14);--hl-g:rgba(91,214,138,.17);--hl-b:rgba(111,211,192,.2);--hl-r:rgba(240,112,90,.32);--nb-line:#43537C;--nb-paper:#111A2C;--nb-grid:rgba(185,198,230,.045)}
-.t-day{--hl-y:#FFF0A3;--hl-p:#ECEAFB;--hl-g:#DDF3CF;--hl-b:#D5EEF4;--hl-r:#F6CFC8;--nb-line:#262D63;--nb-paper:#FFFDF8;--nb-grid:rgba(38,45,99,.075)}
-
-/* ── Notebook style (default): a hand-written study page on grid paper ── */
+.md .ptags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 1.1em}
+.md .ptags-l{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.md .ptag,.arttags .chip{display:inline-flex;align-items:center;min-height:28px;padding:0 13px;border-radius:999px;border:1.5px solid var(--hair);background:var(--c,transparent);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.md .cx{width:fit-content;max-width:100%;padding:3px 12px;border-radius:999px;background:var(--c-green)}
+/* ── Notebook style (default): a study page on grid paper ── */
 .pg{overflow-x:clip}
 :root:not(.ps-paper) .post-main{position:relative;isolation:isolate}
 :root:not(.ps-paper) .post-main::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background-image:linear-gradient(var(--nb-grid) 1px,transparent 1px),linear-gradient(90deg,var(--nb-grid) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:linear-gradient(transparent,#000 120px);mask-image:linear-gradient(transparent,#000 120px)}
 :root:not(.ps-paper) .post-main .art{--bf:'JetBrains Mono',ui-monospace,monospace;--bs:15px;--bl:1.85;max-width:800px;gap:26px;padding:40px 48px 30px;background:var(--nb-paper);border:2.5px solid var(--nb-line);border-radius:22px;box-shadow:6px 8px 0 var(--nb-line);transition:background-color .6s,border-color .6s,box-shadow .6s}
 :root:not(.ps-paper) .post-main .arthead{padding-bottom:22px;border-bottom:2px dashed var(--hair)}
 :root:not(.ps-paper) .post-main .art h1{font-family:'Patrick Hand','Comic Sans MS',cursive;font-weight:400;font-size:clamp(36px,4.4vw,52px)!important;line-height:1.08;letter-spacing:0}
-:root:not(.ps-paper) .post-main .arttags .chip{border:2px solid var(--nb-line);background:var(--hl-p);color:var(--ink);font-size:11px}
+:root:not(.ps-paper) .post-main .arttags .chip,:root:not(.ps-paper) .post-main .md .ptag{border:2px solid var(--nb-line)}
 :root:not(.ps-paper) .post-main .md{letter-spacing:-.005em}
-:root:not(.ps-paper) .post-main .md h2,:root:not(.ps-paper) .post-main .md h3,:root:not(.ps-paper) .post-main .md h4,:root:not(.ps-paper) .post-main .md h5{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;letter-spacing:-.01em;line-height:1.35;width:fit-content;max-width:100%;border:0}
-:root:not(.ps-paper) .post-main .md h2{font-size:27px;margin:2.1em 0 .8em;padding:2px 10px;border-radius:4px;background:var(--hl-r)}
+:root:not(.ps-paper) .post-main .md h2,:root:not(.ps-paper) .post-main .md h3,:root:not(.ps-paper) .post-main .md h4,:root:not(.ps-paper) .post-main .md h5{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;letter-spacing:-.01em;line-height:1.35;max-width:100%;border:0}
+/* each problem gets its own colour, its sub-headings follow along */
+:root:not(.ps-paper) .post-main .md h2{--c:var(--c-red);width:fit-content;font-size:27px;margin:2.1em 0 .8em;padding:3px 12px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 2px var(--nb-line)}
+:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n+2){--c:var(--c-blue)}
+:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n+3){--c:var(--c-green)}
+:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n+4){--c:var(--c-purple)}
+:root:not(.ps-paper) .post-main .md h2:nth-of-type(5n){--c:var(--c-orange)}
 :root:not(.ps-paper) .post-main .md>h2:first-child{margin-top:.2em}
-:root:not(.ps-paper) .post-main .md h3{font-size:21px;margin:1.7em 0 .6em;padding:1px 8px;border-radius:4px;background:var(--hl-b)}
-:root:not(.ps-paper) .post-main .md h4{font-size:17px;margin:1.6em 0 .5em;color:var(--ink);background:linear-gradient(transparent 58%,var(--hl-y) 58%);padding:0 4px}
+:root:not(.ps-paper) .post-main .md h3{width:fit-content;font-size:21px;margin:1.7em 0 .6em;padding:1px 9px;border-radius:6px;background:var(--c-teal)}
+:root:not(.ps-paper) .post-main .md h4{font-size:17px;margin:1.6em 0 .5em;padding-left:12px;border-left:4px solid var(--gold-t);color:var(--ink)}
 :root:not(.ps-paper) .post-main .md h5{font-size:15px;margin:1.4em 0 .4em}
-:root:not(.ps-paper) .post-main .md .cd{background:var(--hl-y);border-color:transparent;border-radius:3px;padding:1px 5px;font-size:.95em}
+:root:not(.ps-paper) .post-main .md .cd{background:var(--tile);border:1.5px solid var(--hair);border-radius:6px;padding:1px 6px;font-size:.94em}
 :root:not(.ps-paper) .post-main .md a .cd{background:none}
 :root:not(.ps-paper) .post-main .md strong{font-weight:700}
 :root:not(.ps-paper) .post-main .md .katex{font-size:1.14em}
 :root:not(.ps-paper) .post-main .md .callout{border:2px solid var(--nb-line);padding:26px 24px 10px;margin-top:2.2em}
 :root:not(.ps-paper) .post-main .md .callout::before{background:var(--nb-paper);border:2px solid var(--nb-line);font-size:19px;top:-17px}
-:root:not(.ps-paper) .post-main .md .fig{background:transparent;border:2px dashed var(--hair)}
 :root:not(.ps-paper) .post-main .md hr{border-top:2px dashed var(--hair)}
 :root:not(.ps-paper) .post-main .md th{font-size:11.5px}
 :root:not(.ps-paper) .post-main .tocnav>.mono:not(:first-child){font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink)}

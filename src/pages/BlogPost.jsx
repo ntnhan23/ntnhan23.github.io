@@ -7,7 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import CodeBlock from '../components/CodeBlock';
-import remarkNotebook from '../utils/remarkNotebook';
+import remarkNotebook, { tagColor } from '../utils/remarkNotebook';
 import Raw from '../components/Raw';
 import { getPostBySlug } from '../utils/markdownParser';
 import { formatDate, outline } from '../utils/text';
@@ -146,7 +146,7 @@ export default function BlogPost() {
               </div>
             </div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
-            {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className="chip" key={t}>{t}</span>)}</div>}
+            {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className={`chip c-${tagColor(t)}`} key={t}>{t}</span>)}</div>}
           </header>
           <div className="md">
             {body}

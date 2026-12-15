@@ -32,9 +32,12 @@ Bài viết có hai kiểu đọc, người đọc tự chọn bằng nút **Not
 Đây là ==chữ được tô vàng==.
 ```
 
-- Loại khối: `def` (tím), `note` (vàng), `idea` (xanh lá), `tip` (xanh dương), `warn` (đỏ), `ex` (ví dụ), `key` (ý chính).
+- Loại khối và màu mặc định: `def` tím, `note` xanh dương, `idea` xanh lá, `tip` xanh ngọc, `warn` đỏ, `ex` cam, `key` vàng.
+- Muốn tự chọn màu thì thêm sau dấu `|`: `> [!def|pink]`, `> [!Câu hỏi|orange]`. Màu có: yellow, green, blue, purple, pink, orange, red, teal, gray.
 - Chữ sau `[!loại]` là nhãn của khối; bỏ trống thì dùng nhãn mặc định theo ngôn ngữ bài. Ghi chữ khác trong ngoặc, ví dụ `> [!Nhận xét]`, thì chữ đó thành nhãn.
-- Một dấu `>` bình thường cũng thành khối "Ghi chú".
+- Tô sáng: `==chữ==` màu vàng, `=={green}chữ==` chọn màu khác (cùng bảng màu ở trên).
+- Dòng `- Tag: BFS, DP` thành các thẻ bo tròn, mỗi tag một màu cố định.
+- Một dấu `>` bình thường cũng thành khối "Ghi chú" màu xanh dương.
 - Dòng bắt đầu bằng `**ĐPT**` hoặc `**Complexity**` tự được tô nổi.
 
 ## Sửa nội dung ở đâu
