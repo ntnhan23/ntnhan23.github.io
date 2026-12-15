@@ -148,7 +148,7 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .bsky .pp{fill:var(--sf);stroke-width:1.2}
 @keyframes plane{0%{transform:translate(-60px,760px) rotate(-4deg)}12%{transform:translate(240px,700px) rotate(6deg)}24%{transform:translate(520px,760px) rotate(-6deg)}36%{transform:translate(860px,690px) rotate(5deg)}48%{transform:translate(1200px,740px) rotate(-3deg)}60%{transform:translate(1680px,680px) rotate(4deg)}100%{transform:translate(1680px,680px)}}
 .bsky .st{opacity:.8}
-.bsky .mo2{fill:var(--glow)}.bsky .mocut{fill:var(--bg)}
+.bsky .mo2{fill:var(--glow);stroke:#F5C35C;stroke-width:.8}
 .bsky .ffw{animation:ffw var(--du,12s) ease-in-out var(--de,0s) infinite alternate}
 @keyframes ffw{from{transform:translate(0,0)}to{transform:translate(var(--fx,20px),var(--fy,-20px))}}
 .bsky .ff{animation:ffb var(--bl,3s) ease-in-out var(--bd,0s) infinite}

@@ -49,8 +49,7 @@ function build() {
 
   // ---------- night ----------
   o.push('<g class="n">');
-  o.push('<g class="moon"><circle cx="1470" cy="160" r="70" fill="url(#blt)"/><circle cx="1470" cy="160" r="30" class="mo2"/><circle cx="1484" cy="150" r="27" class="mocut"/></g>');
-  o.push('<g class="bpl" data-rate="0.025">' + tiled((dy) => {
+    o.push('<g class="bpl" data-rate="0.025">' + tiled((dy) => {
     let s = '';
     for (let i = 0; i < 60; i++) {
       const x = r() * W, y = r() * H + dy, rad = [0.8, 1, 1.3, 1.6][Math.floor(r() * 4)];
@@ -62,6 +61,8 @@ function build() {
     const x = r() * W, rad = (0.9 + r() * 1.4).toFixed(1);
     o.push(`<circle cx="${f(x)}" cy="0" r="${rad}" class="sn" style="--du:${(16 + r() * 14).toFixed(1)}s;--de:-${(r() * 30).toFixed(1)}s;--dx:${f(-50 + r() * 70)}px;--fall:${H + 40}px"/>`);
   }
+  // moon drawn over the star layer so no star sits on it
+  o.push('<g class="moon"><circle cx="1460" cy="166" r="58" fill="url(#blt)" opacity=".8"/><path d="M1496.6 173.9 A30 30 0 1 1 1465.5 130.3 A27 27 0 1 0 1496.6 173.9 Z" class="mo2"/></g>');
   // fireflies in the lower margins
   o.push('<g class="bpl" data-rate="0.06">' + tiled((dy) => {
     let s = '';
