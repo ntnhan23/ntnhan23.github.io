@@ -42,6 +42,18 @@ export default function App() {
   return (
     <div className="pg" id="top">
       <div className="pglow" aria-hidden="true" />
+      {/* the glow around each bulb of the string lights, one per colour (pages.css) */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <defs>
+          {[['lbg0', '#FFD27A'], ['lbg1', '#F0705A'], ['lbg2', '#6FD3C0']].map(([id, c]) => (
+            <radialGradient id={id} key={id}>
+              <stop offset="0" stopColor={c} stopOpacity="1" />
+              <stop offset=".3" stopColor={c} stopOpacity=".55" />
+              <stop offset="1" stopColor={c} stopOpacity="0" />
+            </radialGradient>
+          ))}
+        </defs>
+      </svg>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/blog" element={<BlogList />} />

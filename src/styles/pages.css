@@ -188,7 +188,8 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 @media (prefers-reduced-motion:reduce){.bsky *{animation:none!important}.bs-c{transform:translate3d(calc(var(--p,0) * calc(100vw / var(--z))),0,0)}.bs-shoot,.bs-lan,.bs-flock,.bs-fk{display:none}}
 
 /* wide screens: let the street scene and the string of lights grow instead of being cropped */
-svg.sc[data-lamp]{height:clamp(300px,calc(34vw / var(--z)),max(480px,calc(30vw / var(--z))))!important}
+svg.sc[data-lamp]{height:clamp(300px,calc(34vw / var(--z)),max(480px,calc(30vw / var(--z))))!important;overflow:visible}
+/* ^ visible: Santa's path rises to the very top of the drawing and his head was cut there */
 svg.sc[viewBox="0 0 1600 60"]{height:max(60px,calc(3.75vw / var(--z)))!important;overflow:visible}
 
 /* ---------- smooth scrolling ---------- */
@@ -449,6 +450,19 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 .orb.far .orb-tip{opacity:0}
 @media (prefers-reduced-motion:reduce){.vend{cursor:default}}
 
+
+/* ---------- string lights at night ----------
+   Each bulb glows: the halo is a soft radial fade in the bulb's own colour (gradients in
+   App.jsx) instead of a flat disc, the bulb is lit from inside, and the twinkle dips less. */
+.t-night .sc .lb .ha{opacity:1;transform-box:fill-box;transform-origin:50% 50%;transform:scale(2.3)}
+.t-night .sc .lb0 .ha{fill:url(#lbg0)}
+.t-night .sc .lb1 .ha{fill:url(#lbg1)}
+.t-night .sc .lb2 .ha{fill:url(#lbg2)}
+.t-night .sc .lb0 .bu{fill:#FFE6AE;stroke:#FFD27A}
+.t-night .sc .lb1 .bu{fill:#FF9E8A;stroke:#F0705A}
+.t-night .sc .lb2 .bu{fill:#A9EEDF;stroke:#6FD3C0}
+@keyframes lb-tw{50%{opacity:.66}}
+.t-night .sc .lb{animation:fd0 .8s 2.7s backwards,lb-tw 2.4s ease-in-out var(--t,0s) infinite}
 
 /* ---------- page scale on laptop screens ----------
    On a window under 900 px tall (a 14 inch laptop) the whole site is drawn at 90%, which
