@@ -93,7 +93,7 @@ export function getMeta(url) {
       jsonLd: [{
         '@context': 'https://schema.org',
         '@type': 'Blog',
-        name: `Blog · ${SITE.brand}`,
+        name: `Blog | ${SITE.brand}`,
         description: SITE.blogDescription,
         url: base.url,
         author: { '@id': `${SITE.url}/#me` },

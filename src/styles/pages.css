@@ -306,8 +306,10 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 .lr-how svg{flex:none;stroke:var(--ok);stroke-width:2.6}
 
 /* the open notebook under the shelf */
-.lr-nb{--paper:linear-gradient(color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) 0 -1px/26px 26px,linear-gradient(90deg,color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) -1px 0/26px 26px,var(--sf);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:520px;box-sizing:border-box;border:2px solid var(--art);border-radius:18px;background:var(--paper);perspective:2600px;transition:background-color .6s}
+.lr-nb{--paper:linear-gradient(color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) 0 -1px/26px 26px,linear-gradient(90deg,color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) -1px 0/26px 26px,var(--sf);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:520px;box-sizing:border-box;border:2px solid var(--art);border-radius:18px;background:var(--paper);perspective:5200px;transition:background-color .6s}
 .lr-nb.turning>.lr-pg{overflow:hidden}
+/* the page in the air never rises past the notebook's own edges onto the shelf */
+.lr-nb.turning{clip-path:inset(-2px -60px -2px -60px round 18px)}
 /* a page in the air: old right page on the front, new left page on the back, hinged on the rings */
 .lr-size{grid-row:1;display:grid;min-width:0;visibility:hidden;pointer-events:none}
 .lr-size>*{grid-area:1/1}
@@ -328,7 +330,7 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 .lr-cast.r{left:calc(50% + 19px);right:0;border-radius:0 16px 16px 0;background:linear-gradient(90deg,rgba(6,10,20,.3),transparent 75%);animation:lr-cast-r .95s ease-out}
 .lr-cast.l{left:0;right:calc(50% + 19px);border-radius:16px 0 0 16px;background:linear-gradient(270deg,rgba(6,10,20,.3),transparent 75%);animation:lr-cast-l .95s ease-in}
 @keyframes lr-turn{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
-@keyframes lr-flex{25%{transform:skewY(-3.2deg)}50%{transform:skewY(0)}75%{transform:skewY(3.2deg)}}
+@keyframes lr-flex{25%{transform:skewY(-1.6deg)}50%{transform:skewY(0)}75%{transform:skewY(1.6deg)}}
 @keyframes lr-shade{45%,55%{opacity:1}}
 @keyframes lr-cast-r{16%{opacity:1}50%,100%{opacity:0}}
 @keyframes lr-cast-l{0%,50%{opacity:0}82%{opacity:1}100%{opacity:0}}
@@ -454,8 +456,11 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 /* ---------- top of the home page ----------
    The status line: three phrases set apart by space alone. The headline keeps its three
    lines now that nothing sits beside it. */
-.herosec .facts{display:inline-flex;flex-wrap:wrap;gap:4px 24px}
 .herosec h1.h{max-width:10.3em}
+
+/* a gap where a list used to have middle dots (lib/undot.js); .vh keeps a comma for screen readers */
+.gap{display:inline-block;width:1.15em}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- string lights at night ----------
    Each bulb glows: the halo is a soft radial fade in the bulb's own colour (gradients in

@@ -6,6 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
+import { Spaced } from '../lib/undot';
 import CodeBlock from '../components/CodeBlock';
 import remarkNotebook, { tagColor } from '../utils/remarkNotebook';
 import Raw from '../components/Raw';
@@ -141,7 +142,7 @@ export default function BlogPost() {
         <article className="art f0" lang={lang}>
           <header className="arthead">
             <div className="artmeta">
-              <div className="mono" style={{ color: 'var(--mute)' }}>{[formatDate(date), author].filter(Boolean).join(' · ')}</div>
+              <div className="mono" style={{ color: 'var(--mute)' }}><Spaced parts={[formatDate(date), author]} /></div>
             </div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
             {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className={`chip c-${tagColor(t)}`} key={t}>{t}</span>)}</div>}

@@ -8,7 +8,7 @@ export const SITE = {
   name: 'Nhan Nguyen',
   fullName: 'Nguyễn Thành Nhân',
   fullNamePlain: 'Nguyen Thanh Nhan',
-  title: 'nahn · Nhan Nguyen',
+  title: 'nahn | Nhan Nguyen',
   description: 'nahn is Nhan Nguyen (Nguyễn Thành Nhân, ntnhan23): backend developer and competitive programmer at HCMUS, co-founder of CPPro Online Judge, VOI and ICPC medalist.',
   blogDescription: 'Notes on competitive programming and backend engineering by nahn (Nhan Nguyen): contest editorials (VOI, ICPC), algorithms and system internals.',
   image: '/og.png',
@@ -35,7 +35,7 @@ export function pageTitle(pathname) {
   const m = /^\/blog\/([^/]+)$/.exec(path)
   const post = m && getPostBySlug(decodeURIComponent(m[1]))
   if (post) return `${post.metadata.title} | ${SITE.brand}`
-  if (path === '/blog') return `Blog · ${SITE.brand}`
-  if (path === '/learn') return `Learn · ${SITE.brand}`
+  if (path === '/blog') return `Blog | ${SITE.brand}`
+  if (path === '/learn') return `Learn | ${SITE.brand}`
   return SITE.title
 }

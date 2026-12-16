@@ -240,7 +240,7 @@ function Cat() {
   );
 }
 
-const KIND = { notebook: 'drag the figure', article: 'reading' };
+const KIND = { notebook: 'drag the figure', article: 'article' };
 const STATE = { writing: 'being written', planned: 'planned' };
 
 function Lesson({ l }) {
@@ -377,7 +377,6 @@ function LeftPage({ s }) {
       <p className="lr-blurb">{s.blurb}</p>
       <dl className="lr-facts">
         <div><dt>{s.parts.length}</dt><dd>parts</dd></div>
-        <div><dt>{lessons.filter((l) => l.kind === 'notebook').length}</dt><dd>chapters with a figure to drag, so far</dd></div>
       </dl>
       <div className="lr-how">
         <div className="mono" style={{ color: 'var(--mute)' }}>Every chapter has</div>
@@ -430,19 +429,43 @@ export default function Learn() {
   const [open, setOpen] = useState(SUBJECTS[0].id); // the notebook picked on the shelf
   const [shown, setShown] = useState(SUBJECTS[0].id); // what the open notebook shows once settled
   const [turn, setTurn] = useState(null); // { from, to, key } while a page is in the air
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
 
-  const pick = (id) => {
+  const wait = useRef(0);
+  const pick = (id, e) => {
     if (id === open) return;
     setOpen(id);
+    clearTimeout(wait.current);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // picked from a shelf far above the open notebook: bring its first lines into view,
-    // with the shelf the pick came from still showing above it
+    const now = (to) => {
+      if (still || matchMedia('(max-width: 860px)').matches) { setShown(to); setTurn(null); return; }
+      setTurn((t) => {
+        const from = t ? t.to : shownRef.current;
+        if (t) setShown(t.to);
+        return { from, to, key: Date.now() };
+      });
+    };
+    // Picked while the notebook is far down the window: slide down just enough to see its
+    // first lines, never so far that the shelf the pick came from is cut at the top, and
+    // turn the page once the page has come to rest, so the turn is seen in place.
+    const row = (e && e.currentTarget && e.currentTarget.closest('.lr-tier')) || shelf.current;
     const top = nb.current.getBoundingClientRect().top;
-    if (top > innerHeight - 220) scrollTo({ top: scrollY + top - innerHeight * 0.42, behavior: still ? 'auto' : 'smooth' });
-    if (still || matchMedia('(max-width: 860px)').matches) { setShown(id); setTurn(null); return; }
-    const from = turn ? turn.to : shown;
-    if (turn) setShown(turn.to);
-    setTurn({ from, to: id, key: Date.now() });
+    const want = top - innerHeight * 0.42;
+    const room = row.getBoundingClientRect().top - 24;
+    const by = Math.min(want, room);
+    if (top > innerHeight - 220 && by > 8) {
+      // rects and scrollY are both in page pixels, whatever the page scale
+      scrollTo({ top: scrollY + by, behavior: still ? 'auto' : 'smooth' });
+      if (!still) {
+        let done = false;
+        const go = () => { if (done) return; done = true; removeEventListener('scrollend', go); now(id); };
+        addEventListener('scrollend', go, { once: true });
+        wait.current = setTimeout(go, 700);
+        return;
+      }
+    }
+    now(id);
   };
   const landed = (e) => {
     if (e.target !== e.currentTarget || !turn) return;
@@ -487,7 +510,7 @@ export default function Learn() {
                     style={{ '--w': b.w + 'px', '--h': b.h + 'px' }}
                     aria-pressed={b.id === open}
                     aria-label={`Subject ${b.no}, not written yet`}
-                    onClick={() => pick(b.id)}
+                    onClick={(e) => pick(b.id, e)}
                   >
                     <span className="hand">soon</span>
                   </button>
@@ -498,7 +521,7 @@ export default function Learn() {
                     className={'lr-bk' + (b.id === open ? ' on' : '')}
                     style={{ '--hue': b.hue }}
                     aria-pressed={b.id === open}
-                    onClick={() => pick(b.id)}
+                    onClick={(e) => pick(b.id, e)}
                   >
                     <span className="lr-bk-in">
                       <span className="lr-spine">
@@ -508,7 +531,7 @@ export default function Learn() {
                         <i className="lr-band" />
                       </span>
                       <span className="lr-cover" aria-hidden="true">
-                        <span className="mono">nahn&apos;s notes · {b.no}</span>
+                        <span className="mono">nahn&apos;s notes <i className="gap" aria-hidden="true" />{b.no}</span>
                         {b.art || COVER_ART}
                         <span className="lr-ct">{b.title}</span>
                       </span>

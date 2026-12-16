@@ -5,6 +5,7 @@ import { formatDate } from '../utils/text';
 import { loadJudgeStats, flipTheme } from '../lib/site';
 import { startStreet, vendorHtml, orbHtml } from '../lib/street';
 import nav from '../components/navHtml';
+import { undot, Spaced } from '../lib/undot';
 import hero from '../partials/hero.html?raw';
 import intro from '../partials/intro.html?raw';
 import milestones from '../partials/milestones.html?raw';
@@ -38,22 +39,26 @@ const noConstellation = (html) => html
   .replace(/<g style="opacity:\.85"><text[^>]*>the Binary Tree constellation<\/text><\/g>/, '');
 
 // Fewer words at the top of the page. The side paragraph is gone, the status line is three
-// plain phrases with space between them instead of middle dots, and the hint about the
+// plain phrases with space between them (lib/undot.js), and the hint about the
 // windows is no longer a line of text beside the buttons: it is a handwritten note in the
 // street itself, with an arrow to a window (same pen as "me, still debugging").
 const lessText = (html) => html
   .replace(/<p class="wd"[^>]*>I bridge the gap[^<]*<\/p>\n?/, '')
   .replace(/<span class="hand"[^>]*>psst: click a window[^<]*<\/span>\n?/, '')
   .replace('Now building · CPPro Online Judge', 'Now building CPPro Online Judge')
-  .replace(/<span class="mono"([^>]*)>Backend developer · APCS @ HCMUS · Ho Chi Minh City<\/span>/,
-    '<span class="mono facts"$1><span>Backend developer</span><span>APCS @ HCMUS</span><span>Ho Chi Minh City</span></span>')
   .replace('<text x="984" y="122" class="tx an late"',
     '<text x="640" y="160" class="tx an late" font-size="16">psst, click a window</text>'
     + '<path d="M708 168Q748 226 715 303M715 303l-0.8 -9.0M715 303l7.0 -5.6" class="s an2" pathLength="1" style="--d:3.3s"/>'
     + '<text x="984" y="122" class="tx an late"');
 
+const introHtml = undot(intro);
+const milestonesHtml = undot(milestones);
+const workHtml = undot(work);
+const stackHtml = undot(stack);
+const footerHtml = undot(footer);
+
 // The vendor and the handle on the sun and moon are laid over the street; lib/street.js runs them.
-const heroHtml = snow() + lessText(noConstellation(hero)).replace('<!--nav-->', nav) + vendorHtml + orbHtml;
+const heroHtml = snow() + undot(lessText(noConstellation(hero))).replace('<!--nav-->', nav) + vendorHtml + orbHtml;
 
 function LatestWriting() {
   const post = getAllPosts()[0];
@@ -61,7 +66,7 @@ function LatestWriting() {
     <section className="wrap sec-writing">
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
         <div className="rv" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="mono" style={{ color: 'var(--mute)' }}>03 · Blog</div>
+          <div className="mono" style={{ color: 'var(--mute)' }}><Spaced parts={['03', 'Blog']} /></div>
           <h2 className="h" style={{ fontSize: 'clamp(36px, 4.6vw, 56px)' }}>Latest <em>writing</em>.</h2>
         </div>
         <a className="btn" href="/blog">All posts</a>
@@ -70,7 +75,7 @@ function LatestWriting() {
         <a href={`/blog/${post.slug}`} className="card rv postcard">
           <div className="postcard-text">
             <div className="mono" style={{ color: 'var(--mute)' }}>
-              {[formatDate(post.metadata.date), ...(post.metadata.tags || [])].join(' · ')}
+              <Spaced parts={[formatDate(post.metadata.date), ...(post.metadata.tags || [])]} />
             </div>
             <h3 className="h" style={{ fontSize: 'clamp(24px, 3vw, 34px)' }}>{post.metadata.title}</h3>
             {post.metadata.summary && <p style={{ margin: 0, color: 'var(--mute)', maxWidth: '60ch' }}>{post.metadata.summary}</p>}
@@ -94,13 +99,13 @@ export default function Home() {
     <>
       <Raw tag="section" className="herosec" html={heroHtml} />
       <main className="home-main" ref={main}>
-        <Raw tag="section" className="wrap rv sec-intro" html={intro} />
-        <Raw tag="section" id="milestones" className="wrap sec-milestones" html={milestones} />
-        <Raw tag="section" id="work" className="wrap sec-work" html={work} />
-        <Raw tag="section" className="wrap rv sec-stack" html={stack} />
+        <Raw tag="section" className="wrap rv sec-intro" html={introHtml} />
+        <Raw tag="section" id="milestones" className="wrap sec-milestones" html={milestonesHtml} />
+        <Raw tag="section" id="work" className="wrap sec-work" html={workHtml} />
+        <Raw tag="section" className="wrap rv sec-stack" html={stackHtml} />
         <LatestWriting />
       </main>
-      <Raw tag="footer" id="contact" html={footer} />
+      <Raw tag="footer" id="contact" html={footerHtml} />
     </>
   );
 }
