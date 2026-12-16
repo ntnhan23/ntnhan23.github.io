@@ -4,6 +4,7 @@ import { getAllPosts } from '../utils/markdownParser';
 import { formatDate } from '../utils/text';
 import { loadJudgeStats, flipTheme } from '../lib/site';
 import { startStreet, vendorHtml, orbHtml } from '../lib/street';
+import { winterSky, roadHtml, plowHtml } from '../lib/winter';
 import nav from '../components/navHtml';
 import { undot, Spaced } from '../lib/undot';
 import hero from '../partials/hero.html?raw';
@@ -58,7 +59,10 @@ const stackHtml = undot(stack);
 const footerHtml = undot(footer);
 
 // The vendor and the handle on the sun and moon are laid over the street; lib/street.js runs them.
-const heroHtml = snow() + undot(lessText(noConstellation(hero))).replace('<!--nav-->', nav) + vendorHtml + orbHtml;
+// Winter nights add their own sky behind the street, right after its horizon glow, and a
+// snowy lane with the plow over it (lib/winter.js; hidden in every other theme).
+const withWinter = (html) => html.replace('class="hzr"/>', () => 'class="hzr"/>' + winterSky);
+const heroHtml = snow() + withWinter(undot(lessText(noConstellation(hero)))).replace('<!--nav-->', nav) + roadHtml + vendorHtml + plowHtml + orbHtml;
 
 function LatestWriting() {
   const post = getAllPosts()[0];

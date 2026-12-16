@@ -309,7 +309,7 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 .lr-nb{--paper:linear-gradient(color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) 0 -1px/26px 26px,linear-gradient(90deg,color-mix(in srgb,var(--ty) 10%,transparent) 1px,transparent 1px) -1px 0/26px 26px,var(--sf);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:520px;box-sizing:border-box;border:2px solid var(--art);border-radius:18px;background:var(--paper);perspective:5200px;transition:background-color .6s}
 .lr-nb.turning>.lr-pg{overflow:hidden}
 /* the page in the air never rises past the notebook's own edges onto the shelf */
-.lr-nb.turning{clip-path:inset(-2px -60px -2px -60px round 18px)}
+.lr-nb.turning{clip-path:inset(-14px -60px -2px -60px round 18px)}
 /* a page in the air: old right page on the front, new left page on the back, hinged on the rings */
 .lr-size{grid-row:1;display:grid;min-width:0;visibility:hidden;pointer-events:none}
 .lr-size>*{grid-area:1/1}
@@ -474,6 +474,53 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 .t-night .sc .lb2 .bu{fill:#A9EEDF;stroke:#6FD3C0}
 @keyframes lb-tw{50%{opacity:.66}}
 .t-night .sc .lb{animation:fd0 .8s 2.7s backwards,lb-tw 2.4s ease-in-out var(--t,0s) infinite}
+
+/* ---------- winter nights (html.t-winter + t-night, Nov to Jan; lib/winter.js) ----------
+   Twilight behind the city: the glow and two snowy ranges sit behind the far skyline, the
+   roofs and kerbs carry thick snow, the near lane is white until the plow clears it. */
+.sc .wnt,.wroad,.plow,.bs-winter{display:none}
+.t-night.t-winter .bs-winter{display:block;position:absolute;left:0;right:0;bottom:0;height:calc(30vh / var(--z));min-height:180px;opacity:.85;animation:fd0 2.2s .3s backwards}
+.bs-winter .wsn{fill:#DCE5FA;opacity:.85}.bs-winter .wsn.far{fill:#C6D0F0;opacity:.65}
+.t-night.t-winter .sc .wnt{display:inline;animation:fd0 2.2s .3s backwards}
+.t-night.t-winter .wroad,.t-night.t-winter .plow{display:block}
+.sc .wnt .wsn{fill:#DCE5FA;opacity:.9}
+.sc .wnt .wsn.far{fill:#C6D0F0;opacity:.7}
+.sc .wnt .wln{fill:none;stroke:var(--art);stroke-width:1;opacity:.35;stroke-linejoin:round}
+.sc .wnt .wlane{fill:#DCE5FA;opacity:.16}
+.t-night.t-winter .sc .hzr{opacity:0}
+.t-night.t-winter .sc .snw{stroke-width:6px!important;opacity:1!important}
+.t-night.t-winter .herosec{background:linear-gradient(var(--bg) 0,#121a3a 60%,#1a1f48 100%)}
+/* the near lane: old snow ahead of the blade, new snow settling behind it */
+.wroad{position:absolute;left:0;top:0;z-index:1;overflow:hidden;pointer-events:none}
+.wroad i{position:absolute;inset:0;background:linear-gradient(rgba(226,233,250,.62),rgba(206,216,244,.4));will-change:transform,opacity}
+.wroad .wr-new{transform:translate3d(0,0,0)}
+.wroad .wr-old{opacity:0;z-index:-1}
+/* the plow: a small drawing of its own, moved by transform only */
+.plow{position:absolute;left:0;top:0;z-index:3;width:132px;height:56px;transform-origin:0 0;cursor:pointer;line-height:0;will-change:transform;-webkit-tap-highlight-color:transparent}
+.plow svg{display:block;overflow:visible;fill:none;stroke:var(--art);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.plow .pw-body,.plow .pw-cab{fill:color-mix(in oklab,#F08A3C 70%,var(--bg))}
+.plow .pw-blade{fill:#E8B84A}
+.plow .pw-win{fill:var(--glow);filter:drop-shadow(0 0 4px rgba(255,210,122,.7))}
+.plow .pw-wh circle:first-child{fill:#1B2233}
+.plow .pw-hat{fill:#1B2233}
+.plow .pw-lamp{fill:#FF9A3C;stroke:none;filter:drop-shadow(0 0 5px #FF9A3C);animation:pw-blink 1s steps(1) infinite}
+.plow.beep .pw-lamp{animation-duration:.25s}
+@keyframes pw-blink{50%{opacity:.25}}
+.plow .pw-snow,.plow .pw-pile{fill:#EEF3FF;stroke:#C9D4F2;stroke-width:1}
+.pw-spray{position:absolute;left:84%;top:58%;width:0;height:0}
+.pw-spray i{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:#F4F7FF;opacity:0;animation:pw-fly .9s ease-out infinite}
+.pw-spray i:nth-child(2){animation-delay:-.15s;--fx:14px;--fy:-16px}
+.pw-spray i:nth-child(3){animation-delay:-.3s;--fx:20px;--fy:-8px}
+.pw-spray i:nth-child(4){animation-delay:-.45s;--fx:9px;--fy:-20px}
+.pw-spray i:nth-child(5){animation-delay:-.6s;--fx:22px;--fy:-14px}
+.pw-spray i:nth-child(6){animation-delay:-.75s;--fx:16px;--fy:-4px}
+@keyframes pw-fly{0%{opacity:.95;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--fx,18px),var(--fy,-12px))}}
+.pw-say{position:absolute;left:30%;bottom:100%;white-space:nowrap;padding:3px 9px 2px;border:1.5px solid var(--art);border-radius:12px 12px 12px 3px;background:var(--sf);color:var(--ink);font-size:15px;line-height:1.2;opacity:0;translate:0 6px;transition:opacity .25s,translate .3s cubic-bezier(.2,.8,.5,1)}
+.plow.beep .pw-say{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){.pw-spray,.plow .pw-lamp{animation:none}.pw-spray{display:none}}
+/* snow settles on the top edge of framed things too */
+.t-night.t-winter :is(.tile.wk,.postcard,.lr-nb){position:relative}
+.t-night.t-winter :is(.tile.wk,.postcard,.lr-nb)::before{content:"";position:absolute;z-index:3;left:12px;right:12px;top:-9px;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V9C10 4 18 8 26 6C36 2 44 7 54 5C66 2 72 8 84 6C96 3 104 9 116 7C126 4 136 2 146 6C156 9 166 3 178 5C190 7 198 2 210 5C222 8 230 4 240 9V16Z' fill='%23EEF3FF'/%3E%3Cpath d='M0 9C10 4 18 8 26 6C36 2 44 7 54 5C66 2 72 8 84 6C96 3 104 9 116 7C126 4 136 2 146 6C156 9 166 3 178 5C190 7 198 2 210 5C222 8 230 4 240 9' fill='none' stroke='%23C9D4F2' stroke-width='1'/%3E%3C/svg%3E") 0 0/240px 16px repeat-x;filter:drop-shadow(0 2px 2px rgba(5,8,20,.35))}
 
 /* ---------- page scale on laptop screens ----------
    On a window under 900 px tall (a 14 inch laptop) the whole site is drawn at 90%, which

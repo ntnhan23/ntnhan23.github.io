@@ -118,6 +118,14 @@ export function startStreet(hero, flipTheme) {
   const part = {};
   vend.querySelectorAll('[data-p]').forEach((el) => { part[el.dataset.p] = el; });
   const say = vend.querySelector('.vend-say');
+  const plow = hero.querySelector('.plow');
+  const road = hero.querySelector('.wroad');
+  const ahead = road && road.querySelector('.wr-new');
+  const after = road && road.querySelector('.wr-old');
+  const wheels = plow ? [...plow.querySelectorAll('.pw-wh')] : [];
+  const honk = plow && plow.querySelector('.pw-say');
+  const look = document.documentElement.classList;
+  const wintry = () => look.contains('t-winter') && look.contains('t-night');
   const snow = hero.querySelector('.hsn');
 
   // Where the street's own units land on the page: k px per unit, origin at (ox, oy).
@@ -128,6 +136,8 @@ export function startStreet(hero, flipTheme) {
   let zoom = 1;
   const GROUND = 420;
   const ORB = [1392, 78, 30];
+  const LANE = [459, 480]; // the near lane of the road, which the plow clears
+  const WHEELS = 474; // where the plow's wheels meet it
   const map = () => {
     const m = svg.getScreenCTM();
     const r = hero.getBoundingClientRect();
@@ -140,6 +150,11 @@ export function startStreet(hero, flipTheme) {
     ox = (m.e - r.left) / zoom;
     oy = (m.f - r.top) / zoom;
     wide = r.width / zoom;
+    if (road) {
+      road.style.top = f1(oy + LANE[0] * k) + 'px';
+      road.style.height = f1((LANE[1] - LANE[0]) * k) + 'px';
+      road.style.width = f1(wide) + 'px';
+    }
     if (orb) {
       const size = (ORB[2] * 2 + 30) * k;
       orb.style.width = orb.style.height = f1(size) + 'px';
@@ -212,6 +227,48 @@ export function startStreet(hero, flipTheme) {
     vend.style.transform = `translate3d(${f1(ox + x * k - 46 * z)}px,${f1(oy + GROUND * k - 82 * z)}px,0) scale(${z.toFixed(3)})`;
   };
 
+  // ── the snowplow (winter nights only) ────────────────────────────────────────────────
+  // It drives the near lane left to right, scraping the snow ahead of its blade into a
+  // pile, and the lane it leaves behind slowly whitens again; once off the street it waits
+  // a few seconds and comes round again.
+  const PLOW = { speed: 64, size: 1, wait: 5 };
+  let plowX = null; // the plow's x, in street units; null until first placed
+  let rest = 0; // seconds left of the wait between two runs
+  let beep = 0;
+  const drawPlow = () => {
+    if (!plow) return;
+    const z = k * PLOW.size;
+    const from = (-90 - ox) / k;
+    const to = (wide + 90 - ox) / k;
+    const span = to - from;
+    const done = rest > 0 ? 1 : clamp((plowX - from) / span, 0, 1);
+    plow.style.transform = `translate3d(${f1(ox + plowX * k - 64 * z)}px,${f1(oy + WHEELS * k - 50 * z)}px,0) scale(${z.toFixed(3)})`;
+    const turn = ((plowX / 6.4) * 57.3) % 360;
+    wheels.forEach((w) => w.setAttribute('transform', `translate(${w.dataset.w === '0' ? -34 : 16} -6) rotate(${turn.toFixed(1)})`));
+    if (ahead) ahead.style.transform = `translate3d(${f1(ox + (plowX + 50) * k)}px,0,0)`;
+    if (after) after.style.opacity = (rest > 0 ? 0.35 + 0.65 * (1 - rest / PLOW.wait) : 0.35 * done).toFixed(3);
+  };
+  const stepPlow = (dt) => {
+    if (!plow || !wintry()) return;
+    const from = (-90 - ox) / k;
+    const to = (wide + 90 - ox) / k;
+    if (plowX === null) plowX = from + (to - from) * 0.18;
+    if (rest > 0) {
+      rest -= dt;
+      if (rest <= 0) { rest = 0; plowX = from; }
+    } else {
+      plowX += PLOW.speed * dt;
+      if (plowX > to) { plowX = to; rest = PLOW.wait; }
+    }
+    if (beep > 0) { beep -= dt; if (beep <= 0) plow.classList.remove('beep'); }
+    drawPlow();
+  };
+  const toot = () => {
+    if (!plow) return;
+    beep = 1.8;
+    plow.classList.add('beep');
+  };
+
   let raf = 0;
   let last = 0;
   let seen = false;
@@ -232,6 +289,7 @@ export function startStreet(hero, flipTheme) {
     const to = (wide + 60 - ox) / k;
     if (x > to) x = from;
     draw(dt, t);
+    stepPlow(dt);
     if (snow && Math.abs(wind - lastSnow) > 0.02) { lastSnow = wind; snow.style.transform = `translate3d(${f1(wind * 22)}px,0,0)`; }
   };
   const run = (on) => {
@@ -293,17 +351,25 @@ export function startStreet(hero, flipTheme) {
 
   map();
   draw(0.016, 0);
+  if (plow) {
+    // parked where it stands out, when motion is turned down or before the first frame
+    plowX = 1180;
+    drawPlow();
+    plow.classList.add('on');
+  }
   vend.classList.add('on');
-  const sized = 'ResizeObserver' in window ? new ResizeObserver(map) : null;
+  const remap = () => { map(); if (plowX !== null) drawPlow(); };
+  const sized = 'ResizeObserver' in window ? new ResizeObserver(remap) : null;
   // the street sits under the headline, so it moves whenever the text above it reflows
   if (sized) { sized.observe(svg); sized.observe(hero); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(map);
-  addEventListener('resize', map, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remap);
+  addEventListener('resize', remap, { passive: true });
   const watch = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; awake(); }, { rootMargin: '80px 0px' }) : null;
   if (watch) watch.observe(svg); else { seen = true; awake(); }
   document.addEventListener('visibilitychange', awake);
   hero.addEventListener('pointermove', onPointer, { passive: true });
   vend.addEventListener('click', greet);
+  if (plow) plow.addEventListener('click', toot);
   if (orb) {
     orb.addEventListener('pointerdown', onDown);
     orb.addEventListener('pointermove', onDrag);
@@ -316,10 +382,11 @@ export function startStreet(hero, flipTheme) {
     run(false);
     if (sized) sized.disconnect();
     if (watch) watch.disconnect();
-    removeEventListener('resize', map);
+    removeEventListener('resize', remap);
     document.removeEventListener('visibilitychange', awake);
     hero.removeEventListener('pointermove', onPointer);
     vend.removeEventListener('click', greet);
+    if (plow) plow.removeEventListener('click', toot);
     if (orb) {
       orb.removeEventListener('pointerdown', onDown);
       orb.removeEventListener('pointermove', onDrag);

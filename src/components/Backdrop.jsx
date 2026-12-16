@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { pageZoom } from '../lib/site';
+import { winterBand } from '../lib/winter';
 
 // The sky behind every blog page. Day: a sun, clouds that cross the whole window, a kite
 // and a flock of birds. Night: stars, a crescent moon, snow, sky lanterns, shooting stars.
@@ -66,6 +67,7 @@ function build() {
 
   // ---------------- night ----------------
   o.push('<div class="bs-night">');
+  o.push(winterBand); // shown only on winter nights (html.t-winter)
   const starsHtml = (() => {
     let s = '';
     for (let i = 0; i < 84; i++) {
