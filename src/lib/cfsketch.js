@@ -4,8 +4,9 @@
 
 const HANDLE = 'fan_lamu';
 const KEY = 'cf-rating-v1';
-const W = 640;
-const H = 250;
+// drawn at the figure's real width, so the labels keep their size on a phone
+let W = 640;
+let H = 250;
 const PAD = { l: 6, r: 6, t: 34, b: 24 };
 // Codeforces rank bands: lower bound, name, class for the colour
 const BANDS = [
@@ -34,6 +35,9 @@ function smooth(pts) {
 const bandOf = (v) => { let k = 0; BANDS.forEach(([from], i) => { if (v >= from) k = i; }); return k; };
 
 function draw(fig, rows) {
+  W = Math.round(Math.max(320, Math.min(640, fig.clientWidth || fig.parentNode.clientWidth || 640)));
+  H = W < 480 ? 220 : 250;
+  fig.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
   const ratings = rows.map((r) => r.newRating);
   const top = Math.max(...ratings);
   const x0 = PAD.l, x1 = W - PAD.r, y0 = PAD.t, y1 = H - PAD.b;
