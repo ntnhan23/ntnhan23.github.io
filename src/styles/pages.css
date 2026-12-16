@@ -496,6 +496,8 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 .sc .wnt,.wroad,.plow,.bsky .bs-winter{display:none}
 /* outside the winter months the night is plain: no Christmas, no snow */
 html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!important}
+/* the snow lines carry their own opacity, which beats the rule that fades night things out by day */
+.t-day .sc :is(.snw,.sn){display:none!important}
 .t-night.t-winter .bs-winter{display:block;position:absolute;left:0;right:0;bottom:0;height:calc(30vh / var(--z));min-height:180px;opacity:.85;animation:fd0 2.2s .3s backwards}
 .bs-winter .wsn{fill:#DCE5FA;opacity:.85}.bs-winter .wsn.far{fill:#C6D0F0;opacity:.65}
 .t-night.t-winter .sc .wnt{display:inline;animation:fd0 2.2s .3s backwards}
