@@ -276,28 +276,16 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 .lr-cat{position:relative;flex:none;margin:0 0 -2px auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;line-height:0}
 .lr-cat svg .b1{fill:color-mix(in oklab,#E8785A 36%,var(--sf))}
 .lr-cat svg .b2{fill:color-mix(in oklab,var(--gold) 40%,var(--sf))}
-.lr-cat svg .open circle{fill:var(--art);stroke:none}
-.lr-cat .open{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-.lr-cat .hd{transform-box:fill-box;transform-origin:85% 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
-.lr-cat .ear,.lr-cat .tl{transform-box:fill-box}
-.lr-cat .ear{transform-origin:50% 100%}
-.lr-cat .tl{transform-origin:0 100%}
-.lr-cat.up .hd{transform:translate(-1.5px,-4px) rotate(-2deg)}
-.lr-cat.up .shut{opacity:0}
-.lr-cat.up .open{opacity:1;animation:lr-blink 3s linear}
-.lr-cat.up .ear{animation:lr-ear .34s ease-in-out .35s 2}
-.lr-cat.up .tl{animation:lr-tail 1.5s ease-in-out .2s}
-@keyframes lr-blink{0%,8%{transform:scaleY(.1)}14%,52%{transform:scaleY(1)}56%{transform:scaleY(.1)}60%,88%{transform:scaleY(1)}100%{transform:scaleY(.1)}}
-@keyframes lr-ear{50%{transform:rotate(-13deg)}}
-@keyframes lr-tail{20%{transform:rotate(-15deg)}45%{transform:rotate(9deg)}70%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
-.lr-zz{position:absolute;left:34px;top:-4px;display:flex;align-items:flex-end;gap:5px;color:var(--mute);transition:opacity .25s}
-.lr-zz i{font-style:normal;font-size:16px;line-height:1;animation:lr-zz 3.2s ease-in-out infinite}
-.lr-zz i:nth-child(2){font-size:20px;animation-delay:.5s;translate:0 -8px}
-.lr-zz i:nth-child(3){font-size:25px;animation-delay:1s;translate:0 -18px}
-@keyframes lr-zz{0%,100%{opacity:.15;transform:translateY(3px)}50%{opacity:1;transform:translateY(-3px)}}
-.lr-meow{position:absolute;left:6px;top:8px;font-size:20px;line-height:1;color:var(--gold-t);rotate:-8deg;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .4s cubic-bezier(.2,.8,.5,1)}
-.lr-cat.up .lr-zz{opacity:0}
-.lr-cat.up .lr-meow{opacity:1;transform:none}
+.lr-cat svg .eye{fill:var(--art)}
+.lr-cat svg .gl{fill:var(--sf);stroke:none}
+.lr-zz{position:absolute;left:31%;top:31%;width:0;height:0;font-size:21px;color:var(--mute);transition:opacity .3s;will-change:opacity}
+.lr-zz i{position:absolute;left:0;bottom:0;font-style:normal;line-height:1;opacity:0;will-change:transform,opacity;animation:lr-zz 3.9s linear infinite}
+.lr-zz i:nth-child(2){animation-delay:1.3s}
+.lr-zz i:nth-child(3){animation-delay:2.6s}
+@keyframes lr-zz{0%{opacity:0;transform:translate(0,0) scale(.5)}14%{opacity:.95}45%{transform:translate(.34em,-.95em) scale(.84)}72%{opacity:.7}100%{opacity:0;transform:translate(1.25em,-2.05em) scale(1.22)}}
+.lr-meow{position:absolute;right:66%;top:9%;white-space:nowrap;font-size:20px;line-height:1;color:var(--gold-t);rotate:-8deg;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .4s cubic-bezier(.2,.8,.5,1);will-change:transform,opacity}
+.lr-cat.awake .lr-zz{opacity:0}
+.lr-cat.awake .lr-meow{opacity:1;transform:none}
 
 /* pencil cup and the pendant lamp */
 .lr-cup{flex:none;margin:0 0 0 30px}
@@ -401,6 +389,8 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
   .lr-bk.on .lr-spine{box-shadow:0 14px 0 -10px var(--gold)}
   .lr-cover{display:none}
   .lr-cat svg{width:150px;height:auto}
+  .lr-zz{font-size:15px}
+  .lr-meow{font-size:16px}
   .lr-lamp{display:none}
   .lr-hint{left:8px;font-size:19px}
   .lr-pg{padding:26px 20px 28px}

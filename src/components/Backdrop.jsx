@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 // The sky behind every blog page. Day: a sun, clouds that cross the whole window, a kite
 // and a flock of birds. Night: stars, a crescent moon, snow, sky lanterns, shooting stars.
@@ -93,9 +93,11 @@ function build() {
   return o.join('');
 }
 
-const html = build();
+// One object for good: a new one at each render would make React write the sky again,
+// which starts every cloud, kite and snowflake over (see Raw.jsx).
+const SKY = { __html: build() };
 
-export default function Backdrop() {
+function Backdrop() {
   const ref = useRef(null);
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -209,5 +211,7 @@ export default function Backdrop() {
     };
   }, []);
 
-  return <div ref={ref} className="bsky" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div ref={ref} className="bsky" aria-hidden="true" dangerouslySetInnerHTML={SKY} />;
 }
+
+export default memo(Backdrop);

@@ -95,15 +95,125 @@ function Lamp({ shelf }) {
 
 // The shelf cat sleeps on two notebooks. A click wakes it for a moment: it lifts its head,
 // opens its eyes, flicks an ear and its tail, says something, and goes back to sleep.
+// One eye of the cat, from shut (o = 0, the sleepy arc) to wide open (o = 1). It is a
+// single shape the whole way, two lids that part, so waking never swaps one drawing
+// for another.
+const eye = (cx, o) => {
+  const w = 4 - 1.2 * o;
+  return `M${cx - w} 78Q${cx} ${(81 - 9 * o).toFixed(2)} ${cx + w} 78Q${cx} ${(81 + 2.4 * o).toFixed(2)} ${cx - w} 78Z`;
+};
+const NECK = '74 94';
+const EAR = '67 62';
+const TAIL = '156 92';
+const SAY = ['meow?', 'mrrp.', 'purr…', 'again?'];
+
+// The shelf cat. It sleeps until poked, then one loop moves every part from where it
+// is: the head on a spring, the lids easing apart, the ear and the tail kicked like
+// pendulums. The loop writes plain SVG attributes, so the drawing is repainted in
+// place (a CSS animation would lift each part onto its own layer for the first frame,
+// which showed as a hitch and a jump), and it stops once the cat is asleep again.
 function Cat() {
-  const [awake, setAwake] = useState(false);
-  const poke = () => {
-    if (awake) return;
-    setAwake(true);
-    setTimeout(() => setAwake(false), 3000);
-  };
+  const ref = useRef(null);
+  const poke = useRef(() => {});
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const q = (sel) => el.querySelector(sel);
+    const head = q('.hd');
+    const ear = q('.ear');
+    const tail = q('.tl');
+    const eyes = [[q('.e1'), 50], [q('.e2'), 66]];
+    const glints = el.querySelectorAll('.gl');
+    const meow = q('.lr-meow');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const lift = { x: 0, v: 0 };
+    const flick = { x: 0, v: 0 };
+    const wag = { x: 0, v: 0 };
+    let open = 0;
+    let until = 0;
+    let blinkAt = 0;
+    let kicks = [];
+    let said = -1;
+    let raf = 0;
+    let last = 0;
+    let timer = 0;
+
+    const draw = () => {
+      head.setAttribute('transform', `translate(${(-2 * lift.x).toFixed(2)} ${(-5 * lift.x).toFixed(2)}) rotate(${(-4 * lift.x).toFixed(2)} ${NECK})`);
+      ear.setAttribute('transform', `rotate(${flick.x.toFixed(2)} ${EAR})`);
+      tail.setAttribute('transform', `rotate(${wag.x.toFixed(2)} ${TAIL})`);
+      eyes.forEach(([node, cx]) => node.setAttribute('d', eye(cx, open)));
+      glints.forEach((g) => g.setAttribute('opacity', Math.max(0, open * 2 - 1).toFixed(2)));
+    };
+    const spring = (s, to, k, c, dt) => {
+      s.v += (k * (to - s.x) - c * s.v) * dt;
+      s.x += s.v * dt;
+    };
+    const frame = (now) => {
+      const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
+      last = now;
+      const awake = now < until;
+      el.classList.toggle('awake', awake);
+      // A blink halfway through; otherwise the lids follow the cat's state, quick to
+      // open and slow to droop.
+      const blinking = awake && now > blinkAt && now < blinkAt + 130;
+      const want = awake && !blinking ? 1 : 0;
+      const rate = blinking ? 42 : want > open ? (awake && now > blinkAt ? 30 : 13) : 4.5;
+      open += (want - open) * (1 - Math.exp(-dt * rate));
+      spring(lift, awake ? 1 : 0, awake ? 170 : 46, awake ? 15 : 11, dt);
+      spring(flick, 0, 420, 16, dt);
+      spring(wag, 0, 60, 5.5, dt);
+      kicks = kicks.filter((k) => {
+        if (now < k.at) return true;
+        k.on.v += k.by;
+        return false;
+      });
+      draw();
+      const still = !awake && open < 0.004 && Math.abs(lift.x) < 0.003 && Math.abs(lift.v) < 0.01
+        && Math.abs(wag.x) < 0.05 && Math.abs(wag.v) < 0.2 && Math.abs(flick.x) < 0.05;
+      if (still) {
+        open = 0; lift.x = 0; lift.v = 0; flick.x = 0; flick.v = 0; wag.x = 0; wag.v = 0;
+        draw();
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    poke.current = () => {
+      said = (said + 1) % SAY.length;
+      meow.textContent = SAY[said];
+      if (calm) {
+        open = 1; lift.x = 1;
+        draw();
+        el.classList.add('awake');
+        clearTimeout(timer);
+        timer = setTimeout(() => { open = 0; lift.x = 0; draw(); el.classList.remove('awake'); }, 3000);
+        return;
+      }
+      const now = performance.now();
+      const already = now < until;
+      until = now + 3000;
+      blinkAt = now + 1500;
+      kicks.push({ at: now + (already ? 0 : 320), on: flick, by: -260 }, { at: now + (already ? 240 : 640), on: flick, by: -200 });
+      wag.v -= 95;
+      if (already) lift.v += 2.4;
+      if (!raf) {
+        last = now;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      poke.current = () => {};
+    };
+  }, []);
+
   return (
-    <button type="button" className={'lr-cat' + (awake ? ' up' : '')} onClick={poke} aria-label="The shelf cat">
+    <button type="button" className="lr-cat" ref={ref} onClick={() => poke.current()} aria-label="The shelf cat">
       <span className="lr-zz hand" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>
       <span className="lr-meow hand" aria-hidden="true">meow?</span>
       <svg viewBox="0 0 200 150" width="232" height="174" aria-hidden="true">
@@ -119,8 +229,10 @@ function Cat() {
         <g className="hd">
           <path className="fl" d="M40 94C30 84 32 66 48 62L50 50L60 60C72 58 82 66 82 78C82 88 74 94 66 94Z" />
           <path className="fl ear" d="M60 60L72 51L74 64" />
-          <path className="shut" d="M46 78q4 3 8 0M62 78q4 3 8 0" />
-          <g className="open"><circle cx="50" cy="77.500" r="2.600" /><circle cx="66" cy="77.500" r="2.600" /></g>
+          <path className="eye e1" d={eye(50, 0)} />
+          <path className="eye e2" d={eye(66, 0)} />
+          <circle className="gl" cx="51" cy="76.400" r=".9" opacity="0" />
+          <circle className="gl" cx="67" cy="76.400" r=".9" opacity="0" />
           <path d="M56 84l2 2l2-2M40 82l-9-2M40 86l-9 2M76 82l9-2M76 86l9 2" />
         </g>
       </svg>
