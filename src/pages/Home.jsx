@@ -29,7 +29,14 @@ function snow() {
 }
 
 // The hero partial holds the street scene; the navigation is shared with the blog pages.
-const heroHtml = snow() + hero.replace('<!--nav-->', nav);
+// nhan asked for the "Binary Tree constellation" to go: its lines, its stars and its label
+// are cut from the generated drawing here, so the partial itself stays as the generator made it.
+const noConstellation = (html) => html
+  .replace(/<g style="--d:2\.3s">(?:<path[^>]*class="s cst"[^>]*\/>)+<\/g>/, '')
+  .replace(/<circle[^>]*class="st cs"[^>]*\/>/g, '')
+  .replace(/<g style="opacity:\.85"><text[^>]*>the Binary Tree constellation<\/text><\/g>/, '');
+
+const heroHtml = snow() + noConstellation(hero).replace('<!--nav-->', nav);
 
 function LatestWriting() {
   const post = getAllPosts()[0];

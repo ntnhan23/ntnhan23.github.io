@@ -41,6 +41,7 @@ export default function App() {
   useSite();
   return (
     <div className="pg" id="top">
+      <div className="pglow" aria-hidden="true" />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/blog" element={<BlogList />} />

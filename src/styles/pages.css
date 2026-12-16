@@ -194,7 +194,6 @@ svg.sc[viewBox="0 0 1600 60"]{height:max(60px,3.75vw)!important;overflow:visible
 /* ---------- smooth scrolling ---------- */
 /* SVG parts are animated on the main thread. A scene that is off screen stands still (site.js
    sets .sc-off), and the hero snow is HTML flakes moved as layers instead of 160 SVG circles. */
-svg.sc.sc-off,svg.sc.sc-off *,.hsn.sc-off i{animation-play-state:paused!important}
 /* one star in three twinkles: the sky still shimmers at a third of the per-frame work */
 .sc .st:nth-of-type(3n),.sc .st:nth-of-type(3n+1){animation:none}
 .sc .sn{display:none!important}
@@ -379,3 +378,10 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
   .lr-parts{columns:1}
 }
 @media (prefers-reduced-motion:reduce){.lr-leaves,.lr-zz i,.lr-state.writing::before{animation:none}}
+
+/* ── pointer glow ─────────────────────────────────────────────────────────────
+   One fixed box moved with transform. It used to be a gradient on the page element placed
+   by custom properties, which restyled and repainted the whole page at every mouse move. */
+.t-night .pg{background-image:none}
+.pglow{display:none}
+.t-night .pglow{display:block;position:fixed;left:0;top:0;z-index:-1;width:1120px;height:1120px;margin:-560px 0 0 -560px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(232,184,74,.075),transparent 72%);transform:translate3d(72vw,-60px,0);will-change:transform}

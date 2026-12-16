@@ -174,7 +174,8 @@ export function pageChanged(newPage) {
 const REVEAL = '.rv, .jr, .tb, .stl, .md .fig';
 let watcher = null;
 let scenes = null;
-let skies = [];
+const shown = new Set(); // scenes on screen right now
+let held = false;       // their animations are standing still while the page flies past
 let bar = null;
 let room = 0;      // how far the page can scroll; measured when the page changes size, not on every frame
 let speed = 0;     // px per second, smoothed: a hard flick of the wheel shows blocks at once
@@ -227,12 +228,12 @@ function measure() {
 }
 
 function scanPage() {
-  skies = [...document.querySelectorAll('.sc .sky')];
   measure();
   onScrollFrame();
   // The scenes are SVG, and SVG parts are animated on the main thread, every frame, seen
   // or not. One that is off screen stands still, so scrolling has the thread to itself.
-  if (scenes) document.querySelectorAll('svg.sc, .hsn').forEach((el) => scenes.observe(el));
+  loops = null; // a new page has new scenes
+  if (scenes) document.querySelectorAll(SCENES).forEach((el) => scenes.observe(el));
   if (!watcher) return;
   document.querySelectorAll(REVEAL).forEach((el) => {
     if (el.dataset.rv) return;
@@ -246,16 +247,59 @@ function scanPage() {
 // Where the browser can tie an animation to the scroll position itself (scroll-driven
 // animations), the progress bar and the sky's depth are CSS and never wait for script.
 const scrollLinked = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: scroll()');
-let skyAt = 0;
 
 function onScrollFrame() {
-  const y = window.scrollY;
-  if (bar && !scrollLinked) bar.style.transform = `scaleX(${room > 0 ? Math.min(1, y / room).toFixed(4) : 0})`;
-  // Stars and moon drift down more slowly than the page: a little depth in the sky.
-  if (!calm() && skies.length && (y < 900 || skyAt < 900)) {
-    skyAt = Math.min(y, 900);
-    skies.forEach((el) => { el.style.translate = `0 ${(skyAt * 0.22).toFixed(1)}px`; });
+  if (bar && !scrollLinked) bar.style.transform = `scaleX(${room > 0 ? Math.min(1, window.scrollY / room).toFixed(4) : 0})`;
+}
+
+// A scene is a big SVG, and every moving part in it is redrawn on the main thread, seen or
+// not. One that is off screen stands still, and so do the ones on screen while the page is
+// being flung past, so the scroll has the thread to itself.
+//
+// The parts are stopped one by one through the animation objects. Stopping them with a class
+// on the scene looks simpler, but it makes the browser restyle every element of a drawing
+// with a thousand of them, and that restyle is itself a visible hitch each time a scene
+// crosses the edge of the window.
+const stilled = new WeakMap(); // scene -> the animations this module paused
+let loops = null;               // scene -> its endlessly repeating animations
+const SCENES = 'svg.sc, .hsn';
+// One pass over every animation on the page sorts the endless ones by scene. Asking each
+// scene for its own is slower than it looks: the browser walks the page's whole list (the
+// street alone keeps a thousand finished draw-in animations) for every scene asked.
+function learnLoops() {
+  loops = new Map();
+  if (!document.getAnimations) return;
+  document.getAnimations().forEach((a) => {
+    const t = a.effect && a.effect.target;
+    if (!t || a.effect.getComputedTiming().iterations !== Infinity) return;
+    const scene = t.closest(SCENES);
+    if (!scene) return;
+    if (!loops.has(scene)) loops.set(scene, []);
+    loops.get(scene).push(a);
+  });
+}
+function loopsOf(el) {
+  if (!loops) learnLoops();
+  return loops.get(el) || [];
+}
+function still(el, on) {
+  if (on === stilled.has(el)) return;
+  if (!on) {
+    stilled.get(el).forEach((a) => { if (a.playState === 'paused') a.play(); });
+    stilled.delete(el);
+    return;
   }
+  if (!el.getAnimations) return;
+  const going = loopsOf(el).filter((a) => a.playState === 'running');
+  going.forEach((a) => a.pause());
+  stilled.set(el, going);
+}
+const rest = (el) => still(el, held || !shown.has(el));
+
+function hold(on) {
+  if (held === on) return;
+  held = on;
+  shown.forEach(rest);
 }
 
 function initScroll() {
@@ -274,7 +318,10 @@ function initScroll() {
 
   if ('IntersectionObserver' in window) {
     scenes = new IntersectionObserver((entries) => {
-      entries.forEach((e) => e.target.classList.toggle('sc-off', !e.isIntersecting));
+      entries.forEach((e) => {
+        if (e.isIntersecting) shown.add(e.target); else shown.delete(e.target);
+        rest(e.target);
+      });
     }, { rootMargin: '160px 0px' });
   }
   let settle = 0;
@@ -285,10 +332,10 @@ function initScroll() {
     lastY = y;
     lastT = now;
     clearTimeout(settle);
-    settle = setTimeout(() => { speed = 0; lastT = 0; }, 160);
+    settle = setTimeout(() => { speed = 0; lastT = 0; hold(false); }, 160);
+    if (speed > 700) hold(true);
     // A frame of script is asked for only when script has something to move.
-    const work = !scrollLinked || (skies.length && (y < 900 || skyAt < 900));
-    if (work && !raf) raf = requestAnimationFrame(() => { raf = 0; onScrollFrame(); });
+    if (!scrollLinked && !raf) raf = requestAnimationFrame(() => { raf = 0; onScrollFrame(); });
   };
   const onResize = () => { measure(); onScroll(); };
   const sized = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
@@ -296,15 +343,27 @@ function initScroll() {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
   scanPage();
+  // The list of endless animations is rebuilt while nothing is happening: once the
+  // draw-in is over, and when the theme swaps parts of the drawings in and out.
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+  const relearn = () => idle(() => { if (!held) learnLoops(); });
+  const warm = setTimeout(relearn, 5200);
+  const themed = new MutationObserver(() => { loops = null; setTimeout(relearn, 900); });
+  themed.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   return () => {
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onResize);
     if (raf) cancelAnimationFrame(raf);
     clearTimeout(settle);
+    clearTimeout(warm);
+    themed.disconnect();
     if (sized) sized.disconnect();
     if (watcher) watcher.disconnect();
     if (scenes) scenes.disconnect();
+    held = false;
+    document.querySelectorAll(SCENES).forEach((el) => still(el, false));
+    shown.clear();
     watcher = null;
     scenes = null;
     document.documentElement.classList.remove('js-rv');
@@ -313,6 +372,9 @@ function initScroll() {
     bar = null;
   };
 }
+
+// How far each layer of the hero street slides against the pointer, in px.
+const DEPTH = [['.herosec .sky', -30], ['.herosec .f', -12], ['.herosec .m', -6]];
 
 export function initSite(navigate) {
   let raf = 0;
@@ -352,12 +414,14 @@ export function initSite(navigate) {
     const y = e.clientY;
     raf = requestAnimationFrame(() => {
       raf = 0;
-      const pg = document.querySelector('.pg');
-      if (!pg) return;
-      const r = pg.getBoundingClientRect();
-      pg.style.setProperty('--px', (x - r.left) + 'px');
-      pg.style.setProperty('--py', (y - r.top) + 'px');
-      pg.style.setProperty('--mx', ((x / innerWidth) * 2 - 1).toFixed(3));
+      // The glow under the pointer is one box slid by the compositor, and the street's
+      // depth is set on its three layers alone. Putting either on the page element, as
+      // custom properties, made the browser restyle every element at each mouse move.
+      const glow = document.querySelector('.pglow');
+      if (glow) glow.style.transform = `translate3d(${x}px,${y}px,0)`;
+      if (window.scrollY > 1200) return;
+      const mx = (x / innerWidth) * 2 - 1;
+      DEPTH.forEach(([sel, far]) => document.querySelectorAll(sel).forEach((el) => { el.style.transform = `translateX(${(mx * far).toFixed(1)}px)`; }));
     });
   };
 
