@@ -478,7 +478,9 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 /* ---------- winter nights (html.t-winter + t-night, Nov to Jan; lib/winter.js) ----------
    Twilight behind the city: the glow and two snowy ranges sit behind the far skyline, the
    roofs and kerbs carry thick snow, the near lane is white until the plow clears it. */
-.sc .wnt,.wroad,.plow,.bs-winter{display:none}
+.sc .wnt,.wroad,.plow,.bsky .bs-winter{display:none}
+/* outside the winter months the night is plain: no Christmas, no snow */
+html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!important}
 .t-night.t-winter .bs-winter{display:block;position:absolute;left:0;right:0;bottom:0;height:calc(30vh / var(--z));min-height:180px;opacity:.85;animation:fd0 2.2s .3s backwards}
 .bs-winter .wsn{fill:#DCE5FA;opacity:.85}.bs-winter .wsn.far{fill:#C6D0F0;opacity:.65}
 .t-night.t-winter .sc .wnt{display:inline;animation:fd0 2.2s .3s backwards}
@@ -490,37 +492,49 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 .t-night.t-winter .sc .hzr{opacity:0}
 .t-night.t-winter .sc .snw{stroke-width:6px!important;opacity:1!important}
 .t-night.t-winter .herosec{background:linear-gradient(var(--bg) 0,#121a3a 60%,#1a1f48 100%)}
-/* the near lane: old snow ahead of the blade, new snow settling behind it */
-.wroad{position:absolute;left:0;top:0;z-index:1;overflow:hidden;pointer-events:none}
-.wroad i{position:absolute;inset:0;background:linear-gradient(rgba(226,233,250,.62),rgba(206,216,244,.4));will-change:transform,opacity}
-.wroad .wr-new{transform:translate3d(0,0,0)}
-.wroad .wr-old{opacity:0;z-index:-1}
+/* snow falling over the hero and lying on the road (lib/snowfall.js), winter nights only */
+.hsnow{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:none}
+.t-night.t-winter .hsnow{display:block}
+.t-night.t-winter .hsn{display:none}
 /* the plow: a small drawing of its own, moved by transform only */
-.plow{position:absolute;left:0;top:0;z-index:3;width:132px;height:56px;transform-origin:0 0;cursor:pointer;line-height:0;will-change:transform;-webkit-tap-highlight-color:transparent}
-.plow svg{display:block;overflow:visible;fill:none;stroke:var(--art);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.plow .pw-body,.plow .pw-cab{fill:color-mix(in oklab,#F08A3C 70%,var(--bg))}
-.plow .pw-blade{fill:#E8B84A}
-.plow .pw-win{fill:var(--glow);filter:drop-shadow(0 0 4px rgba(255,210,122,.7))}
-.plow .pw-wh circle:first-child{fill:#1B2233}
-.plow .pw-hat{fill:#1B2233}
-.plow .pw-lamp{fill:#FF9A3C;stroke:none;filter:drop-shadow(0 0 5px #FF9A3C);animation:pw-blink 1s steps(1) infinite}
-.plow.beep .pw-lamp{animation-duration:.25s}
-@keyframes pw-blink{50%{opacity:.25}}
-.plow .pw-snow,.plow .pw-pile{fill:#EEF3FF;stroke:#C9D4F2;stroke-width:1}
-.pw-spray{position:absolute;left:84%;top:58%;width:0;height:0}
-.pw-spray i{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:#F4F7FF;opacity:0;animation:pw-fly .9s ease-out infinite}
-.pw-spray i:nth-child(2){animation-delay:-.15s;--fx:14px;--fy:-16px}
-.pw-spray i:nth-child(3){animation-delay:-.3s;--fx:20px;--fy:-8px}
-.pw-spray i:nth-child(4){animation-delay:-.45s;--fx:9px;--fy:-20px}
-.pw-spray i:nth-child(5){animation-delay:-.6s;--fx:22px;--fy:-14px}
-.pw-spray i:nth-child(6){animation-delay:-.75s;--fx:16px;--fy:-4px}
-@keyframes pw-fly{0%{opacity:.95;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--fx,18px),var(--fy,-12px))}}
+.plow{position:absolute;left:0;top:0;z-index:3;width:150px;height:74px;transform-origin:0 0;cursor:pointer;line-height:0;will-change:transform;-webkit-tap-highlight-color:transparent}
+.plow svg{display:block;overflow:visible;fill:none;stroke:#2A2238;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.plow .pw-yel{fill:#F2BE45}
+.plow .pw-yel2{fill:#DFA235}
+.plow .pw-dark{fill:#3A3550}
+.plow .pw-ln{stroke:#9A6A1E;stroke-width:1.2}
+.plow .pw-fend{stroke:#2A2238;stroke-width:3}
+.plow .pw-pipe{stroke:#6B6680;stroke-width:2}
+.plow .pw-glass{fill:rgba(255,214,140,.32);stroke:#9A6A1E}
+.plow .pw-catb{fill:#1B1A26;stroke:none}
+.plow .pw-eye{fill:#FFD27A;stroke:none}
+.plow .pw-red{fill:#D9433B;stroke:none}
+.plow .pw-fur{fill:#F7F3EA;stroke:none}
+.plow .pw-plate{fill:#F4F1EA}
+.plow .pw-tyre{fill:#24222F}
+.plow .pw-rim{fill:#F2BE45}
+.plow .pw-hub{fill:#3A3550;stroke:none}
+.plow .pw-snow{fill:#F2F6FF;stroke:#B9C5E6;stroke-width:1}
+.plow .pw-lamp{fill:#FF9A3C;stroke:none;animation:pw-blink 1s steps(1) infinite}
+.plow .pw-glow{fill:#FF9A3C;stroke:none;opacity:.3;animation:pw-blink 1s steps(1) infinite}
+.plow.beep .pw-lamp,.plow.beep .pw-glow{animation-duration:.25s}
+@keyframes pw-blink{50%{opacity:.2}}
 .pw-say{position:absolute;left:30%;bottom:100%;white-space:nowrap;padding:3px 9px 2px;border:1.5px solid var(--art);border-radius:12px 12px 12px 3px;background:var(--sf);color:var(--ink);font-size:15px;line-height:1.2;opacity:0;translate:0 6px;transition:opacity .25s,translate .3s cubic-bezier(.2,.8,.5,1)}
 .plow.beep .pw-say{opacity:1;translate:0 0}
-@media (prefers-reduced-motion:reduce){.pw-spray,.plow .pw-lamp{animation:none}.pw-spray{display:none}}
+@media (prefers-reduced-motion:reduce){.plow .pw-lamp,.plow .pw-glow{animation:none}}
 /* snow settles on the top edge of framed things too */
-.t-night.t-winter :is(.tile.wk,.postcard,.lr-nb){position:relative}
-.t-night.t-winter :is(.tile.wk,.postcard,.lr-nb)::before{content:"";position:absolute;z-index:3;left:12px;right:12px;top:-9px;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V9C10 4 18 8 26 6C36 2 44 7 54 5C66 2 72 8 84 6C96 3 104 9 116 7C126 4 136 2 146 6C156 9 166 3 178 5C190 7 198 2 210 5C222 8 230 4 240 9V16Z' fill='%23EEF3FF'/%3E%3Cpath d='M0 9C10 4 18 8 26 6C36 2 44 7 54 5C66 2 72 8 84 6C96 3 104 9 116 7C126 4 136 2 146 6C156 9 166 3 178 5C190 7 198 2 210 5C222 8 230 4 240 9' fill='none' stroke='%23C9D4F2' stroke-width='1'/%3E%3C/svg%3E") 0 0/240px 16px repeat-x;filter:drop-shadow(0 2px 2px rgba(5,8,20,.35))}
+:root{--cap-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 60' width='44' height='60' preserveAspectRatio='none'%3E%3Cpath d='M 44 10C 36 6.8 30 2 21 5.2C 12 8.4 6 13.2 3 21.2C 1 27.6 0 35.6 1 43.6C 2 51.6 5 58 9 56.4C 12 54.8 12 48.4 11 43.6C 10 35.6 12 29.2 18 27.6L 30 26.8L 44 26Z' fill='%23CDD8F4'/%3E%3Cg transform='translate(0 -2)'%3E%3Cpath d='M 44 10C 36 6.8 30 2 21 5.2C 12 8.4 6 13.2 3 21.2C 1 27.6 0 35.6 1 43.6C 2 51.6 5 58 9 56.4C 12 54.8 12 48.4 11 43.6C 10 35.6 12 29.2 18 27.6L 30 26.8L 44 26Z' fill='%23F3F6FF'/%3E%3Cpath d='M 44 10C 36 6.8 30 2 21 5.2C 12 8.4 6 13.2 3 21.2C 1 27.6 0 35.6 1 43.6C 2 51.6 5 58 9 56.4C 12 54.8 12 48.4 11 43.6C 10 35.6 12 29.2 18 27.6' fill='none' stroke='%239AA8D4' stroke-width='1' stroke-opacity='.7'/%3E%3C/g%3E%3C/svg%3E");--cap-r:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 60' width='44' height='60' preserveAspectRatio='none'%3E%3Cg transform='translate(44 0) scale(-1 1)'%3E%3Cpath d='M 44 10C 36 6.8 30 2 21 5.2C 12 8.4 6 13.2 3 21.2C 1 27.6 0 35.6 1 43.6C 2 51.6 5 58 9 56.4C 12 54.8 12 48.4 11 43.6C 10 35.6 12 29.2 18 27.6L 30 26.8L 44 26Z' fill='%23CDD8F4'/%3E%3Cg transform='translate(0 -2)'%3E%3Cpath d='M 44 10C 36 6.8 30 2 21 5.2C 12 8.4 6 13.2 3 21.2C 1 27.6 0 35.6 1 43.6C 2 51.6 5 58 9 56.4C 12 54.8 12 48.4 11 43.6C 10 35.6 12 29.2 18 27.6L 30 26.8L 44 26Z' fill='%23F3F6FF'/%3E%3Cpath d='M 44 10C 36 6.8 30 2 21 5.2C 12 8.4 6 13.2 3 21.2C 1 27.6 0 35.6 1 43.6C 2 51.6 5 58 9 56.4C 12 54.8 12 48.4 11 43.6C 10 35.6 12 29.2 18 27.6' fill='none' stroke='%239AA8D4' stroke-width='1' stroke-opacity='.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");--cap-m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' width='300' height='60' preserveAspectRatio='none'%3E%3Cpath d='M 0 10C 10 6.8 18 2 30 3.6C 42 5.2 46 11.6 58 10C 70 8.4 74 3.6 86 5.2C 98 6.8 104 13.2 118 11.6C 130 10 136 0.4 152 0.4C 166 0.4 172 8.4 184 10C 196 11.6 202 5.2 214 5.2C 226 5.2 232 10 244 8.4C 256 6.8 262 2 274 3.6C 286 5.2 292 10 300 10L 300 26L 238 26C 238 30.8 237 40.4 232 40.4C 227 40.4 226 30.8 226 26L 104 26C 104 29.2 103 34 100 34C 97 34 96 29.2 96 26L 0 26Z' fill='%23CDD8F4'/%3E%3Cg transform='translate(0 -2)'%3E%3Cpath d='M 0 10C 10 6.8 18 2 30 3.6C 42 5.2 46 11.6 58 10C 70 8.4 74 3.6 86 5.2C 98 6.8 104 13.2 118 11.6C 130 10 136 0.4 152 0.4C 166 0.4 172 8.4 184 10C 196 11.6 202 5.2 214 5.2C 226 5.2 232 10 244 8.4C 256 6.8 262 2 274 3.6C 286 5.2 292 10 300 10L 300 26L 238 26C 238 30.8 237 40.4 232 40.4C 227 40.4 226 30.8 226 26L 104 26C 104 29.2 103 34 100 34C 97 34 96 29.2 96 26L 0 26Z' fill='%23F3F6FF'/%3E%3Cpath d='M 0 10C 10 6.8 18 2 30 3.6C 42 5.2 46 11.6 58 10C 70 8.4 74 3.6 86 5.2C 98 6.8 104 13.2 118 11.6C 130 10 136 0.4 152 0.4C 166 0.4 172 8.4 184 10C 196 11.6 202 5.2 214 5.2C 226 5.2 232 10 244 8.4C 256 6.8 262 2 274 3.6C 286 5.2 292 10 300 10' fill='none' stroke='%239AA8D4' stroke-width='1' stroke-opacity='.7'/%3E%3C/g%3E%3C/svg%3E")}
+/* snow on the frames: two corner drifts and a middle that is stretched to a whole number of
+   tiles (repeat round), so both seams line up. ::after where ::before is taken. */
+.t-night.t-winter :is(.tile.wk,.postcard,.lr-nb,.md .fig,.cb,.md .callout,.postrow){position:relative}
+.t-night.t-winter :is(.tile.wk,.cb){overflow:clip;overflow-clip-margin:28px}
+.t-night.t-winter :is(.tile.wk,.postcard,.lr-nb,.md .fig,.cb)::before,.t-night.t-winter :is(.md .callout,.postrow)::after{content:"";position:absolute;z-index:3;left:-5px;right:-5px;top:-20px;height:60px;padding:0 40px;box-sizing:border-box;pointer-events:none;border:0;border-radius:0;transform:none;
+  background:var(--cap-l) left top/44px 60px no-repeat border-box,var(--cap-r) right top/44px 60px no-repeat border-box,var(--cap-m) left top/300px 60px round no-repeat content-box;background-origin:border-box,border-box,content-box;background-clip:border-box,border-box,content-box}
+.t-night.t-winter .postrow::after{top:-21px}
+.t-night.t-winter .md .callout::before{z-index:4}
+/* a Santa hat on the name in the nav, all through the winter months */
+.t-night.t-winter a.logo{position:relative}
+.t-night.t-winter a.logo::before{content:"";position:absolute;left:-9px;top:-8px;width:25px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M8 24C10 13 18 4 29 4C35 4 38 9 36 14C33 11 29 12 27 15C25 19 27 22 30 24Z' fill='%23D9433B' stroke='%235A1F1C' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M14 21C16 14 20 9 25 7' fill='none' stroke='%23F07A6E' stroke-width='1.6' stroke-linecap='round' opacity='.7'/%3E%3Crect x='4' y='21' width='30' height='9' rx='4.5' fill='%23F7F3EA' stroke='%235A1F1C' stroke-width='1.4'/%3E%3Ccircle cx='36' cy='15' r='4.2' fill='%23F7F3EA' stroke='%235A1F1C' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-16deg);pointer-events:none}
 
 /* ---------- page scale on laptop screens ----------
    On a window under 900 px tall (a 14 inch laptop) the whole site is drawn at 90%, which
@@ -531,3 +545,24 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 :root{--z:1}
 @media (min-width:861px) and (max-height:900px){:root{--z:.9;zoom:.9}}
 .pg{min-height:calc(100vh / var(--z))}
+
+/* ---------- home below the street: the blog's sky goes on, and the rating sketch ---------- */
+.herosec{background-color:var(--bg)}
+.intro-l{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:clamp(18px,calc(3vh / var(--z)),34px)}
+.cfsk{margin:0;max-width:600px}
+.cfsk[hidden]{display:none}
+.cfsk svg{display:block;width:100%;height:auto;overflow:visible}
+.cfsk figcaption{margin-top:4px;font-size:17px;color:var(--mute)}
+.cfsk .cfb{stroke:none;opacity:.16}
+.cfsk .cfn{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:15px;opacity:.9;stroke:none}
+.cfsk .cfn.b0{fill:var(--mute)}
+.cfsk .b0{fill:#9A9A9A}.cfsk .b1{fill:#4CAF50}.cfsk .b2{fill:#3BB8B0}.cfsk .b3{fill:#5B7CFF}.cfsk .b4{fill:#B05BE0}.cfsk .b5,.cfsk .b6{fill:#F2A23A}.cfsk .b7{fill:#E5484D}
+.cfsk .cfl{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,.05,.3,1)}
+.cfsk .cfd{fill:var(--bg);stroke:var(--ink);stroke-width:1.4;opacity:0;transition:opacity .3s calc(var(--i) * 2.4s + .1s)}
+.cfsk .cfm{fill:none;stroke:var(--gold-t);stroke-width:2;opacity:0;transition:opacity .4s 2.6s}
+.cfsk .cfa{fill:none;stroke:var(--gold-t);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .4s 2.8s}
+.cfsk .cfh{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:17px;fill:var(--gold-t);opacity:0;transition:opacity .4s 2.9s}
+.cfsk .cfy{font-family:'JetBrains Mono',monospace;font-size:11px;fill:var(--mute);letter-spacing:.06em}
+.cfsk.on .cfl{stroke-dashoffset:0}
+.cfsk.on :is(.cfd,.cfm,.cfa,.cfh){opacity:1}
+@media (prefers-reduced-motion:reduce){.cfsk *{transition:none!important}}

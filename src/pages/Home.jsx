@@ -4,6 +4,8 @@ import { getAllPosts } from '../utils/markdownParser';
 import { formatDate } from '../utils/text';
 import { loadJudgeStats, flipTheme } from '../lib/site';
 import { startStreet, vendorHtml, orbHtml } from '../lib/street';
+import Backdrop from '../components/Backdrop';
+import { sketchRating, sketchHtml } from '../lib/cfsketch';
 import { winterSky, roadHtml, plowHtml } from '../lib/winter';
 import nav from '../components/navHtml';
 import { undot, Spaced } from '../lib/undot';
@@ -15,25 +17,19 @@ import stack from '../partials/stack.html?raw';
 import footer from '../partials/footer.html?raw';
 import lamps from '../partials/lamps.html?raw';
 
-// Night snow over the hero. Each flake is an HTML box moved with transform only, so the
-// browser slides ready-made layers; as SVG circles the same snow kept the main thread busy
-// on every frame and made fast scrolling stutter.
-function snow() {
-  let s = 20261224;
-  const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-  const o = [];
-  for (let i = 0; i < 64; i++) {
-    const tier = i % 3; // far, middle, near
-    const sz = [3, 4.5, 6.5][tier] + r() * 1.5;
-    const du = [26, 19, 13][tier] + r() * 6;
-    o.push(`<i style="left:${(r() * 100).toFixed(1)}%;--sz:${sz.toFixed(1)}px;opacity:${[0.45, 0.65, 0.85][tier]};--du:${du.toFixed(1)}s;--de:-${(r() * du).toFixed(1)}s;--dx:${(-4 + r() * 9).toFixed(1)}vw"></i>`);
-  }
-  return `<div class="hsn" aria-hidden="true">${o.join('')}</div>`;
-}
-
 // The hero partial holds the street scene; the navigation is shared with the blog pages.
 // nhan asked for the "Binary Tree constellation" to go: its lines, its stars and its label
 // are cut from the generated drawing here, so the partial itself stays as the generator made it.
+// Christmas belongs to the winter months only (html.t-winter, November to January):
+// nhan 12-16 "dark là mặc định ko có mùa đông gì hết". Each piece gets the class xm.
+const XMAS = [
+  ['<g class="santa">', '<g class="santa xm">'],
+  ['<g class="n" style="--d:2.7s"><g class="hov"><path d="M0 -122', '<g class="n xm" style="--d:2.7s"><g class="hov"><path d="M0 -122'], // tree and gifts
+  ['<g class="n" style="--d:2.9s">', '<g class="n xm" style="--d:2.9s">'], // snowman
+  ['<g class="n"><path d="M2.4 -18.4L8.6 -29L12.4 -18Z"', '<g class="n xm"><path d="M2.4 -18.4L8.6 -29L12.4 -18Z"'], // the cat's hat
+  ['<g class="n"><text x="984" y="138"', '<g class="n xm"><text x="984" y="138"'], // "(yes, on Christmas Eve)"
+];
+const xmas = (html) => XMAS.reduce((h, [a, b]) => h.replace(a, () => b), html);
 const noConstellation = (html) => html
   .replace(/<g style="--d:2\.3s">(?:<path[^>]*class="s cst"[^>]*\/>)+<\/g>/, '')
   .replace(/<circle[^>]*class="st cs"[^>]*\/>/g, '')
@@ -47,12 +43,18 @@ const lessText = (html) => html
   .replace(/<p class="wd"[^>]*>I bridge the gap[^<]*<\/p>\n?/, '')
   .replace(/<span class="hand"[^>]*>psst: click a window[^<]*<\/span>\n?/, '')
   .replace('Now building · CPPro Online Judge', 'Now building CPPro Online Judge')
+  // nhan 12-16: drop "from scratch" so the headline is two lines and the street sits higher
+  .replace(' <span class="wd" style="--i:5">from</span> <span class="wd" style="--i:6">scratch.</span>', '<span class="wd" style="--i:5">.</span>')
   .replace('<text x="984" y="122" class="tx an late"',
     '<text x="640" y="160" class="tx an late" font-size="16">psst, click a window</text>'
     + '<path d="M708 168Q748 226 715 303M715 303l-0.8 -9.0M715 303l7.0 -5.6" class="s an2" pathLength="1" style="--d:3.3s"/>'
     + '<text x="984" y="122" class="tx an late"');
 
-const introHtml = undot(intro);
+// Under the intro text: a sketch of the Codeforces rating (lib/cfsketch.js), so the column
+// is not left empty next to the judges list.
+const introHtml = undot(intro)
+  .replace('<p class="h" style="flex: 999 1 420px; min-width: 0;', () => '<div class="intro-l"><p class="h" style="')
+  .replace('both matter.</p>', () => 'both matter.</p>' + sketchHtml + '</div>');
 const milestonesHtml = undot(milestones);
 const workHtml = undot(work);
 const stackHtml = undot(stack);
@@ -62,7 +64,7 @@ const footerHtml = undot(footer);
 // Winter nights add their own sky behind the street, right after its horizon glow, and a
 // snowy lane with the plow over it (lib/winter.js; hidden in every other theme).
 const withWinter = (html) => html.replace('class="hzr"/>', () => 'class="hzr"/>' + winterSky);
-const heroHtml = snow() + withWinter(undot(lessText(noConstellation(hero)))).replace('<!--nav-->', nav) + roadHtml + vendorHtml + plowHtml + orbHtml;
+const heroHtml = withWinter(xmas(undot(lessText(noConstellation(hero))))).replace('<!--nav-->', nav) + roadHtml + vendorHtml + plowHtml + orbHtml;
 
 function LatestWriting() {
   const post = getAllPosts()[0];
@@ -93,7 +95,7 @@ function LatestWriting() {
 
 export default function Home() {
   const main = useRef(null);
-  useEffect(() => { loadJudgeStats(main.current); }, []);
+  useEffect(() => { loadJudgeStats(main.current); sketchRating(main.current); }, []);
   useEffect(() => {
     const street = document.querySelector('.herosec');
     return street ? startStreet(street, flipTheme) : undefined;
@@ -101,6 +103,7 @@ export default function Home() {
 
   return (
     <>
+      <Backdrop />
       <Raw tag="section" className="herosec" html={heroHtml} />
       <main className="home-main" ref={main}>
         <Raw tag="section" className="wrap rv sec-intro" html={introHtml} />

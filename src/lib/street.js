@@ -1,3 +1,5 @@
+import { makeSnowfall } from './snowfall';
+import { PLOW_BOX } from './winter';
 // Life on the hero street: a vendor who really walks, wind from the pointer, and a sun and
 // moon that can be pulled down behind the roofs to change day into night.
 //
@@ -119,14 +121,10 @@ export function startStreet(hero, flipTheme) {
   vend.querySelectorAll('[data-p]').forEach((el) => { part[el.dataset.p] = el; });
   const say = vend.querySelector('.vend-say');
   const plow = hero.querySelector('.plow');
-  const road = hero.querySelector('.wroad');
-  const ahead = road && road.querySelector('.wr-new');
-  const after = road && road.querySelector('.wr-old');
   const wheels = plow ? [...plow.querySelectorAll('.pw-wh')] : [];
-  const honk = plow && plow.querySelector('.pw-say');
   const look = document.documentElement.classList;
   const wintry = () => look.contains('t-winter') && look.contains('t-night');
-  const snow = hero.querySelector('.hsn');
+  const snow = makeSnowfall(hero);
 
   // Where the street's own units land on the page: k px per unit, origin at (ox, oy).
   let k = 1;
@@ -150,11 +148,7 @@ export function startStreet(hero, flipTheme) {
     ox = (m.e - r.left) / zoom;
     oy = (m.f - r.top) / zoom;
     wide = r.width / zoom;
-    if (road) {
-      road.style.top = f1(oy + LANE[0] * k) + 'px';
-      road.style.height = f1((LANE[1] - LANE[0]) * k) + 'px';
-      road.style.width = f1(wide) + 'px';
-    }
+    snow.resize(hero.offsetWidth, hero.offsetHeight, { ground: oy + GROUND * k, base: oy + (WHEELS + 2.5) * k, unit: k });
     if (orb) {
       const size = (ORB[2] * 2 + 30) * k;
       orb.style.width = orb.style.height = f1(size) + 'px';
@@ -187,7 +181,6 @@ export function startStreet(hero, flipTheme) {
   const load = [pendulum(26, 1.5), pendulum(26, 1.5)];
   const sag = [spring(120, 9), spring(120, 9)];
   const tip = spring(90, 9);
-  let lastSnow = 0;
 
   const draw = (dt, t) => {
     const p = pose(phase, go);
@@ -231,7 +224,7 @@ export function startStreet(hero, flipTheme) {
   // It drives the near lane left to right, scraping the snow ahead of its blade into a
   // pile, and the lane it leaves behind slowly whitens again; once off the street it waits
   // a few seconds and comes round again.
-  const PLOW = { speed: 64, size: 1, wait: 5 };
+  const PLOW = { speed: 62, size: 1.05, wait: 4 };
   let plowX = null; // the plow's x, in street units; null until first placed
   let rest = 0; // seconds left of the wait between two runs
   let beep = 0;
@@ -242,11 +235,10 @@ export function startStreet(hero, flipTheme) {
     const to = (wide + 90 - ox) / k;
     const span = to - from;
     const done = rest > 0 ? 1 : clamp((plowX - from) / span, 0, 1);
-    plow.style.transform = `translate3d(${f1(ox + plowX * k - 64 * z)}px,${f1(oy + WHEELS * k - 50 * z)}px,0) scale(${z.toFixed(3)})`;
-    const turn = ((plowX / 6.4) * 57.3) % 360;
-    wheels.forEach((w) => w.setAttribute('transform', `translate(${w.dataset.w === '0' ? -34 : 16} -6) rotate(${turn.toFixed(1)})`));
-    if (ahead) ahead.style.transform = `translate3d(${f1(ox + (plowX + 50) * k)}px,0,0)`;
-    if (after) after.style.opacity = (rest > 0 ? 0.35 + 0.65 * (1 - rest / PLOW.wait) : 0.35 * done).toFixed(3);
+    plow.style.transform = `translate3d(${f1(ox + plowX * k + PLOW_BOX.left * z)}px,${f1(oy + WHEELS * k + PLOW_BOX.top * z)}px,0) scale(${z.toFixed(3)})`;
+    const turn = ((plowX / (10 * PLOW.size)) * 57.3) % 360;
+    wheels.forEach((w) => w.setAttribute('transform', `translate(${w.dataset.w === '0' ? -38 : 14} -10) rotate(${turn.toFixed(1)})`));
+    snow.plow(ox + plowX * k + PLOW_BOX.blade * z, rest > 0 || done >= 1 ? 0 : PLOW.speed * k);
   };
   const stepPlow = (dt) => {
     if (!plow || !wintry()) return;
@@ -290,7 +282,7 @@ export function startStreet(hero, flipTheme) {
     if (x > to) x = from;
     draw(dt, t);
     stepPlow(dt);
-    if (snow && Math.abs(wind - lastSnow) > 0.02) { lastSnow = wind; snow.style.transform = `translate3d(${f1(wind * 22)}px,0,0)`; }
+    if (wintry()) { snow.show(true); snow.step(dt, wind); snow.draw(dt); } else snow.show(false);
   };
   const run = (on) => {
     if (on && !raf && !calm) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -351,9 +343,11 @@ export function startStreet(hero, flipTheme) {
 
   map();
   draw(0.016, 0);
+  snow.show(wintry());
+  if (wintry()) snow.draw(); // still picture when motion is turned down
   if (plow) {
     // parked where it stands out, when motion is turned down or before the first frame
-    plowX = 1180;
+    plowX = calm ? 1180 : 260; // starts at the left so it is seen clearing the road
     drawPlow();
     plow.classList.add('on');
   }
@@ -380,6 +374,7 @@ export function startStreet(hero, flipTheme) {
 
   return () => {
     run(false);
+    snow.remove();
     if (sized) sized.disconnect();
     if (watch) watch.disconnect();
     removeEventListener('resize', remap);

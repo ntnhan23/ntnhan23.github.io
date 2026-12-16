@@ -19,23 +19,44 @@ export const winterSky = `<g class="wnt" aria-hidden="true"><defs>`
 // The far road lane keeps its snow; the near lane is laid over the street as two boxes so
 // the plow can clear it without the street drawing being repainted: the old snow ahead of
 // the blade, and the new snow that settles again behind it.
-export const roadHtml = '<div class="wroad" aria-hidden="true"><i class="wr-new"></i><i class="wr-old"></i></div>';
+export const roadHtml = ''; // the road snow is drawn by lib/snowfall.js now
 
-// The plow, in the street's units with the road under its wheels at y 0.
-export const plowHtml = `<div class="plow" role="button" tabindex="-1" aria-label="The snowplow"><svg viewBox="-64 -50 132 56" width="132" height="56" aria-hidden="true">`
-  + `<path class="pw-pile" d="M44 0C44 -9 50 -15 56 -13C59 -19 66 -16 66 -9C70 -8 71 -3 69 0Z"/>`
-  + `<path class="pw-blade" d="M36 -2L42 -1L47 -20L41 -21Z"/><path d="M30 -13L41 -14M30 -7L40 -7"/>`
-  + `<path class="pw-body" d="M-50 -8V-24Q-50 -26 -48 -26H-14V-8Z"/>`
-  + `<path class="pw-cab" d="M-14 -8V-42Q-14 -44 -12 -44H14Q17 -44 19 -41L28 -24Q30 -22 30 -19V-8Z"/>`
-  + `<path class="pw-win" d="M-9 -26V-39H12L20 -26Z"/><path d="M4 -39V-26"/>`
-  + `<path d="M-50 -18H-14M-44 -26V-8M-36 -26V-8M-28 -26V-8"/>`
-  + `<rect class="pw-hat" x="-6" y="-48" width="10" height="4" rx="1.5"/><circle class="pw-lamp" cx="-1" cy="-50" r="2.6"/>`
-  + `<path class="pw-snow" d="M-50 -26C-46 -31 -38 -28 -34 -31C-29 -33 -22 -29 -16 -31C-15 -29 -14 -28 -14 -26Z"/>`
-  + `<path class="pw-snow" d="M-12 -44C-8 -49 -2 -45 3 -48C8 -50 13 -46 15 -44Z"/>`
-  + `<path d="M-52 -8H32"/>`
-  + `<g class="pw-wh" data-w="0" transform="translate(-34 -6)"><circle r="6.4"/><circle r="2"/><path d="M0 -6V6M-6 0H6"/></g>`
-  + `<g class="pw-wh" data-w="1" transform="translate(16 -6)"><circle r="6.4"/><circle r="2"/><path d="M0 -6V6M-6 0H6"/></g>`
-  + `</svg><span class="pw-spray"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pw-say hand">beep beep!</span></div>`;
+// The plow, in the street's units with the road under its wheels at y 0: a yellow loader
+// with big wheels, a slatted back, a tall cab with the site's cat at the wheel (scarf and
+// Santa hat), an amber beacon and a red and white striped blade. The heap it pushes and the
+// spray are drawn by the snowfall canvas (lib/snowfall.js).
+export const PLOW_BOX = { left: -66, top: -72, width: 150, height: 74, blade: 55 };
+const wheel = (n, x) => `<g class="pw-wh" data-w="${n}" transform="translate(${x} -10)"><circle r="10" class="pw-tyre"/><circle r="5.6" class="pw-rim"/><circle r="1.9" class="pw-hub"/>`
+  + `<circle cx="0" cy="-3.6" r=".9" class="pw-hub"/><circle cx="3.1" cy="1.8" r=".9" class="pw-hub"/><circle cx="-3.1" cy="1.8" r=".9" class="pw-hub"/></g>`;
+export const plowHtml = `<div class="plow" role="button" tabindex="-1" aria-label="The snowplow"><svg viewBox="-66 -72 150 74" width="150" height="74" aria-hidden="true">`
+  + `<defs><clipPath id="pw-cut"><path d="M40 -3L47 0L55 -29L48 -32Z"/></clipPath></defs>`
+  + `<circle cx="-6" cy="-66" r="9" class="pw-glow"/>`
+  // back box with slats, snow on it, exhaust
+  + `<path d="M-31 -33V-46M-33.5 -46H-28.5" class="pw-pipe"/>`
+  + `<path class="pw-yel2" d="M-60 -12V-31Q-60 -34 -57 -34H-26V-12Z"/><path class="pw-ln" d="M-54 -30V-16M-48 -30V-16M-42 -30V-16M-36 -30V-16"/>`
+  + `<path class="pw-snow" d="M-62 -33C-61 -38 -54 -36 -50 -38C-45 -40 -39 -36 -34 -38C-30 -39 -26 -37 -25 -33Z"/>`
+  // cab: frame, lit glass, the cat
+  + `<path class="pw-yel" d="M-22 -24V-56Q-22 -59 -19 -59H7Q10 -59 10 -56V-24Z"/><path class="pw-glass" d="M-18 -28V-54H6V-28Z"/>`
+  + `<g class="pw-cat"><path class="pw-catb" d="M-13 -28C-13 -34 -11 -36 -7 -36C-3 -36 -1 -34 -1 -28Z"/>`
+  + `<path class="pw-catb" d="M-12.4 -40.5L-11.6 -47.5L-8 -43.6ZM-1.6 -40.5L-2.4 -47.5L-6 -43.6Z"/><circle cx="-7" cy="-40" r="5.4" class="pw-catb"/>`
+  + `<circle cx="-9.2" cy="-40.4" r="1" class="pw-eye"/><circle cx="-4.8" cy="-40.4" r="1" class="pw-eye"/>`
+  + `<path class="pw-red" d="M-12.6 -35.4Q-7 -33 -1.4 -35.4L-1.2 -33Q-7 -30.6 -12.8 -33Z"/><path class="pw-red" d="M-3 -34L1 -29.5L-1 -29Z"/>`
+  + `<path class="pw-red" d="M-12 -44.6L-4.4 -51.4L-1.6 -44Z"/><circle cx="-4.4" cy="-51.6" r="1.7" class="pw-fur"/><rect x="-12.8" y="-45.6" width="12" height="2.6" rx="1.3" class="pw-fur"/></g>`
+  + `<path class="pw-ln" d="M-18 -41H6"/>`
+  // roof, snow, beacon
+  + `<rect class="pw-yel2" x="-25" y="-62" width="38" height="4" rx="2"/>`
+  + `<path class="pw-snow" d="M-26 -61C-25 -66 -17 -64 -13 -66C-8 -68 -1 -65 3 -66C8 -67 13 -64 14 -61Z"/>`
+  + `<rect x="-9.4" y="-69" width="6.8" height="3" rx="1" class="pw-hub"/><path class="pw-lamp" d="M-9 -69A3 3.6 0 0 1 -3 -69Z"/>`
+  // hood with grille, chassis, fenders
+  + `<path class="pw-yel" d="M-26 -12V-26H18Q26 -26 29 -20L32 -12Z"/><path class="pw-ln" d="M21 -24V-14M25 -22V-14M-20 -21H12"/>`
+  + `<path class="pw-snow" d="M-24 -25C-21 -29 -14 -27 -10 -28.5C-6 -30 0 -27 4 -28C9 -29 14 -27 17 -25Z"/>`
+  + `<path class="pw-dark" d="M-62 -16H36V-8H-62Z"/>`
+  + `<path class="pw-fend" d="M-51 -15A13 13 0 0 1 -25 -15M1 -15A13 13 0 0 1 27 -15"/>`
+  + wheel(0, -38) + wheel(1, 14)
+  // arms and the striped blade
+  + `<path d="M34 -14L43 -17M34 -9L42 -7"/>`
+  + `<path class="pw-plate" d="M40 -3L47 0L55 -29L48 -32Z"/><g clip-path="url(#pw-cut)"><path class="pw-red" d="M30 -2L62 -14V-8L30 4ZM30 -14L62 -26V-20L30 -8ZM30 -26L62 -38V-32L30 -20Z"/></g><path d="M40 -3L47 0L55 -29L48 -32Z"/>`
+  + `</svg><span class="pw-say hand">beep beep!</span></div>`;
 
 // The same twilight for the blog and Learn pages: a band at the bottom of the window with
 // the glow and the two snowy ranges, no city in front. Fixed, never moves.
