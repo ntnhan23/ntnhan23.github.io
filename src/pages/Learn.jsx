@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import { SUBJECTS, BLANKS } from '../learn/subjects';
+import { playOiia } from '../lib/oiia';
 
 const TITLE = ['Class', 'notes,'];
 
@@ -106,6 +107,22 @@ const NECK = '74 94';
 const EAR = '67 62';
 const TAIL = '156 92';
 const SAY = ['meow?', 'mrrp.', 'purr…', 'again?'];
+const CX = 98; // the cat spins about this line
+// Poke the cat this many times within PARTY ms and it spins to "u i a u i a".
+const POKES = 5;
+const PARTY = 2200;
+// The dance: while the song sings the cat spins about one and a half turns a second,
+// easing in and out so it ends facing you; in the pauses it sits and bobs.
+const RATE = 1.6;
+const spinAt = (t, sung) => {
+  for (const [a, b] of sung) {
+    if (t < a || t > b) continue;
+    const n = Math.max(1, Math.round((b - a) * RATE));
+    const x = (t - a) / (b - a);
+    return { deg: 360 * n * (x - (0.5 * Math.sin(2 * Math.PI * x)) / (2 * Math.PI)), on: true };
+  }
+  return { deg: 0, on: false };
+};
 
 // The shelf cat. It sleeps until poked, then one loop moves every part from where it
 // is: the head on a spring, the lids easing apart, the ear and the tail kicked like
@@ -126,6 +143,7 @@ function Cat() {
     const eyes = [[q('.e1'), 50], [q('.e2'), 66]];
     const glints = el.querySelectorAll('.gl');
     const meow = q('.lr-meow');
+    const body = q('.ct');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const lift = { x: 0, v: 0 };
@@ -139,8 +157,19 @@ function Cat() {
     let raf = 0;
     let last = 0;
     let timer = 0;
+    let pokes = [];
+    let party = null; // { at, len, sound }
 
-    const draw = () => {
+    const draw = (now = 0) => {
+      if (party && now >= party.at && now < party.at + party.len * 1000) {
+        const t = (now - party.at) / 1000;
+        const spin = spinAt(t, party.sung);
+        const c = Math.cos((spin.deg * Math.PI) / 180);
+        const hop = spin.on ? -7 * Math.abs(Math.sin(t * Math.PI * 2.6)) : -2 * Math.abs(Math.sin(t * Math.PI * 3));
+        // a turn about the upright axis, seen from the front: the cat narrows to a
+        // line and comes back mirrored, like a card on a spindle
+        body.setAttribute('transform', `translate(${CX} ${hop.toFixed(2)}) scale(${(Math.sign(c) * Math.max(0.04, Math.abs(c))).toFixed(3)} 1) translate(${-CX} 0)`);
+      } else body.removeAttribute('transform');
       head.setAttribute('transform', `translate(${(-2 * lift.x).toFixed(2)} ${(-5 * lift.x).toFixed(2)}) rotate(${(-4 * lift.x).toFixed(2)} ${NECK})`);
       ear.setAttribute('transform', `rotate(${flick.x.toFixed(2)} ${EAR})`);
       tail.setAttribute('transform', `rotate(${wag.x.toFixed(2)} ${TAIL})`);
@@ -170,8 +199,10 @@ function Cat() {
         k.on.v += k.by;
         return false;
       });
-      draw();
-      const still = !awake && open < 0.004 && Math.abs(lift.x) < 0.003 && Math.abs(lift.v) < 0.01
+      draw(now);
+      const dancing = party && now < party.at + party.len * 1000;
+      if (party && !dancing) { party = null; el.classList.remove('oiia'); meow.textContent = SAY[said]; }
+      const still = !dancing && !awake && open < 0.004 && Math.abs(lift.x) < 0.003 && Math.abs(lift.v) < 0.01
         && Math.abs(wag.x) < 0.05 && Math.abs(wag.v) < 0.2 && Math.abs(flick.x) < 0.05;
       if (still) {
         open = 0; lift.x = 0; lift.v = 0; flick.x = 0; flick.v = 0; wag.x = 0; wag.v = 0;
@@ -182,8 +213,36 @@ function Cat() {
       raf = requestAnimationFrame(frame);
     };
 
+    const dance = (now) => {
+      pokes = [];
+      party = { at: now, len: 3, sung: [] };
+      el.classList.add('oiia');
+      meow.textContent = 'u i a u i a';
+      party.sound = playOiia((len, sung) => {
+        if (!party || !Number.isFinite(len)) return;
+        party.at = performance.now();
+        party.len = Math.min(12, Math.max(1.5, len));
+        party.sung = sung;
+        until = party.at + party.len * 1000 + 600;
+      });
+      until = now + 3600;
+      blinkAt = now + 1e9;
+    };
+
     poke.current = () => {
       said = (said + 1) % SAY.length;
+      const t = performance.now();
+      pokes = pokes.filter((p) => t - p < PARTY).concat(t);
+      if (!calm && !party && pokes.length >= POKES) {
+        dance(t);
+        if (!raf) { last = t; raf = requestAnimationFrame(frame); }
+        return;
+      }
+      if (party) {
+        // a poke while it dances stops the song
+        if (t - party.at > 1500) { if (party.sound) party.sound.stop(); party.len = (t - party.at) / 1000; until = t + 1200; }
+        return;
+      }
       meow.textContent = SAY[said];
       if (calm) {
         open = 1; lift.x = 1;
@@ -208,6 +267,7 @@ function Cat() {
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(timer);
+      if (party && party.sound) party.sound.stop();
       poke.current = () => {};
     };
   }, []);
@@ -223,6 +283,7 @@ function Cat() {
         <path className="fl b2" d="M22 94H180Q184 94 184 98V114Q184 118 180 118H22Q18 118 18 114V98Q18 94 22 94Z" />
         <path d="M150 94V118M158 94V118M34 104H60" />
         {/* the cat, curled up on top */}
+        <g className="ct">
         <path className="tl" d="M156 92C172 92 176 78 166 72C160 69 154 73 156 79" />
         <path className="fl bd" d="M52 94C44 70 66 50 100 50C136 50 158 66 156 94Z" />
         <path className="bd" d="M96 70C104 66 114 66 122 70M112 82C120 79 128 80 134 84" />
@@ -234,6 +295,7 @@ function Cat() {
           <circle className="gl" cx="51" cy="76.400" r=".9" opacity="0" />
           <circle className="gl" cx="67" cy="76.400" r=".9" opacity="0" />
           <path d="M56 84l2 2l2-2M40 82l-9-2M40 86l-9 2M76 82l9-2M76 86l9 2" />
+        </g>
         </g>
       </svg>
     </button>
