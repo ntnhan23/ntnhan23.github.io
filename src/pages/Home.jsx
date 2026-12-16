@@ -54,6 +54,8 @@ const lessText = (html) => html
 // is not left empty next to the judges list.
 const introHtml = undot(intro)
   .replace('<p class="h" style="flex: 999 1 420px; min-width: 0;', () => '<div class="intro-l"><p class="h" style="')
+  // nhan 12-16: fewer words here
+  .replace(/>From national olympiads to system internals\. I like problems where the <em>/, () => '>Where the <em>')
   .replace('both matter.</p>', () => 'both matter.</p>' + sketchHtml + '</div>');
 const milestonesHtml = undot(milestones);
 const workHtml = undot(work);
