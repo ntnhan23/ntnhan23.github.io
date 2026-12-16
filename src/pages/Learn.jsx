@@ -93,12 +93,14 @@ function Lamp({ shelf }) {
   );
 }
 
+// The shelf cat sleeps on two notebooks. A click wakes it for a moment: it lifts its head,
+// opens its eyes, flicks an ear and its tail, says something, and goes back to sleep.
 function Cat() {
   const [awake, setAwake] = useState(false);
   const poke = () => {
     if (awake) return;
     setAwake(true);
-    setTimeout(() => setAwake(false), 2600);
+    setTimeout(() => setAwake(false), 3000);
   };
   return (
     <button type="button" className={'lr-cat' + (awake ? ' up' : '')} onClick={poke} aria-label="The shelf cat">
@@ -111,16 +113,16 @@ function Cat() {
         <path className="fl b2" d="M22 94H180Q184 94 184 98V114Q184 118 180 118H22Q18 118 18 114V98Q18 94 22 94Z" />
         <path d="M150 94V118M158 94V118M34 104H60" />
         {/* the cat, curled up on top */}
-        <path className="fl" d="M52 94C44 70 66 50 100 50C136 50 158 66 156 94Z" />
-        <path d="M156 92C172 92 176 78 166 72C160 69 154 73 156 79" />
+        <path className="tl" d="M156 92C172 92 176 78 166 72C160 69 154 73 156 79" />
+        <path className="fl bd" d="M52 94C44 70 66 50 100 50C136 50 158 66 156 94Z" />
+        <path className="bd" d="M96 70C104 66 114 66 122 70M112 82C120 79 128 80 134 84" />
         <g className="hd">
           <path className="fl" d="M40 94C30 84 32 66 48 62L50 50L60 60C72 58 82 66 82 78C82 88 74 94 66 94Z" />
-          <path className="fl" d="M60 60L72 51L74 64" />
+          <path className="fl ear" d="M60 60L72 51L74 64" />
           <path className="shut" d="M46 78q4 3 8 0M62 78q4 3 8 0" />
-          <path className="open" d="M50 76v4M66 76v4" />
+          <g className="open"><circle cx="50" cy="77.500" r="2.600" /><circle cx="66" cy="77.500" r="2.600" /></g>
           <path d="M56 84l2 2l2-2M40 82l-9-2M40 86l-9 2M76 82l9-2M76 86l9 2" />
         </g>
-        <path d="M96 70C104 66 114 66 122 70M112 82C120 79 128 80 134 84" />
       </svg>
     </button>
   );
@@ -197,18 +199,21 @@ const byId = (id) => ALL.find((x) => x.id === id) || SUBJECTS[0];
 // How many notebooks fit on one shelf depends on the window, so the shelf is measured and
 // the notebooks are dealt onto as many shelves as they need. Every shelf keeps room for one
 // notebook to be pulled out and turned; the top shelf also holds the plant, the cup and the cat.
-function useTiers(shelf) {
+function useTiers(rule) {
   const [w, setW] = useState(1064);
   useEffect(() => {
-    const el = shelf.current;
+    // The ruler is a line across the inside of the shelf. On a short window the shelf is
+    // drawn smaller (CSS zoom), and the ruler then reads in the shelf's own units, the same
+    // ones the notebooks are sized in.
+    const el = rule.current;
     if (!el) return undefined;
-    const read = () => setW(el.clientWidth);
+    const read = () => setW(el.offsetWidth);
     read();
     if (!('ResizeObserver' in window)) return undefined;
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [shelf]);
+  }, [rule]);
   return useMemo(() => {
     const phone = w < 566, mid = w < 966; // the same steps as the media queries in pages.css
     const inner = w - (phone ? 6 : mid ? 18 : 46) * 2;
@@ -308,7 +313,8 @@ function RightPage({ s }) {
 export default function Learn() {
   const shelf = useRef(null);
   const nb = useRef(null);
-  const { tiers, decor } = useTiers(shelf);
+  const rule = useRef(null);
+  const { tiers, decor } = useTiers(rule);
   const [open, setOpen] = useState(SUBJECTS[0].id); // the notebook picked on the shelf
   const [shown, setShown] = useState(SUBJECTS[0].id); // what the open notebook shows once settled
   const [turn, setTurn] = useState(null); // { from, to, key } while a page is in the air
@@ -324,7 +330,6 @@ export default function Learn() {
     if (still || matchMedia('(max-width: 860px)').matches) { setShown(id); setTurn(null); return; }
     const from = turn ? turn.to : shown;
     if (turn) setShown(turn.to);
-    nb.current.style.height = nb.current.offsetHeight + 'px'; // the notebook keeps its size while the page turns
     setTurn({ from, to: id, key: Date.now() });
   };
   const landed = (e) => {
@@ -332,28 +337,6 @@ export default function Learn() {
     setShown(turn.to);
     setTurn(null);
   };
-  // After the page lands, the notebook eases to the height of its new pages.
-  useEffect(() => {
-    const el = nb.current;
-    if (turn || !el || !el.style.height) return undefined;
-    const from = el.offsetHeight;
-    el.style.height = '';
-    const to = el.offsetHeight;
-    if (from === to) return undefined;
-    el.style.height = from + 'px';
-    void el.offsetHeight;
-    el.style.transition = 'height .45s cubic-bezier(.2,.8,.2,1)';
-    el.style.height = to + 'px';
-    const done = (e) => {
-      if (e.target !== el || e.propertyName !== 'height') return;
-      el.style.transition = '';
-      el.style.height = '';
-      el.removeEventListener('transitionend', done);
-    };
-    el.addEventListener('transitionend', done);
-    return () => el.removeEventListener('transitionend', done);
-  }, [turn]);
-
   const left = byId(turn ? turn.from : shown);
   const right = byId(turn ? turn.to : shown);
   const label = byId(open);
@@ -364,7 +347,7 @@ export default function Learn() {
       <main className="wrap blog-main lr">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div className="mono" style={{ color: 'var(--mute)' }}>Learn</div>
-          <h1 className="h" style={{ fontSize: 'clamp(44px, 7vw, 88px)' }}>
+          <h1 className="h pgh">
             {TITLE.map((w, i) => <span key={w}><span className="wd" style={{ '--i': i }}>{w}</span>{' '}</span>)}
             <em><span className="wd" style={{ '--i': 2 }}>drawn</span> <span className="wd" style={{ '--i': 3 }}>out</span></em>.
           </h1>
@@ -374,6 +357,7 @@ export default function Learn() {
         </div>
 
         <section className="lr-shelf" aria-label="Subjects" ref={shelf}>
+          <i className="lr-rule" ref={rule} aria-hidden="true" />
           <Lamp shelf={shelf} />
           <p className="lr-hint hand" aria-hidden="true">
             pick a notebook
@@ -432,14 +416,24 @@ export default function Learn() {
         </section>
 
         <section className={'lr-nb' + (turn ? ' turning' : '')} aria-label={label.blank ? `Subject ${label.no}` : label.title} ref={nb}>
+          {/* Every subject's pages lie under the open ones, unseen: the notebook is as tall
+              as its longest subject and does not change size when a page is turned. */}
+          <div className="lr-size l" aria-hidden="true" inert="">{SUBJECTS.map((x) => <LeftPage key={x.id} s={x} />)}</div>
+          <div className="lr-size r" aria-hidden="true" inert="">{SUBJECTS.map((x) => <RightPage key={x.id} s={x} />)}</div>
           <LeftPage s={left} />
           <div className="lr-ring" aria-hidden="true" />
           <RightPage s={right} />
           {turn && (
-            <div className="lr-sheet" key={turn.key} onAnimationEnd={landed} aria-hidden="true">
-              <div className="lr-face"><RightPage s={byId(turn.from)} /></div>
-              <div className="lr-face back"><LeftPage s={byId(turn.to)} /></div>
-            </div>
+            <>
+              <i className="lr-cast r" key={turn.key + 'r'} aria-hidden="true" />
+              <i className="lr-cast l" key={turn.key + 'l'} aria-hidden="true" />
+              <div className="lr-sheet" key={turn.key} onAnimationEnd={landed} aria-hidden="true">
+                <div className="lr-leaf">
+                  <div className="lr-face"><RightPage s={byId(turn.from)} /></div>
+                  <div className="lr-face back"><LeftPage s={byId(turn.to)} /></div>
+                </div>
+              </div>
+            </>
           )}
         </section>
       </main>
