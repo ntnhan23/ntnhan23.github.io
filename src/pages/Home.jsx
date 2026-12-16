@@ -37,8 +37,23 @@ const noConstellation = (html) => html
   .replace(/<circle[^>]*class="st cs"[^>]*\/>/g, '')
   .replace(/<g style="opacity:\.85"><text[^>]*>the Binary Tree constellation<\/text><\/g>/, '');
 
+// Fewer words at the top of the page. The side paragraph is gone, the status line is three
+// plain phrases with space between them instead of middle dots, and the hint about the
+// windows is no longer a line of text beside the buttons: it is a handwritten note in the
+// street itself, with an arrow to a window (same pen as "me, still debugging").
+const lessText = (html) => html
+  .replace(/<p class="wd"[^>]*>I bridge the gap[^<]*<\/p>\n?/, '')
+  .replace(/<span class="hand"[^>]*>psst: click a window[^<]*<\/span>\n?/, '')
+  .replace('Now building · CPPro Online Judge', 'Now building CPPro Online Judge')
+  .replace(/<span class="mono"([^>]*)>Backend developer · APCS @ HCMUS · Ho Chi Minh City<\/span>/,
+    '<span class="mono facts"$1><span>Backend developer</span><span>APCS @ HCMUS</span><span>Ho Chi Minh City</span></span>')
+  .replace('<text x="984" y="122" class="tx an late"',
+    '<text x="640" y="160" class="tx an late" font-size="16">psst, click a window</text>'
+    + '<path d="M708 168Q748 226 715 303M715 303l-0.8 -9.0M715 303l7.0 -5.6" class="s an2" pathLength="1" style="--d:3.3s"/>'
+    + '<text x="984" y="122" class="tx an late"');
+
 // The vendor and the handle on the sun and moon are laid over the street; lib/street.js runs them.
-const heroHtml = snow() + noConstellation(hero).replace('<!--nav-->', nav) + vendorHtml + orbHtml;
+const heroHtml = snow() + lessText(noConstellation(hero)).replace('<!--nav-->', nav) + vendorHtml + orbHtml;
 
 function LatestWriting() {
   const post = getAllPosts()[0];

@@ -451,6 +451,12 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 @media (prefers-reduced-motion:reduce){.vend{cursor:default}}
 
 
+/* ---------- top of the home page ----------
+   The status line: three phrases set apart by space alone. The headline keeps its three
+   lines now that nothing sits beside it. */
+.herosec .facts{display:inline-flex;flex-wrap:wrap;gap:4px 24px}
+.herosec h1.h{max-width:10.3em}
+
 /* ---------- string lights at night ----------
    Each bulb glows: the halo is a soft radial fade in the bulb's own colour (gradients in
    App.jsx) instead of a flat disc, the bulb is lit from inside, and the twinkle dips less. */
