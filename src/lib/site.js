@@ -24,7 +24,7 @@ export function pageZoom() {
 if (typeof window !== 'undefined') window.addEventListener('resize', () => { zoomed = 0; }, { passive: true });
 
 // The new theme spreads out from the button as a growing circle.
-function flipTheme(button) {
+export function flipTheme(button) {
   const swap = () => setTheme(!isDay());
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!document.startViewTransition || reduced) return swap();

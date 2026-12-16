@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import Raw from '../components/Raw';
 import { getAllPosts } from '../utils/markdownParser';
 import { formatDate } from '../utils/text';
-import { loadJudgeStats } from '../lib/site';
+import { loadJudgeStats, flipTheme } from '../lib/site';
+import { startStreet, vendorHtml, orbHtml } from '../lib/street';
 import nav from '../components/navHtml';
 import hero from '../partials/hero.html?raw';
 import intro from '../partials/intro.html?raw';
@@ -36,7 +37,8 @@ const noConstellation = (html) => html
   .replace(/<circle[^>]*class="st cs"[^>]*\/>/g, '')
   .replace(/<g style="opacity:\.85"><text[^>]*>the Binary Tree constellation<\/text><\/g>/, '');
 
-const heroHtml = snow() + noConstellation(hero).replace('<!--nav-->', nav);
+// The vendor and the handle on the sun and moon are laid over the street; lib/street.js runs them.
+const heroHtml = snow() + noConstellation(hero).replace('<!--nav-->', nav) + vendorHtml + orbHtml;
 
 function LatestWriting() {
   const post = getAllPosts()[0];
@@ -68,6 +70,10 @@ function LatestWriting() {
 export default function Home() {
   const main = useRef(null);
   useEffect(() => { loadJudgeStats(main.current); }, []);
+  useEffect(() => {
+    const street = document.querySelector('.herosec');
+    return street ? startStreet(street, flipTheme) : undefined;
+  }, []);
 
   return (
     <>

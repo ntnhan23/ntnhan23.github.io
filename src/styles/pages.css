@@ -418,6 +418,38 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 @media (min-width:861px) and (max-height:684px){.lr-shelf{zoom:.78}}
 
 
+/* ── life on the hero street (lib/street.js) ───────────────────────────────────
+   The vendor is a small drawing of its own laid over the street: script redraws her legs
+   each frame, and only this box is repainted, never the street. */
+.herosec .walk{display:none}
+/* the snow leans with the wind, so it is cut a little wider than the street and the
+   section trims what sticks out */
+.herosec{overflow-x:clip}
+.herosec>.hsn{inset:0 -60px}
+.vend{position:absolute;left:0;top:0;z-index:2;width:92px;height:86px;transform-origin:0 0;opacity:0;cursor:pointer;line-height:0;will-change:transform;-webkit-tap-highlight-color:transparent}
+.vend.on{opacity:1}
+.vend svg{display:block;overflow:visible;fill:none;stroke:var(--art);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vend .v-f{fill:var(--sf)}
+.vend [data-p="body"]{fill:color-mix(in oklab,#E8785A 62%,var(--sf))}
+.vend [data-p^="leg"],.vend [data-p^="foot"]{stroke-width:2.1}
+.vend .v-far{opacity:.55}
+.vend .v-hat{fill:color-mix(in oklab,var(--gold) 46%,var(--sf))}
+.vend .v-loaf{fill:color-mix(in oklab,var(--gold) 60%,var(--sf))}
+.vend .v-pole{stroke-width:2}
+.vend .v-lan{fill:var(--sf);stroke-width:1.2}
+.t-night .vend .v-lan{fill:var(--glow);filter:drop-shadow(0 0 5px rgba(255,210,122,.9))}
+.vend-say{position:absolute;left:50%;bottom:calc(100% - 4px);translate:-50% 6px;white-space:nowrap;padding:4px 10px 3px;border:1.5px solid var(--art);border-radius:11px 12px 12px 4px;background:var(--sf);color:var(--ink);font-size:15px;line-height:1.15;opacity:0;pointer-events:none;transition:opacity .25s,translate .35s cubic-bezier(.2,.8,.2,1)}
+.vend-say.on{opacity:1;translate:-50% 0}
+/* the handle on the sun and the moon */
+.orb{position:absolute;z-index:2;border-radius:50%;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.orb.held{cursor:grabbing}
+.orb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.orb-tip{position:absolute;left:50%;top:100%;translate:-50% -2px;white-space:nowrap;font-size:17px;line-height:1;color:var(--gold-t);opacity:0;transition:opacity .25s;pointer-events:none}
+.orb:hover .orb-tip,.orb:focus-visible .orb-tip,.orb.held .orb-tip{opacity:1}
+.orb.far .orb-tip{opacity:0}
+@media (prefers-reduced-motion:reduce){.vend{cursor:default}}
+
+
 /* ---------- page scale on laptop screens ----------
    On a window under 900 px tall (a 14 inch laptop) the whole site is drawn at 90%, which
    is what the browser's own zoom at 90% gives. --z carries the factor: every length in
