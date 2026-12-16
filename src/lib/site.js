@@ -13,6 +13,16 @@ function setTheme(day) {
   try { localStorage.setItem(KEY, day ? 'day' : 'night'); } catch { /* private mode */ }
 }
 
+// The scale the page is drawn at (pages.css shrinks it to 90% on laptop screens). Pointer
+// positions and getBoundingClientRect are in window pixels; a length written into a
+// style is in page pixels, so divide by this on the way in.
+let zoomed = 0;
+export function pageZoom() {
+  if (!zoomed) zoomed = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  return zoomed;
+}
+if (typeof window !== 'undefined') window.addEventListener('resize', () => { zoomed = 0; }, { passive: true });
+
 // The new theme spreads out from the button as a growing circle.
 function flipTheme(button) {
   const swap = () => setTheme(!isDay());
@@ -22,9 +32,11 @@ function flipTheme(button) {
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const at = `${((x / innerWidth) * 100).toFixed(2)}% ${((y / innerHeight) * 100).toFixed(2)}%`;
   const transition = document.startViewTransition(swap);
   transition.ready.then(() => document.documentElement.animate(
-    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+    // The centre goes in as a share of the window, which holds at any page scale.
+    { clipPath: [`circle(0px at ${at})`, `circle(${(far * 1.12).toFixed(0)}px at ${at})`] },
     { duration: 900, easing: 'cubic-bezier(.5,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
   )).catch(() => {});
 }
@@ -418,7 +430,7 @@ export function initSite(navigate) {
       // depth is set on its three layers alone. Putting either on the page element, as
       // custom properties, made the browser restyle every element at each mouse move.
       const glow = document.querySelector('.pglow');
-      if (glow) glow.style.transform = `translate3d(${x}px,${y}px,0)`;
+      if (glow) glow.style.transform = `translate3d(${(x / pageZoom()).toFixed(1)}px,${(y / pageZoom()).toFixed(1)}px,0)`;
       if (window.scrollY > 1200) return;
       const mx = (x / innerWidth) * 2 - 1;
       DEPTH.forEach(([sel, far]) => document.querySelectorAll(sel).forEach((el) => { el.style.transform = `translateX(${(mx * far).toFixed(1)}px)`; }));

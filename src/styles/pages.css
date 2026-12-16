@@ -18,7 +18,7 @@
 .toc.sub{padding:6px 14px 6px 28px;font-size:13.5px}
 .toc.sub:hover{padding-left:34px!important}
 .toc.on{border-left-color:var(--gold-t);color:var(--ink);font-weight:600}
-@media (min-width:900px){.tocnav{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin}}
+@media (min-width:900px){.tocnav{position:sticky;top:20px;max-height:calc(calc(100vh / var(--z)) - 40px);overflow-y:auto;scrollbar-width:thin}}
 @media (max-width:899px){.toc.sub{display:none}}
 
 /* article body: a typeset-document feel (Libertinus, like Typst / LaTeX) */
@@ -125,13 +125,13 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 
 /* whole-page sky behind blog pages (Backdrop.jsx). Only transform and opacity animate. */
 .pg:has(>.bsky){isolation:isolate}
-.bsky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;--m:calc((100vw - 1080px) / 2)}
+.bsky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;--m:calc((calc(100vw / var(--z)) - 1080px) / 2)}
 .bsky div,.bsky i{position:absolute;display:block}
 .bsky svg{display:block;overflow:visible}
 .bs-day,.bs-night{inset:0}
 .t-day .bs-night,.t-night .bs-day{display:none}
-.bs-l{left:0;top:0;width:100%;height:200vh;will-change:transform}
-.bs-t{left:0;top:0;width:100%;height:100vh}.bs-t2{top:100vh}
+.bs-l{left:0;top:0;width:100%;height:calc(200vh / var(--z));will-change:transform}
+.bs-t{left:0;top:0;width:100%;height:calc(100vh / var(--z))}.bs-t2{top:calc(100vh / var(--z))}
 .bs-ln{fill:none;stroke:var(--art);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .bs-veil{top:0;bottom:0;left:50%;width:min(100%,1170px);transform:translateX(-50%);opacity:.97;
   background:linear-gradient(90deg,transparent,var(--bg) 45px,var(--bg) calc(100% - 45px),transparent)}
@@ -139,11 +139,11 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 @media (max-width:1259px){.bs-veil{width:100%;background:var(--bg);opacity:.88}.bs-sun,.bs-kite,.bs-moon,.bs-lan,.bs-shoot{display:none!important}}
 /* day */
 .bs-c{left:0;aspect-ratio:200/80;transform:translate3d(-100%,0,0);animation:bs-drift var(--du,120s) linear calc(var(--p,0) * var(--du,120s) * -1) infinite;will-change:transform}
-@keyframes bs-drift{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(100vw,0,0)}}
+@keyframes bs-drift{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(calc(100vw / var(--z)),0,0)}}
 .bs-cf{fill:var(--sf);stroke:var(--art);stroke-width:1.5;stroke-opacity:.62;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .bs-ch{fill:none;stroke:var(--art);stroke-width:1.2;stroke-opacity:.3;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .bs-far{opacity:.55}
-.bs-sun{--z:clamp(84px,calc(var(--m) * .5),150px);width:var(--z);height:var(--z);left:calc(var(--m) * .46 - var(--z) / 2);top:max(84px,11vh)}
+.bs-sun{--z:clamp(84px,calc(var(--m) * .5),150px);width:var(--z);height:var(--z);left:calc(var(--m) * .46 - var(--z) / 2);top:max(84px,calc(11vh / var(--z)))}
 .bs-sun .bs-halo{inset:-26%;border-radius:50%;background:radial-gradient(circle,rgba(247,203,98,.42),rgba(247,203,98,0) 68%);animation:bs-breathe 7s ease-in-out infinite alternate}
 .bs-rays,.bs-disc{inset:0}
 .bs-rays{animation:bs-spin 80s linear infinite}
@@ -151,7 +151,7 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .bs-sd{fill:#F7CB62;stroke:var(--art);stroke-width:1.5}
 @keyframes bs-spin{to{transform:rotate(360deg)}}
 @keyframes bs-breathe{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
-.bs-kite{--k:1;top:22vh;right:calc(var(--m) * .16);width:calc(clamp(100px,calc(var(--m) * .66),340px) / var(--k));height:calc(88vh / var(--k));transform:scale(var(--k));transform-origin:100% 0}
+.bs-kite{--k:1;top:calc(22vh / var(--z));right:calc(var(--m) * .16);width:calc(clamp(100px,calc(var(--m) * .66),340px) / var(--k));height:calc(calc(88vh / var(--z)) / var(--k));transform:scale(var(--k));transform-origin:100% 0}
 @media (max-width:1899px){.bs-kite{--k:.76}}@media (max-width:1599px){.bs-kite{--k:.6}}@media (max-width:1499px){.bs-kite{display:none}}
 .bs-kstr{position:absolute;left:52px;top:110px;width:calc(100% - 52px);height:calc(100% - 110px)}
 .bs-kswing{inset:0;transform-origin:100% 100%;animation:bs-kswing 10s ease-in-out infinite;will-change:transform}
@@ -162,21 +162,21 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 @keyframes bs-ktail{from{transform:rotate(-14deg) skewX(8deg)}to{transform:rotate(12deg) skewX(-8deg)}}
 .bs-k1{fill:#E8836B;stroke:var(--art);stroke-width:1.5;stroke-linejoin:round}.bs-k2{fill:#D96A55}
 .bs-kb{fill:var(--gold);stroke:var(--art);stroke-width:.9;stroke-linejoin:round}
-.bs-flock{left:0;top:17vh;width:140px;height:60px;animation:bs-flock 34s linear -12s infinite;will-change:transform}
-@keyframes bs-flock{0%{transform:translate3d(-160px,6vh,0)}60%,100%{transform:translate3d(calc(100vw + 160px),-9vh,0)}}
+.bs-flock{left:0;top:calc(17vh / var(--z));width:140px;height:60px;animation:bs-flock 34s linear -12s infinite;will-change:transform}
+@keyframes bs-flock{0%{transform:translate3d(-160px,calc(6vh / var(--z)),0)}60%,100%{transform:translate3d(calc(calc(100vw / var(--z)) + 160px),calc(-9vh / var(--z)),0)}}
 .bs-flock i{animation:bs-flap .42s ease-in-out var(--de,0s) infinite alternate}
 @keyframes bs-flap{from{transform:scaleY(1)}to{transform:scaleY(-.5)}}
 /* night */
 .bs-stars i{border-radius:50%;background:#DCE5FF}
 .bs-stars .bs-tw{animation:bs-tw var(--du,3.4s) ease-in-out var(--de,0s) infinite}
 @keyframes bs-tw{0%,100%{opacity:.15}50%{opacity:1}}
-.bs-moon{--z:clamp(84px,calc(var(--m) * .5),150px);width:var(--z);height:var(--z);left:calc(100% - var(--m) * .46 - var(--z) / 2);top:max(84px,9vh)}
+.bs-moon{--z:clamp(84px,calc(var(--m) * .5),150px);width:var(--z);height:var(--z);left:calc(100% - var(--m) * .46 - var(--z) / 2);top:max(84px,calc(9vh / var(--z)))}
 .bs-moon .bs-halo{inset:-46%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.3),rgba(255,210,122,.08) 42%,rgba(255,210,122,0) 68%);animation:bs-breathe 8s ease-in-out infinite alternate}
 .bs-mo{fill:#FFD27A;stroke:#F2BC55;stroke-width:1}.bs-mc{fill:#E9B65A;opacity:.55}
 .bs-fk{top:-12px;border-radius:50%;background:radial-gradient(circle,#F4F7FF 0 45%,rgba(244,247,255,0) 72%);animation:bs-fall var(--du,20s) linear var(--de,0s) infinite;will-change:transform}
-@keyframes bs-fall{to{transform:translate3d(var(--dx,2vw),calc(100vh + 24px),0)}}
+@keyframes bs-fall{to{transform:translate3d(var(--dx,calc(2vw / var(--z))),calc(calc(100vh / var(--z)) + 24px),0)}}
 .bs-lan{top:100%;width:54px;height:80px;animation:bs-rise var(--du,60s) linear var(--de,0s) infinite;will-change:transform,opacity}
-@keyframes bs-rise{0%{transform:translate3d(0,20px,0) scale(1);opacity:0}4%{opacity:1}80%{opacity:.9}100%{transform:translate3d(0,calc(-100vh - 140px),0) scale(.72);opacity:0}}
+@keyframes bs-rise{0%{transform:translate3d(0,20px,0) scale(1);opacity:0}4%{opacity:1}80%{opacity:.9}100%{transform:translate3d(0,calc(calc(-100vh / var(--z)) - 140px),0) scale(.72);opacity:0}}
 .bs-lsway{inset:0;animation:bs-lsway 5.5s ease-in-out infinite alternate}
 @keyframes bs-lsway{from{transform:translate3d(-14px,0,0) rotate(-4deg)}to{transform:translate3d(14px,0,0) rotate(4deg)}}
 .bs-lglow{inset:-46px -52px -30px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.5),rgba(255,170,80,.14) 45%,rgba(255,170,80,0) 70%);animation:bs-flick 2.3s ease-in-out infinite alternate}
@@ -185,11 +185,11 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .bs-lf{fill:#8A4A22}.bs-fl{fill:#FFF1B8}
 .bs-shoot{width:180px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(255,226,160,.85) 12%,rgba(255,210,122,0));transform-origin:0 50%;opacity:0;animation:bs-shoot 19s linear var(--de,0s) infinite;will-change:transform,opacity}
 @keyframes bs-shoot{0%{opacity:0;transform:translate3d(0,0,0) rotate(-28deg)}.8%{opacity:1}4.5%{opacity:0;transform:translate3d(-330px,176px,0) rotate(-28deg)}100%{opacity:0;transform:translate3d(-330px,176px,0) rotate(-28deg)}}
-@media (prefers-reduced-motion:reduce){.bsky *{animation:none!important}.bs-c{transform:translate3d(calc(var(--p,0) * 100vw),0,0)}.bs-shoot,.bs-lan,.bs-flock,.bs-fk{display:none}}
+@media (prefers-reduced-motion:reduce){.bsky *{animation:none!important}.bs-c{transform:translate3d(calc(var(--p,0) * calc(100vw / var(--z))),0,0)}.bs-shoot,.bs-lan,.bs-flock,.bs-fk{display:none}}
 
 /* wide screens: let the street scene and the string of lights grow instead of being cropped */
-svg.sc[data-lamp]{height:clamp(300px,34vw,max(480px,30vw))!important}
-svg.sc[viewBox="0 0 1600 60"]{height:max(60px,3.75vw)!important;overflow:visible}
+svg.sc[data-lamp]{height:clamp(300px,calc(34vw / var(--z)),max(480px,calc(30vw / var(--z))))!important}
+svg.sc[viewBox="0 0 1600 60"]{height:max(60px,calc(3.75vw / var(--z)))!important;overflow:visible}
 
 /* ---------- smooth scrolling ---------- */
 /* SVG parts are animated on the main thread. A scene that is off screen stands still (site.js
@@ -201,7 +201,7 @@ svg.sc[viewBox="0 0 1600 60"]{height:max(60px,3.75vw)!important;overflow:visible
 .hsn{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
 .t-day .hsn{display:none}
 .hsn i{position:absolute;top:0;width:var(--sz);height:100%;background:radial-gradient(circle,#F4F7FF 0 45%,rgba(244,247,255,0) 72%) top/var(--sz) var(--sz) no-repeat;animation:hsn-fall var(--du,18s) linear var(--de,0s) infinite;will-change:transform}
-@keyframes hsn-fall{from{transform:translate3d(0,-14px,0)}to{transform:translate3d(var(--dx,2vw),100%,0)}}
+@keyframes hsn-fall{from{transform:translate3d(0,-14px,0)}to{transform:translate3d(var(--dx,calc(2vw / var(--z))),100%,0)}}
 /* scrolled past in a hurry: blocks fade in at once instead of rising a second late */
 html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fast .wk{animation:rv-fade .22s ease-out backwards}
 @keyframes rv-fade{from{opacity:0}}
@@ -211,13 +211,13 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
    screens tall slides up by one screen over --run of scrolling. */
 @supports (animation-timeline:scroll()){
   @media (prefers-reduced-motion:no-preference){
-    .bs-l{animation:bs-depth linear both;animation-timeline:scroll(root block);animation-range:0 var(--run,4000vh)}
-    .bs-l[data-rate="0.05"]{--run:2000vh}
-    .bs-l.bs-stars{--run:6600vh}
+    .bs-l{animation:bs-depth linear both;animation-timeline:scroll(root block);animation-range:0 var(--run,calc(4000vh / var(--z)))}
+    .bs-l[data-rate="0.05"]{--run:calc(2000vh / var(--z))}
+    .bs-l.bs-stars{--run:calc(6600vh / var(--z))}
   }
   .sbar{animation:sbar-grow linear both;animation-timeline:scroll(root block)}
 }
-@keyframes bs-depth{to{transform:translate3d(0,-100vh,0)}}
+@keyframes bs-depth{to{transform:translate3d(0,calc(-100vh / var(--z)),0)}}
 @keyframes sbar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* the sky answers the pointer (Backdrop.jsx) */
 .bs-flock i{transition:translate 2.4s cubic-bezier(.4,0,.2,1)}
@@ -226,7 +226,7 @@ html.js-rv .rv-in.rv-fast,html.js-rv .rv-in.rv-fast .num,html.js-rv .rv-in.rv-fa
 @keyframes bs-shot{0%{opacity:0;transform:scaleX(var(--dir,1)) rotate(-24deg) translate3d(0,0,0) scaleX(.2)}18%{opacity:1}100%{opacity:0;transform:scaleX(var(--dir,1)) rotate(-24deg) translate3d(-300px,0,0) scaleX(1)}}
 
 /* ---------- Learn: a shelf of notebooks ---------- */
-.lr{gap:clamp(24px,4.2vh,44px)}
+.lr{gap:clamp(24px,calc(4.2vh / var(--z)),44px)}
 .lr-rule{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
 .lr svg{fill:none;stroke:var(--art);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .lr svg .fl{fill:var(--sf)}
@@ -405,14 +405,25 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
    by custom properties, which restyled and repainted the whole page at every mouse move. */
 .t-night .pg{background-image:none}
 .pglow{display:none}
-.t-night .pglow{display:block;position:fixed;left:0;top:0;z-index:-1;width:1120px;height:1120px;margin:-560px 0 0 -560px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(232,184,74,.075),transparent 72%);transform:translate3d(72vw,-60px,0);will-change:transform}
+.t-night .pglow{display:block;position:fixed;left:0;top:0;z-index:-1;width:1120px;height:1120px;margin:-560px 0 0 -560px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(232,184,74,.075),transparent 72%);transform:translate3d(calc(72vw / var(--z)),-60px,0);will-change:transform}
 
 /* ── page titles and spacing follow the window's height too ───────────────────
    On a laptop (1512x828) an 88px title left room for nothing else on the first screen. */
-.pgh{font-size:clamp(42px,min(5.4vw,7.8vh),84px)}
-.pgh2{font-size:clamp(24px,min(3vw,4.2vh),36px)}
-.blog-main{padding-top:clamp(30px,6vh,72px);gap:clamp(26px,4.6vh,48px)}
-.postrow{padding-block:clamp(22px,3.8vh,36px)}
-.tagb{min-height:clamp(40px,5.2vh,48px)}
-@media (min-width:861px) and (max-height:900px){.lr-shelf{zoom:.86}}
-@media (min-width:861px) and (max-height:760px){.lr-shelf{zoom:.78}}
+.pgh{font-size:clamp(42px,min(calc(5.4vw / var(--z)),calc(7.8vh / var(--z))),84px)}
+.pgh2{font-size:clamp(24px,min(calc(3vw / var(--z)),calc(4.2vh / var(--z))),36px)}
+.blog-main{padding-top:clamp(30px,calc(6vh / var(--z)),72px);gap:clamp(26px,calc(4.6vh / var(--z)),48px)}
+.postrow{padding-block:clamp(22px,calc(3.8vh / var(--z)),36px)}
+.tagb{min-height:clamp(40px,calc(5.2vh / var(--z)),48px)}
+@media (min-width:861px) and (max-height:810px){.lr-shelf{zoom:.86}}
+@media (min-width:861px) and (max-height:684px){.lr-shelf{zoom:.78}}
+
+
+/* ---------- page scale on laptop screens ----------
+   On a window under 900 px tall (a 14 inch laptop) the whole site is drawn at 90%, which
+   is what the browser's own zoom at 90% gives. --z carries the factor: every length in
+   this file that is measured against the window (vw, vh) is divided by it, so "the full
+   height of the window" still means the full height. Scripts read it through pageZoom()
+   in lib/site.js before they turn a pointer position into a length. */
+:root{--z:1}
+@media (min-width:861px) and (max-height:900px){:root{--z:.9;zoom:.9}}
+.pg{min-height:calc(100vh / var(--z))}

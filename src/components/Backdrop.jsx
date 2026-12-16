@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
+import { pageZoom } from '../lib/site';
 
 // The sky behind every blog page. Day: a sun, clouds that cross the whole window, a kite
 // and a flock of birds. Night: stars, a crescent moon, snow, sky lanterns, shooting stars.
@@ -151,7 +152,7 @@ function Backdrop() {
       raf = alive ? requestAnimationFrame(step) : 0;
     };
     const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
-    const inMargin = (x) => { const m = (innerWidth - 1080) / 2; return innerWidth >= 1260 && (x < m || x > innerWidth - m); };
+    const inMargin = (x) => { const m = (innerWidth - 1080 * pageZoom()) / 2; return innerWidth >= 1260 && (x < m || x > innerWidth - m); };
     const shown = (el) => el.offsetParent !== null || getComputedStyle(el).display !== 'none';
 
     const scatter = (x, y) => {
@@ -197,7 +198,7 @@ function Backdrop() {
         const star = document.createElement('i');
         star.className = 'bs-shot';
         const back = e.clientX > innerWidth / 2; // streak towards the outer edge of the window
-        star.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--dir:${back ? -1 : 1}`;
+        star.style.cssText = `left:${(e.clientX / pageZoom()).toFixed(1)}px;top:${(e.clientY / pageZoom()).toFixed(1)}px;--dir:${back ? -1 : 1}`;
         star.addEventListener('animationend', () => star.remove());
         night.appendChild(star);
       }
