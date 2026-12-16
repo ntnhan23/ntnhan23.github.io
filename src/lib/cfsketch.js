@@ -1,4 +1,4 @@
-// A hand-drawn sketch of the Codeforces rating, contest by contest, under the intro text.
+// A small chart of the Codeforces rating, contest by contest, under the intro text.
 // The numbers come live from the Codeforces API (the last good answer is kept in
 // localStorage); with no numbers at all the sketch stays hidden rather than make some up.
 
@@ -13,65 +13,86 @@ const BANDS = [
   [1900, 'candidate master', 'b4'], [2100, 'master', 'b5'], [2300, 'intl. master', 'b6'], [2400, 'grandmaster', 'b7'],
 ];
 
-let seed = 7;
-const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-const wob = (a) => (rnd() - 0.5) * a;
 const n1 = (v) => Math.round(v * 10) / 10;
+const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const when = (r) => { const d = new Date(r.ratingUpdateTimeSeconds * 1000); return `${MONTH[d.getMonth()]} ${d.getFullYear()}`; };
 
-// a line that looks drawn by hand: small wobbles between the points
-function handPath(pts) {
+// A smooth line through the points (Catmull-Rom turned into cubic Béziers), with the
+// handles clamped in height so the curve never overshoots a point.
+function smooth(pts) {
   let d = `M${n1(pts[0][0])} ${n1(pts[0][1])}`;
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1];
-    const [x1, y1] = pts[i];
-    d += `Q${n1((x0 + x1) / 2 + wob(3))} ${n1((y0 + y1) / 2 + wob(3))} ${n1(x1)} ${n1(y1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const lo = Math.min(p1[1], p2[1]), hi = Math.max(p1[1], p2[1]);
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, Math.min(hi, Math.max(lo, p1[1] + (p2[1] - p0[1]) / 6))];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, Math.min(hi, Math.max(lo, p2[1] - (p3[1] - p1[1]) / 6))];
+    d += `C${n1(c1[0])} ${n1(c1[1])} ${n1(c2[0])} ${n1(c2[1])} ${n1(p2[0])} ${n1(p2[1])}`;
   }
   return d;
 }
 
+const bandOf = (v) => { let k = 0; BANDS.forEach(([from], i) => { if (v >= from) k = i; }); return k; };
+
 function draw(fig, rows) {
-  seed = 7;
   const ratings = rows.map((r) => r.newRating);
   const top = Math.max(...ratings);
-  const lo = Math.max(0, Math.floor((Math.min(...ratings) - 80) / 100) * 100);
-  const hi = Math.ceil((top + 120) / 100) * 100;
+  const x0 = PAD.l, x1 = W - PAD.r, y0 = PAD.t, y1 = H - PAD.b;
+  let lo = Math.max(0, Math.floor((Math.min(...ratings) - 120) / 100) * 100);
+  let hi = Math.ceil((top + 110) / 100) * 100;
+  const Y = (v) => y0 + (1 - (v - lo) / (hi - lo)) * (y1 - y0);
+  // no thin slivers of a band at the top or the bottom edge: cut the range at that line
+  BANDS.forEach(([from]) => { if (from > top && from < hi && Y(from) - y0 < 16) hi = from; });
+  BANDS.forEach(([from]) => { if (from < Math.min(...ratings) && from > lo && y1 - Y(from) < 16) lo = from; });
   // evenly spaced by contest, so a long break does not squash the climb into a corner
-  const X = (i) => PAD.l + 8 + (i / Math.max(1, rows.length - 1)) * (W - PAD.l - PAD.r - 16);
-  const Y = (v) => PAD.t + (1 - (v - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
-  const o = [];
+  const X = (i) => x0 + 18 + (i / Math.max(1, rows.length - 1)) * (x1 - x0 - 36);
+  const o = [`<defs><clipPath id="cf-clip"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/></clipPath>`
+    + '<linearGradient id="cf-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="cfg0"/><stop offset="1" class="cfg1"/></linearGradient></defs>'];
+  const pts = rows.map((r, i) => [X(i), Y(r.newRating)]);
+  // rank bands: flat washes with a thin line where one rank meets the next
+  const bands = [];
+  const lines = [];
   const labels = [];
-  // rank bands as soft washes with a wobbly top edge, named at their right end
   BANDS.forEach(([from, name, cls], i) => {
     const to = i + 1 < BANDS.length ? BANDS[i + 1][0] : 9999;
     if (to <= lo || from >= hi) return;
     const yTop = Y(Math.min(to, hi));
     const yBot = Y(Math.max(from, lo));
-    o.push(`<path class="cfb ${cls}" d="M${PAD.l} ${n1(yBot)}V${n1(yTop)}${Array.from({ length: 10 }, (_, k) => `L${n1(PAD.l + ((k + 1) * (W - PAD.l - PAD.r)) / 10)} ${n1(yTop + (k < 9 ? wob(2.2) : 0))}`).join('')}V${n1(yBot)}Z"/>`);
+    bands.push(`<rect class="cfb ${cls}" x="${x0}" y="${n1(yTop)}" width="${x1 - x0}" height="${n1(yBot - yTop)}"/>`);
+    if (from > lo) lines.push(`<path class="cft ${cls}" d="M${x0} ${n1(yBot)}H${x1}"/>`);
     if (yBot - yTop > 15) labels.push([name, cls, yTop, yBot]);
   });
-  const pts = rows.map((r, i) => [X(i), Y(r.newRating)]);
-  // each band is named at its left end, or its right end, wherever the line is not
-  const near = (x0, x1, yTop, yBot) => pts.some(([x, y]) => x >= x0 && x <= x1 && y >= yTop - 10 && y <= yBot + 10);
+  o.push(`<g clip-path="url(#cf-clip)">${bands.join('')}${lines.join('')}`
+    + `<path class="cfar" d="${smooth(pts)}L${n1(pts[pts.length - 1][0])} ${y1}L${n1(pts[0][0])} ${y1}Z"/></g>`);
+  o.push(`<rect class="cff" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/>`);
+  // each band is named at its right end or its left end, whichever is further from the line
   labels.forEach(([name, cls, yTop, yBot]) => {
-    const y = n1((yTop + yBot) / 2 + 5);
-    if (!near(0, W * 0.3, yTop, yBot)) o.push(`<text class="cfn ${cls}" x="${PAD.l + 10}" y="${y}">${name}</text>`);
-    else if (!near(W * 0.7, W, yTop, yBot)) o.push(`<text class="cfn ${cls} end" x="${W - PAD.r - 10}" y="${y}">${name}</text>`);
+    const y = n1((yTop + yBot) / 2 + 4.5);
+    const w = name.length * 7.2;
+    const gap = (a, b) => Math.min(...pts.filter(([, py]) => py >= yTop - 10 && py <= yBot + 10).map(([px]) => (px < a ? a - px : px > b ? px - b : 0)), 999);
+    const right = gap(x1 - 12 - w, x1 - 12);
+    const left = gap(x0 + 12, x0 + 12 + w);
+    if (Math.max(right, left) < 14) return;
+    if (right >= Math.min(left, 60)) o.push(`<text class="cfn ${cls} end" x="${x1 - 12}" y="${y}">${name}</text>`);
+    else o.push(`<text class="cfn ${cls}" x="${x0 + 12}" y="${y}">${name}</text>`);
   });
-  o.push(`<path class="cfl" pathLength="1" d="${handPath(pts)}"/>`);
-  pts.forEach(([x, y], i) => o.push(`<circle class="cfd" cx="${n1(x)}" cy="${n1(y)}" r="3" style="--i:${(i / pts.length).toFixed(3)}"/>`));
+  o.push(`<path class="cfl" pathLength="1" d="${smooth(pts)}"/>`);
+  pts.forEach(([x, y], i) => {
+    const r = rows[i];
+    const dv = r.newRating - r.oldRating;
+    o.push(`<circle class="cfd ${BANDS[bandOf(r.newRating)][2]}" cx="${n1(x)}" cy="${n1(y)}" r="4" style="--i:${(i / pts.length).toFixed(3)}"><title>${when(r)}: ${r.newRating} (${dv >= 0 ? '+' : ''}${dv})</title></circle>`);
+  });
   // the best one gets a ring and a note, on whichever side has room
   const best = ratings.indexOf(top);
   const [bx, by] = pts[best];
   const left = bx > W * 0.55;
-  const tx = left ? bx - 30 : bx + 30;
-  const ty = Math.max(16, by - 18);
-  o.push(`<circle class="cfm" cx="${n1(bx)}" cy="${n1(by)}" r="8"/>`);
-  o.push(`<path class="cfa" d="M${n1(left ? tx + 4 : tx - 4)} ${n1(ty - 5)}Q${n1(left ? bx - 8 : bx + 8)} ${n1(ty - 6)} ${n1(left ? bx - 6 : bx + 6)} ${n1(by - 8)}"/>`);
+  const tx = left ? bx - 28 : bx + 28;
+  const ty = Math.max(14, by - 16);
+  o.push(`<circle class="cfm" cx="${n1(bx)}" cy="${n1(by)}" r="9"/>`);
+  o.push(`<path class="cfa" d="M${n1(left ? tx + 4 : tx - 4)} ${n1(ty - 5)}Q${n1(left ? bx - 8 : bx + 8)} ${n1(ty - 6)} ${n1(left ? bx - 7 : bx + 7)} ${n1(by - 9)}"/>`);
   o.push(`<text class="cfh" x="${n1(tx)}" y="${n1(ty)}" text-anchor="${left ? 'end' : 'start'}">best ${top}</text>`);
   // when it started and when it ends, under the first and the last contest
-  const year = (r) => new Date(r.ratingUpdateTimeSeconds * 1000).getFullYear();
-  o.push(`<text class="cfy" x="${n1(pts[0][0])}" y="${H - 6}">${year(rows[0])}</text>`);
-  if (year(rows[rows.length - 1]) !== year(rows[0])) o.push(`<text class="cfy" x="${n1(pts[pts.length - 1][0])}" y="${H - 6}" text-anchor="end">${year(rows[rows.length - 1])}</text>`);
+  o.push(`<text class="cfy" x="${n1(x0 + 4)}" y="${H - 6}">${when(rows[0])}</text>`);
+  o.push(`<text class="cfy" x="${n1(x1 - 4)}" y="${H - 6}" text-anchor="end">${when(rows[rows.length - 1])}</text>`);
   o.push(`<text class="cfy" x="${n1(W / 2)}" y="${H - 6}" text-anchor="middle">${rows.length} contests</text>`);
   fig.querySelector('svg').innerHTML = o.join('');
   fig.hidden = false;

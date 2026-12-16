@@ -575,13 +575,20 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .cfsk[hidden]{display:none}
 .cfsk svg{display:block;width:100%;height:auto;overflow:visible}
 .cfsk figcaption{margin-top:2px;font-size:17px;color:var(--mute)}
-.cfsk .cfb{stroke:none;opacity:.16}
-.cfsk .cfn{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:15px;opacity:.9;stroke:none}
+.cfsk .cfb{stroke:none;opacity:.1}
+.t-day .cfsk .cfb{opacity:.13}
+.cfsk .cft{fill:none;stroke-width:1;stroke-dasharray:3 4;opacity:.45}
+.cfsk .cff{fill:none;stroke:var(--line,rgba(127,140,170,.25));stroke-width:1}
+.cfsk .cfn{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:14.5px;stroke:none}
 .cfsk .cfn.end{text-anchor:end}
 .cfsk .cfn.b0{fill:var(--mute)}
-.cfsk .b0{fill:#9A9A9A}.cfsk .b1{fill:#4CAF50}.cfsk .b2{fill:#3BB8B0}.cfsk .b3{fill:#5B7CFF}.cfsk .b4{fill:#B05BE0}.cfsk .b5,.cfsk .b6{fill:#F2A23A}.cfsk .b7{fill:#E5484D}
-.cfsk .cfl{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,.05,.3,1)}
-.cfsk .cfd{fill:var(--bg);stroke:var(--ink);stroke-width:1.4;opacity:0;transition:opacity .3s calc(var(--i) * 2.4s + .1s)}
+.cfsk .b0{fill:#9A9A9A;stroke:#9A9A9A}.cfsk .b1{fill:#4CAF50;stroke:#4CAF50}.cfsk .b2{fill:#2FB3AA;stroke:#2FB3AA}.cfsk .b3{fill:#6A8BFF;stroke:#6A8BFF}.cfsk .b4{fill:#B868E6;stroke:#B868E6}.cfsk .b5,.cfsk .b6{fill:#F2A23A;stroke:#F2A23A}.cfsk .b7{fill:#E5484D;stroke:#E5484D}
+.t-day .cfsk .cfn.b1{fill:#2E8B34}.t-day .cfsk .cfn.b2{fill:#16857E}.t-day .cfsk .cfn.b3{fill:#3D5FE0}.t-day .cfsk .cfn.b4{fill:#8E3FBF}.t-day .cfsk .cfn.b5{fill:#C27410}
+.cfsk .cfg0{stop-color:var(--gold-t);stop-opacity:.22}.cfsk .cfg1{stop-color:var(--gold-t);stop-opacity:0}
+.cfsk .cfar{fill:url(#cf-fill);stroke:none;opacity:0;transition:opacity .8s 1.6s}
+.cfsk.on .cfar{opacity:1}
+.cfsk .cfl{fill:none;stroke:var(--gold-t);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,.05,.3,1)}
+.cfsk .cfd{stroke:var(--bg);stroke-width:2;opacity:0;transition:opacity .3s calc(var(--i) * 2.4s + .1s)}
 .cfsk .cfm{fill:none;stroke:var(--gold-t);stroke-width:2;opacity:0;transition:opacity .4s 2.6s}
 .cfsk .cfa{fill:none;stroke:var(--gold-t);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .4s 2.8s}
 .cfsk .cfh{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:17px;fill:var(--gold-t);opacity:0;transition:opacity .4s 2.9s}
