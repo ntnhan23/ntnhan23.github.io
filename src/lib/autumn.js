@@ -48,7 +48,14 @@ const goldTree = (x, k, seed, de) => {
     const q = r();
     lv.push(`<circle cx="${(cx + Math.cos(a) * d).toFixed(1)}" cy="${(cy + Math.sin(a) * d).toFixed(1)}" r="${(1.8 + r() * 2).toFixed(1)}" class="${q > 0.62 ? 'alf2' : q > 0.22 ? 'alf1' : 'alf3'}"/>`);
   }
-  return `<g transform="translate(${x} 420) scale(${k})"><g class="atw" style="--de:${de}s">`
+  // fallen leaves heaped around the foot of the tree
+  const pile = [];
+  for (let i = 0; i < 70; i++) {
+    const px = (r() - 0.5) * 2 * (18 + r() * 34), py = -1 - r() * r() * 7;
+    const q = r();
+    pile.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(1.4 + r() * 1.4).toFixed(1)}" class="${q > 0.6 ? 'alf2' : q > 0.2 ? 'alf1' : 'alf3'}"/>`);
+  }
+  return `<g transform="translate(${x} 420) scale(${k})"><g class="alp">${pile.join('')}</g><g class="atw" style="--de:${de}s">`
     + '<path d="M0 0C-2 -30 -2 -60 0 -88M0 -88C-12 -100 -26 -110 -38 -118M0 -88C12 -100 26 -108 38 -116M0 -88C1 -110 0 -130 0 -150M-1 -60C-10 -70 -18 -80 -18 -96M1 -64C10 -72 18 -82 20 -96" class="atk"/>'
     + lobes + lv.join('') + '</g></g>';
 };
