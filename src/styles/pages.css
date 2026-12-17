@@ -946,7 +946,10 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 /* one sky for the whole page: the margins and the paper column share the same day tint, the column only softens it */
 .bsky{background:linear-gradient(var(--skyt,var(--bg)),var(--bg) 62%)}
 @media (min-width:1260px){
-  .bs-veil{background:linear-gradient(color-mix(in srgb,var(--skyt,var(--bg)) 70%,var(--bg)),var(--bg) 58%)!important;opacity:.95;
+  .bs-veil{background:linear-gradient(color-mix(in srgb,var(--skyt,var(--bg)) 70%,var(--bg)),var(--bg) 58%,var(--bg) var(--vh0,100%),color-mix(in srgb,var(--bg) var(--vlo,100%),transparent) 100%)!important;opacity:.95;
     -webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 70px,rgba(0,0,0,.8) 130px,#000 170px,#000 calc(100% - 170px),rgba(0,0,0,.8) calc(100% - 130px),rgba(0,0,0,.35) calc(100% - 70px),transparent);
     mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 70px,rgba(0,0,0,.8) 130px,#000 170px,#000 calc(100% - 170px),rgba(0,0,0,.8) calc(100% - 130px),rgba(0,0,0,.35) calc(100% - 70px),transparent)}
 }
+
+/* winter nights: the mountain band is a horizon, let it run under the column, dimmed but whole */
+.t-night.t-winter .bs-veil{--vh0:68%;--vlo:62%}
