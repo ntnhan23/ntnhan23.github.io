@@ -544,6 +544,45 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .t-day.t-winter .bs-rays{display:none}
 .t-day.t-winter .bs-sun .bs-halo{opacity:.35;animation:none}
 .t-day.t-winter .bs-sd{fill:#FBE7B0}
+/* ---------- spring (html.t-spring: March, April, and under Tết; lib/spring.js) ----------
+   Each season has its own palette. Spring: greener cream by day with a blossom-pink accent,
+   a warmer violet navy by night. Blossoms on the street tree, swallows, petals; drizzle at night. */
+.t-day.t-spring{--bg:#F1EEDF;--sf:#FAF8EF;--pane:#E5E4CC;--tile:#EAE7D2;--hair:#D2CFB2;--gold:#F0A6BB;--gold-t:#B03F67;--glow:#F9D98C;--hz:#F7DCE1;--hz2:#EFC6CF}
+.t-night.t-spring{--bg:#121528;--sf:#181C33;--pane:#1B2038;--tile:#1C2139;--hair:#2C3150;--gold:#F2A9BE;--gold-t:#F4B3C6;--glow:#FFD9B0;--hz:#2C2B57;--hz2:#4B3459}
+.swl,.spg,.hspr,.bspr{display:none}
+.t-spring .sc .swl,.t-spring .sc .spg{display:inline}
+.t-spring :is(.hspr,.bspr){display:block}
+.t-day.t-spring .herosec{background:linear-gradient(#DCEBF2 0,var(--bg) 52%)}
+.t-night.t-spring .herosec{background:linear-gradient(var(--bg) 0,#1A1B3A 62%,#2A2248 100%)}
+/* blossoms: pink by day, dusky pink by night */
+.sc .spb{fill:#F4B4C6;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
+.sc .spb2{fill:#FBE3EA;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
+.t-night .sc .spb{fill:#C97F98}.t-night .sc .spb2{fill:#E9B8C6}
+.t-spring .sc .spg{animation:fd0 1.6s 1.2s backwards}
+/* swallows cross the sky every half minute, flapping */
+.sc .swb{fill:var(--art);stroke:none}
+.t-night .sc .swl{display:none}
+.sc .swm{animation:sw-fly 30s linear infinite;will-change:transform}
+@keyframes sw-fly{from{transform:translate(-220px,150px)}to{transform:translate(1820px,40px)}}
+.sc .swf{animation:sw-flap .5s ease-in-out var(--de,0s) infinite alternate;transform-origin:0 2px}
+@keyframes sw-flap{from{transform:scaleY(1)}to{transform:scaleY(.45)}}
+/* petals and rain streaks */
+.hspr,.bspr{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.hspr{z-index:1}
+.bspr i,.hspr i{position:absolute;top:0;display:block}
+.spt{width:var(--sz);height:calc(var(--sz) * .68);border-radius:80% 8% 80% 8%;background:linear-gradient(135deg,#FCE3EA,#F2A3B9);box-shadow:inset 0 0 0 .6px rgba(150,60,90,.35);animation:spt-fall var(--du,20s) linear var(--de,0s) infinite;will-change:transform}
+@keyframes spt-fall{0%{transform:translate3d(0,-20px,0) rotate(0)}25%{transform:translate3d(calc(var(--dx) * .2 + 18px),25vh,0) rotate(calc(var(--rot) * .25))}50%{transform:translate3d(calc(var(--dx) * .5 - 14px),50vh,0) rotate(calc(var(--rot) * .5))}75%{transform:translate3d(calc(var(--dx) * .75 + 16px),75vh,0) rotate(calc(var(--rot) * .75))}100%{transform:translate3d(var(--dx),calc(100vh + 30px),0) rotate(var(--rot))}}
+.hspr .spt{animation-name:spt-fall-h}
+@keyframes spt-fall-h{0%{transform:translate3d(0,-20px,0) rotate(0)}50%{transform:translate3d(calc(var(--dx) * .5 - 14px),calc(50% + 300px),0) rotate(calc(var(--rot) * .5))}100%{transform:translate3d(var(--dx),980px,0) rotate(var(--rot))}}
+.t-night .spt{filter:brightness(.7) saturate(.8)}
+.t-night.t-spring .spt:nth-child(2n){display:none!important}
+.srn{display:none!important;width:1px;height:var(--h);background:linear-gradient(transparent,rgba(200,214,255,.85));transform-origin:top;animation:srn-fall var(--du,1.5s) linear var(--de,0s) infinite;will-change:transform}
+.t-night.t-spring .srn{display:block!important}
+@keyframes srn-fall{from{transform:translate3d(0,-30px,0) rotate(14deg)}to{transform:translate3d(-26vh,105vh,0) rotate(14deg)}}
+.t-day .bspr .spt:nth-child(3n){display:none}
+/* the dot after "nahn" becomes a small blossom */
+.t-spring:not(.t-tet) a.logo span{color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg fill='%23F4A7BD' stroke='%23A33A60' stroke-width='.9'%3E%3Cellipse cx='0' cy='-4.6' rx='3' ry='4'/%3E%3Cellipse cx='0' cy='-4.6' rx='3' ry='4' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-4.6' rx='3' ry='4' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-4.6' rx='3' ry='4' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-4.6' rx='3' ry='4' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='2' fill='%23F2C94C'/%3E%3C/svg%3E") 50% 80%/.55em .55em no-repeat}
+@media (prefers-reduced-motion:reduce){.hspr,.bspr,.sc .swl{display:none!important}}
 /* the plow: a small drawing of its own, moved by transform only */
 .plow{position:absolute;left:0;top:0;z-index:3;width:150px;height:74px;transform-origin:0 0;cursor:pointer;line-height:0;will-change:transform;-webkit-tap-highlight-color:transparent}
 .plow svg{display:block;overflow:visible;fill:none;stroke:#2A2238;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}

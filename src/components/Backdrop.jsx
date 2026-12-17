@@ -1,3 +1,4 @@
+import { springLayer } from '../lib/spring';
 import { memo, useEffect, useRef } from 'react';
 import { pageZoom } from '../lib/site';
 import { winterBand } from '../lib/winter';
@@ -92,6 +93,7 @@ function build() {
   });
   o.push('</div>');
 
+  o.push(springLayer('bspr', 5502, 20, 44)); // spring petals and night drizzle
   o.push('<div class="bs-veil"></div>');
   return o.join('');
 }

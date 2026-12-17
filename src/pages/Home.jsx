@@ -7,6 +7,7 @@ import { startStreet, vendorHtml, orbHtml } from '../lib/street';
 import Backdrop from '../components/Backdrop';
 import { sketchRating, sketchHtml } from '../lib/cfsketch';
 import { winterSky, roadHtml, plowHtml } from '../lib/winter';
+import { springLayer, treeBloom, swallows } from '../lib/spring';
 import nav from '../components/navHtml';
 import { undot, Spaced } from '../lib/undot';
 import hero from '../partials/hero.html?raw';
@@ -66,7 +67,12 @@ const footerHtml = undot(footer);
 // Winter nights add their own sky behind the street, right after its horizon glow, and a
 // snowy lane with the plow over it (lib/winter.js; hidden in every other theme).
 const withWinter = (html) => html.replace('class="hzr"/>', () => 'class="hzr"/>' + winterSky);
-const heroHtml = withWinter(xmas(undot(lessText(noConstellation(hero))))).replace('<!--nav-->', nav) + roadHtml + vendorHtml + plowHtml + orbHtml;
+// Spring adds blossoms to the street tree, swallows in the sky, and petals or drizzle over
+// the hero (lib/spring.js; hidden outside spring and Tết).
+const withSpring = (html) => html
+  .replace('<circle cx="1205.0" cy="370.0" r="10" class="b" pathLength="1"/>', (m) => m + treeBloom)
+  .replace('class="hzr"/>', () => 'class="hzr"/>' + swallows);
+const heroHtml = withSpring(withWinter(xmas(undot(lessText(noConstellation(hero)))))).replace('<!--nav-->', nav) + roadHtml + vendorHtml + plowHtml + orbHtml + springLayer('hspr', 4401, 16, 34);
 
 function LatestWriting() {
   const post = getAllPosts()[0];
