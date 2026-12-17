@@ -141,13 +141,20 @@ const kumquat = (x, seed) => {
   }
   return `<g transform="translate(${x} 420)"><path d="M-8 -16H8L6 0H-6Z" class="mpot"/><path d="M0 -16V-28" class="mbr"/><circle cx="0" cy="-40" r="15" class="kql"/>${fruit.join('')}</g>`;
 };
-const crackers = (x, y, n) => {
-  const o = [`<path d="M${x} ${y}V${y + n * 6 + 2}" class="fcs"/>`];
+// a string of firecrackers (dây pháo): a red diamond tag at the top, pairs of red crackers with
+// gold ends in a herringbone along a cord, a tassel at the bottom; hangs from (x, y) and sways
+export const phao = (x, y, n, k = 1, de = -1) => {
+  const o = ['<circle cx="0" cy="1.4" r="1.6" class="fcg"/><path d="M0 0V4" class="fcs"/>',
+    '<path d="M0 3L6.5 9.5L0 16L-6.5 9.5Z" class="fcd"/><path d="M0 6.4L3.1 9.5L0 12.6L-3.1 9.5Z" class="fcg"/>',
+    `<path d="M0 16V${18 + n * 5}" class="fcs"/>`];
   for (let i = 0; i < n; i++) {
-    const yy = y + 3 + i * 6;
-    o.push(`<rect x="${x - 5}" y="${yy}" width="4" height="2.4" rx="1" class="fc"/><rect x="${x + 1}" y="${yy + 2.6}" width="4" height="2.4" rx="1" class="fc"/>`);
+    const yy = 19 + i * 5;
+    o.push(`<g transform="translate(-.6 ${yy}) rotate(-30)"><rect x="-8.4" y="-1.7" width="8.4" height="3.4" rx="1.2" class="fc"/><rect x="-9" y="-1.7" width="1.8" height="3.4" rx=".7" class="fcg"/></g>`
+      + `<g transform="translate(.6 ${yy + 2.5}) rotate(30)"><rect x="0" y="-1.7" width="8.4" height="3.4" rx="1.2" class="fc"/><rect x="7.2" y="-1.7" width="1.8" height="3.4" rx=".7" class="fcg"/></g>`);
   }
-  return `<g class="fcx">${o.join('')}</g>`;
+  const b = 18 + n * 5;
+  o.push(`<circle cx="0" cy="${b + 1.5}" r="2" class="fcg"/><path d="M0 ${b + 3}V${b + 13}M-2 ${b + 3}L-3 ${b + 12}M2 ${b + 3}L3 ${b + 12}" class="fct"/>`);
+  return `<g transform="translate(${x} ${y}) scale(${k})"><g class="fcx" style="animation-delay:${de}s">${o.join('')}</g></g>`;
 };
 const banner = '<g class="tbn"><path d="M300 206Q430 214 560 206" class="tbw"/><path d="M318 208L542 208L536 230L324 230Z" class="tbr"/>'
   + '<text x="430" y="224" text-anchor="middle" class="tbt">CHÚC MỪNG NĂM MỚI</text>'
@@ -170,7 +177,7 @@ export const tetSky = '<g class="tetx" aria-hidden="true">' + '<g class="tskl">'
 export const tetMore = `<g class="tetx" aria-hidden="true">${banner}`
   + garland(70, 226, 330, 232, 14, 7, 0.55, 0.1) + garland(1010, 214, 1300, 220, 16, 8, 0.55, 0.6) + garland(1300, 220, 1590, 206, 12, 7, 0.55, 1.3)
   + [[700, 284, 0.9, 0], [736, 324, 0.75, -0.8], [1420, 316, 0.85, -1.5], [1556, 239, 0.9, -0.4], [1585, 279, 0.75, -1.1], [640, 306, 0.8, -2]].map(([x, y, k, d]) => lantern(x, y, k, d)).join('')
-  + crackers(612, 312, 9) + crackers(1504, 250, 10)
+  + phao(612, 306, 6, 1.15, -0.3) + phao(1504, 246, 11, 1.15, -1.7) + phao(324, 229, 13, 1.1, -0.9) + phao(536, 229, 13, 1.1, -2.2) + phao(1068, 214, 9, 1, -1.2)
   + kumquat(246, 21) + kumquat(1004, 22)
   + '</g>';
 
@@ -200,13 +207,16 @@ const bfBox = (cls, de) => '<svg class="sc" viewBox="-12 -12 24 24" width="100%"
   + butterfly(0, 0, cls, de).replace('translate(0 0)', 'translate(0 0) scale(.9)') + '</svg>';
 const lanBox = (len, de) => `<svg class="sc" viewBox="-20 0 40 ${len + 40}" width="100%" height="100%" overflow="visible"><path d="M0 0V${len}" class="tlc"/>`
   + lantern(0, len, 1.25, de) + '</svg>';
+const phBox = (len, n, de) => `<svg class="sc" viewBox="-17 0 34 ${len + n * 7.5 + 50}" width="100%" height="100%" overflow="visible"><path d="M0 0V${len}" class="tlc"/>`
+  + phao(0, len, n, 1.5, de) + '</svg>';
 const fwBox = (cls, de, n, len) => `<svg class="sc" viewBox="-50 -50 100 100" width="100%" height="100%" overflow="visible">${burst(0, 0, cls, de, n, len)}</svg>`;
 
 export const bsSeason = '<div class="bsx" aria-hidden="true">'
   + `<div class="bsx-br bsx-b1">${branchSvg(31)}</div><div class="bsx-br bsx-b2">${branchSvg(47)}</div>`
   + [['bf0', 0, 'left:calc(var(--m) * .3);top:52vh'], ['bf2', -5, 'left:calc(var(--m) * .62);top:70vh'], ['bf1', -2.5, 'left:calc(100% - var(--m) * .5);top:62vh'], ['bf0', -8, 'left:calc(100% - var(--m) * .78);top:40vh']]
     .map(([c, d, pos]) => `<div class="bsx-bf" style="${pos}">${bfBox(c, d)}</div>`).join('')
-  + [[140, -1.1, '.8'], [84, -0.4, '.52'], [118, -1.8, 'R.22'], [72, -0.7, 'R.5']].map(([len, d, f]) => `<div class="bsx-ln" style="left:${f[0] === 'R' ? `calc(100% - var(--m) * ${f.slice(1)} - 17px)` : `calc(var(--m) * ${f} - 17px)`};height:${len + 40}px">${lanBox(len, d)}</div>`).join('')
+  + [['P', 30, -0.6, '.92', 18], ['L', 250, -1.1, '.14'], ['P', 300, -1.5, '.3', 11], ['L', 120, -0.4, '.78'], ['P', 40, -2.1, 'R.1', 16], ['L', 124, -1.8, 'R.86'], ['P', 140, -0.2, 'R.72', 12]]
+    .map(([t, len, d, f, n]) => { const h = t === 'P' ? len + n * 7.5 + 50 : len + 40; return `<div class="bsx-ln" style="left:${f[0] === 'R' ? `calc(100% - var(--m) * ${f.slice(1)} - 17px)` : `calc(var(--m) * ${f} - 17px)`};height:${h}px">${t === 'P' ? phBox(len, n, d) : lanBox(len, d)}</div>`; }).join('')
   + [['fw0', 0, 14, 34, 'left:calc(var(--m) * .4 - 60px);top:18vh'], ['fw2', -1.6, 12, 28, 'left:calc(var(--m) * .7 - 60px);top:34vh'], ['fw1', -2.6, 16, 38, 'left:calc(100% - var(--m) * .45 - 60px);top:62vh'], ['fw0', -0.9, 12, 26, 'left:calc(100% - var(--m) * .7 - 60px);top:80vh']]
     .map(([c, d, n, l, pos]) => `<div class="bsx-fw" style="${pos}">${fwBox(c, d, n, l)}</div>`).join('')
   + '</div>';

@@ -958,8 +958,15 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 .sc .tskl{display:none}
 .t-night.t-tet .sc .tskl{display:inline}
 .sc .tsl{animation:tsl-rise var(--du,28s) linear var(--de,0s) infinite;transform-box:view-box}
-@keyframes tsl-rise{0%{transform:translate(0,0);opacity:0}8%{opacity:1}75%{opacity:.85}100%{transform:translate(18px,-300px);opacity:0}}
+@keyframes tsl-rise{0%{transform:translate(0,0);opacity:0}8%{opacity:1}60%{opacity:.85}100%{transform:translate(14px,-170px);opacity:0}}
 .sc .tslb{fill:#FFB55A;stroke:#8A3A12;stroke-width:.8;filter:drop-shadow(0 0 6px rgba(255,170,80,.9))}
 .sc .tslr{stroke:#8A3A12;stroke-width:1}
 .sc .tslf{fill:#FFF1B0}
 @media (prefers-reduced-motion:reduce){.sc .tsl{animation:none;opacity:.8}}
+
+/* Tết firecracker strings (dây pháo): red crackers, gold ends, a diamond tag and a tassel */
+.sc .fcg{fill:#F2C14E;stroke:#6E1712;stroke-width:.4}
+.sc .fcd{fill:#D8352A;stroke:#F2C14E;stroke-width:1}
+.sc .fct{fill:none;stroke:#D8352A;stroke-width:1.1;stroke-linecap:round}
+.t-night .sc .fc{fill:#E8443A}
+.t-night .sc .fcx{filter:drop-shadow(0 0 4px rgba(255,90,60,.45))}
