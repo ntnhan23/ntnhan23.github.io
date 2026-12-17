@@ -7,7 +7,7 @@ import { startStreet, vendorHtml, orbHtml } from '../lib/street';
 import Backdrop from '../components/Backdrop';
 import { sketchRating, sketchHtml } from '../lib/cfsketch';
 import { winterSky, roadHtml, plowHtml } from '../lib/winter';
-import { springLayer, treeBloom, swallows } from '../lib/spring';
+import { springLayer, treeBloom, swallows, tetStreet, fireworks } from '../lib/spring';
 import nav from '../components/navHtml';
 import { undot, Spaced } from '../lib/undot';
 import hero from '../partials/hero.html?raw';
@@ -71,7 +71,8 @@ const withWinter = (html) => html.replace('class="hzr"/>', () => 'class="hzr"/>'
 // the hero (lib/spring.js; hidden outside spring and Tết).
 const withSpring = (html) => html
   .replace('<circle cx="1205.0" cy="370.0" r="10" class="b" pathLength="1"/>', (m) => m + treeBloom)
-  .replace('class="hzr"/>', () => 'class="hzr"/>' + swallows);
+  .replace('class="hzr"/>', () => 'class="hzr"/>' + swallows + fireworks)
+  .replace('<circle cx="1205.0" cy="370.0" r="10" class="b" pathLength="1"/>', (m) => m + tetStreet);
 const heroHtml = withSpring(withWinter(xmas(undot(lessText(noConstellation(hero)))))).replace('<!--nav-->', nav) + roadHtml + vendorHtml + plowHtml + orbHtml + springLayer('hspr', 4401, 16, 34);
 
 function LatestWriting() {

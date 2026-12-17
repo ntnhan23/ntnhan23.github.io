@@ -49,3 +49,32 @@ const swallow = (x, y, k, d) => `<g transform="translate(${x} ${y}) scale(${k})"
 export const swallows = `<g class="swl" aria-hidden="true"><g class="swm">${[
   [0, 0, 1, 0], [34, 14, 0.85, 0.2], [62, -8, 0.9, 0.35], [96, 20, 0.75, 0.1], [128, 4, 0.7, 0.45],
 ].map(([x, y, k, d]) => swallow(x, y, k, d)).join('')}</g></g>`;
+
+// Tết, on top of spring: yellow mai trees in pots by the shop doors (street units, ground at
+// y 420), and fireworks over the city at night.
+const mai = (x, k) => {
+  const r = rng(Math.round(x * 7));
+  const branches = 'M0 -20C-2 -34 -10 -42 -18 -50M0 -20C2 -36 8 -46 16 -56M-1 -30C3 -42 0 -54 -2 -64M-10 -42C-16 -44 -22 -42 -26 -38M9 -45C15 -46 20 -44 24 -40';
+  const tips = [[-18, -50], [16, -56], [-2, -64], [-26, -38], [24, -40], [-10, -44], [8, -48], [-4, -56], [12, -38], [-16, -34]];
+  const flowers = [];
+  tips.forEach(([tx, ty]) => {
+    for (let j = 0; j < 3; j++) {
+      flowers.push(`<circle cx="${(tx + (r() - 0.5) * 9).toFixed(1)}" cy="${(ty + (r() - 0.5) * 8).toFixed(1)}" r="${(1.7 + r() * 1.3).toFixed(1)}" class="mai"/>`);
+    }
+  });
+  return `<g transform="translate(${x} 420) scale(${k})"><path d="M-9 -20H9L6 0H-6Z" class="mpot"/><path d="M-10 -20H10" class="s"/>`
+    + `<path d="${branches}" class="mbr"/>${flowers.join('')}</g>`;
+};
+export const tetStreet = `<g class="tet" aria-hidden="true">${[[168, 1], [472, 0.9], [905, 1], [1338, 0.95]].map(([x, k]) => mai(x, k)).join('')}</g>`;
+
+const burst = (x, y, cls, de, n = 14, len = 30) => {
+  const rays = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    rays.push(`M${(Math.cos(a) * len * 0.35).toFixed(1)} ${(Math.sin(a) * len * 0.35).toFixed(1)}L${(Math.cos(a) * len).toFixed(1)} ${(Math.sin(a) * len).toFixed(1)}`);
+  }
+  return `<g transform="translate(${x} ${y})"><g class="fw ${cls}" style="--de:${de}s"><path d="${rays.join('')}"/></g></g>`;
+};
+export const fireworks = `<g class="tfw" aria-hidden="true">${[
+  burst(470, 80, 'fw0', 0), burst(1010, 46, 'fw1', -1.3, 16, 36), burst(1460, 120, 'fw2', -2.5), burst(760, 130, 'fw1', -3.4, 12, 24),
+].join('')}</g>`;
