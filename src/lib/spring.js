@@ -114,9 +114,9 @@ export const springStreet = `<g class="spx" aria-hidden="true">`
   + butterfly(590, 360, 'bf0', 0) + butterfly(1140, 330, 'bf1', -3) + butterfly(1330, 380, 'bf2', -6)
   + kite(470, 64, [455, 236], 'kt0', 0) + kite(1235, 46, [1270, 228], 'kt1', -2.2)
   + '</g>';
-
-// ── more Tết: a banner across the street, lanterns under the balconies, firecrackers,
-// kumquat pots, and a lion dance that comes down the road now and then ──────────────────
+// ── more Tết: a banner across the street, lanterns under the balconies, firecrackers and
+// kumquat pots ─────────────────────────────────────────────────────────────────────────
+// kumquat pots ──────────────────
 const lantern = (x, y, k, de) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="tl" style="--de:${de}s"><path d="M0 0V6" class="tlc"/>`
   + '<path d="M-3 6H3L4 8H-4Z" class="tlg"/><ellipse cx="0" cy="17" rx="10" ry="10" class="tlb"/><path d="M-6 9Q-9 17 -6 25M0 7V27M6 9Q9 17 6 25" class="tlr"/>'
   + '<path d="M-4 26H4L3 28H-3Z" class="tlg"/><path d="M0 28V36M-1.5 28.5V35M1.5 28.5V35" class="tlt"/></g></g>';
@@ -140,31 +140,10 @@ const crackers = (x, y, n) => {
 const banner = '<g class="tbn"><path d="M300 206Q430 214 560 206" class="tbw"/><path d="M318 208L542 208L536 230L324 230Z" class="tbr"/>'
   + '<text x="430" y="224" text-anchor="middle" class="tbt">CHÚC MỪNG NĂM MỚI</text>'
   + '<path d="M324 230l6 7l6 -7M530 230l6 7l6 -7" class="tbr"/></g>';
-// The lion: a big head with eyes that blink, a horn and a beard; a body cloth that ripples
-// over four legs; it bobs as it walks. The walk itself is one CSS animation across the road.
-const lion = '<g class="lion"><g class="lnw">'
-  // the body cloth: gold with red scallops, two dancers' legs in red trousers under it
-  + '<path d="M-62 -4C-56 -26 -24 -30 -4 -24L0 -2C-20 4 -46 6 -62 -4Z" class="lnc"/>'
-  + '<path d="M-58 -10q5 -5 10 0q5 -5 10 0q5 -5 10 0q5 -5 10 0q5 -5 10 0" class="lnf"/><path d="M-54 -3q5 -4 10 0q5 -4 10 0q5 -4 10 0q5 -4 10 0" class="lnf"/>'
-  + '<path d="M-60 -16q-10 -4 -12 -14q5 5 10 5q-2 -5 0 -9q3 7 8 10" class="lntail"/>'
-  + '<g class="lnl1"><path d="M-50 -2L-52 9M-45 -2L-46 9" class="lntr"/><path d="M-55 9h5M-49 9h5" class="lnleg"/></g>'
-  + '<g class="lnl2"><path d="M-36 0L-37 9M-31 0L-31 9" class="lntr"/><path d="M-40 9h5M-34 9h5" class="lnleg"/></g>'
-  + '<g class="lnl1"><path d="M-18 -2L-19 9M-13 -2L-13 9" class="lntr"/><path d="M-22 9h5M-16 9h5" class="lnleg"/></g>'
-  + '<g class="lnl2"><path d="M-4 0L-4 9M1 0L2 9" class="lntr"/><path d="M-8 9h5M-1 9h5" class="lnleg"/></g>'
-  // the head: white fur around a red face, gold brow, big eyes, a horn, an open mouth
-  + '<g class="lnh"><circle cx="8" cy="-26" r="21" class="lnfur"/>'
-  + '<path d="M-10 -32C-4 -46 20 -48 28 -34C34 -22 28 -8 14 -6C0 -4 -12 -14 -12 -24Z" class="lnhd"/>'
-  + '<path d="M-8 -36C0 -46 18 -48 26 -38" class="lnfr"/><path d="M7 -46l3 -9l4 8" class="lnhn"/>'
-  + '<circle cx="5" cy="-29" r="5.2" class="lne"/><circle cx="18" cy="-28" r="4.8" class="lne"/><circle cx="6.4" cy="-28.4" r="2.2" class="lnp"/><circle cx="19" cy="-27.4" r="2" class="lnp"/>'
-  + '<path d="M0 -35q5 -3 10 0M14 -34q4 -3 9 0" class="lnbr"/>'
-  + '<path d="M2 -17Q12 -11 24 -18Q22 -8 12 -7Q4 -8 2 -17Z" class="lnmo"/><path d="M8 -12q4 2 8 0" class="lntg"/>'
-  + '<circle cx="-8" cy="-36" r="3" class="lnpom"/><circle cx="28" cy="-40" r="3" class="lnpom"/><circle cx="-11" cy="-22" r="2.4" class="lnpom"/></g>'
-  + '</g></g>';
 export const tetMore = `<g class="tetx" aria-hidden="true">${banner}`
   + [[700, 284, 0.9, 0], [736, 324, 0.75, -0.8], [1420, 316, 0.85, -1.5], [1556, 239, 0.9, -0.4], [1585, 279, 0.75, -1.1], [640, 306, 0.8, -2]].map(([x, y, k, d]) => lantern(x, y, k, d)).join('')
   + crackers(612, 312, 9) + crackers(1504, 250, 10)
   + kumquat(246, 21) + kumquat(1004, 22) + kumquat(1462, 23)
-  + `<g class="lnr" transform="translate(0 452) scale(1.25)">${lion}</g>`
   + '</g>';
 
 // ── spring and Tết in the blog / Learn sky (Backdrop.jsx). Plain HTML boxes placed in the
