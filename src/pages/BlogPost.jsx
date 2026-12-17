@@ -147,6 +147,12 @@ export default function BlogPost() {
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
             {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className={`chip c-${tagColor(t)}`} key={t}>{t}</span>)}</div>}
           </header>
+          {toc.length > 0 && (
+            <details className="tocm">
+              <summary className="mono">In this post</summary>
+              <div className="tocml">{toc.filter((h) => h.level <= top).map((h) => <a key={h.id} href={`#${h.id}`} className="toc">{h.text}</a>)}</div>
+            </details>
+          )}
           <div className="md">
             {body}
           </div>

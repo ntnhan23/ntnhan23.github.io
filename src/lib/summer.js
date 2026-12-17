@@ -12,7 +12,7 @@ export function summerLayer(cls, seed, n, m) {
     const tier = i % 3;
     const sz = [6, 8, 10.5][tier] + r() * 2;
     const du = [24, 19, 14][tier] + r() * 8;
-    o.push(`<i class="smp" style="left:${(r() * 100).toFixed(1)}%;--sz:${sz.toFixed(1)}px;--du:${du.toFixed(1)}s;--de:-${(r() * du).toFixed(1)}s;--dx:${(-4 + r() * 12).toFixed(1)}vw;--rot:${Math.round(240 + r() * 400)}deg;opacity:${[0.6, 0.8, 0.95][tier]}"></i>`);
+    o.push(`<i class="smp" style="left:${(r() * 100).toFixed(1)}%;--sz:${sz.toFixed(1)}px;--du:${du.toFixed(1)}s;--de:-${(r() * du).toFixed(1)}s;--dx:${(-4 + r() * 12).toFixed(1)}vw;--rot:${Math.round(240 + r() * 400)}deg;opacity:${[0.8, 0.9, 1][tier]}"></i>`);
   }
   for (let i = 0; i < m; i++) {
     const du = 7 + r() * 7;
@@ -121,6 +121,6 @@ const dfBox = (cls, de) => '<svg class="sc" viewBox="-14 -14 28 28" width="100%"
 
 export const bsSummer = '<div class="bsm" aria-hidden="true">'
   + `<div class="bsm-br bsm-b1">${phuongBranch(61)}</div><div class="bsm-br bsm-b2">${phuongBranch(73)}</div>`
-  + [['df0', 0, 'left:calc(var(--m) * .32);top:50vh'], ['df2', -3, 'left:calc(var(--m) * .66);top:68vh'], ['df1', -1.5, 'left:calc(100% - var(--m) * .5);top:60vh'], ['df0', -5, 'left:calc(100% - var(--m) * .8);top:38vh']]
+  + [['df0', 0, 'left:calc(var(--m) * .5);bottom:calc(5vh + var(--m) * .62)'], ['df1', -2.5, 'left:calc(100% - var(--m) * .62);top:calc(28vh + var(--m) * .5)']]
     .map(([c, d, pos]) => `<div class="bsm-df" style="${pos}">${dfBox(c, d)}</div>`).join('')
   + '</div>';

@@ -133,8 +133,9 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .bs-l{left:0;top:0;width:100%;height:calc(200vh / var(--z));will-change:transform}
 .bs-t{left:0;top:0;width:100%;height:calc(100vh / var(--z))}.bs-t2{top:calc(100vh / var(--z))}
 .bs-ln{fill:none;stroke:var(--art);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.bs-veil{top:0;bottom:0;left:50%;width:min(100%,1170px);transform:translateX(-50%);opacity:1;
-  background:linear-gradient(90deg,transparent,var(--bg) 45px,var(--bg) calc(100% - 45px),transparent)}
+.bs-veil{top:0;bottom:0;left:50%;width:min(100%,1260px);transform:translateX(-50%);opacity:1;
+  --vc:color-mix(in srgb,var(--bg) 95%,transparent);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 35%,transparent) 70px,color-mix(in srgb,var(--bg) 75%,transparent) 130px,var(--vc) 170px,var(--vc) calc(100% - 170px),color-mix(in srgb,var(--bg) 75%,transparent) calc(100% - 130px),color-mix(in srgb,var(--bg) 35%,transparent) calc(100% - 70px),transparent)}
 /* no room beside the text: the big objects go away, the rest stays as a faint life behind the page */
 @media (max-width:1259px){.bs-veil{width:100%;background:var(--bg);opacity:.88}.bs-sun,.bs-kite,.bs-moon,.bs-lan,.bs-shoot{display:none!important}}
 /* day */
@@ -875,7 +876,7 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .bsm .ppt2{fill:#F7953A;stroke:#8E4A14;stroke-width:.5}
 .bsm .bfc{fill:#FFE27A}
 .t-night .bsm .ppt{fill:#B4402E;stroke:none}.t-night .bsm .ppt2{fill:#C9773A;stroke:none}
-.bsm-df{width:44px;height:44px}
+.bsm-df{width:68px;height:68px}
 @media (max-width:1259px){.bsky .bsm{display:none!important}}
 /* the dot after "nahn" becomes a small sun */
 .t-summer a.logo span{position:relative;color:transparent}
@@ -899,3 +900,35 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 :is(.t-spring,.t-summer) a.logo:hover span{scale:1.12}
 @media (max-width:700px){.hsum i:nth-child(2n),.hspr i:nth-child(2n){display:none!important}}
 .sc .fwr{stroke-dasharray:18;stroke-dashoffset:0}
+
+/* phones: contents folded under the title, nav on one row with the theme button beside the logo */
+.tocm{display:none}
+@media (max-width:899px){
+  .tocnav > :not(:first-child){display:none}
+  .post-main{row-gap:8px}
+  .tocm{display:block;margin:22px 0 6px;border:1px solid var(--hair);border-radius:14px;padding:4px 14px 8px}
+  .tocm summary{cursor:pointer;color:var(--mute);padding:12px 0 8px;list-style:none;display:flex;justify-content:space-between}
+  .tocm summary::-webkit-details-marker{display:none}
+  .tocm summary::after{content:'+';color:var(--gold-t);transition:rotate .3s}
+  .tocm[open] summary::after{rotate:45deg}
+  .tocml{display:flex;flex-direction:column;padding-bottom:6px}
+}
+@media (max-width:560px){
+  .navbar{position:relative}
+  .navbar nav.mono{width:100%;gap:0!important;justify-content:space-between;flex-wrap:nowrap}
+  .navbar nav.mono .nl{padding:14px 6px!important}
+  .navbar nav.mono .nl:first-child{padding-left:0!important}
+  @media (max-width:389px){.navbar nav.mono .nl{padding:14px 4px!important;font-size:11.5px;letter-spacing:.06em}}
+  .navbar .tg{position:absolute;top:14px;right:28px;margin:0}
+}
+
+/* winter nights already have snow, mountains and the hat: the sky lanterns read as Tết, keep them for the other nights */
+.t-winter .bsky .bs-lan{display:none!important}
+.t-summer .bsky .bs-lan,.t-spring:not(.t-tet) .bsky .bs-lan{display:none!important}
+/* season leaks on the blog sky: .bsky div{display:block} beat the single-class rules, so petals fell in every season */
+.bsky .bspr,.bsky .bsum{display:none}
+.t-spring .bsky .bspr{display:block}
+.t-summer .bsky .bsum{display:block}
+.t-tet .bsky :is(.bsx-bf,.bs-kite){display:none!important}
+.t-summer .bsky .bs-kite,.t-winter .bsky .bs-kite{display:none!important}
+.t-tet .bsky .bs-lan{display:none!important}
