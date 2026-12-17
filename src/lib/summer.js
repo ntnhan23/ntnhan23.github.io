@@ -39,10 +39,14 @@ export const summerTree = (() => {
 })();
 
 // A dragonfly: a long body, two pairs of see-through wings that shimmer, a darting path.
+const DF_WING = '<path d="M0.8 -4.6C4 -7.6 9.6 -8.2 12.2 -6.6C12.8 -6 12.2 -5.2 11 -4.9C7.6 -4.2 3.6 -3.8 0.8 -3.9Z" class="dfwg"/><path d="M1.6 -5.4C5 -6.6 8.6 -6.6 11.4 -5.8" class="dfv"/>'
+  + '<path d="M0.8 -3.2C4 -3.6 9.2 -2.8 11.4 -1.2C12 -0.6 11.4 0.2 10.2 0.1C6.8 -0.3 3.4 -1.4 0.8 -2.5Z" class="dfwg"/><path d="M1.6 -3C5 -2.9 8.4 -2.2 10.8 -0.9" class="dfv"/>';
 const dragonfly = (x, y, cls, de, flip, k = 1.6) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k}) rotate(-90)"><g class="dfy ${cls}" style="--de:${de}s">`
-  + '<g class="dfw"><ellipse cx="-3" cy="-4.2" rx="2" ry="5.4" transform="rotate(-62 -3 -4.2)" class="dfwg"/><ellipse cx="3" cy="-4.2" rx="2" ry="5.4" transform="rotate(62 3 -4.2)" class="dfwg"/>'
-  + '<ellipse cx="-3" cy="-1.2" rx="1.7" ry="4.6" transform="rotate(-112 -3 -1.2)" class="dfwg"/><ellipse cx="3" cy="-1.2" rx="1.7" ry="4.6" transform="rotate(112 3 -1.2)" class="dfwg"/></g>'
-  + '<path d="M0 -4V12" class="dfb"/><circle cx="0" cy="-5.4" r="1.9" class="dfh"/></g></g>';
+  + `<g class="dfw">${DF_WING}<g transform="scale(-1 1)">${DF_WING}</g></g>`
+  + '<path d="M-0.95 -2.2C-0.8 4 -0.55 10 -0.35 14.6Q0 15.4 0.35 14.6C0.55 10 0.8 4 0.95 -2.2Z" class="dfbd"/>'
+  + '<path d="M-0.8 2.4H0.8M-0.7 5.6H0.7M-0.6 8.8H0.6M-0.5 11.8H0.5" class="dfsg"/>'
+  + '<ellipse cx="0" cy="-3.8" rx="1.7" ry="2.3" class="dfbd"/>'
+  + '<circle cx="-1.25" cy="-6.9" r="1.35" class="dfey"/><circle cx="1.25" cy="-6.9" r="1.35" class="dfey"/></g></g>';
 
 // Sugarcane-juice cart: a small cart under a striped umbrella, a pile of canes, a sign.
 const cart = (x) => `<g transform="translate(${x} 420) scale(1.4)"><g class="smc">`
@@ -117,7 +121,7 @@ const phuongBranch = (seed) => {
   });
   return `<svg class="sc" viewBox="0 0 300 200" width="100%" height="100%" overflow="visible"><g class="bsw"><path d="${wood}" class="bwd"/>${leaves.join('')}${f.join('')}</g></svg>`;
 };
-const dfBox = (cls, de) => '<svg class="sc" viewBox="-14 -14 28 28" width="100%" height="100%" overflow="visible">' + dragonfly(0, 0, cls, de, false, 1.2) + '</svg>';
+const dfBox = (cls, de) => '<svg class="sc" viewBox="-16 -16 32 32" width="100%" height="100%" overflow="visible">' + dragonfly(0, 0, cls, de, false, 1.2) + '</svg>';
 
 export const bsSummer = '<div class="bsm" aria-hidden="true">'
   + `<div class="bsm-br bsm-b1">${phuongBranch(61)}</div><div class="bsm-br bsm-b2">${phuongBranch(73)}</div>`

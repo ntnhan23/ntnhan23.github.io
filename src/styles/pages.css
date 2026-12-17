@@ -830,12 +830,17 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .sc .smx .bg1{fill:#E5432A}.sc .smx .bg2{fill:#F7953A}
 .t-night .sc .smx .bg1{fill:#B4402E}.t-night .sc .smx .bg2{fill:#C9773A}
 /* dragonflies dart about by day */
-.sc .dfwg{fill:#DDF1FA;fill-opacity:.75;stroke:var(--art);stroke-width:.45}
+.sc .dfwg{fill:#E4F4FB;fill-opacity:.8;stroke:var(--art);stroke-width:.4}
 .sc .dfb{fill:none;stroke:#2E7FA8;stroke-width:1.8;stroke-linecap:round}
+.sc .dfy{--dfc:#2E7FA8;--dfe:#1C4F6E}.sc .df1{--dfc:#D2452C;--dfe:#7E2416}.sc .df2{--dfc:#3F8F4A;--dfe:#22562A}
+.sc .dfbd{fill:var(--dfc);stroke:var(--art);stroke-width:.35}
+.sc .dfey{fill:var(--dfe);stroke:var(--art);stroke-width:.3}
+.sc .dfsg{fill:none;stroke:var(--art);stroke-width:.3;opacity:.55}
+.sc .dfv{fill:none;stroke:var(--art);stroke-width:.25;opacity:.45}
 .sc .df1 .dfb{stroke:#D2452C}.sc .df2 .dfb{stroke:#3F8F4A}
 .sc .dfh{fill:#1B2233}
 .sc .dfw{animation:df-buzz .09s linear infinite alternate}
-@keyframes df-buzz{from{opacity:1}to{opacity:.55}}
+@keyframes df-buzz{from{opacity:1}to{opacity:.8}}
 .sc .dfy{animation:df-path 9s ease-in-out var(--de,0s) infinite}
 @keyframes df-path{0%,8%{transform:translate(0,0)}20%,28%{transform:translate(46px,-22px)}40%,46%{transform:translate(70px,6px)}60%,66%{transform:translate(30px,24px)}80%,88%{transform:translate(-20px,4px)}100%{transform:translate(0,0)}}
 .t-night .sc .dfy,.t-night .bsky .bsm-df{display:none}
