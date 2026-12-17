@@ -39,13 +39,13 @@ export const summerTree = (() => {
 })();
 
 // A dragonfly: a long body, two pairs of see-through wings that shimmer, a darting path.
-const dragonfly = (x, y, cls, de, flip, k = 1.6) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k})"><g class="dfy ${cls}" style="--de:${de}s">`
+const dragonfly = (x, y, cls, de, flip, k = 1.6) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k}) rotate(-90)"><g class="dfy ${cls}" style="--de:${de}s">`
   + '<g class="dfw"><ellipse cx="-3" cy="-4.2" rx="2" ry="5.4" transform="rotate(-62 -3 -4.2)" class="dfwg"/><ellipse cx="3" cy="-4.2" rx="2" ry="5.4" transform="rotate(62 3 -4.2)" class="dfwg"/>'
   + '<ellipse cx="-3" cy="-1.2" rx="1.7" ry="4.6" transform="rotate(-112 -3 -1.2)" class="dfwg"/><ellipse cx="3" cy="-1.2" rx="1.7" ry="4.6" transform="rotate(112 3 -1.2)" class="dfwg"/></g>'
   + '<path d="M0 -4V12" class="dfb"/><circle cx="0" cy="-5.4" r="1.9" class="dfh"/></g></g>';
 
 // Sugarcane-juice cart: a small cart under a striped umbrella, a pile of canes, a sign.
-const cart = (x) => `<g transform="translate(${x} 420)"><g class="smc">`
+const cart = (x) => `<g transform="translate(${x} 420) scale(1.4)"><g class="smc">`
   + '<path d="M0 -62V-20" class="s"/><path d="M-30 -60Q0 -78 30 -60Z" class="umb"/><path d="M-30 -60Q-20 -64 -10 -60Q0 -64 10 -60Q20 -64 30 -60" class="umbr"/>'
   + '<path d="M-24 -30H24V-10H-24Z" class="b"/><path d="M-22 -36L18 -30M-20 -38L20 -31M-18 -40L22 -33" class="cane"/>'
   + '<rect x="-17" y="-26" width="34" height="11" rx="2" class="smsg"/><text x="0" y="-17.6" text-anchor="middle" class="tx smtx">NƯỚC MÍA</text>'
@@ -57,23 +57,23 @@ const cart = (x) => `<g transform="translate(${x} 420)"><g class="smc">`
 // a wide, flat crown, the shape phượng trees have, with red and orange flowers on top.
 const flameTree = (x, k, seed, de) => {
   const r = rng(seed);
-  const crown = [[-46, -104, 34, 15], [0, -114, 42, 18], [46, -106, 34, 15], [-22, -96, 30, 12], [24, -94, 30, 12]];
+  const crown = [[-62, -102, 40, 13], [0, -110, 52, 16], [62, -104, 40, 13], [-30, -96, 36, 10], [32, -95, 36, 10]];
   const lobes = crown.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="ftc"/>`).join('')
     + crown.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy - ry * 0.3}" rx="${rx * 0.7}" ry="${ry * 0.45}" class="ftc2"/>`).join('');
   const fl = [];
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 400; i++) {
     const [cx, cy, rx, ry] = crown[i % crown.length];
     const a = r() * Math.PI * 2, d = Math.sqrt(r());
-    const yy = cy + Math.sin(a) * d * ry * 0.9 - 2;
-    fl.push(`<circle cx="${(cx + Math.cos(a) * d * rx * 0.92).toFixed(1)}" cy="${yy.toFixed(1)}" r="${(1.5 + r() * 1.6).toFixed(1)}" class="${r() > 0.72 ? 'ftf2' : 'ftf'}"/>`);
+    const yy = cy + Math.sin(a) * d * ry * 0.95 - 3;
+    fl.push(`<circle cx="${(cx + Math.cos(a) * d * rx * 0.92).toFixed(1)}" cy="${yy.toFixed(1)}" r="${(1.8 + r() * 1.9).toFixed(1)}" class="${r() > 0.7 ? 'ftf2' : 'ftf'}"/>`);
   }
   return `<g transform="translate(${x} 420) scale(${k})"><g class="ftw" style="--de:${de}s">`
-    + '<path d="M0 0C-1 -30 -2 -50 0 -70M0 -70C-14 -80 -30 -90 -44 -98M0 -70C14 -82 30 -92 44 -100M0 -70C1 -86 0 -100 -2 -110M-20 -84C-26 -92 -30 -98 -28 -106" class="ftk"/>'
+    + '<path d="M0 0C-1 -30 -2 -50 0 -72M0 -72C-18 -80 -40 -88 -62 -96M0 -72C18 -82 40 -90 62 -98M0 -72C1 -86 0 -98 -2 -106M-28 -84C-36 -90 -40 -94 -40 -100M28 -85C36 -90 40 -94 42 -100" class="ftk"/>'
     + lobes + fl.join('') + '</g></g>';
 };
 
 export const summerStreet = '<g class="smx" aria-hidden="true">'
-  + flameTree(262, 1, 81, 0) + flameTree(1296, 0.92, 82, -2)
+  + flameTree(268, 1.05, 81, 0) + flameTree(1345, 0.95, 82, -2)
   // flame-tree sprays spilling over balcony rails (the same spots as spring's bougainvillea)
   + [[662, 279, 72, 51], [668, 319, 66, 52], [1515, 233, 84, 53], [1517, 273, 82, 54], [1385, 311, 46, 55], [610, 300, 44, 56]].map(([x, y, w, s]) => bougain(x, y, w, s)).join('')
   + dragonfly(590, 340, 'df0', 0) + dragonfly(1140, 318, 'df1', -2.4, true) + dragonfly(1330, 372, 'df2', -4.8) + dragonfly(820, 300, 'df1', -1.2, true)

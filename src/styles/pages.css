@@ -556,8 +556,8 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .swl,.spg,.hspr,.bspr{display:none}
 .t-spring .sc .swl,.t-spring .sc .spg{display:inline}
 .t-spring :is(.hspr,.bspr){display:block}
-.t-day.t-spring .herosec{background:linear-gradient(#DCEBF2 0,var(--bg) 52%)}
-.t-night.t-spring .herosec{background:linear-gradient(var(--bg) 0,#1A1B3A 62%,#2A2248 100%)}
+.t-day.t-spring .herosec{background:linear-gradient(#CDE5F3 0,#E3EEF0 30%,var(--bg) 56%,#F6DCE3 84%,var(--bg) 100%)}
+.t-night.t-spring .herosec{background:linear-gradient(var(--bg) 0,#17193A 40%,#2C2556 64%,#5A3A6E 84%,#33284F 100%)}
 /* blossoms: pink by day, dusky pink by night */
 .sc .spb{fill:#F4B4C6;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
 .sc .spb2{fill:#FBE3EA;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
@@ -593,9 +593,7 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
    pots of mai stand by the shop doors, the string lights become little red lanterns, petals
    are yellow, and at night fireworks go up over the city. */
 .t-day.t-tet{--bg:#F6ECDB;--sf:#FCF5EA;--pane:#EFE0C8;--tile:#F0E2CB;--hair:#E0CBA8;--gold:#E9B949;--gold-t:#B8262C;--glow:#F7CB62;--hz:#F8D7B8;--hz2:#F2BE8C}
-.t-night.t-tet{--bg:#170F1C;--sf:#1F1524;--pane:#24182A;--tile:#26192C;--hair:#3A2838;--gold:#F2C14E;--gold-t:#FF8F6E;--glow:#FFCF7A;--hz:#3D1E33;--hz2:#5E2A33}
-.t-day.t-tet .herosec{background:linear-gradient(#F8E6D2 0,var(--bg) 55%)}
-.t-night.t-tet .herosec{background:linear-gradient(var(--bg) 0,#26132A 62%,#3A1A2C 100%)}
+.t-night.t-tet{--bg:#170F1C;--sf:#1F1524;--pane:#24182A;--tile:#26192C;--hair:#3A2838;--gold:#F2C14E;--gold-t:#FF4F45;--glow:#FFCF7A;--hz:#3D1E33;--hz2:#5E2A33}
 .tet,.tfw{display:none}
 .t-tet .sc .tet{display:inline;animation:fd0 1.6s 1.2s backwards}
 .t-night.t-tet .sc .tfw{display:inline}
@@ -622,8 +620,10 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .sc .fwo{fill:none;stroke:var(--c1);stroke-width:1.7;stroke-linecap:round}.sc .fwi{fill:var(--c2)}
 @keyframes fws{0%,21%{transform:translate(0,0);opacity:0}23%{opacity:1}50%{transform:translate(var(--tx),var(--ty));opacity:1}62%{opacity:.35}68%{opacity:.95}76%{opacity:.25}86%{transform:translate(var(--tx),var(--gy));opacity:0}100%{transform:translate(var(--tx),var(--gy));opacity:0}}
 .t-night .sc .fws{filter:drop-shadow(0 0 2px var(--c1))}
+.t-day.t-tet .herosec{background:linear-gradient(#FBE6CC 0,var(--bg) 44%,#F9D2AE 84%,var(--bg) 100%)}
+.t-night.t-tet .herosec{background:linear-gradient(var(--bg) 0,#1F1228 40%,#3E1A30 64%,#7A2E36 84%,#40202E 100%)}
 /* the dot after "nahn" becomes a red lantern */
-.t-tet a.logo span::after{content:"";position:absolute;left:50%;bottom:-.16em;width:.34em;height:.66em;margin-left:-.17em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -16 16 31'%3E%3Cpath d='M0 -16V-9' stroke='%238A2A1E' stroke-width='.9'/%3E%3Crect x='-3.6' y='-9.4' width='7.2' height='2' rx='.8' fill='%23F2C14E' stroke='%238A4A10' stroke-width='.5'/%3E%3Cpath d='M-3.4 -7.4C-8.6 -5.4 -8.6 3.4 -3.4 5.4H3.4C8.6 3.4 8.6 -5.4 3.4 -7.4Z' fill='%23D8352A' stroke='%237E1A14' stroke-width='.8'/%3E%3Cpath d='M-2.4 -7.3C-5.2 -4 -5.2 2 -2.4 5.3M0 -7.4V5.4M2.4 -7.3C5.2 -4 5.2 2 2.4 5.3' fill='none' stroke='%23F2C14E' stroke-width='.6' opacity='.85'/%3E%3Cellipse cx='-3.6' cy='-2.4' rx='.9' ry='2.2' fill='%23fff' opacity='.35'/%3E%3Crect x='-3.6' y='5.2' width='7.2' height='2' rx='.8' fill='%23F2C14E' stroke='%238A4A10' stroke-width='.5'/%3E%3Cpath d='M0 7.2V14.6M-1.3 7.6L-1.8 14M1.3 7.6L1.8 14' stroke='%23E8A21E' stroke-width='.8' stroke-linecap='round'/%3E%3C/svg%3E") center top/contain no-repeat;transform-origin:50% 0;animation:lan-sw 3s ease-in-out infinite alternate;pointer-events:none}
+.t-tet a.logo span::after{content:"";position:absolute;left:50%;bottom:-.1em;width:.34em;height:.66em;margin-left:-.08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -16 16 31'%3E%3Cpath d='M0 -16V-9' stroke='%238A2A1E' stroke-width='.9'/%3E%3Crect x='-3.6' y='-9.4' width='7.2' height='2' rx='.8' fill='%23F2C14E' stroke='%238A4A10' stroke-width='.5'/%3E%3Cpath d='M-3.4 -7.4C-8.6 -5.4 -8.6 3.4 -3.4 5.4H3.4C8.6 3.4 8.6 -5.4 3.4 -7.4Z' fill='%23D8352A' stroke='%237E1A14' stroke-width='.8'/%3E%3Cpath d='M-2.4 -7.3C-5.2 -4 -5.2 2 -2.4 5.3M0 -7.4V5.4M2.4 -7.3C5.2 -4 5.2 2 2.4 5.3' fill='none' stroke='%23F2C14E' stroke-width='.6' opacity='.85'/%3E%3Cellipse cx='-3.6' cy='-2.4' rx='.9' ry='2.2' fill='%23fff' opacity='.35'/%3E%3Crect x='-3.6' y='5.2' width='7.2' height='2' rx='.8' fill='%23F2C14E' stroke='%238A4A10' stroke-width='.5'/%3E%3Cpath d='M0 7.2V14.6M-1.3 7.6L-1.8 14M1.3 7.6L1.8 14' stroke='%23E8A21E' stroke-width='.8' stroke-linecap='round'/%3E%3C/svg%3E") center top/contain no-repeat;transform-origin:50% 0;animation:lan-sw 3s ease-in-out infinite alternate;pointer-events:none}
 .t-night.t-tet a.logo span::after{filter:drop-shadow(0 0 .12em rgba(255,110,60,.75))}
 @keyframes lan-sw{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 /* no drizzle on Tết nights */
@@ -794,17 +794,17 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .bsx-fw{width:120px;height:120px}
 .bsky .bsx-fw{display:none}.t-night.t-tet .bsky .bsx-fw{display:block}
 @media (max-width:1399px){.bsky .bsx-ln{display:none!important}}
-@media (min-width:1500px){.t-day .bsky .bsx-b2{display:none}} /* the kite string crosses the right margin */
+.t-day .bsky .bsx-b2{display:none} /* the kite string crosses the right margin */
 @media (max-width:1259px){.bsky .bsx{display:none!important}}
 @media (prefers-reduced-motion:reduce){.bsx .bsw{animation:none}}
 
 /* ---------- summer (html.t-summer: May to July; lib/summer.js) ----------
    Day: a bright blue sky, a hot sun, flame trees red over the street, dragonflies, red petals.
    Night: a warm teal night with fireflies. Accent: flame-tree red by day, firefly yellow by night. */
-.t-day.t-summer{--bg:#F6EFDC;--sf:#FDF9EF;--pane:#ECE3C9;--tile:#EFE6CE;--hair:#DDCFAE;--gold:#F4B43C;--gold-t:#C43620;--glow:#FFD35C;--hz:#FCE6B4;--hz2:#F7CF83}
-.t-night.t-summer{--bg:#0C1A22;--sf:#11242E;--pane:#132A35;--tile:#142D38;--hair:#21404B;--gold:#E8D85E;--gold-t:#EEDF72;--glow:#FFDA7A;--hz:#123843;--hz2:#24483E}
-.t-day.t-summer .herosec{background:linear-gradient(#BFE0F3 0,#DDEEF2 26%,var(--bg) 58%)}
-.t-night.t-summer .herosec{background:linear-gradient(var(--bg) 0,#0F2630 60%,#1A3A3A 100%)}
+.t-day.t-summer{--bg:#F6EFDC;--sf:#FDF9EF;--pane:#ECE3C9;--tile:#EFE6CE;--hair:#DDCFAE;--gold:#F79A3E;--gold-t:#C9461A;--glow:#FFD35C;--hz:#FCE6B4;--hz2:#F7CF83}
+.t-night.t-summer{--bg:#0C1A22;--sf:#11242E;--pane:#132A35;--tile:#142D38;--hair:#21404B;--gold:#F79A3E;--gold-t:#FF9A66;--glow:#FFDA7A;--hz:#123843;--hz2:#24483E}
+.t-day.t-summer .herosec{background:linear-gradient(#A9D6F0 0,#CFE7F2 28%,var(--bg) 58%,#FBE1A2 85%,var(--bg) 100%)}
+.t-night.t-summer .herosec{background:linear-gradient(var(--bg) 0,#0E2230 40%,#134050 64%,#2E6A5E 84%,#173A3C 100%)}
 .smg,.smx,.smf,.hsum,.bsum{display:none}
 .bsky .bsm{display:none;inset:0}
 .t-summer .sc .smg,.t-summer .sc .smx{display:inline}
@@ -817,6 +817,9 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 @keyframes sm-rot{to{transform:rotate(360deg)}}
 .t-day.t-summer .bs-sd{fill:#FFD35C}
 .t-summer .bs-kite{display:none!important}
+.t-day.t-summer .bsky{background:linear-gradient(#CFE7F3,var(--bg) 62%)}
+.t-day.t-spring .bsky{background:linear-gradient(#DDEBF3,var(--bg) 60%)}
+.t-day.t-tet .bsky{background:linear-gradient(#FBE3C6,var(--bg) 60%)}
 /* flame-tree flowers on the street tree and over the balconies */
 .sc .smb{fill:#E5432A;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
 .sc .smb2{fill:#F7953A;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
@@ -881,10 +884,16 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .sc .ftk{fill:none;stroke:#6B4423;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .t-night .sc .ftk{stroke:#8C7560}
 .sc .ftc{fill:#8FBF57;stroke:var(--art);stroke-width:1.2}
-.sc .ftc2{fill:#A9CF6E;stroke:none}
+.sc .ftc2{display:none}
 .t-night .sc .ftc{fill:#1F3D2E}.t-night .sc .ftc2{fill:#28493A}
 .sc .ftf{fill:#E5432A}.sc .ftf2{fill:#F7953A}
 .t-night .sc .ftf{fill:#A63B2B}.t-night .sc .ftf2{fill:#B86A34}
 .sc .ftw{transform-box:fill-box;transform-origin:50% 100%;animation:ft-sw 5s ease-in-out var(--de,0s) infinite alternate}
 @keyframes ft-sw{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
 @media (prefers-reduced-motion:reduce){.sc .ftw{animation:none}}
+/* review fixes 12-17: margin branches would peek out under the home hero; seasonal logo
+   drawings only nudge on hover (the plain dot grows 1.6x); fewer particles over phone text */
+body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){display:none!important}
+:is(.t-spring,.t-summer) a.logo:hover span{scale:1.12}
+@media (max-width:700px){.hsum i:nth-child(2n),.hspr i:nth-child(2n){display:none!important}}
+.sc .fwr{stroke-dasharray:18;stroke-dashoffset:0}

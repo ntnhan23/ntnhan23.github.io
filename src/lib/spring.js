@@ -85,10 +85,10 @@ const burst = (x, y, cls, de, n = 14, len = 30) => {
   ring(Math.round(n * 0.7), len * 0.6, 'fwi', 1.6, 0.5);
   ring(Math.round(n * 0.4), len * 0.3, 'fwi', 1.2, 0.25);
   return `<g transform="translate(${x} ${y})"><g class="fw ${cls}" style="--de:${de}s">`
-    + `<path d="M0 0V9" class="fwr"/><circle r="${(len * 0.22).toFixed(1)}" class="fwf"/>${sp.join('')}</g></g>`;
+    + `<path d="M0 0V18" class="fwr"/><circle r="${(len * 0.22).toFixed(1)}" class="fwf"/>${sp.join('')}</g></g>`;
 };
 export const fireworks = `<g class="tfw" aria-hidden="true">${[
-  burst(470, 80, 'fw0', 0), burst(1010, 46, 'fw1', -1.3, 16, 36), burst(1460, 120, 'fw2', -2.5), burst(650, 66, 'fw2', -3.4, 12, 24),
+  burst(470, 80, 'fw0', 0), burst(880, 44, 'fw1', -1.3, 14, 30), burst(1460, 120, 'fw2', -2.5), burst(650, 66, 'fw2', -3.4, 12, 24),
 ].join('')}</g>`;
 
 // ── more spring life in the street (street units, ground y 420) ─────────────────────────
@@ -155,7 +155,7 @@ const banner = '<g class="tbn"><path d="M300 206Q430 214 560 206" class="tbw"/><
 export const tetMore = `<g class="tetx" aria-hidden="true">${banner}`
   + [[700, 284, 0.9, 0], [736, 324, 0.75, -0.8], [1420, 316, 0.85, -1.5], [1556, 239, 0.9, -0.4], [1585, 279, 0.75, -1.1], [640, 306, 0.8, -2]].map(([x, y, k, d]) => lantern(x, y, k, d)).join('')
   + crackers(612, 312, 9) + crackers(1504, 250, 10)
-  + kumquat(246, 21) + kumquat(1004, 22) + kumquat(1462, 23)
+  + kumquat(246, 21) + kumquat(1004, 22)
   + '</g>';
 
 // ── spring and Tết in the blog / Learn sky (Backdrop.jsx). Plain HTML boxes placed in the
@@ -190,7 +190,7 @@ export const bsSeason = '<div class="bsx" aria-hidden="true">'
   + `<div class="bsx-br bsx-b1">${branchSvg(31)}</div><div class="bsx-br bsx-b2">${branchSvg(47)}</div>`
   + [['bf0', 0, 'left:calc(var(--m) * .3);top:52vh'], ['bf2', -5, 'left:calc(var(--m) * .62);top:70vh'], ['bf1', -2.5, 'left:calc(100% - var(--m) * .5);top:62vh'], ['bf0', -8, 'left:calc(100% - var(--m) * .78);top:40vh']]
     .map(([c, d, pos]) => `<div class="bsx-bf" style="${pos}">${bfBox(c, d)}</div>`).join('')
-  + [[70, 0, '.12'], [140, -1.1, '.8']].map(([len, d, f]) => `<div class="bsx-ln" style="left:calc(var(--m) * ${f} - 17px);height:${len + 40}px">${lanBox(len, d)}</div>`).join('')
-  + [['fw0', 0, 14, 34, 'left:calc(var(--m) * .4 - 60px);top:18vh'], ['fw2', -1.6, 12, 28, 'left:calc(var(--m) * .7 - 60px);top:34vh'], ['fw1', -2.6, 16, 38, 'left:calc(100% - var(--m) * .45 - 60px);top:44vh'], ['fw0', -0.9, 12, 26, 'left:calc(100% - var(--m) * .7 - 60px);top:62vh']]
+  + [[140, -1.1, '.8']].map(([len, d, f]) => `<div class="bsx-ln" style="left:calc(var(--m) * ${f} - 17px);height:${len + 40}px">${lanBox(len, d)}</div>`).join('')
+  + [['fw0', 0, 14, 34, 'left:calc(var(--m) * .4 - 60px);top:18vh'], ['fw2', -1.6, 12, 28, 'left:calc(var(--m) * .7 - 60px);top:34vh'], ['fw1', -2.6, 16, 38, 'left:calc(100% - var(--m) * .45 - 60px);top:62vh'], ['fw0', -0.9, 12, 26, 'left:calc(100% - var(--m) * .7 - 60px);top:80vh']]
     .map(([c, d, n, l, pos]) => `<div class="bsx-fw" style="${pos}">${fwBox(c, d, n, l)}</div>`).join('')
   + '</div>';
