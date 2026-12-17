@@ -175,7 +175,11 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 .bs-mo{fill:#FFD27A;stroke:#F2BC55;stroke-width:1}.bs-mc{fill:#E9B65A;opacity:.55}
 .bs-fk{top:-12px;border-radius:50%;background:radial-gradient(circle,#F4F7FF 0 45%,rgba(244,247,255,0) 72%);animation:bs-fall var(--du,20s) linear var(--de,0s) infinite;will-change:transform}
 @keyframes bs-fall{to{transform:translate3d(var(--dx,calc(2vw / var(--z))),calc(calc(100vh / var(--z)) + 24px),0)}}
-.bs-lan{top:100%;width:54px;height:80px;animation:bs-rise var(--du,60s) linear var(--de,0s) infinite;will-change:transform,opacity}
+.bs-lan{top:100%;width:54px;height:80px;animation:bs-rise var(--du,60s) linear var(--de,0s) infinite}
+/* the glow sits on the lantern drawing itself: Safari sometimes skipped repainting the drawing
+   in the moving layer and left a separate glow box alone in the sky */
+.bs-lan .bs-lglow{display:none!important}
+.bs-lan svg{filter:drop-shadow(0 0 8px rgba(255,160,80,.6)) drop-shadow(0 0 20px rgba(255,150,70,.28))}
 @keyframes bs-rise{0%{transform:translate3d(0,20px,0) scale(1);opacity:0}4%{opacity:1}80%{opacity:.9}100%{transform:translate3d(0,calc(calc(-100vh / var(--z)) - 140px),0) scale(.72);opacity:0}}
 .bs-lsway{inset:0;animation:bs-lsway 5.5s ease-in-out infinite alternate}
 @keyframes bs-lsway{from{transform:translate3d(-14px,0,0) rotate(-4deg)}to{transform:translate3d(14px,0,0) rotate(4deg)}}
