@@ -123,7 +123,7 @@ export function startStreet(hero, flipTheme) {
   const plow = hero.querySelector('.plow');
   const wheels = plow ? [...plow.querySelectorAll('.pw-wh')] : [];
   const look = document.documentElement.classList;
-  const wintry = () => look.contains('t-winter') && look.contains('t-night');
+  const wintry = () => look.contains('t-winter');
   const snow = makeSnowfall(hero);
 
   // Where the street's own units land on the page: k px per unit, origin at (ox, oy).

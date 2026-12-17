@@ -22,7 +22,7 @@ const bandOf = (v) => { let k = 0; BANDS.forEach(([from], i) => { if (v >= from)
 
 function draw(fig, rows) {
   W = Math.round(Math.max(320, Math.min(640, fig.clientWidth || fig.parentNode.clientWidth || 640)));
-  H = W < 480 ? 230 : 260;
+  H = W < 480 ? 250 : 310;
   fig.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
   const ratings = rows.map((r) => r.newRating);
   const top = Math.max(...ratings);
@@ -33,7 +33,7 @@ function draw(fig, rows) {
   // the next rank above the best one stays in view as the goal; nothing past it
   const nb = bandOf(top) + 1;
   const goal = nb < BANDS.length ? BANDS[nb][0] : null;
-  const hi = Math.ceil(Math.max(top + 170, goal === null ? 0 : goal + 60) / 50) * 50;
+  const hi = Math.ceil(Math.max(top + 90, goal === null ? 0 : goal + 45) / 50) * 50;
   const Y = (v) => y0 + (1 - (v - lo) / (hi - lo)) * (y1 - y0);
   // evenly spaced by contest, so a long break does not squash the climb into a corner
   const X = (i) => x0 + 26 + (i / Math.max(1, rows.length - 1)) * (x1 - x0 - 60);
@@ -67,7 +67,7 @@ function draw(fig, rows) {
   // above the ring, so no stroke runs through it
   const anchor = bx > W * 0.7 ? 'end' : bx < W * 0.3 ? 'start' : 'middle';
   const tx = anchor === 'end' ? bx + 12 : anchor === 'start' ? bx - 12 : bx;
-  o.push(`<text class="cfh" x="${n1(tx)}" y="${n1(by - 18)}" text-anchor="${anchor}">${top}</text>`);
+  o.push(`<text class="cfh" x="${n1(tx)}" y="${n1(by - 17)}" text-anchor="${anchor}">best</text>`);
   // when it started and when it ends, under the first and the last contest
   o.push(`<path class="cfx" d="M${x0} ${y1 + 0.5}H${x1}"/>`);
   o.push(`<text class="cfy" x="${n1(pts[0][0])}" y="${H - 6}" text-anchor="middle">${when(rows[0])}</text>`);

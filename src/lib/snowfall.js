@@ -1,4 +1,4 @@
-// Snow over the hero street on winter nights, drawn on one canvas.
+// Snow over the hero street in the winter months (lighter by day), drawn on one canvas.
 //
 // Flakes come in depths: far ones are small, dim and slow, near ones are big, bright and
 // sway more; a few of the nearest are real six-armed crystals that turn as they fall. The
@@ -284,7 +284,9 @@ export function makeSnowfall(host) {
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     // far and middle flakes first, then the road snow, then the near flakes over it
-    for (const f of flakes) if (!f.near) flake(f);
+    // by day it is a light snow: every other flake only
+    const step = document.documentElement.classList.contains('t-day') ? 2 : 1;
+    for (let i = 0; i < flakes.length; i += step) if (!flakes[i].near) flake(flakes[i]);
     g.globalAlpha = 1;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(layer, 0, 0);
@@ -295,7 +297,7 @@ export function makeSnowfall(host) {
       const s = p.r * 4;
       g.drawImage(DOT, p.x - s / 2, p.y - s / 2, s, s);
     }
-    for (const f of flakes) if (f.near) flake(f);
+    for (let i = 0; i < flakes.length; i += step) if (flakes[i].near) flake(flakes[i]);
     g.globalAlpha = 1;
   };
 
