@@ -306,7 +306,12 @@ function still(el, on) {
   going.forEach((a) => a.pause());
   stilled.set(el, going);
 }
-const rest = (el) => still(el, held || !shown.has(el));
+// The sky backdrop is fixed behind the page and its drawings are small (a butterfly, a branch,
+// a lantern): they keep moving while the page scrolls. Standing still mid-scroll read as a
+// bug (nhan 12-17: the butterfly stops flying while scrolling). Only the big scenes are held.
+const inSky = new WeakMap();
+const sky = (el) => { if (!inSky.has(el)) inSky.set(el, !!el.closest('.bsky')); return inSky.get(el); };
+const rest = (el) => still(el, (held && !sky(el)) || !shown.has(el));
 
 function hold(on) {
   if (held === on) return;
