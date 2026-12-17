@@ -173,7 +173,7 @@ const garland = (ax, ay, bx, by, sag, n, k, seed) => {
 const skyLan = (x, y, k, de, du) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="tsl" style="--de:${de}s;--du:${du}s">`
   + '<path d="M-7 -12H7L9 10H-9Z" class="tslb"/><path d="M-9 10H9" class="tslr"/><ellipse cx="0" cy="7" rx="3" ry="4" class="tslf"/></g></g>';
 // behind the houses: inserted with the fireworks, after the horizon line
-export const tetSky = '<g class="tetx" aria-hidden="true">' + '<g class="tskl">' + [[180, 196, 1.3, 0, 26], [420, 214, 1.05, -7, 30], [700, 186, 1.2, -15, 28], [1040, 200, 1.4, -4, 24], [1250, 190, 1.1, -19, 32], [1520, 206, 1, -11, 27]].map(([x, y, k, d, u]) => skyLan(x, y, k, d, u)).join('') + '</g>' + '</g>';
+export const tetSky = '<g class="tetx" aria-hidden="true">' + '<g class="tskl">' + [[180, 196, 1.3, 0, 26], [420, 214, 1.05, -7, 30], [700, 186, 1.2, -15, 28], [1162, 204, 1.3, -4, 24], [1250, 190, 1.1, -19, 32], [1520, 206, 1, -11, 27]].map(([x, y, k, d, u]) => skyLan(x, y, k, d, u)).join('') + '</g>' + '</g>';
 export const tetMore = `<g class="tetx" aria-hidden="true">${banner}`
   + garland(70, 226, 330, 232, 14, 7, 0.55, 0.1) + garland(1010, 214, 1300, 220, 16, 8, 0.55, 0.6) + garland(1300, 220, 1590, 206, 12, 7, 0.55, 1.3)
   + [[700, 284, 0.9, 0], [736, 324, 0.75, -0.8], [1420, 316, 0.85, -1.5], [1556, 239, 0.9, -0.4], [1585, 279, 0.75, -1.1], [640, 306, 0.8, -2]].map(([x, y, k, d]) => lantern(x, y, k, d)).join('')
@@ -217,6 +217,6 @@ export const bsSeason = '<div class="bsx" aria-hidden="true">'
     .map(([c, d, pos]) => `<div class="bsx-bf" style="${pos}">${bfBox(c, d)}</div>`).join('')
   + [['P', 30, -0.6, '.92', 18], ['L', 250, -1.1, '.14'], ['P', 300, -1.5, '.3', 11], ['L', 120, -0.4, '.78'], ['P', 40, -2.1, 'R.1', 16], ['L', 124, -1.8, 'R.86'], ['P', 140, -0.2, 'R.72', 12]]
     .map(([t, len, d, f, n]) => { const h = t === 'P' ? len + n * 7.5 + 50 : len + 40; return `<div class="bsx-ln" style="left:${f[0] === 'R' ? `calc(100% - var(--m) * ${f.slice(1)} - 17px)` : `calc(var(--m) * ${f} - 17px)`};height:${h}px">${t === 'P' ? phBox(len, n, d) : lanBox(len, d)}</div>`; }).join('')
-  + [['fw0', 0, 14, 34, 'left:calc(var(--m) * .4 - 60px);top:18vh'], ['fw2', -1.6, 12, 28, 'left:calc(var(--m) * .7 - 60px);top:34vh'], ['fw1', -2.6, 16, 38, 'left:calc(100% - var(--m) * .45 - 60px);top:62vh'], ['fw0', -0.9, 12, 26, 'left:calc(100% - var(--m) * .7 - 60px);top:80vh']]
+  + [['fw0', 0, 14, 34, 'left:calc(var(--m) * .42 - 60px);top:52vh'], ['fw2', -1.6, 12, 28, 'left:calc(var(--m) * .72 - 60px);top:66vh'], ['fw1', -2.6, 16, 38, 'left:calc(100% - var(--m) * .45 - 60px);top:54vh'], ['fw0', -0.9, 12, 26, 'left:calc(100% - var(--m) * .72 - 60px);top:76vh']]
     .map(([c, d, n, l, pos]) => `<div class="bsx-fw" style="${pos}">${fwBox(c, d, n, l)}</div>`).join('')
   + '</div>';

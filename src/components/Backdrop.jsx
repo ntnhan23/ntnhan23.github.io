@@ -88,7 +88,7 @@ function build() {
     o.push(`<i class="bs-fk" style="left:${(r() * 100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${[0.5, 0.7, 0.85][tier]};--du:${du.toFixed(1)}s;--de:-${(r() * du).toFixed(1)}s;--dx:${(-6 + r() * 10).toFixed(1)}vw"></i>`);
   }
   [[L(0.62, 54), 0, 58], [R(0.6, 54), -21, 66], [L(0.24, 54), -39, 74], [R(0.26, 54), -52, 62]].forEach(([left, de, du], i) => {
-    o.push(`<div class="bs-lan" style="${left};--de:${de}s;--du:${du}s"><div class="bs-lsway"><div class="bs-lglow"></div>${lantern(i)}</div></div>`);
+    o.push(`<div class="bs-lan bs-lan${i}" style="${left};--de:${de}s;--du:${du}s"><div class="bs-lsway"><div class="bs-lglow"></div>${lantern(i)}</div></div>`);
   });
   [[R(0.35, 0), 12, 0], [L(0.75, 0), 9, -6.5], [R(0.2, 0), 40, -12]].forEach(([left, top, de]) => {
     o.push(`<i class="bs-shoot" style="${left};top:${top}vh;--de:${de}s"></i>`);

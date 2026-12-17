@@ -46,6 +46,8 @@ const lessText = (html) => html
   .replace(/<p class="wd"[^>]*>I bridge the gap[^<]*<\/p>\n?/, '')
   .replace(/<span class="hand"[^>]*>psst: click a window[^<]*<\/span>\n?/, '')
   .replace('Now building · CPPro Online Judge', 'Now building CPPro Online Judge')
+  // phones broke the last phrase as "Ho Chi / Minh City": keep each phrase on one line
+  .replace('Backend developer · APCS @ HCMUS · Ho Chi Minh City', '<span class="nw">Backend developer</span> · <span class="nw">APCS @ HCMUS</span> · <span class="nw">Ho Chi Minh City</span>')
   // nhan 12-16: drop "from scratch" so the headline is two lines and the street sits higher
   .replace(' <span class="wd" style="--i:5">from</span> <span class="wd" style="--i:6">scratch.</span>', '<span class="wd" style="--i:5">.</span>')
   .replace('<text x="984" y="122" class="tx an late"',

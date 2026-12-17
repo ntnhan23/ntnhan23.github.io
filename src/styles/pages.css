@@ -981,6 +981,7 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 .aug,.aux,.aup,.aum,.haut,.bsau{display:none}
 .t-autumn .sc .aug,.t-autumn .sc .aux{display:inline}
 .t-night.t-autumn .sc :is(.aup,.aum){display:inline}
+.bsky .bsau{display:none}
 .t-autumn .haut,.t-autumn .bsky .bsau{display:block}
 .t-autumn .sc .aug{animation:fd0 1.6s 1.2s backwards}
 /* the day sun goes amber */
@@ -1085,3 +1086,35 @@ html.past-hero body:has(.herosec) .bsky .bsa-br{opacity:1}
 .t-day.t-autumn .sc .aux :is(.asl,.tgw,.ams){display:none}
 .t-day .bsky .bsa-ln{display:none!important}
 .t-day.t-autumn a.logo span::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M-8 8C-9 -2 -2 -9 9 -9C9 2 2 9 -8 8Z' fill='%23E8892E' stroke='%23944212' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M-8 8L5 -5' stroke='%23944212' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* final pass 12-17: night keeps the season's colour (trees, blossoms and leaves were dimmed to brown and read as sunk);
+   on home the rising sky lanterns and margin fireworks wait until the hero has scrolled away (a lone one showed under the road) */
+.t-night .sc .alf1{fill:#E3A233}.t-night .sc .alf2{fill:#D6722E}.t-night .sc .alf3{fill:#B04E2A}
+.t-night .sc .atc{fill:#6B4A1E}
+.t-night .aul{opacity:calc(var(--o,1) * .78)}
+.t-night .bsa .abl1{fill:#E3A233;stroke:none}.t-night .bsa .abl2{fill:#D6722E;stroke:none}.t-night .bsa .abl3{fill:#B04E2A;stroke:none}
+.t-night .bsa .bwd{stroke:#9A7A58}
+.t-night.t-autumn .herosec{background:linear-gradient(#121726 0,#17192A 30%,#2A2028 58%,#7A4A24 84%,#2E2116 100%)}
+.t-night .sc .ftf{fill:#D9452D}.t-night .sc .ftf2{fill:#EE8C3A}
+.t-night .sc .ftc{fill:#24523A}.t-night .sc .ftc2{fill:#2F6146}
+.t-night .sc .smb,.t-night .sc .smx .bg1{fill:#D9452D}.t-night .sc .smb2,.t-night .sc .smx .bg2{fill:#EE8C3A}
+.t-night .bsm .ppt{fill:#D9452D;stroke:none}.t-night .bsm .ppt2{fill:#EE8C3A;stroke:none}
+.t-night .bsm .pls{stroke:#3C7A4C}.t-night .bsm .plf{stroke:#4E8E58}
+.t-night .sc .spb{fill:#E88DAC}.t-night .sc .spb2{fill:#F7CAD7}
+.t-night.t-tet .sc .spb{fill:#F2BE45}.t-night.t-tet .sc .spb2{fill:#F8DA8A}
+.t-night .sc .bg1{fill:#CC4E88;stroke:none}.t-night .sc .bg2{fill:#E28CB2;stroke:none}
+.t-night.t-spring:not(.t-tet) .herosec{background:linear-gradient(var(--bg) 0,#1A1B40 38%,#3A2A66 62%,#8A4A84 84%,#3A2A55 100%)}
+body:has(.herosec) .bsky :is(.bs-lsway,.bsx-fw){opacity:0;transition:opacity .8s ease}
+html.past-hero body:has(.herosec) .bsky :is(.bs-lsway,.bsx-fw){opacity:1}
+.footbar{border-top:0;position:relative}
+.footbar::before{content:"";position:absolute;top:0;left:28px;right:28px;border-top:1px solid var(--hair)}
+.herosec .hero>.wrap{z-index:2}
+/* review pass 2 (12-17): blog night sky carries the season's hue (it was flat near-black); Tết sky lanterns rise in the two
+   lanes free of firecracker strings; the kite also waits for the hero on home; status phrases never break mid-phrase */
+.t-night.t-spring{--skyt:#2B2358}.t-night.t-tet{--skyt:#3C1730}.t-night.t-summer{--skyt:#0F3B4C}
+.t-night.t-autumn{--skyt:#1D2545}.t-night.t-winter{--skyt:#172252}
+.t-tet .bsky :is(.bs-lan0,.bs-lan2){left:calc(var(--m) * .54 - 27px)!important}
+.t-tet .bsky :is(.bs-lan1,.bs-lan3){left:calc(100% - var(--m) * .41 - 27px)!important}
+body:has(.herosec) .bsky :is(.bs-kite,.bsx-bf){opacity:0;transition:opacity .8s ease}
+html.past-hero body:has(.herosec) .bsky :is(.bs-kite,.bsx-bf){opacity:1}
+.nw{white-space:nowrap}
+@media (min-width:1260px){.t-night .bs-veil{background:linear-gradient(var(--skyt,var(--bg)),var(--bg) 62%,var(--bg) var(--vh0,100%),color-mix(in srgb,var(--bg) var(--vlo,100%),transparent) 100%)!important}}
