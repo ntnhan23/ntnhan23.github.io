@@ -181,7 +181,7 @@ html.js-rv .row.rv-in .wk{animation:rv-side .9s cubic-bezier(.2,.75,.2,1) calc(v
 @keyframes bs-lsway{from{transform:translate3d(-14px,0,0) rotate(-4deg)}to{transform:translate3d(14px,0,0) rotate(4deg)}}
 .bs-lglow{inset:-46px -52px -30px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,110,.5),rgba(255,170,80,.14) 45%,rgba(255,170,80,0) 70%);animation:bs-flick 2.3s ease-in-out infinite alternate}
 @keyframes bs-flick{0%{opacity:.6}40%{opacity:1}70%{opacity:.75}100%{opacity:.95}}
-.bs-lb{stroke:#9C4A22;stroke-width:1.2;stroke-linejoin:round}.bs-lr{fill:none;stroke:#B85E2C;stroke-width:.9;opacity:.55}
+.bs-lb{fill:#EC8240;stroke:none}.bs-lb2{fill:#F7A94C}.bs-lb3{fill:#FFD98A}.bs-lbo{fill:none;stroke:#9C4A22;stroke-width:1.2;stroke-linejoin:round}.bs-lr{fill:none;stroke:#B85E2C;stroke-width:.9;opacity:.55}
 .bs-lf{fill:#8A4A22}.bs-fl{fill:#FFF1B8}
 /* shooting stars: a hot head and a tapering tail that grows as it falls, then burns out. The box is 0x0 at the head and turned to the direction of travel. */
 .bs-shoot,.bs-shot{width:0;height:0;opacity:0;transform:rotate(var(--a,152deg));will-change:transform,opacity}
@@ -608,16 +608,23 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 /* petals turn yellow */
 .t-tet .spt{background:linear-gradient(135deg,#FFF1BE,#F2BE45);box-shadow:inset 0 0 0 .6px rgba(140,90,20,.4)}
 /* fireworks: rays fly out, then fade, each burst on its own beat */
-.sc .fw{fill:none;stroke-width:2.2;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:fw 3.6s cubic-bezier(.15,.7,.3,1) var(--de,0s) infinite}
-.sc .fw0{stroke:#FFD36E}.sc .fw1{stroke:#FF7A6B}.sc .fw2{stroke:#FFB3C7}
-@keyframes fw{0%{transform:scale(.15);opacity:0}6%{opacity:1}45%{transform:scale(1);opacity:.9}70%{transform:scale(1.08);opacity:0}100%{transform:scale(1.08);opacity:0}}
+.sc .fw{--c1:#FFD36E;--c2:#FF7A6B}
+.sc .fw1{--c1:#FF7A6B;--c2:#FFD36E}.sc .fw2{--c1:#FFB3C7;--c2:#FFF1B8}
+.sc .fwr{fill:none;stroke:var(--c1);stroke-width:1.6;stroke-linecap:round;opacity:0;animation:fwr 4.2s cubic-bezier(.3,.6,.5,1) var(--de,0s) infinite}
+@keyframes fwr{0%{transform:translateY(150px);opacity:0}3%{opacity:.9}20%{transform:translateY(0);opacity:.9}22%{opacity:0}100%{transform:translateY(0);opacity:0}}
+.sc .fwf{fill:#FFF6D8;opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:fwf 4.2s ease-out var(--de,0s) infinite}
+@keyframes fwf{0%,20%{transform:scale(.2);opacity:0}23%{transform:scale(1);opacity:.85}34%{transform:scale(1.4);opacity:0}100%{opacity:0}}
+.sc .fws{opacity:0;animation:fws 4.2s cubic-bezier(.2,.7,.35,1) var(--de,0s) infinite}
+.sc .fwo{fill:none;stroke:var(--c1);stroke-width:1.7;stroke-linecap:round}.sc .fwi{fill:var(--c2)}
+@keyframes fws{0%,21%{transform:translate(0,0);opacity:0}23%{opacity:1}50%{transform:translate(var(--tx),var(--ty));opacity:1}62%{opacity:.35}68%{opacity:.95}76%{opacity:.25}86%{transform:translate(var(--tx),var(--gy));opacity:0}100%{transform:translate(var(--tx),var(--gy));opacity:0}}
+.t-night .sc .fws{filter:drop-shadow(0 0 2px var(--c1))}
 /* the dot after "nahn" becomes a red lantern */
 .t-tet a.logo span::after{content:"";position:absolute;left:50%;bottom:-.16em;width:.34em;height:.66em;margin-left:-.17em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -16 16 31'%3E%3Cpath d='M0 -16V-9' stroke='%238A2A1E' stroke-width='.9'/%3E%3Crect x='-3.6' y='-9.4' width='7.2' height='2' rx='.8' fill='%23F2C14E' stroke='%238A4A10' stroke-width='.5'/%3E%3Cpath d='M-3.4 -7.4C-8.6 -5.4 -8.6 3.4 -3.4 5.4H3.4C8.6 3.4 8.6 -5.4 3.4 -7.4Z' fill='%23D8352A' stroke='%237E1A14' stroke-width='.8'/%3E%3Cpath d='M-2.4 -7.3C-5.2 -4 -5.2 2 -2.4 5.3M0 -7.4V5.4M2.4 -7.3C5.2 -4 5.2 2 2.4 5.3' fill='none' stroke='%23F2C14E' stroke-width='.6' opacity='.85'/%3E%3Cellipse cx='-3.6' cy='-2.4' rx='.9' ry='2.2' fill='%23fff' opacity='.35'/%3E%3Crect x='-3.6' y='5.2' width='7.2' height='2' rx='.8' fill='%23F2C14E' stroke='%238A4A10' stroke-width='.5'/%3E%3Cpath d='M0 7.2V14.6M-1.3 7.6L-1.8 14M1.3 7.6L1.8 14' stroke='%23E8A21E' stroke-width='.8' stroke-linecap='round'/%3E%3C/svg%3E") center top/contain no-repeat;transform-origin:50% 0;animation:lan-sw 3s ease-in-out infinite alternate;pointer-events:none}
 .t-night.t-tet a.logo span::after{filter:drop-shadow(0 0 .12em rgba(255,110,60,.75))}
 @keyframes lan-sw{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 /* no drizzle on Tết nights */
 .t-night.t-tet .srn{display:none!important}
-@media (prefers-reduced-motion:reduce){.sc .fw{animation:none;opacity:.8;transform:none}}
+@media (prefers-reduced-motion:reduce){.sc :is(.fwr,.fwf,.fws){animation:none;opacity:0}}
 /* ---------- more spring and Tết life in the street (lib/spring.js) ---------- */
 .spx,.tetx{display:none}
 .t-spring:not(.t-tet) .sc .spx{display:inline}
@@ -786,3 +793,94 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 @media (min-width:1500px){.t-day .bsky .bsx-b2{display:none}} /* the kite string crosses the right margin */
 @media (max-width:1259px){.bsky .bsx{display:none!important}}
 @media (prefers-reduced-motion:reduce){.bsx .bsw{animation:none}}
+
+/* ---------- summer (html.t-summer: May to July; lib/summer.js) ----------
+   Day: a bright blue sky, a hot sun, flame trees red over the street, dragonflies, red petals.
+   Night: a warm teal night with fireflies. Accent: flame-tree red by day, firefly yellow by night. */
+.t-day.t-summer{--bg:#F6EFDC;--sf:#FDF9EF;--pane:#ECE3C9;--tile:#EFE6CE;--hair:#DDCFAE;--gold:#F4B43C;--gold-t:#C43620;--glow:#FFD35C;--hz:#FCE6B4;--hz2:#F7CF83}
+.t-night.t-summer{--bg:#0C1A22;--sf:#11242E;--pane:#132A35;--tile:#142D38;--hair:#21404B;--gold:#E8D85E;--gold-t:#EEDF72;--glow:#FFDA7A;--hz:#123843;--hz2:#24483E}
+.t-day.t-summer .herosec{background:linear-gradient(#BFE0F3 0,#DDEEF2 26%,var(--bg) 58%)}
+.t-night.t-summer .herosec{background:linear-gradient(var(--bg) 0,#0F2630 60%,#1A3A3A 100%)}
+.smg,.smx,.smf,.hsum,.bsum{display:none}
+.bsky .bsm{display:none;inset:0}
+.t-summer .sc .smg,.t-summer .sc .smx{display:inline}
+.t-night.t-summer .sc .smf{display:inline}
+.t-summer :is(.hsum,.bsum){display:block}
+.t-summer .bsky .bsm{display:block}
+/* the hero sun: warm disc, rays that turn slowly */
+.t-day.t-summer .sc .sky > .d > circle{fill:#FFD35C}
+.t-day.t-summer .sc .sky > .d > path:first-of-type{transform-box:fill-box;transform-origin:50% 50%;animation:sm-rot 60s linear infinite;stroke:#E79A1C}
+@keyframes sm-rot{to{transform:rotate(360deg)}}
+.t-day.t-summer .bs-sd{fill:#FFD35C}
+.t-summer .bs-kite{display:none!important}
+/* flame-tree flowers on the street tree and over the balconies */
+.sc .smb{fill:#E5432A;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
+.sc .smb2{fill:#F7953A;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
+.t-night .sc .smb{fill:#B4402E;stroke:none}.t-night .sc .smb2{fill:#C9773A;stroke:none}
+.t-summer .sc .smg{animation:fd0 1.6s 1.2s backwards}
+.sc .smx .bg1{fill:#E5432A}.sc .smx .bg2{fill:#F7953A}
+.t-night .sc .smx .bg1{fill:#B4402E}.t-night .sc .smx .bg2{fill:#C9773A}
+/* dragonflies dart about by day */
+.sc .dfwg{fill:#DDF1FA;fill-opacity:.75;stroke:var(--art);stroke-width:.45}
+.sc .dfb{fill:none;stroke:#2E7FA8;stroke-width:1.8;stroke-linecap:round}
+.sc .df1 .dfb{stroke:#D2452C}.sc .df2 .dfb{stroke:#3F8F4A}
+.sc .dfh{fill:#1B2233}
+.sc .dfw{animation:df-buzz .09s linear infinite alternate}
+@keyframes df-buzz{from{opacity:1}to{opacity:.55}}
+.sc .dfy{animation:df-path 9s ease-in-out var(--de,0s) infinite}
+@keyframes df-path{0%,8%{transform:translate(0,0)}20%,28%{transform:translate(46px,-22px)}40%,46%{transform:translate(70px,6px)}60%,66%{transform:translate(30px,24px)}80%,88%{transform:translate(-20px,4px)}100%{transform:translate(0,0)}}
+.t-night .sc .dfy,.t-night .bsky .bsm-df{display:none}
+/* sugarcane cart */
+.sc .umb{fill:#E5432A;stroke:var(--art);stroke-width:1.2;stroke-linejoin:round}
+.sc .umbr{fill:none;stroke:#FFF3DA;stroke-width:1.4;stroke-dasharray:6 4}
+.sc .cane{fill:none;stroke:#7FA33A;stroke-width:2.2;stroke-linecap:round}
+.sc .smsg{fill:#FFF3DA;stroke:var(--art);stroke-width:.8}
+.t-night .sc .smsg{fill:#1E3A44}
+.sc .smtx{font-size:6.4px;fill:#C43620}.t-night .sc .smtx{fill:#EEDF72}
+.sc .cup{fill:#F4E7A8;stroke:var(--art);stroke-width:1}
+/* fireflies in the street at night */
+.sc .ffy{fill:#F6F78A;filter:drop-shadow(0 0 4px #E8F25A) drop-shadow(0 0 9px rgba(232,242,90,.5));transform-box:fill-box;transform-origin:50% 50%;animation:ff-drift var(--du,8s) ease-in-out var(--de,0s) infinite alternate,ff-blink var(--bl,2s) ease-in-out var(--de,0s) infinite alternate}
+@keyframes ff-drift{from{transform:translate(0,0)}to{transform:translate(var(--fx),var(--fy))}}
+@keyframes ff-blink{0%,30%{opacity:.1}100%{opacity:1}}
+/* falling petals and fireflies over the hero and the blog sky */
+.hsum,.bsum{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.hsum{z-index:1}
+.hsum i,.bsum i{position:absolute;top:0;display:block}
+.smp{width:var(--sz);height:calc(var(--sz) * .72);border-radius:70% 20% 70% 20%;background:linear-gradient(135deg,#F9A13C,#E0402A);box-shadow:inset 0 0 0 .6px rgba(120,30,10,.35);animation:spt-fall var(--du,20s) linear var(--de,0s) infinite;will-change:transform}
+.hsum .smp{animation-name:spt-fall-h}
+.t-night .smp{display:none!important}
+.sff{display:none!important;width:5px;height:5px;border-radius:50%;background:#F6F78A;box-shadow:0 0 8px 3px rgba(232,242,90,.55),0 0 18px 6px rgba(232,242,90,.18);animation:ff-drift var(--du,8s) ease-in-out var(--de,0s) infinite alternate,ff-blink var(--bl,2s) ease-in-out var(--bd,0s) infinite alternate}
+.t-night.t-summer .sff{display:block!important}
+/* the blog sky: a flame-tree branch in each margin, dragonflies by day */
+.bsm>div{position:absolute}
+.bsm-br{width:clamp(150px,calc(var(--m) * .9),380px);aspect-ratio:3/2}
+.bsm-b1{left:0;bottom:5vh}
+.bsm-b2{right:0;top:28vh;transform:scaleX(-1);width:clamp(120px,calc(var(--m) * .7),300px)}
+.bsm .bsw{transform-box:view-box;transform-origin:0 75%;animation:bsw-sw 6s ease-in-out infinite alternate}
+.bsm-b2 .bsw{animation-delay:-2.4s}
+.bsm .bwd{fill:none;stroke:#6B4423;stroke-width:3.2;stroke-linecap:round}
+.t-night .bsm .bwd{stroke:#7E6A55}
+.bsm .pls{fill:none;stroke:#5E8F3A;stroke-width:1}
+.bsm .plf{fill:none;stroke:#7DB04A;stroke-width:1.6;stroke-linecap:round}
+.t-night .bsm .pls{stroke:#2F5A3A}.t-night .bsm .plf{stroke:#3E6E46}
+.bsm .ppt{fill:#E5432A;stroke:#8E2414;stroke-width:.5}
+.bsm .ppt2{fill:#F7953A;stroke:#8E4A14;stroke-width:.5}
+.bsm .bfc{fill:#FFE27A}
+.t-night .bsm .ppt{fill:#B4402E;stroke:none}.t-night .bsm .ppt2{fill:#C9773A;stroke:none}
+.bsm-df{width:44px;height:44px}
+@media (max-width:1259px){.bsky .bsm{display:none!important}}
+/* the dot after "nahn" becomes a small sun */
+.t-summer a.logo span{position:relative;color:transparent}
+.t-summer a.logo span::after{content:"";position:absolute;left:50%;bottom:.04em;width:.46em;height:.46em;margin-left:-.23em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg stroke='%23E79A1C' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8'/%3E%3C/g%3E%3Ccircle r='5.4' fill='%23FFC93C' stroke='%23C8781A' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;animation:sm-rot 14s linear infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.hsum,.bsum{display:none!important}.sc :is(.dfy,.dfw,.ffy),.bsm .bsw,.t-summer a.logo span::after{animation:none}}
+/* big flame trees on the sidewalk: a wide flat crown of feathery green under red flowers */
+.sc .ftk{fill:none;stroke:#6B4423;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.t-night .sc .ftk{stroke:#8C7560}
+.sc .ftc{fill:#8FBF57;stroke:var(--art);stroke-width:1.2}
+.sc .ftc2{fill:#A9CF6E;stroke:none}
+.t-night .sc .ftc{fill:#1F3D2E}.t-night .sc .ftc2{fill:#28493A}
+.sc .ftf{fill:#E5432A}.sc .ftf2{fill:#F7953A}
+.t-night .sc .ftf{fill:#A63B2B}.t-night .sc .ftf2{fill:#B86A34}
+.sc .ftw{transform-box:fill-box;transform-origin:50% 100%;animation:ft-sw 5s ease-in-out var(--de,0s) infinite alternate}
+@keyframes ft-sw{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
+@media (prefers-reduced-motion:reduce){.sc .ftw{animation:none}}

@@ -3,7 +3,7 @@
 // Night: a light spring drizzle and a few petals. Everything here is display:none in the
 // other seasons (pages.css, block "spring"), and only transform and opacity are animated.
 
-const rng = (seed) => () => {
+export const rng = (seed) => () => {
   seed = (seed * 1664525 + 1013904223) >>> 0;
   return seed / 4294967296;
 };
@@ -67,22 +67,34 @@ const mai = (x, k) => {
 };
 export const tetStreet = `<g class="tet" aria-hidden="true">${[[168, 1], [472, 0.9], [905, 1], [1338, 0.95]].map(([x, k]) => mai(x, k)).join('')}</g>`;
 
+// A firework: a rocket streak climbs, a flash, then two rings of sparks fly out, slow down,
+// sag under gravity, twinkle and fade. Each spark is a dot with its own end point (--tx, --ty);
+// one keyframe list moves them all, and the burst's --de staggers it against the others.
 const burst = (x, y, cls, de, n = 14, len = 30) => {
-  const rays = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    rays.push(`M${(Math.cos(a) * len * 0.35).toFixed(1)} ${(Math.sin(a) * len * 0.35).toFixed(1)}L${(Math.cos(a) * len).toFixed(1)} ${(Math.sin(a) * len).toFixed(1)}`);
-  }
-  return `<g transform="translate(${x} ${y})"><g class="fw ${cls}" style="--de:${de}s"><path d="${rays.join('')}"/></g></g>`;
+  const sp = [];
+  const ring = (count, dist, kind, rad, off) => {
+    for (let i = 0; i < count; i++) {
+      const a = ((i + off) / count) * Math.PI * 2;
+      const tx = Math.cos(a) * dist, ty = Math.sin(a) * dist;
+      const shape = kind === 'fwo' ? `<path d="M0 0L${(-Math.cos(a) * 5).toFixed(1)} ${(-Math.sin(a) * 5).toFixed(1)}"` : `<circle r="${rad}"`;
+      sp.push(`${shape} class="fws ${kind}" style="--tx:${tx.toFixed(1)}px;--ty:${ty.toFixed(1)}px;--gy:${(ty + dist * 0.28).toFixed(1)}px;--tw:${(0.18 + (i % 3) * 0.07).toFixed(2)}s"/>`);
+    }
+  };
+  len *= 1.5;
+  ring(n + 6, len, 'fwo', 1.5, 0);
+  ring(Math.round(n * 0.7), len * 0.6, 'fwi', 1.6, 0.5);
+  ring(Math.round(n * 0.4), len * 0.3, 'fwi', 1.2, 0.25);
+  return `<g transform="translate(${x} ${y})"><g class="fw ${cls}" style="--de:${de}s">`
+    + `<path d="M0 0V9" class="fwr"/><circle r="${(len * 0.22).toFixed(1)}" class="fwf"/>${sp.join('')}</g></g>`;
 };
 export const fireworks = `<g class="tfw" aria-hidden="true">${[
-  burst(470, 80, 'fw0', 0), burst(1010, 46, 'fw1', -1.3, 16, 36), burst(1460, 120, 'fw2', -2.5), burst(760, 130, 'fw1', -3.4, 12, 24),
+  burst(470, 80, 'fw0', 0), burst(1010, 46, 'fw1', -1.3, 16, 36), burst(1460, 120, 'fw2', -2.5), burst(650, 66, 'fw2', -3.4, 12, 24),
 ].join('')}</g>`;
 
 // ── more spring life in the street (street units, ground y 420) ─────────────────────────
 // Bougainvillea (hoa giấy) spilling over balcony rails: a band of flowers along the rail and
 // a few strands hanging below it.
-const bougain = (x, y, w, seed) => {
+export const bougain = (x, y, w, seed) => {
   const r = rng(seed);
   const dots = [];
   for (let i = 0; i < w / 2.6; i++) {
@@ -149,7 +161,7 @@ export const tetMore = `<g class="tetx" aria-hidden="true">${banner}`
 // ── spring and Tết in the blog / Learn sky (Backdrop.jsx). Plain HTML boxes placed in the
 // side margins (share of --m, like the rest of the backdrop); each holds a small SVG with
 // class "sc" so the street's butterfly, lantern and firework rules apply unchanged.
-const flower = (x, y, r, cls) => {
+export const flower = (x, y, r, cls) => {
   let s = '';
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
@@ -157,7 +169,7 @@ const flower = (x, y, r, cls) => {
   }
   return `<g class="${cls}">${s}</g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 0.42).toFixed(1)}" class="bfc"/>`;
 };
-const branchSvg = (seed) => {
+export const branchSvg = (seed) => {
   const r = rng(seed);
   const wood = 'M0 150C60 140 110 120 160 96C200 78 240 70 290 58M104 124C120 100 128 82 150 60M176 90C190 104 212 112 236 112M220 74C230 56 246 46 262 40M60 140C70 160 88 172 108 176M140 106C150 120 170 130 190 132';
   const tips = [[290, 58], [150, 60], [236, 112], [262, 40], [108, 176], [190, 132], [128, 84], [200, 78], [250, 66], [80, 136], [172, 98], [226, 58], [160, 70], [96, 160]];

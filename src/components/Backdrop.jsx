@@ -1,4 +1,5 @@
 import { springLayer, bsSeason } from '../lib/spring';
+import { summerLayer, bsSummer } from '../lib/summer';
 import { memo, useEffect, useRef } from 'react';
 import { pageZoom } from '../lib/site';
 import { winterBand } from '../lib/winter';
@@ -40,7 +41,7 @@ const KITE_BODY = '<svg viewBox="0 0 104 116" width="104" height="116"><path d="
 const KITE_TAIL = '<svg viewBox="0 0 60 130" width="60" height="130"><path d="M30 0q-16 18 2 36q18 18 0 38q-16 18 2 40" class="bs-ln"/><path d="M26 34l-10-6v12zM34 34l10-6v12zM26 72l-10-6v12zM34 72l10-6v12zM28 110l-10-6v12zM36 110l10-6v12z" class="bs-kb"/></svg>';
 const BIRD = '<svg viewBox="0 0 34 14" width="100%" height="100%"><path d="M2 11q7-10 15-1q8-9 15 1" class="bs-ln" style="stroke-width:1.7"/></svg>';
 const MOON = '<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M90 78A34 34 0 1 1 55 28A30 30 0 1 0 90 78Z" class="bs-mo"/><circle cx="44" cy="62" r="2.6" class="bs-mc"/><circle cx="54" cy="80" r="1.8" class="bs-mc"/><circle cx="40" cy="78" r="1.2" class="bs-mc"/></svg>';
-const lantern = (i) => `<svg viewBox="0 0 60 88" width="100%" height="100%"><defs><linearGradient id="bsl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9743B"/><stop offset=".62" stop-color="#F7A94C"/><stop offset="1" stop-color="#FFE39A"/></linearGradient></defs><path d="M10 30C10 6 50 6 50 30L43 66H17Z" fill="url(#bsl${i})" class="bs-lb"/><path d="M22 14C20 30 20 48 22 66M38 14C40 30 40 48 38 66M30 10V66" class="bs-lr"/><path d="M17 66H43L41 72H19Z" class="bs-lf"/><path d="M30 70q-5 7 0 12q5-5 0-12Z" class="bs-fl"/></svg>`;
+const lantern = () => '<svg viewBox="0 0 60 88" width="100%" height="100%"><path d="M10 30C10 6 50 6 50 30L43 66H17Z" class="bs-lb"/><path d="M12.6 44H47.4L43 66H17Z" class="bs-lb2"/><path d="M15.4 58H44.6L43 66H17Z" class="bs-lb3"/><path d="M10 30C10 6 50 6 50 30L43 66H17Z" class="bs-lbo"/><path d="M22 14C20 30 20 48 22 66M38 14C40 30 40 48 38 66M30 10V66" class="bs-lr"/><path d="M17 66H43L41 72H19Z" class="bs-lf"/><path d="M30 70q-5 7 0 12q5-5 0-12Z" class="bs-fl"/></svg>';
 
 const two = (make) => `<div class="bs-t">${make()}</div><div class="bs-t bs-t2">${make()}</div>`;
 
@@ -94,6 +95,8 @@ function build() {
   o.push('</div>');
 
   o.push(springLayer('bspr', 5502, 20, 44)); // spring petals and night drizzle
+  o.push(summerLayer('bsum', 5503, 18, 26)); // summer: flame-tree petals, fireflies at night
+  o.push(bsSummer);
   o.push(bsSeason); // spring / Tết branches, butterflies, lanterns, fireworks
   o.push('<div class="bs-veil"></div>');
   return o.join('');
