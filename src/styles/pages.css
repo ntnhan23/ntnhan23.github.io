@@ -892,9 +892,10 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .sc .ftw{transform-box:fill-box;transform-origin:50% 100%;animation:ft-sw 5s ease-in-out var(--de,0s) infinite alternate}
 @keyframes ft-sw{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
 @media (prefers-reduced-motion:reduce){.sc .ftw{animation:none}}
-/* review fixes 12-17: margin branches would peek out under the home hero; seasonal logo
+/* review fixes 12-17: on home the margin branches fade in once the hero scrolls away (they peeked out cut under it); seasonal logo
    drawings only nudge on hover (the plain dot grows 1.6x); fewer particles over phone text */
-body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){display:none!important}
+body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:0;transition:opacity .8s ease}
+html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 :is(.t-spring,.t-summer) a.logo:hover span{scale:1.12}
 @media (max-width:700px){.hsum i:nth-child(2n),.hspr i:nth-child(2n){display:none!important}}
 .sc .fwr{stroke-dasharray:18;stroke-dashoffset:0}

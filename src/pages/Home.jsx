@@ -106,6 +106,14 @@ function LatestWriting() {
 export default function Home() {
   const main = useRef(null);
   useEffect(() => { loadJudgeStats(main.current); sketchRating(main.current); }, []);
+  // the blog sky's branches wait until the hero has mostly scrolled away (pages.css, review fixes)
+  useEffect(() => {
+    const hero = document.querySelector('.herosec');
+    if (!hero || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('past-hero', e.intersectionRatio < 0.35), { threshold: [0, 0.35, 0.6, 1] });
+    io.observe(hero);
+    return () => { io.disconnect(); document.documentElement.classList.remove('past-hero'); };
+  }, []);
   useEffect(() => {
     const street = document.querySelector('.herosec');
     return street ? startStreet(street, flipTheme) : undefined;
