@@ -760,6 +760,7 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .cfsk .cfl{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .38s linear calc(var(--i) * 2.2s)}
 .cfsk .cfd{stroke:var(--bg);stroke-width:2.5;opacity:0;transition:opacity .3s calc(var(--i) * 2.2s)}
 .cfsk .cfm{fill:none;stroke-width:2;opacity:0;transition:opacity .4s 2.5s}
+.cfsk .cfhv{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;font-weight:700;letter-spacing:.02em}
 .cfsk .cfh{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.06em;fill:var(--mute);opacity:0;transition:opacity .4s 2.6s}
 .cfsk .cfy{font-family:'JetBrains Mono',monospace;font-size:11px;fill:var(--mute);letter-spacing:.06em}
 .cfsk :is(.cfl,.cfm,.cft,.cfx){fill:none!important}

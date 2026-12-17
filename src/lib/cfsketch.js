@@ -67,7 +67,7 @@ function draw(fig, rows) {
   // above the ring, so no stroke runs through it
   const anchor = bx > W * 0.7 ? 'end' : bx < W * 0.3 ? 'start' : 'middle';
   const tx = anchor === 'end' ? bx + 12 : anchor === 'start' ? bx - 12 : bx;
-  o.push(`<text class="cfh" x="${n1(tx)}" y="${n1(by - 17)}" text-anchor="${anchor}">best</text>`);
+  o.push(`<text class="cfh" x="${n1(tx)}" y="${n1(by - 17)}" text-anchor="${anchor}">best <tspan class="cfn cfhv ${cls}">${top}</tspan></text>`);
   // when it started and when it ends, under the first and the last contest
   o.push(`<path class="cfx" d="M${x0} ${y1 + 0.5}H${x1}"/>`);
   o.push(`<text class="cfy" x="${n1(pts[0][0])}" y="${H - 6}" text-anchor="middle">${when(rows[0])}</text>`);
