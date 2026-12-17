@@ -937,3 +937,8 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 .t-tet .bsky :is(.bsx-bf,.bs-kite){display:none!important}
 .t-summer .bsky .bs-kite,.t-winter .bsky .bs-kite{display:none!important}
 .t-tet .bsky .bs-lan{display:none!important}
+/* winter days on the blog / Learn sky: snow with a cool rim so it reads on cream */
+.bsky .bs-wday{display:none;inset:0}
+.t-day.t-winter .bsky .bs-wday{display:block}
+.bs-wday .bs-fk{background:radial-gradient(circle,#FFFFFF 0 42%,#C9DCEE 48%,rgba(160,190,220,.55) 62%,rgba(160,190,220,0) 74%)}
+.t-day.t-winter .bsky{background:linear-gradient(#DDE9F3,var(--bg) 62%)}

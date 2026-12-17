@@ -94,6 +94,11 @@ function build() {
   });
   o.push('</div>');
 
+  // winter days: the same falling snow, drawn with a cool outline so it shows on cream
+  o.push('<div class="bs-wday">' + Array.from({ length: 40 }, (_, i) => {
+    const tier = i % 3, sz = [6, 8, 10.5][tier] + r() * 1.5, du = [30, 22, 15][tier] + r() * 8;
+    return `<i class="bs-fk" style="left:${(r() * 100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${[0.6, 0.8, 0.95][tier]};--du:${du.toFixed(1)}s;--de:-${(r() * du).toFixed(1)}s;--dx:${(-6 + r() * 10).toFixed(1)}vw"></i>`;
+  }).join('') + '</div>');
   o.push(springLayer('bspr', 5502, 20, 44)); // spring petals and night drizzle
   o.push(summerLayer('bsum', 5503, 18, 26)); // summer: flame-tree petals, fireflies at night
   o.push(bsSummer);
