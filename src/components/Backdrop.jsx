@@ -1,5 +1,6 @@
 import { springLayer, bsSeason } from '../lib/spring';
 import { summerLayer, bsSummer } from '../lib/summer';
+import { autumnLayer, bsAutumn } from '../lib/autumn';
 import { memo, useEffect, useRef } from 'react';
 import { pageZoom } from '../lib/site';
 import { winterBand } from '../lib/winter';
@@ -102,6 +103,8 @@ function build() {
   o.push(springLayer('bspr', 5502, 20, 44)); // spring petals and night drizzle
   o.push(summerLayer('bsum', 5503, 18, 26)); // summer: flame-tree petals, fireflies at night
   o.push(bsSummer);
+  o.push(autumnLayer('bsau', 5504, 24)); // autumn: falling leaves
+  o.push(bsAutumn);
   o.push(bsSeason); // spring / Tết branches, butterflies, lanterns, fireworks
   o.push('<div class="bs-veil"></div>');
   return o.join('');

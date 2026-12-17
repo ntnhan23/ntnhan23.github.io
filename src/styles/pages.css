@@ -970,3 +970,113 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 .sc .fct{fill:none;stroke:#D8352A;stroke-width:1.1;stroke-linecap:round}
 .t-night .sc .fc{fill:#E8443A}
 .t-night .sc .fcx{filter:drop-shadow(0 0 4px rgba(255,90,60,.45))}
+
+/* ---------- autumn (html.t-autumn: August to October, Trung thu; lib/autumn.js) ----------
+   Day: a hazy gold morning, trees gone yellow and orange, leaves drifting, star lanterns over the alley, geese.
+   Night: a warm umber night under a big full moon, the lanterns lit, children walking with lanterns. Accent: ochre / amber. */
+.t-day.t-autumn{--bg:#F4EAD6;--sf:#FBF5EA;--pane:#EADBC0;--tile:#EEE0C6;--hair:#DCC8A4;--gold:#E8A33A;--gold-t:#A65A12;--glow:#FFC861;--hz:#F6DCB2;--hz2:#EDB879;--skyt:#E3E4D6}
+.t-night.t-autumn{--bg:#16120E;--sf:#1E1914;--pane:#231D17;--tile:#251F18;--hair:#3A3026;--gold:#F2A93B;--gold-t:#FFB54D;--glow:#FFD98A;--hz:#2E2418;--hz2:#5A3A1E}
+.t-day.t-autumn .herosec{background:linear-gradient(#CADDE6 0,#E8E2CF 30%,var(--bg) 58%,#F4C786 85%,var(--bg) 100%)}
+.t-night.t-autumn .herosec{background:linear-gradient(#121726 0,#17192A 30%,#241E26 58%,#5A3A26 84%,#2A1F15 100%)}
+.aug,.aux,.aup,.aum,.haut,.bsau{display:none}
+.t-autumn .sc .aug,.t-autumn .sc .aux{display:inline}
+.t-night.t-autumn .sc :is(.aup,.aum){display:inline}
+.t-autumn .haut,.t-autumn .bsky .bsau{display:block}
+.t-autumn .sc .aug{animation:fd0 1.6s 1.2s backwards}
+/* the day sun goes amber */
+.t-day.t-autumn .sc .sky > .d > circle{fill:#FFC861}
+.t-day.t-autumn .bs-sd{fill:#FFC861}
+/* leaves on the street tree and the two big trees */
+.sc .alf1{fill:#F2B33D}.sc .alf2{fill:#E47A2E}.sc .alf3{fill:#B84A26}
+.t-night .sc .alf1{fill:#A8782C}.t-night .sc .alf2{fill:#9E5428}.t-night .sc .alf3{fill:#7A3A22}
+.sc .atk{fill:none;stroke:#6B4423;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.t-night .sc .atk{stroke:#8C7560}
+.sc .atc{fill:#EDBE5A;stroke:var(--art);stroke-width:1.2}
+.t-night .sc .atc{fill:#4A3A1E}
+.sc .atw{transform-box:fill-box;transform-origin:50% 100%;animation:ft-sw 5.5s ease-in-out var(--de,0s) infinite alternate}
+/* star lanterns (đèn ông sao) */
+.sc .asa{fill:#E5432A;stroke:#6E1712;stroke-width:.9;stroke-linejoin:round}
+.sc .asb{fill:#F4C33F;stroke:#7A4A10;stroke-width:.9;stroke-linejoin:round}
+.sc .asc{fill:#F08A3A;stroke:#7A3510;stroke-width:.9;stroke-linejoin:round}
+.sc .asr{fill:none;stroke:#6E1712;stroke-width:.5;opacity:.45}
+.sc .ast{fill:none;stroke:#E5432A;stroke-width:1;stroke-linecap:round}
+.sc .ash{display:none}
+.sc .asl{transform-box:fill-box;transform-origin:50% 0;animation:tl-sw 3.2s ease-in-out var(--de,0s) infinite alternate}
+.t-night .sc .asa{fill:#FF6A45;filter:drop-shadow(0 0 6px rgba(255,110,60,.85))}
+.t-night .sc .asb{fill:#FFD45A;filter:drop-shadow(0 0 6px rgba(255,200,80,.85))}
+.t-night .sc .asc{fill:#FF9A4A;filter:drop-shadow(0 0 6px rgba(255,150,70,.85))}
+/* mooncake stall */
+.sc .aaw{fill:#D8352A;stroke:var(--art);stroke-width:1.1;stroke-linejoin:round}
+.sc .aawf{fill:none;stroke:#D8352A;stroke-width:1.4}
+.sc .amtx{font-size:5.4px;fill:#B8262C}.t-night .sc .amtx{fill:#FFC560}
+.sc .abx{fill:#D8352A;stroke:var(--art);stroke-width:.8}
+.sc .abx2{fill:#F2C14E;stroke:var(--art);stroke-width:.8}
+.sc .abr{fill:none;stroke:#F2C14E;stroke-width:1.2}
+.sc .amc{fill:#D89A4A;stroke:#7A4A1A;stroke-width:.7}
+.sc .amp{fill:none;stroke:#7A4A1A;stroke-width:.5;opacity:.7}
+.t-night .sc .amc{fill:#B07A3A}
+/* geese by day */
+.sc .agz{fill:none;stroke:var(--art);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sc .agvm{animation:ag-fly 75s linear -20s infinite}
+@keyframes ag-fly{from{transform:translate(0,0)}to{transform:translate(1820px,-50px)}}
+.t-night .sc .agv{display:none}
+/* the full moon of Trung thu, with the banyan tree and Cuội */
+.t-night.t-autumn .sc .mo,.t-night.t-autumn .sc .mo + path{display:none}
+.sc .amh{fill:#FFD36B}
+.sc .aum{animation:am-br 6s ease-in-out infinite alternate}
+@keyframes am-br{from{opacity:.92}to{opacity:1}}
+.sc .amn{fill:#FFDA8C;filter:drop-shadow(0 0 22px rgba(255,200,100,.65))}
+.sc .amb{fill:#D9A048;stroke:#D9A048;stroke-width:1.6;stroke-linecap:round;opacity:.5}
+.sc .amb path:first-child{fill:none}
+/* children walking with lanterns at night */
+.sc .aks1{fill:#E5432A;stroke:var(--art);stroke-width:.8}.sc .aks2{fill:#3F7FC0;stroke:var(--art);stroke-width:.8}.sc .aks3{fill:#F2B33D;stroke:var(--art);stroke-width:.8}
+.sc .akh{fill:var(--art)}
+.sc .aklg{fill:none;stroke:var(--art);stroke-width:1.4;stroke-linecap:round}
+.sc .akst{fill:none;stroke:#A88458;stroke-width:1.1;stroke-linecap:round}
+.sc .apr{animation:ak-walk var(--du,70s) linear var(--de,0s) infinite}
+@keyframes ak-walk{from{transform:translateX(0)}to{transform:translateX(1860px)}}
+.sc .akb{animation:ak-bob .35s ease-in-out var(--de,0s) infinite alternate}
+@keyframes ak-bob{to{transform:translateY(-1.2px)}}
+/* falling leaves over the hero and the blog sky */
+.haut,.bsau{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.haut{z-index:1}
+.haut i,.bsau i{position:absolute;top:0;display:block}
+.aul{width:var(--sz);height:calc(var(--sz) * .62);border-radius:0 80% 0 80%;opacity:var(--o,1);animation:spt-fall var(--du,20s) linear var(--de,0s) infinite;will-change:transform}
+.aul1{background:linear-gradient(135deg,transparent 46%,rgba(110,60,10,.4) 48% 52%,transparent 54%),linear-gradient(135deg,#F7CB55,#E09A24)}
+.aul2{background:linear-gradient(135deg,transparent 46%,rgba(110,40,10,.4) 48% 52%,transparent 54%),linear-gradient(135deg,#F39248,#C8521E)}
+.aul3{background:linear-gradient(135deg,transparent 46%,rgba(70,20,5,.45) 48% 52%,transparent 54%),linear-gradient(135deg,#CE5E36,#8E3418)}
+.haut .aul{animation-name:spt-fall-h}
+.t-night .aul{opacity:calc(var(--o,1) * .5)}
+@media (max-width:700px){.haut i:nth-child(2n){display:none!important}}
+/* the blog / Learn sky: a gold branch in each margin, star lanterns, the full moon at night */
+.bsky .bsa{display:none;position:absolute;inset:0;pointer-events:none}
+.t-autumn .bsky .bsa{display:block}
+.bsa>div{position:absolute}
+.bsa-br{width:clamp(150px,calc(var(--m) * .9),380px);aspect-ratio:3/2}
+.bsa-b1{left:0;bottom:5vh}
+.bsa-b2{right:0;top:34vh;transform:scaleX(-1);width:clamp(120px,calc(var(--m) * .7),300px)}
+.bsa .bsw{transform-box:view-box;transform-origin:0 75%;animation:bsw-sw 6s ease-in-out infinite alternate}
+.bsa-b2 .bsw{animation-delay:-2.4s}
+.bsa .bwd{fill:none;stroke:#6B4423;stroke-width:3.2;stroke-linecap:round}
+.t-night .bsa .bwd{stroke:#7E6A55}
+.bsa .abl1{fill:#F2B33D;stroke:#8E5A14;stroke-width:.5}.bsa .abl2{fill:#E47A2E;stroke:#8E3A14;stroke-width:.5}.bsa .abl3{fill:#B84A26;stroke:#5E2210;stroke-width:.5}
+.t-night .bsa .abl1{fill:#A8782C;stroke:none}.t-night .bsa .abl2{fill:#9E5428;stroke:none}.t-night .bsa .abl3{fill:#7A3A22;stroke:none}
+.bsa-ln{top:0;width:46px}
+.t-autumn .bsky .bs-kite{display:none!important}
+.bsky .bsa-moon{display:none;--z:clamp(96px,calc(var(--m) * .56),170px);width:var(--z);height:var(--z);left:calc(100% - var(--m) * .46 - var(--z) / 2);top:max(84px,calc(9vh / var(--z)))}
+.bsa-moon .bs-halo{position:absolute;inset:-50%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.38),rgba(255,210,122,.1) 42%,rgba(255,210,122,0) 68%);animation:bs-breathe 8s ease-in-out infinite alternate}
+.bsa-moon svg{position:relative}
+.bsa-moon .amn{fill:#FFDA8C}
+.bsa-moon .amb{fill:#D9A048;stroke:#D9A048;stroke-width:1.6;stroke-linecap:round;opacity:.5}
+.bsa-moon .amb path:first-child{fill:none}
+.t-night.t-autumn .bsky .bsa-moon{display:block}
+.t-autumn .bsky .bs-moon{display:none!important}
+body:has(.herosec) .bsky .bsa-br{opacity:0;transition:opacity .8s ease}
+html.past-hero body:has(.herosec) .bsky .bsa-br{opacity:1}
+@media (max-width:1299px){.bsky .bsa-ln{display:none!important}}
+@media (max-width:1259px){.bsky .bsa{display:none!important}}
+/* the dot after "nahn" becomes a small star lantern */
+.t-autumn a.logo span{position:relative;color:transparent}
+.t-autumn a.logo span::after{content:"";position:absolute;left:50%;bottom:.02em;width:.5em;height:.5em;margin-left:-.25em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0 -10.5L2.5 -3.5L10 -3.2L4.1 1.4L6.2 8.5L0 4.3L-6.2 8.5L-4.1 1.4L-10 -3.2L-2.5 -3.5Z' fill='%23F4C33F' stroke='%23B8262C' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transform-origin:50% 0;animation:tl-sw 2.6s ease-in-out infinite alternate;pointer-events:none}
+.t-autumn a.logo:hover span{scale:1.12}
+@media (prefers-reduced-motion:reduce){.haut,.bsau,.sc .apr{display:none!important}.sc :is(.atw,.asl,.agvm,.akb,.amh),.bsa .bsw,.t-autumn a.logo span::after{animation:none}}
