@@ -617,6 +617,89 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 /* no drizzle on Tết nights */
 .t-night.t-tet .srn{display:none!important}
 @media (prefers-reduced-motion:reduce){.sc .fw{animation:none;opacity:.8;transform:none}}
+/* ---------- more spring and Tết life in the street (lib/spring.js) ---------- */
+.spx,.tetx{display:none}
+.t-spring:not(.t-tet) .sc .spx{display:inline}
+.t-tet .sc .spx{display:inline}
+.t-tet .sc .tetx{display:inline;animation:fd0 1.4s 1s backwards}
+/* bougainvillea: magenta by day, dusky at night; Tết keeps it (Saigon has it all year) */
+.sc .bg1{fill:#E0468C;stroke:var(--art);stroke-width:.35;stroke-opacity:.6}
+.sc .bg2{fill:#F79AC0;stroke:var(--art);stroke-width:.35;stroke-opacity:.6}
+.sc .bgs{fill:none;stroke:#4E7A3A;stroke-width:1;stroke-linecap:round}
+.t-night .sc .bg1{fill:#A8406E;stroke:none}.t-night .sc .bg2{fill:#C9779A;stroke:none}
+.sc .bgv{transform-box:fill-box;transform-origin:50% 0;animation:bgv-sw 4.5s ease-in-out var(--de,0s) infinite alternate}
+@keyframes bgv-sw{from{transform:skewX(-2.5deg)}to{transform:skewX(2.5deg)}}
+/* butterflies wander loops by day and rest at night */
+.sc .bfa{stroke:var(--art);stroke-width:.6}
+.sc .bf0 .bfa{fill:#F6C64B}.sc .bf1 .bfa{fill:#F2A3B9}.sc .bf2 .bfa{fill:#9EC6F2}
+.sc .bfb{fill:none;stroke:var(--art);stroke-width:.9;stroke-linecap:round}
+.sc .bfw{transform-box:fill-box;transform-origin:50% 50%;animation:bf-flap .22s ease-in-out infinite alternate}
+@keyframes bf-flap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+.sc .bf{animation:bf-path 14s ease-in-out var(--de,0s) infinite}
+@keyframes bf-path{0%{transform:translate(0,0) rotate(-6deg)}18%{transform:translate(34px,-26px) rotate(10deg)}35%{transform:translate(70px,-8px) rotate(-4deg)}52%{transform:translate(54px,22px) rotate(-14deg)}70%{transform:translate(14px,30px) rotate(8deg)}86%{transform:translate(-18px,8px) rotate(-10deg)}100%{transform:translate(0,0) rotate(-6deg)}}
+.t-night .sc .bf{display:none}
+/* kites bob on the wind; strings sway with them */
+.sc .kts{fill:none;stroke:var(--art);stroke-width:.7;opacity:.6}
+.sc .ktf{stroke:var(--art);stroke-width:1.1}.sc .kt0 .ktf{fill:#E8604C}.sc .kt1 .ktf{fill:#4FA3D9}
+.sc .ktl{fill:none;stroke:var(--art);stroke-width:.7;opacity:.7}
+.sc .kttail{fill:none;stroke:var(--art);stroke-width:.8}
+.sc .ktbow{fill:#F2C14E;stroke:var(--art);stroke-width:.5}
+.sc .kt{animation:kt-bob 5s ease-in-out var(--de,0s) infinite alternate}
+.sc .ktb{transform-box:fill-box;transform-origin:50% 30%;animation:kt-tilt 2.6s ease-in-out var(--de,0s) infinite alternate}
+@keyframes kt-bob{from{transform:translate(-6px,4px)}to{transform:translate(8px,-6px)}}
+@keyframes kt-tilt{from{transform:rotate(-9deg)}to{transform:rotate(8deg)}}
+.t-night .sc .kt{display:none}
+/* Tết: lanterns swing, glow at night */
+.sc .tlb{fill:#D8352A;stroke:#6E1712;stroke-width:1.1}
+.sc .tlr{fill:none;stroke:#F2C14E;stroke-width:.8;opacity:.8}
+.sc .tlg{fill:#F2C14E;stroke:#6E1712;stroke-width:.6}
+.sc .tlc{fill:none;stroke:var(--art);stroke-width:.9}
+.sc .tlt{fill:none;stroke:#D8352A;stroke-width:.9;stroke-linecap:round}
+.sc .tl{transform-box:fill-box;transform-origin:50% 0;animation:tl-sw 2.8s ease-in-out var(--de,0s) infinite alternate}
+@keyframes tl-sw{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.t-night .sc .tlb{fill:#FF5A3C;filter:drop-shadow(0 0 6px rgba(255,110,60,.85))}
+/* banner across the street */
+.sc .tbw{fill:none;stroke:var(--art);stroke-width:1}
+.sc .tbr{fill:#C8281F;stroke:#6E1712;stroke-width:1}
+.sc .tbt{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11.5px;letter-spacing:.14em;fill:#F7D26A}
+.t-night .sc .tbr{fill:#B8261E}
+.sc .tbn{transform-box:fill-box;transform-origin:50% 0;animation:tbn-sw 5s ease-in-out infinite alternate}
+@keyframes tbn-sw{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
+/* firecrackers */
+.sc .fcs{fill:none;stroke:#6E1712;stroke-width:.9}
+.sc .fc{fill:#D8352A;stroke:#6E1712;stroke-width:.4}
+.sc .fcx{transform-box:fill-box;transform-origin:50% 0;animation:tl-sw 3.4s ease-in-out -1s infinite alternate}
+/* kumquat pots */
+.sc .kql{fill:#4E8A3E;stroke:var(--art);stroke-width:1}
+.t-night .sc .kql{fill:#2F5A2A}
+.sc .kq{fill:#F39A2B;stroke:#8A4A10;stroke-width:.4}
+/* the lion dance comes down the road every 40 s */
+.sc .lnr{display:inline}
+.sc .lion{animation:ln-walk 40s linear infinite}
+@keyframes ln-walk{0%{transform:translateX(-120px)}60%{transform:translateX(1440px)}100%{transform:translateX(1440px)}}
+.sc .lnw{animation:ln-bob .5s ease-in-out infinite alternate}
+@keyframes ln-bob{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
+.sc .lnh{transform-box:fill-box;transform-origin:30% 100%;animation:ln-head 1.6s ease-in-out infinite alternate}
+@keyframes ln-head{0%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}100%{transform:rotate(10deg) translateY(-2px)}}
+.sc .lnc{fill:#E8B43A;stroke:var(--art);stroke-width:1.1}
+.sc .lnf{fill:none;stroke:#C8281F;stroke-width:1.4;stroke-linecap:round}
+.sc .lnhd{fill:#D8352A;stroke:var(--art);stroke-width:1.2}
+.sc .lnfr{fill:none;stroke:#F7D26A;stroke-width:2.4;stroke-linecap:round}
+.sc .lnhn{fill:#F7D26A;stroke:var(--art);stroke-width:.8}
+.sc .lne{fill:#FFF8E6;stroke:var(--art);stroke-width:.9}
+.sc .lnp{fill:#1B2233}
+.sc .lnm{fill:none;stroke:#F7D26A;stroke-width:1.2;stroke-linecap:round}
+.sc .lnbd{fill:none;stroke:#FFF8E6;stroke-width:2;stroke-linecap:round}
+.sc .lnpom{fill:#F7D26A;stroke:var(--art);stroke-width:.6}
+.sc .lnfur{fill:#FFF6E2;stroke:var(--art);stroke-width:1;stroke-dasharray:3 2}
+.sc .lnmo{fill:#7E1A14;stroke:var(--art);stroke-width:.9}.sc .lntg{fill:none;stroke:#F07A6E;stroke-width:2;stroke-linecap:round}
+.sc .lnbr{fill:none;stroke:#1B2233;stroke-width:1.4;stroke-linecap:round}
+.sc .lntr{fill:none;stroke:#C8281F;stroke-width:3;stroke-linecap:round}
+.sc .lntail{fill:#E8B43A;stroke:var(--art);stroke-width:1;stroke-linejoin:round}
+.sc .lnleg{fill:none;stroke:var(--art);stroke-width:1.3;stroke-linecap:round}
+.sc .lnl1{animation:ln-step .5s ease-in-out infinite alternate}.sc .lnl2{animation:ln-step .5s ease-in-out -.5s infinite alternate}
+@keyframes ln-step{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.sc :is(.bf,.bfw,.kt,.ktb,.tl,.bgv,.lion,.lnw,.lnh,.lnl1,.lnl2,.tbn,.fcx){animation:none}.sc .lion{transform:translateX(980px)}}
 /* the plow: a small drawing of its own, moved by transform only */
 .plow{position:absolute;left:0;top:0;z-index:3;width:150px;height:74px;transform-origin:0 0;cursor:pointer;line-height:0;will-change:transform;-webkit-tap-highlight-color:transparent}
 .plow svg{display:block;overflow:visible;fill:none;stroke:#2A2238;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -697,3 +780,34 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 .cfsk.on .cfl{stroke-dashoffset:0}
 .cfsk.on :is(.cfd,.cfm,.cfh){opacity:1}
 @media (prefers-reduced-motion:reduce){.cfsk *{transition:none!important}}
+
+/* ── spring and Tết in the blog / Learn sky (bsSeason in lib/spring.js) ───────────────── */
+.bsky .bsx{display:none;position:absolute;inset:0;pointer-events:none}
+.t-spring .bsky .bsx{display:block}
+.bsx>div{position:absolute}
+.bsx-br{width:clamp(150px,calc(var(--m) * .9),380px);aspect-ratio:3/2}
+.bsx-b1{left:0;bottom:5vh}
+.bsx-b2{right:0;top:30vh;transform:scaleX(-1);width:clamp(120px,calc(var(--m) * .7),300px)}
+.bsx .bsw{transform-box:view-box;transform-origin:0 75%;animation:bsw-sw 6s ease-in-out infinite alternate}
+.bsx-b2 .bsw{animation-delay:-2.4s}
+@keyframes bsw-sw{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+.bsx .bwd{fill:none;stroke:#6B4423;stroke-width:3.2;stroke-linecap:round}
+.t-night .bsx .bwd{stroke:#9C7556}
+.bsx .bpt{fill:#F6A9BF;stroke:#C24D74;stroke-width:.6}
+.bsx .bbd{fill:#E86D96}
+.bsx .bfc{fill:#FBE27A}
+.t-night .bsx .bpt{fill:#F2A2BB;stroke:none}
+.t-tet .bsx .bpt{fill:#F7CC4A;stroke:#9A6A1E}
+.t-tet .bsx .bbd{fill:#E9A21E}
+.t-tet .bsx .bfc{fill:#C2412E}
+.t-night.t-tet .bsx .bpt{fill:#F2BE45;stroke:none}
+.bsx-bf{width:40px;height:40px}
+.t-night .bsky .bsx-bf{display:none}
+.bsx-ln{top:0;width:34px}
+.bsky .bsx-ln{display:none}.t-tet .bsky .bsx-ln{display:block}
+.bsx-fw{width:120px;height:120px}
+.bsky .bsx-fw{display:none}.t-night.t-tet .bsky .bsx-fw{display:block}
+@media (max-width:1399px){.bsky .bsx-ln{display:none!important}}
+@media (min-width:1500px){.t-day .bsky .bsx-b2{display:none}} /* the kite string crosses the right margin */
+@media (max-width:1259px){.bsky .bsx{display:none!important}}
+@media (prefers-reduced-motion:reduce){.bsx .bsw{animation:none}}
