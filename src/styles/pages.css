@@ -819,9 +819,9 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
 @keyframes sm-rot{to{transform:rotate(360deg)}}
 .t-day.t-summer .bs-sd{fill:#FFD35C}
 .t-summer .bs-kite{display:none!important}
-.t-day.t-summer .bsky{background:linear-gradient(#CFE7F3,var(--bg) 62%)}
-.t-day.t-spring .bsky{background:linear-gradient(#DDEBF3,var(--bg) 60%)}
-.t-day.t-tet .bsky{background:linear-gradient(#FBE3C6,var(--bg) 60%)}
+.t-day.t-summer{--skyt:#CFE7F3}
+.t-day.t-spring{--skyt:#DDEBF3}
+.t-day.t-tet{--skyt:#FBE3C6}
 /* flame-tree flowers on the street tree and over the balconies */
 .sc .smb{fill:#E5432A;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
 .sc .smb2{fill:#F7953A;stroke:var(--art);stroke-width:.5;stroke-opacity:.5}
@@ -941,4 +941,12 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 .bsky .bs-wday{display:none;inset:0}
 .t-day.t-winter .bsky .bs-wday{display:block}
 .bs-wday .bs-fk{background:radial-gradient(circle,#FFFFFF 0 42%,#C9DCEE 48%,rgba(160,190,220,.55) 62%,rgba(160,190,220,0) 74%)}
-.t-day.t-winter .bsky{background:linear-gradient(#DDE9F3,var(--bg) 62%)}
+.t-day.t-winter{--skyt:#DDE9F3}
+
+/* one sky for the whole page: the margins and the paper column share the same day tint, the column only softens it */
+.bsky{background:linear-gradient(var(--skyt,var(--bg)),var(--bg) 62%)}
+@media (min-width:1260px){
+  .bs-veil{background:linear-gradient(color-mix(in srgb,var(--skyt,var(--bg)) 70%,var(--bg)),var(--bg) 58%)!important;opacity:.95;
+    -webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 70px,rgba(0,0,0,.8) 130px,#000 170px,#000 calc(100% - 170px),rgba(0,0,0,.8) calc(100% - 130px),rgba(0,0,0,.35) calc(100% - 70px),transparent);
+    mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 70px,rgba(0,0,0,.8) 130px,#000 170px,#000 calc(100% - 170px),rgba(0,0,0,.8) calc(100% - 130px),rgba(0,0,0,.35) calc(100% - 70px),transparent)}
+}
