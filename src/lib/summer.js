@@ -41,8 +41,10 @@ export const summerTree = (() => {
 // A dragonfly: a long body, two pairs of see-through wings that shimmer, a darting path.
 const DF_WING = '<path d="M0.8 -4.6C4 -7.6 9.6 -8.2 12.2 -6.6C12.8 -6 12.2 -5.2 11 -4.9C7.6 -4.2 3.6 -3.8 0.8 -3.9Z" class="dfwg"/><path d="M1.6 -5.4C5 -6.6 8.6 -6.6 11.4 -5.8" class="dfv"/>'
   + '<path d="M0.8 -3.2C4 -3.6 9.2 -2.8 11.4 -1.2C12 -0.6 11.4 0.2 10.2 0.1C6.8 -0.3 3.4 -1.4 0.8 -2.5Z" class="dfwg"/><path d="M1.6 -3C5 -2.9 8.4 -2.2 10.8 -0.9" class="dfv"/>';
+// wings beat about 9 times a second: seen from above a beat foreshortens the wings toward the body (SMIL keeps the local frame)
+const DF_FLAP = (d) => `<animateTransform attributeName="transform" type="scale" values="1 1;0.28 1.06;1 1" dur="0.11s" begin="${d}s" repeatCount="indefinite"/>`;
 const dragonfly = (x, y, cls, de, flip, k = 1.6) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k}) rotate(-90)"><g class="dfy ${cls}" style="--de:${de}s">`
-  + `<g class="dfw">${DF_WING}<g transform="scale(-1 1)">${DF_WING}</g></g>`
+  + `<g class="dfw"><g>${DF_FLAP(0)}${DF_WING}</g><g transform="scale(-1 1)"><g>${DF_FLAP(0.03)}${DF_WING}</g></g></g>`
   + '<path d="M-0.95 -2.2C-0.8 4 -0.55 10 -0.35 14.6Q0 15.4 0.35 14.6C0.55 10 0.8 4 0.95 -2.2Z" class="dfbd"/>'
   + '<path d="M-0.8 2.4H0.8M-0.7 5.6H0.7M-0.6 8.8H0.6M-0.5 11.8H0.5" class="dfsg"/>'
   + '<ellipse cx="0" cy="-3.8" rx="1.7" ry="2.3" class="dfbd"/>'

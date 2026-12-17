@@ -936,7 +936,6 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 .t-summer .bsky .bsum{display:block}
 .t-tet .bsky :is(.bsx-bf,.bs-kite){display:none!important}
 .t-summer .bsky .bs-kite,.t-winter .bsky .bs-kite{display:none!important}
-.t-tet .bsky .bs-lan{display:none!important}
 /* winter days on the blog / Learn sky: snow with a cool rim so it reads on cream */
 .bsky .bs-wday{display:none;inset:0}
 .t-day.t-winter .bsky .bs-wday{display:block}
@@ -953,3 +952,14 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
 
 /* winter nights: the mountain band is a horizon, let it run under the column, dimmed but whole */
 .t-night.t-winter .bs-veil{--vh0:68%;--vlo:62%}
+
+/* Tết: lantern garlands by day, sky lanterns rising over the roofs at night */
+.sc .tgw{fill:none;stroke:var(--art);stroke-width:1;opacity:.7}
+.sc .tskl{display:none}
+.t-night.t-tet .sc .tskl{display:inline}
+.sc .tsl{animation:tsl-rise var(--du,28s) linear var(--de,0s) infinite;transform-box:view-box}
+@keyframes tsl-rise{0%{transform:translate(0,0);opacity:0}8%{opacity:1}75%{opacity:.85}100%{transform:translate(18px,-300px);opacity:0}}
+.sc .tslb{fill:#FFB55A;stroke:#8A3A12;stroke-width:.8;filter:drop-shadow(0 0 6px rgba(255,170,80,.9))}
+.sc .tslr{stroke:#8A3A12;stroke-width:1}
+.sc .tslf{fill:#FFF1B0}
+@media (prefers-reduced-motion:reduce){.sc .tsl{animation:none;opacity:.8}}

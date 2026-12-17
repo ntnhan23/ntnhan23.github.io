@@ -152,7 +152,23 @@ const crackers = (x, y, n) => {
 const banner = '<g class="tbn"><path d="M300 206Q430 214 560 206" class="tbw"/><path d="M318 208L542 208L536 230L324 230Z" class="tbr"/>'
   + '<text x="430" y="224" text-anchor="middle" class="tbt">CHÚC MỪNG NĂM MỚI</text>'
   + '<path d="M324 230l6 7l6 -7M530 230l6 7l6 -7" class="tbr"/></g>';
+// a garland of small lanterns on a sagging wire (quadratic from a to b, sag d), for daytime colour
+const garland = (ax, ay, bx, by, sag, n, k, seed) => {
+  const cx = (ax + bx) / 2, cy = (ay + by) / 2 + sag * 2;
+  const o = [`<path d="M${ax} ${ay}Q${cx} ${cy} ${bx} ${by}" class="tgw"/>`];
+  for (let i = 1; i < n; i++) {
+    const t = i / n, x = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * cx + t * t * bx, y = (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * cy + t * t * by;
+    o.push(lantern(+x.toFixed(1), +y.toFixed(1), k, -((i * 0.37 + seed) % 2.8).toFixed(2)));
+  }
+  return o.join('');
+};
+// sky lanterns (đèn trời) rising over the roofs on Tết nights
+const skyLan = (x, y, k, de, du) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="tsl" style="--de:${de}s;--du:${du}s">`
+  + '<path d="M-7 -12H7L9 10H-9Z" class="tslb"/><path d="M-9 10H9" class="tslr"/><ellipse cx="0" cy="7" rx="3" ry="4" class="tslf"/></g></g>';
+// behind the houses: inserted with the fireworks, after the horizon line
+export const tetSky = '<g class="tetx" aria-hidden="true">' + '<g class="tskl">' + [[180, 196, 1.3, 0, 26], [420, 214, 1.05, -7, 30], [700, 186, 1.2, -15, 28], [1040, 200, 1.4, -4, 24], [1250, 190, 1.1, -19, 32], [1520, 206, 1, -11, 27]].map(([x, y, k, d, u]) => skyLan(x, y, k, d, u)).join('') + '</g>' + '</g>';
 export const tetMore = `<g class="tetx" aria-hidden="true">${banner}`
+  + garland(70, 226, 330, 232, 14, 7, 0.55, 0.1) + garland(1010, 214, 1300, 220, 16, 8, 0.55, 0.6) + garland(1300, 220, 1590, 206, 12, 7, 0.55, 1.3)
   + [[700, 284, 0.9, 0], [736, 324, 0.75, -0.8], [1420, 316, 0.85, -1.5], [1556, 239, 0.9, -0.4], [1585, 279, 0.75, -1.1], [640, 306, 0.8, -2]].map(([x, y, k, d]) => lantern(x, y, k, d)).join('')
   + crackers(612, 312, 9) + crackers(1504, 250, 10)
   + kumquat(246, 21) + kumquat(1004, 22)
@@ -190,7 +206,7 @@ export const bsSeason = '<div class="bsx" aria-hidden="true">'
   + `<div class="bsx-br bsx-b1">${branchSvg(31)}</div><div class="bsx-br bsx-b2">${branchSvg(47)}</div>`
   + [['bf0', 0, 'left:calc(var(--m) * .3);top:52vh'], ['bf2', -5, 'left:calc(var(--m) * .62);top:70vh'], ['bf1', -2.5, 'left:calc(100% - var(--m) * .5);top:62vh'], ['bf0', -8, 'left:calc(100% - var(--m) * .78);top:40vh']]
     .map(([c, d, pos]) => `<div class="bsx-bf" style="${pos}">${bfBox(c, d)}</div>`).join('')
-  + [[140, -1.1, '.8']].map(([len, d, f]) => `<div class="bsx-ln" style="left:calc(var(--m) * ${f} - 17px);height:${len + 40}px">${lanBox(len, d)}</div>`).join('')
+  + [[140, -1.1, '.8'], [84, -0.4, '.52'], [118, -1.8, 'R.22'], [72, -0.7, 'R.5']].map(([len, d, f]) => `<div class="bsx-ln" style="left:${f[0] === 'R' ? `calc(100% - var(--m) * ${f.slice(1)} - 17px)` : `calc(var(--m) * ${f} - 17px)`};height:${len + 40}px">${lanBox(len, d)}</div>`).join('')
   + [['fw0', 0, 14, 34, 'left:calc(var(--m) * .4 - 60px);top:18vh'], ['fw2', -1.6, 12, 28, 'left:calc(var(--m) * .7 - 60px);top:34vh'], ['fw1', -2.6, 16, 38, 'left:calc(100% - var(--m) * .45 - 60px);top:62vh'], ['fw0', -0.9, 12, 26, 'left:calc(100% - var(--m) * .7 - 60px);top:80vh']]
     .map(([c, d, n, l, pos]) => `<div class="bsx-fw" style="${pos}">${fwBox(c, d, n, l)}</div>`).join('')
   + '</div>';
