@@ -278,7 +278,7 @@ def faces():
            'The top and bottom cells give (3, 1) and (1, 3). Keep their order.')
 
 
-def exam():
+def worked_problem():
     a = [[0, 0, 6], [0, 6, 6], [0, 0, 0]]
     o = [number(120, 32, 'I'), number(360, 32, '6 → 6'),
          label(600, 32, 'Bit quanh tâm', 'Bits around centre')]
@@ -294,7 +294,7 @@ def exam():
         o.append(grid(cx, 52, a, 53, paint, 21))
     o += [number(120, 247, 'h = (6, 3)'), number(360, 247, '2 + 2 + 2 = 6', 18, BLUE),
           number(600, 247, f'4 + 8 = {lbp(a, 1, 1)}', 18, BLUE)]
-    finish('k-exam', 273, o,
+    finish('k-problem', 273, o,
            'Ba pixel có giá trị 6, mỗi pixel có hai pixel 6 kề bên. LBP ở tâm bằng 12.',
            'Three pixels have value 6, each with two neighbours of value 6. Centre LBP is 12.')
 
@@ -328,9 +328,8 @@ def hue():
            'Hues 1° and 359° average to 180° arithmetically. The vector sum points to 0°.')
 
 
-def slide_examples():
-    # The two worked LBP examples of the lecture, read with each bit convention.
-    o = [label(360, 28, 'Hai ví dụ LBP trong slide', 'The two LBP examples of the slides', 19)]
+def bit_order():
+    o = [label(360, 28, 'Thứ tự bit và weight trong LBP', 'Bit order and weights in LBP', 19)]
     ex1 = [[5, 9, 1], [4, 4, 6], [7, 2, 3]]
     names = [['g3', 'g2', 'g1'], ['g4', 'gc', 'g0'], ['g5', 'g6', 'g7']]
     bits2 = [[1, 0, 0], [1, None, 0], [1, 1, 1]]
@@ -368,11 +367,11 @@ def slide_examples():
           number(520, top+80, '2^p: 1 + 16 + 32 + 64 + 128 = 241', 17, OK),
           number(520, top+106, 'g0 … g7: 8 + 16 + 32 + 64 + 128 = 248', 17, RED)]
     o += [path('M24 190H696', 'stroke:var(--hair)'),
-          label(360, 360, 'Slide in 211 cho ví dụ trên và 241 cho ví dụ dưới.',
-                'The slides print 211 for the top example and 241 for the bottom one.', 16, muted=True)]
-    finish('m-slide-lbp', 380, o,
-           'Hai ví dụ LBP của slide. Cùng dãy bit, cách gán weight khác nhau cho số khác nhau.',
-           'The two slide LBP examples. The same bits give different numbers under different weightings.')
+          label(360, 360, 'Bắt đầu ở góc trên trái, đi clockwise, weight đầu là 1 thì được 203 và 241.',
+                'Start at the top left with weight 1 and go clockwise to get 203 and 241.', 16, muted=True)]
+    finish('m-bit-order', 380, o,
+           'Đổi weight của bit đầu cho 211 hoặc 203. Đổi thứ tự đọc cho 241 hoặc 248.',
+           'Changing the first bit weight gives 211 or 203. Changing the reading order gives 241 or 248.')
 
 
 def ring(cx, cy, code, r=56):
@@ -411,7 +410,7 @@ if __name__ == '__main__':
     pool()
     rotations()
     faces()
-    exam()
+    worked_problem()
     hue()
-    slide_examples()
+    bit_order()
     patterns()
