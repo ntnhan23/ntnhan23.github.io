@@ -48,7 +48,7 @@ export function Handle({ at, label, cls, h }) {
   );
 }
 
-export function Frame({ title, hint, note, children, controls }) {
+export function Frame({ title, hint, note, children, controls, noteBelow = false }) {
   return (
     <div className="nf">
       <div className="nf-top">
@@ -56,8 +56,9 @@ export function Frame({ title, hint, note, children, controls }) {
         {hint && <span className="nf-hint">{hint}</span>}
       </div>
       <div className="nf-paper">
-        {note && <div className="nf-note" aria-live="polite">{note}</div>}
+        {note && !noteBelow && <div className="nf-note" aria-live="polite">{note}</div>}
         {children}
+        {note && noteBelow && <div className="nf-note below" aria-live="polite">{note}</div>}
       </div>
       {controls && <div className="nf-ctl">{controls}</div>}
     </div>

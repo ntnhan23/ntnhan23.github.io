@@ -18,7 +18,7 @@ export const SUBJECTS = [
         lessons: [
           { no: '0.1', title: 'Vectors and matrices', kind: 'notebook', state: 'done', slug: '2026-12-20-cv-0-1-vectors-matrices' },
           { no: '0.2', title: 'Derivatives, gradient, chain rule', kind: 'article', state: 'done', slug: '2026-12-20-cv-0-2-derivative-gradient' },
-          { no: '0.3', title: 'Probability and statistics', kind: 'article', state: 'planned' },
+          { no: '0.3', title: 'Probability and statistics', kind: 'notebook', state: 'done', slug: '2026-12-20-cv-0-3-probability-statistics' },
           { no: '0.4', title: 'Machine learning basics', kind: 'article', state: 'planned' },
           { no: '0.5', title: 'Digital images and convolution', kind: 'notebook', state: 'planned' },
         ],

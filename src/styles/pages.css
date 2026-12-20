@@ -1170,3 +1170,11 @@ text.nf-c1,text.nf-c2,text.nf-c3{stroke:var(--tile)}
 .md details.callout.sol:not([open]){padding-bottom:0}
 .md details.callout.sol:not([open])>summary{padding-bottom:16px}
 .md details.callout.sol>summary:focus-visible{outline:2px dashed var(--bx-line);outline-offset:4px;border-radius:6px}
+.nf-cv{fill:none;stroke-width:2.6}.nf-cv4{stroke-width:3.4}
+.nf-fill4{fill:color-mix(in srgb,var(--a-green) 16%,transparent);stroke:none}
+.nf-dash{stroke-width:1.6;stroke-dasharray:5 5;fill:none}
+text.nf-c4{stroke:var(--tile)}
+.nf-k1{color:var(--a-blue)}.nf-k2{color:var(--a-red)}
+.t-day .nf-note .nf-k1{color:#1F4FA8}.t-day .nf-note .nf-k2{color:#B02A2A}
+.t-night .nf-note .nf-k1{color:#BFD6FF}.t-night .nf-note .nf-k2{color:#FFC2B8}
+.nf-note.below{position:static;max-width:none;width:fit-content;margin:0 12px 12px auto;rotate:0deg}
