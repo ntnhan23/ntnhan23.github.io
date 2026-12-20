@@ -1181,3 +1181,10 @@ text.nf-c4{stroke:var(--tile)}
 /* switching a post to its translation: text fades out, the twin fades in */
 .art :is(.arthead h1,.arttags,.md,.tocm),.tocnav>a.toc{transition:opacity .32s ease,translate .32s cubic-bezier(.2,.7,.2,1)}
 .art.lsw-out :is(.arthead h1,.arttags,.md,.tocm),.lsw-out-nav .tocnav>a.toc{opacity:0;translate:0 6px;transition-duration:.24s}
+.nf-pos{fill:color-mix(in srgb,var(--a-blue) 12%,transparent);stroke:none}
+.nf-bd{stroke:var(--art);stroke-width:2.6;stroke-dasharray:10 6}
+.nf-pt{stroke:var(--tile);stroke-width:2}
+.nf-bad{fill:none;stroke:var(--a-red);stroke-width:2.2;stroke-dasharray:4 3}
+.nf-last{fill:none;stroke:var(--a-yellow);stroke-width:2.6}
+.nf-btn:disabled{opacity:.5;cursor:default;transform:none}
+text.nf-c3{stroke:var(--tile)}
