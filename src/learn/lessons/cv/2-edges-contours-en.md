@@ -12,10 +12,10 @@ twin: "yes"
 Look at a pencil sketch with only a few outlines and you still see at once whether it is a cat or a chair. Most shape information lives in **edges**: places where brightness changes suddenly. This lesson goes from a noisy pixel to the Canny algorithm, then to storing linked edges compactly as **contours**.
 
 > [!key] What you need
-> Lesson [0.2](/learn/cv/0-2-derivative-gradient-en) (derivatives, gradient, central difference) and lesson [0.5](/learn/cv/0-5-digital-images-convolution-en) (digital images, convolution, Gaussian blur). Level A means compute it by hand, B means understand and remember, C means read once.
+> Lesson [0.2](/learn/cv/0-2-derivative-gradient-en) (derivatives, gradient, central difference) and lesson [0.5](/learn/cv/0-5-digital-images-convolution-en) (digital images, convolution, Gaussian blur). At **level A**, you should be able to do the calculations by hand. At **level B**, understand and remember the material. At **level C**, read for the main idea.
 
-> [!tip] Route
-> Images and noise. What an edge is and where it comes from. Edges in 1D: smooth, then differentiate. Point and line detection with masks. The 2D gradient with Sobel. Second derivatives: Laplacian, LoG, zero-crossings. Canny in five steps. Finally contours: chain code, the Ψ-s plot, polylines. After the memory card come three sections beyond the lecturer's syllabus: why the Gaussian, the Hough transform, and learned edge detectors.
+> [!tip] Roadmap
+> We start with a row of pixels to see why we smooth before taking derivatives. In 2D we use masks to detect points and lines, then look for edges with Sobel, the Laplacian and the LoG. Canny uses the gradient to thin edges and then links them. We represent the resulting contours with chain codes, Ψ-s plots and polylines. After the memory card, three sections go deeper into why we use a Gaussian, how the Hough transform finds lines among scattered edge pixels and how edge detectors learn from data.
 
 # Images and noise
 
@@ -69,7 +69,7 @@ For example $l = 0.95$: about 95% of the pixels are untouched and the other 5% a
 ![Gaussian noise moves every pixel a little. Salt and pepper noise makes a few pixels completely wrong, black or white.](figures/cv12-noise-en.svg)
 
 > [!tip] Which filter for which noise
-> Gaussian noise: Gaussian blur. Salt and pepper: a **median filter** (the median of a $3 \times 3$ window), because one stray 255 cannot drag the median the way it drags the mean. For example the window $10, 12, 11, 255, 10, 13, 12, 11, 10$: the mean is $344 / 9 \approx 38$, pulled far off. Sort the values and the middle one is $11$, in line with the surroundings. The median filter is outside the course, but almost every textbook covers it.
+> For Gaussian noise, a Gaussian blur helps small fluctuations in nearby pixels cancel out. For salt and pepper noise, try a **median filter**. Take a $3 \times 3$ window containing $10, 12, 11, 255, 10, 13, 12, 11, 10$. A single pixel with value 255 pulls the mean up to $344 / 9 \approx 38$. Sort the values in increasing order and 255 comes last, leaving $11$ in the middle. The median filter replaces the central pixel with this middle value.
 
 Noise matters for edges because derivatives **amplify** noise. You will see this below.
 
@@ -118,7 +118,7 @@ The row $f = [20, 28, 16, 26, 18, 60, 64, 58, 62]$ (positions 0 to 8). The real 
 
 The threshold $|\cdot| \ge 10$ gives three edges, and $-12$ and $10$ are **false**, caused by noise.
 
-The cure: before taking differences, replace each pixel by a weighted average of itself and its two neighbours, so that the noise of three pixels partly cancels. This is the 1-D discrete convolution, $y[t] = \sum_k x[k]\,h[t - k]$: slide the kernel $h$ along the signal $x$, and at each position multiply pair by pair and add (lesson 0.5). Use the kernel $\frac{1}{4}[1, 2, 1]$, for example $s[1] = \frac{20 + 2 \cdot 28 + 16}{4} = 23$:
+The cure: before taking differences, replace each pixel by a weighted average of itself and its two neighbours, so that the noise of three pixels partly cancels. This is the 1-D discrete convolution, $y[t] = \sum_k x[k]\,h[t - k]$. Move the kernel $h$ along the signal $x$, and at each position multiply pair by pair and add (lesson 0.5). Use the kernel $\frac{1}{4}[1, 2, 1]$, for example $s[1] = \frac{20 + 2 \cdot 28 + 16}{4} = 23$:
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -141,7 +141,7 @@ $$
 \frac{d}{dx}(f * g) = f * \frac{dg}{dx}
 $$
 
-Instead of smoothing and then differentiating (two convolutions), differentiate the Gaussian **once** to get a kernel, then convolve the image **once** with it. That kernel is the **derivative of Gaussian**. It saves one convolution ("this saves us one operation").
+We can differentiate the Gaussian before processing the image. The resulting kernel is the **derivative of Gaussian**. We compute it **once** and reuse it at every position. Convolving the image with this kernel gives the derivative of the smoothed image in a single pass, saving one convolution over the entire image.
 
 Try it on the example above. Merging the smoothing $\frac{1}{4}[1, 2, 1]$ with the difference gives a single set of weights $\frac{1}{4}[-1, -1, 1, 1]$. Apply it to the four pixels around the edge, $26, 18, 60, 64$: $\frac{-26 - 18 + 60 + 64}{4} = 20$. That is the 20 in the table, from one pass.
 
@@ -163,7 +163,7 @@ The Gaussian has one knob, $\sigma$. How far should it be turned? Small $\sigma$
 
 Edges are not the only kind of sudden change. A speck of dust on the sensor is a stray **point**. A scratch or a power cable is a thin **line**. Points, lines and edges form one group called detection of discontinuities.
 
-All three work the same way. Slide a $3 \times 3$ mask whose entries sum to 0 over the image, compute the response $R$ at each pixel (multiply each mask cell by the pixel under it and add), then keep places where $|R| \ge T$. Such a mask is a high-pass filter: flat regions give 0 and fast changes give large numbers.
+All three work the same way. Move a $3 \times 3$ mask whose entries sum to 0 over the image, compute the response $R$ at each pixel (multiply each mask cell by the pixel under it and add), then keep places where $|R| \ge T$. Such a mask is a high-pass filter: flat regions give 0 and fast changes give large numbers.
 
 ## Point detection
 
@@ -196,7 +196,7 @@ $R_1$ horizontal, $R_2$ diagonal $+45°$, $R_3$ vertical, $R_4$ diagonal $-45°$
 > Patch $\begin{bmatrix} 0 & 50 & 0 \\ 0 & 50 & 0 \\ 0 & 50 & 0 \end{bmatrix}$ (a bright vertical line):
 > $R_3 = 2 \cdot 150 = 300$, $R_1 = -50 + 100 - 50 = 0$, $R_2 = R_4 = -50 + 100 - 50 = 0$. $R_3$ wins: a vertical line.
 
-Books often name the two diagonal masks the opposite way round because their axis conventions differ. The safe way is to look at the 2s: the line they lie along is the line the mask likes.
+To identify the direction of a diagonal mask, look at the three cells with weight 2. In $R_2$ they run from bottom left to top right. In $R_4$ they run from top left to bottom right. Reversing the $y$ axis changes the sign of the angle while the three cells still mark the same line.
 
 Of the three, edge detection is by far the most common, because isolated points and thin lines are rare in practical applications. The idea behind most edge detectors is to compute a local derivative operator. That comes next.
 
@@ -224,10 +224,10 @@ $$
 G_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}
 $$
 
-Prewitt averages three rows ("averaging provides noise suppression"). Sobel gives the middle row weight 2 ("more importance to the center point"). Sobel is the product of the smoothing $[1, 2, 1]$ and the derivative $[-1, 0, 1]$.
+To compute $G_x$, subtract the left pixel from the right pixel in each row. Prewitt combines the three differences with equal weights to reduce the effect of noise. Sobel gives the middle difference weight 2 because that row passes through the pixel of interest. This explains why the Sobel mask factors into vertical smoothing with $[1, 2, 1]$ and horizontal differentiation with $[-1, 0, 1]$.
 
 > [!warn] The y axis convention
-> In images the $y$ axis **points down**. With the $G_y$ mask above, $G_y > 0$ means the bottom is brighter than the top. State your convention in the exam.
+> Here the image $y$ axis **points down**. The $G_y$ mask subtracts the weighted sum of the top row from that of the bottom row. So $G_y > 0$ means the bottom is brighter. When $G_y < 0$, the vertical component of the gradient points up.
 
 ## Sobel by hand
 
@@ -269,7 +269,8 @@ $$
 
 Edges are where $\nabla^2 f$ **changes sign** (zero-crossings). The Laplacian has **no direction** (it is isotropic): one mask for every edge direction.
 
-Two things to know about signs. The 8-neighbour mask above is the point detection mask with its sign flipped. And **the course lecture uses the opposite sign**: $4$ in the middle and $-1$ on the four neighbours (and $8$ in the middle, $-1$ all around, for the 8-neighbour version), as many other books do. The two versions differ only in sign, and the zero-crossings are in the same place.
+> [!warn] Different conventions
+> Gonzalez and Woods show both sign conventions for the Laplacian in chapter 3 of *Digital Image Processing*. We use the masks above with a negative centre. Reversing every sign gives $4$ at the centre and $-1$ at the four neighbours. The 8-neighbour version then has $8$ at the centre and $-1$ at all eight neighbours, exactly the point detection mask. Every response changes sign at once, so adjacent pixels with opposite signs still have opposite signs. The zero-crossings stay in the same places.
 
 > [!ex] By hand
 > The middle row of an image with a step edge, rows above and below identical: $\ldots, 10, 10, 50, 50, \ldots$. With the 4-neighbour mask:
@@ -332,7 +333,7 @@ Canny (1986) fixes both. He set three criteria for a good edge detector and desi
 |---|---|---|
 | 1. Image smoothing | Convolve with a Gaussian | Less noise, fewer false edges |
 | 2. Gradient computation | Sobel gives $G_x, G_y$, magnitude | Find strong changes |
-| 3. Edge direction | $\theta = \tan^{-1}(G_y/G_x)$, rounded to 0°, 45°, 90°, 135° | To know which neighbours to compare |
+| 3. Gradient direction | $\theta = \tan^{-1}(G_y/G_x)$, rounded to 0°, 45°, 90°, 135° | To know which neighbours to compare |
 | 4. Non-maximum suppression | Keep a pixel only if it beats **both** neighbours **along the gradient** | Edges 1 pixel thin (single response) |
 | 5. Hysteresis | Two thresholds high and low; keep weak edges connected to strong ones | Unbroken edges, no isolated specks |
 
@@ -351,9 +352,9 @@ $$
 
 159 is the sum of the entries ($17 + 38 + 49 + 38 + 17$); dividing by it keeps the average brightness.
 
-> [!warn] Course lecture: two places that are easy to misread
-> - The lecture writes $\Theta = \tan^{-1}(x / y)$ and call it the edge direction. The standard formula is $\theta = \tan^{-1}(G_y / G_x)$ (or atan2), and this angle is the direction of the **gradient**, measured from the $x$ axis. The edge runs perpendicular to it. In the exam write the standard one and say which angle you mean.
-> - Non-maximum suppression compares the two neighbours **along the gradient**, that is, **perpendicular to the edge**. "Perpendicular neighbors" in the lecture means perpendicular to the edge, not to the gradient.
+We measure the **gradient** angle $\theta$ from the $x$ axis. For nonzero $G_x$, the angle $\theta = \tan^{-1}(G_y / G_x)$ gives the orientation of the gradient line modulo 180°. To tell which way the gradient points along that line, use $\text{atan2}(G_y, G_x)$. It uses the signs of both components and handles vertical gradients too. If both components are zero, the gradient has no defined direction.
+
+To thin an edge, we look for a peak in gradient magnitude **across the width of the edge**. Non-maximum suppression therefore compares the current pixel with two neighbours **along the gradient**, one on each side. For a vertical edge, we cross it horizontally and compare with the pixels on the left and right.
 
 ## Rounding the direction
 
@@ -421,7 +422,7 @@ The simplest representation is an **ordered list of edge pixels**: as accurate a
 - **Edge list**: an ordered set of edge points (or edge fragments). A contour is an edge list, or the curve used to represent that edge list.
 - A contour is a sequence of **8-connected** pixels (each pixel has 8 neighbours: 4 sides and 4 diagonals) in which every pixel can be reached from every other.
 - **Open contour**: two end pixels with one neighbour each. **Closed contour**: no ends, every pixel has exactly two neighbours.
-- **Contour length**: horizontally or vertically adjacent pixels are 1 apart, diagonal ones $\sqrt{2}$ apart (easily misread as 2 when the root sign is lost in print; the right value is $\sqrt{2}$, the diagonal of a unit square).
+- **Contour length** is the sum of the lengths of consecutive steps. A horizontal or vertical step covers 1 unit. A diagonal step crosses a unit square from corner to corner, so by the Pythagorean theorem its length is $\sqrt{2}$.
 - **Interpolation**: the curve passes **through** the points. **Approximation**: it passes **near** them, not necessarily through.
 
 ## Geometry of curves (level C)
@@ -512,7 +513,7 @@ $$
 >
 > Maximum absolute error $= 0.8$. Mean squared error $= \frac{0.64 + 0.04}{2} = 0.34$. Normalized maximum error $= 0.8 / 5 = 0.16$.
 >
-> The length through all four points: $S \approx 2.06 + 1.80 + 1.41 = 5.28$, so $S / D \approx 1.06$. Close to 1, so this piece of contour is nearly straight.
+> The three segments through the four points have lengths of about $2.06$, $1.80$ and $1.41$. Adding the lengths before rounding gives $S \approx 5.28$, so $S / D \approx 1.06$. Close to 1, so this piece of contour is nearly straight.
 
 ## Polyline splitting (top-down)
 
@@ -540,10 +541,11 @@ The first works top-down: start with one very coarse segment and keep cutting wh
 >
 > Result: the polyline $P_0 P_2 P_3 P_5$, 6 points down to 4 vertices.
 
-The course lecture uses the **normalized** maximum error (divided by segment length) as the criterion. The procedure is identical; only the number compared with the threshold changes. With the example above and a normalized threshold of $0.1$: $P_0P_5$ has $3 / 6 = 0.5$, split. $P_0P_2$ has $0.28 / 3.61 \approx 0.08$, keep. $P_2P_5$ has $0.8 / 5 = 0.16$, split. $P_3P_5$ has $0.16 / 3.20 \approx 0.05$, keep. The result is still $P_0 P_2 P_3 P_5$.
+Enlarging a contour also increases the distance from each point to its fitted segment. To base the split on relative error, use the **normalized maximum error**. Divide the largest distance by the length of the segment under consideration and compare that ratio with the threshold. The farthest point stays the same because all distances for that segment have the same divisor. With the example above and a normalized threshold of $0.1$: $P_0P_5$ has $3 / 6 = 0.5$, split. $P_0P_2$ has $0.28 / 3.61 \approx 0.08$, keep. $P_2P_5$ has $0.8 / 5 = 0.16$, split. $P_3P_5$ has $0.16 / 3.20 \approx 0.05$, keep. The result is still $P_0 P_2 P_3 P_5$.
 
-> [!warn] Course lecture: one word the wrong way round
-> Step 1 of the splitting algorithm in the lecture reads: "if the contour is **not** closed, consider the line segment connecting the two farthest points". An open contour already has two ends to join. It is the **closed** contour that has no ends, so it is the one that needs the two farthest points.
+An **open contour** already has two endpoints to join. On a **closed contour**, a full circuit brings us back to the starting point. Joining the first and last points would give a segment of length zero, so we could not divide by its length to compute the normalized maximum error.
+
+Choose two points on the closed contour that are farthest apart. They divide the contour into two paths, each with distinct endpoints. Apply splitting to each path as for an open contour, then join the two polylines to close the loop.
 
 ## Other methods
 
@@ -551,11 +553,11 @@ Splitting looks at the whole contour before cutting. The other three walk along 
 
 - **Segment merging (bottom-up)**: start with the first two points, keep adding points to the current segment (updating the line by least squares) until a point deviates too far, then start a new segment.
 - **Split and merge**: split as above, then allow two adjacent segments to **merge** if the merged one is still close enough. Alternate splitting and merging until nothing changes.
-- **Hop-along**: a sliding window of $k$ points. Fit a segment from the first to the last point of the window. If the error is too large, shrink the window to the point of maximum error. If it fits, compare its direction with the previous segment and merge them if similar. Then slide the window on.
+- **Hop-along**: a sliding window of $k$ points. Fit a segment from the first to the last point of the window. If the error is too large, shrink the window to the point of maximum error. If it fits, compare its direction with the previous segment and merge them if similar. Then move the window forward.
 - **Circular arcs**: replace a few consecutive segments with an arc through the first point, the last point and one middle point. Useful for estimating curvature.
 - **Conic sections and cubic splines**: represent complex contours with fewer pieces. A conic can be fitted through three vertices of the polyline.
 
-# Exam-style worked example
+# A full worked problem
 
 > [!ex] Problem
 > Given the patch $\begin{bmatrix} 100 & 100 & 100 \\ 100 & 100 & 100 \\ 20 & 20 & 20 \end{bmatrix}$.
@@ -567,7 +569,7 @@ Splitting looks at the whole contour before cutting. The other three walk along 
 
 (a) $G_x = (100 + 200 + 20) - (100 + 200 + 20) = 0$. $G_y = (20 + 40 + 20) - (100 + 200 + 100)$ $= 80 - 400 = -320$.
 
-Magnitude $= 320$, approximation $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 0) = -90°$: the gradient points **up** ($y$ points down, so $G_y < 0$ means the top is brighter). The edge is **horizontal**.
+Magnitude $= 320$, approximation $|G_x| + |G_y| = 320$. With $G_x = 0$, the gradient is vertical. Since $y$ points down, $G_y < 0$ means the top is brighter. The gradient points **up** and the edge is **horizontal**. Use $\text{atan2}(-320, 0)$ to get the angle $-90°$. Avoid writing $\theta = \tan^{-1}(-320 / 0) = -90°$ because the division by zero is undefined.
 
 (b) Direction $90°$ (mod 180°): compare with the cells **above** and **below**.
 
@@ -639,12 +641,9 @@ Work them on paper before opening the solutions.
 | Ψ-s plot | Tangent angle against arc length; rotation shifts $\psi$, start point shifts $s$ |
 | Polyline splitting | Join the ends, split at the farthest point, repeat |
 
-# Going further: why the Gaussian
+# Going deeper: why the Gaussian
 
-> [!tip] Beyond the lecturer's syllabus
-> This lesson uses the Gaussian everywhere without saying why. This section follows CMU 16-385, Stanford CS131 and Szeliski's book. It is not examined, but after it the masks in this lesson will no longer look as if they fell from the sky.
-
-Averaging three pixels equally, the box filter $\frac{1}{3}[1, 1, 1]$, also reduces noise. Why insist on the Gaussian? Four reasons, from easy to hard.
+In the 1D signal we gave the middle pixel more weight than either neighbour. What if all three pixels had equal weight? The box filter $\frac{1}{3}[1, 1, 1]$ also reduces noise. To see why we often choose a Gaussian, we will compare the two sets of weights on the same row of pixels, then look at computational cost and what happens as we change scale.
 
 **1. A box filter lets fast noise through.** Take the nastiest noise, jumping up and down at every pixel: $0, 10, 0, 10, 0, 10$. The true value is 5 everywhere.
 
@@ -684,10 +683,7 @@ The column $[1, 2, 1]$ smooths vertically and the row $[-1, 0, 1]$ differentiate
 
 One more point from Canny himself: for a step edge in Gaussian noise, the filter that is optimal under his three criteria is very close to the derivative of Gaussian. So steps 1 and 2 of Canny are not arbitrary choices.
 
-# Going further: the Hough transform, from edge pixels to lines
-
-> [!tip] Beyond the lecturer's syllabus
-> The Hough transform is outside the course. It is the lecture right after edge detection in CMU 16-385 and Stanford CS131, and it is in Gonzalez and Woods chapter 10 and Szeliski section 7.4. Not examined.
+# Going deeper: the Hough transform, from edge pixels to lines
 
 The contour part of this lesson links edge pixels in order and then fits a polyline. That needs unbroken edges. A lane marking partly hidden by a car, or a dashed one, breaks into separate pieces with no order left to follow. How can we tell that the pieces belong to one straight line?
 
@@ -732,10 +728,7 @@ Three things to remember:
 
 The same idea works for circles (three parameters: centre and radius, a 3D accumulator). In OpenCV these are `cv2.HoughLines` and `cv2.HoughCircles`, usually run right after `cv2.Canny`.
 
-# Going further: learned edge detectors
-
-> [!tip] Beyond the lecturer's syllabus
-> A short note on where things went after Canny, following Szeliski section 7.2 and the original papers. Not examined.
+# Going deeper: learned edge detectors
 
 Canny only looks at brightness changes in a small window. A lawn or a zebra's coat produces thousands of edges that nobody would call an object outline. On the other hand, a white shoulder in front of a white wall barely changes brightness, yet a person still sees the outline. The outlines people see depend on understanding objects, not only on the gradient.
 
@@ -750,9 +743,8 @@ Canny has not been retired: it needs no training, runs very fast, behaves predic
 - Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed.), section 7.2 (edges and contour tracking).
 - John Canny, *A Computational Approach to Edge Detection*, IEEE TPAMI 1986.
 - Marr and Hildreth, *Theory of Edge Detection*, 1980: the origin of LoG and zero-crossings.
-- CMU 16-385 lectures on image gradients and edges and on the Hough transform, Stanford CS131 lectures on edge detection and on lines (Hough, RANSAC).
-- Torralba, Isola and Freeman, *Foundations of Computer Vision* (MIT Press, 2024), the textbook of MIT 6.8300, the chapters on linear filters and image derivatives.
+- CMU 16-385, *Image gradients and edges* and *Hough transform*. Stanford CS131, *Edge detection* and *Lines* (Hough, RANSAC).
+- Torralba, Isola and Freeman, *Foundations of Computer Vision* (MIT Press, 2024), the chapters on linear filters and image derivatives.
 - Forsyth and Ponce, *Computer Vision: A Modern Approach*, the chapters on linear filters and edge detection.
 - Duda and Hart, *Use of the Hough Transformation to Detect Lines and Curves in Pictures*, 1972.
 - Xie and Tu, *Holistically-Nested Edge Detection*, ICCV 2015.
-- Rob Fergus's lecture slides (NYU), a reference used by the course.
