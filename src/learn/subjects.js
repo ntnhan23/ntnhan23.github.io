@@ -12,7 +12,7 @@ export const SUBJECTS = [
     no: '01',
     title: 'Computer Vision',
     hue: '#4C7BE8',
-    blurb: 'From pixels to detectors: camera models, features, matching, tracking, CNNs and transformers. Written while revising for the final, foundations first.',
+    blurb: 'From pixels to detectors: camera models, features, matching, tracking, CNNs and transformers. One book, written in order: foundations first, then every part builds on the one before.',
     parts: [
       {
         no: '0',

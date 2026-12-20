@@ -302,7 +302,7 @@ function Cat() {
   );
 }
 
-const KIND = { notebook: 'drag the figure', article: 'article' };
+const KIND = { notebook: '+ drag pages', article: 'article' };
 const STATE = { writing: 'being written', planned: 'planned' };
 
 function Lesson({ l }) {
@@ -424,7 +424,7 @@ function LeftPage({ s }) {
       <div className="lr-pg">
         <div className="mono" style={{ color: 'var(--mute)' }}>Subject {s.no}</div>
         <h2 className="h" style={{ fontSize: 'clamp(32px, 3.6vw, 46px)' }}>Not written yet</h2>
-        <p className="lr-blurb">This notebook is still empty. Pages land here chapter by chapter, as each subject gets revised.</p>
+        <p className="lr-blurb">This notebook is still empty. Pages land here chapter by chapter, as each subject gets written.</p>
         <p className="lr-next hand">
           <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 8C14 2 30 6 38 22M38 22l-9-3M38 22l2-10" /></svg>
           for now, the first notebook on the shelf is the one to read
@@ -450,9 +450,15 @@ function LeftPage({ s }) {
           ))}
         </ul>
       </div>
-      <p className="lr-next hand">
-        <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 8C14 2 30 6 38 22M38 22l-9-3M38 22l2-10" /></svg>
-        first up: {first.lessons[0].no} {first.lessons[0].title}
+      {first.lessons[0].slug && (
+        <a className="lr-start" href={`/learn/${first.lessons[0].slug}`}>
+          <span className="mono">Start reading</span>
+          <span className="lr-start-t"><b>{first.lessons[0].no}</b> {first.lessons[0].title} →</span>
+        </a>
+      )}
+      <p className="lr-next to-r hand">
+        or pick any part from the list on the right
+        <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 22C14 26 28 22 38 8M38 8l-9 2M38 8l-1 10" /></svg>
       </p>
     </div>
   );
@@ -477,7 +483,7 @@ function RightPage({ s }) {
     <div className="lr-pg">
       <div className="lr-part"><span className="mono">Part {first.no}</span><h3 className="h">{first.title}</h3></div>
       <div className="lr-list">{first.lessons.map((l) => <Lesson key={l.no} l={l} />)}</div>
-      <div className="lr-part" style={{ marginTop: 14 }}><span className="mono">Then</span><h3 className="h">From the lectures</h3></div>
+      <div className="lr-part" style={{ marginTop: 14 }}><span className="mono">Then</span><h3 className="h">The main parts</h3></div>
       <ol className="lr-parts">
         {rest.map((p) => <li key={p.no}><span className="lr-no">{p.no}</span>{p.slug ? <a className="lr-pl" href={`/learn/${p.slug}`}>{p.title}<span className="lr-rd">read</span></a> : p.title}</li>)}
       </ol>
