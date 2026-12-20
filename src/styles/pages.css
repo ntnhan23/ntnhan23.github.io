@@ -1188,3 +1188,12 @@ text.nf-c4{stroke:var(--tile)}
 .nf-last{fill:none;stroke:var(--a-yellow);stroke-width:2.6}
 .nf-btn:disabled{opacity:.5;cursor:default;transform:none}
 text.nf-c3{stroke:var(--tile)}
+.nf-px{stroke:color-mix(in srgb,var(--art) 35%,transparent);stroke-width:1}
+.nf-pv{font-family:'JetBrains Mono',monospace;font-size:14px;fill:#F4F1EA;text-anchor:middle;pointer-events:none}
+.nf-pv.dk{fill:#1B2233}.nf-pv.sm{font-size:11px}
+.nf-kv{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;fill:var(--a-yellow);text-anchor:start;paint-order:stroke;stroke:#1B2233;stroke-width:2.5px;pointer-events:none}
+.nf-win{fill:none;stroke:var(--a-yellow);stroke-width:3.5;rx:3}
+.nf-svg[tabindex]:focus-visible{outline:2px dashed var(--gold);outline-offset:4px;border-radius:8px}
+.nf-btn.on{background:var(--gold);color:#1B2233;border-color:var(--gold)}
+/* on phones the 640-wide drag figures shrink to about half: keep labels and handles usable */
+@media (max-width:640px){.nf-lab{font-size:27px;stroke-width:6px}.nf-t{font-size:21px}.nf-dot{r:13}.nf-hit{r:30}.nf-h:hover .nf-dot,.nf-h:focus-visible .nf-dot{r:15}}
