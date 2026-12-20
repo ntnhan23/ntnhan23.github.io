@@ -11,10 +11,10 @@ translation: "cv/1-camera-calibration-en"
 Mỗi bức ảnh là thế giới 3D bị ép xuống 2D. Bài này trả lời đúng một câu: một điểm $(X, Y, Z)$ ngoài đời rơi vào pixel $(u, v)$ nào trên ảnh? Câu trả lời gọn lại thành một ma trận $3 \times 4$ tên là $P$. Biết $P$ thì ta đo được kích thước thật từ ảnh, dựng lại 3D, đặt vật ảo vào ảnh (AR). Tìm $P$ từ ảnh chụp một vật đã biết kích thước gọi là calibration.
 
 > [!key] Bài này cần gì
-> Bài [0.1](/learn/cv/0-1-vectors-matrices) (nhân ma trận, homogeneous coordinates, least squares, eigenvector) là đủ. Mức A là phải tính tay được, B là hiểu và nhớ công thức, C là đọc qua.
+> Bài [0.1](/learn/cv/0-1-vectors-matrices) (nhân ma trận, homogeneous coordinates, least squares, eigenvector) là đủ. Ở mức A, bạn nên tự tính được bằng tay. Mức B cần hiểu và nhớ công thức. Mức C chỉ cần đọc để nắm ý chính.
 
 > [!tip] Lộ trình
-> Pinhole camera, rồi lens, rồi phép chiếu perspective viết thành ma trận. Sau đó thêm từng mảnh: pixel và principal point (intrinsic $K$), vị trí và hướng camera (extrinsic $[R \mid t]$). Ghép lại được $P = K[R \mid t]$. Cuối bài làm ngược lại: biết điểm 3D và pixel, tìm $P$. Sau thẻ ghi nhớ có hai phần mở rộng ngoài chương trình của thầy: field of view và vanishing point, rồi cách calibrate bằng một bàn cờ phẳng.
+> Ta bắt đầu với pinhole camera và lens, rồi viết perspective projection dưới dạng ma trận. Intrinsic matrix $K$ cho biết cách đổi sang pixel, còn extrinsic parameters $[R \mid t]$ cho biết camera đặt ở đâu và nhìn theo hướng nào. Ghép hai phần lại được $P = K[R \mid t]$. Sau đó ta làm ngược lại, tìm $P$ từ các điểm 3D và pixel tương ứng. Sau thẻ ghi nhớ, ta đi sâu hơn vào hai ứng dụng. Đầu tiên, dùng $K$ để tính field of view và tìm vanishing point của hai thanh ray. Tiếp đó, tìm $K$ từ nhiều ảnh chụp cùng một bàn cờ phẳng.
 
 # Pinhole camera
 
@@ -142,7 +142,7 @@ Với $f = 2$:
 | Điểm thuộc đường thẳng vẫn thuộc đường đó | Góc giữa hai đường |
 | | Song song: các đường song song ngoài đời gặp nhau tại **vanishing point** trên ảnh |
 
-Đường ray tàu là ví dụ quen thuộc: hai thanh ray song song nhưng trên ảnh chụm lại thành một điểm ở chân trời. Chúng chụm vào đúng pixel nào thì tính được từ $K$. Phần mở rộng cuối bài làm phép tính đó.
+Hai thanh ray song song nhưng trên ảnh lại chụm về một điểm ở chân trời. Biết hướng đường ray so với camera và ma trận $K$, ta tính được cả tọa độ pixel của điểm đó. Ta sẽ thử tính bằng hai cách trong phần vanishing point sau thẻ ghi nhớ.
 
 # Homogeneous coordinates cho phép chiếu
 
@@ -168,7 +168,7 @@ Ma trận $3 \times 4$ này viết gọn là $\text{diag}(f, f, 1)\,[I \mid 0]$:
 Thử lại với bảng ở trên: $f = 2$, điểm $(4, 6, 4)$. Nhân ma trận ra $(2 \cdot 4,\; 2 \cdot 6,\; 4) = (8, 12, 4)$. Chia hai số đầu cho số cuối ra $(2, 3)$. Khớp với bảng.
 
 > [!key]
-> Quy trình luôn là: **nhân ma trận** ra vector 3 số $(a, b, c)$, rồi **chia hai số đầu cho số cuối**: $(a/c,$ $b/c)$. Quên bước chia là lỗi số một trong bài thi.
+> **Nhân ma trận** trước để được ba số $(a, b, c)$. Khi $c$ khác 0, **chia hai số đầu cho số cuối** để được $(a/c,$ $b/c)$. Nếu dừng ở $(a, b)$, ta sẽ đọc nhầm $(8, 12)$ trong ví dụ trên thành tọa độ ảnh. Chia cho 4 mới ra đúng $(2, 3)$.
 
 # Orthographic projection
 
@@ -228,7 +228,7 @@ K =
 \begin{bmatrix} \alpha_x & 0 & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
 $$
 
-Bài giảng trên lớp ký hiệu $x_0, y_0$ là $\beta_x, \beta_y$. Đơn vị: $m$ là pixel/mm, $f$ và $p$ là mm, nên mọi số trong $K$ đều là pixel. Thêm skew vào ô còn trống ở hàng đầu, được **intrinsic matrix** (camera calibration matrix) đầy đủ:
+Đọc theo từng hàng sẽ thấy vì sao phải dùng đúng offset cho từng trục. Trước khi đổi mm sang pixel, hàng đầu cho $fX + Zp_x$, hàng thứ hai cho $fY + Zp_y$. Chia cả hai cho $Z$ thì mỗi tọa độ nhận đúng phần dịch của nó. Vì $m_x, m_y$ đo bằng pixel/mm còn $f, p_x, p_y$ đo bằng mm, nên $\alpha_x, \alpha_y, x_0, y_0$ đều đo bằng pixel. Hàng cuối giữ nguyên $Z$ để ta chia ở bước cuối. Thêm skew $s$ vào hàng đầu, cột thứ hai, ta được **intrinsic matrix** (camera calibration matrix) đầy đủ.
 
 $$
 K =
@@ -238,10 +238,10 @@ $$
 > [!key] 5 intrinsic parameters
 > $\alpha_x, \alpha_y, s, x_0, y_0$. Camera lý tưởng (pixel vuông, không skew) chỉ còn 3: $f, x_0, y_0$, với $K = \begin{bmatrix} f & 0 & x_0 \\ 0 & f & y_0 \\ 0 & 0 & 1 \end{bmatrix}$.
 
-> [!warn] Bài giảng trên lớp: ba chỗ dễ gây rối
-> - Ở phần principal point offset, hàng thứ hai của kết quả được ghi là $fY + Zp_x$. Đó là lỗi đánh máy, đúng phải là $fY + Zp_y$.
-> - Ở phần intrinsic, bài giảng dùng chữ $P$ cho **điểm 3D** và $p$ cho điểm ảnh, viết $p = \frac{1}{z}(K \;\; 0)\,P$. Chữ $\frac{1}{z}$ chính là bước chia cho số cuối. Bài này để dành $P$ cho projection matrix.
-> - Bài giảng theo Forsyth và Ponce nên đo skew bằng **góc** $\theta$ giữa hai trục pixel chứ không dùng $s$. Khi đó hàng đầu của $K$ là $(\alpha,\; -\alpha\cot\theta,\; u_0)$ và hàng hai là $(0,\; \beta / \sin\theta,\; v_0)$. Hai trục vuông góc thì $\theta = 90°$, $\cot\theta = 0$, $\sin\theta = 1$, ta về lại $K$ không skew. Câu "skew angle is 90" ở phần calibration nghĩa là vậy. Năm tham số theo cách viết này là $\alpha, \beta, \theta, u_0, v_0$.
+> [!warn] Ký hiệu khác nhau
+> - Trong *Multiple View Geometry in Computer Vision*, Hartley và Zisserman dùng $s$ cho phần tử ở hàng đầu, cột thứ hai của $K$, như ta vừa làm. Khi hai trục pixel vuông góc, $s = 0$.
+> - Trong *Computer Vision: A Modern Approach*, Forsyth và Ponce dùng **góc** $\theta$ giữa hai trục pixel. Năm tham số là $\alpha, \beta, \theta, u_0, v_0$. Hàng đầu của $K$ là $(\alpha,\; -\alpha\cot\theta,\; u_0)$ và hàng hai là $(0,\; \beta / \sin\theta,\; v_0)$.
+> - So từng ô, ta có $s = -\alpha\cot\theta$ và $(u_0, v_0)$ chính là $(x_0, y_0)$. Hai trục vuông góc thì $\theta = 90°$, nên $\cot\theta = 0$ và $\sin\theta = 1$. Cả hai cách viết đều cho cùng một $K$ với skew bằng 0.
 
 Với tọa độ camera $(X, Y, Z)$, pixel là:
 
@@ -250,7 +250,7 @@ $$
 \qquad (u, v) = \left(\frac{a}{c}, \frac{b}{c}\right)
 $$
 
-Viết với điểm 4 chiều thì $P = K[I \mid 0]$.
+Hàng cuối của $K$ là $(0, 0, 1)$, nên $c$ chính là độ sâu $Z$. Với điểm 3D viết dưới dạng $(X, Y, Z, 1)$ trong camera frame, ta dùng projection matrix $P = K[I \mid 0]$. Khối $[I \mid 0]$ giữ lại ba tọa độ đầu, nên ta vẫn chia cho $Z$ như trên.
 
 ## Tính tay với K
 
@@ -284,8 +284,8 @@ $$
 
 $k_1 < 0$ ra barrel, $k_1 > 0$ ra pincushion. Distortion **không tuyến tính** nên **không nằm trong $K$**. Nó được ước lượng riêng khi calibrate, rồi dùng để "nắn thẳng" ảnh (undistort) trước khi áp dụng mô hình pinhole.
 
-> [!warn] Bài giảng trên lớp: radial distortion được xếp vào intrinsic parameters
-> Điều đó đúng theo nghĩa nó là tính chất của riêng chiếc camera, không đổi khi dời camera. Nhưng "five intrinsic parameters" trong bài giảng là 5 số của $K$, không tính distortion.
+> [!warn] Radial distortion và 5 tham số của K
+> Giữ nguyên lens, zoom và focus rồi dời camera sang chỗ khác. Các hệ số radial distortion vẫn giữ nguyên, nên ta có thể xếp chúng vào nhóm intrinsic parameters của camera. Khi đếm **5 tham số của $K$**, ta chỉ đếm $\alpha_x, \alpha_y, s, x_0, y_0$. Các hệ số $k_1, k_2$ nằm riêng trong công thức có $r$ vì mức biến dạng thay đổi theo khoảng cách tới principal point.
 
 # Extrinsic parameters
 
@@ -379,7 +379,7 @@ Vật mẫu thường là bàn cờ (checkerboard), hoặc hai bàn cờ ghép v
 
 ![Calibration rig: hai bàn cờ ghép vuông góc. Mỗi góc ô cờ có tọa độ 3D (X, Y, Z) đã biết và pixel (u, v) đo trên ảnh, cho 2 phương trình.](figures/cv11-rig.svg)
 
-Về ký hiệu: bài giảng trên lớp gọi cả ma trận $3 \times 4$ là $M$ và các phần tử là $m_{ij}$. Bài này gọi nó là $P$ với phần tử $p_{ij}$, còn $M$ để dành cho khối $3 \times 3$ bên trái (theo Hartley và Zisserman).
+Ta dùng ký hiệu của Hartley và Zisserman. Projection matrix $P$ có kích thước $3 \times 4$, với $p_{ij}$ là phần tử ở hàng $i$, cột $j$. Ba cột đầu tạo thành khối $3 \times 3$ gọi là $M$. Khi chiếu một điểm ta cần cả bốn cột. Khi tách $K$ và $R$ ta sẽ dùng riêng khối $M$.
 
 ## Mỗi điểm cho 2 phương trình
 
@@ -391,7 +391,7 @@ $$
 u_i = \frac{p_1^{\top} X_i}{p_3^{\top} X_i}, \qquad v_i = \frac{p_2^{\top} X_i}{p_3^{\top} X_i}
 $$
 
-Nhân chéo để bỏ mẫu, được hai phương trình **tuyến tính** theo 12 ẩn của $P$ (bước này hay được tả là "scale and subtract last row from first and second rows"):
+Hai phân số có cùng mẫu là kết quả nhân hàng thứ ba với $X_i$. Ta nhân chéo rồi chuyển các số hạng sang cùng một vế. Ở phương trình đầu, lấy kết quả của hàng thứ nhất trừ đi $u_i$ lần kết quả của hàng thứ ba. Ở phương trình sau, lấy kết quả của hàng thứ hai trừ đi $v_i$ lần kết quả của hàng thứ ba. Vì $X_i$, $u_i$ và $v_i$ đều đã biết, hai phương trình này **tuyến tính** theo 12 ẩn của $P$.
 
 $$
 p_1^{\top} X_i - u_i\, p_3^{\top} X_i = 0, \qquad p_2^{\top} X_i - v_i\, p_3^{\top} X_i = 0
@@ -426,8 +426,8 @@ $$
 
 Xếp $n$ điểm lại được $2n$ phương trình, vế phải toàn số 0. Có một nghiệm luôn đúng mà vô dụng: $p = 0$. Thêm nữa, nếu $p$ là nghiệm thì $2p$ cũng là nghiệm, vì $P$ chỉ xác định tới một hệ số scale. Nên trước khi giải phải chốt scale lại. Có hai cách chốt, cả hai đều dẫn về least squares ở bài 0.1:
 
-1. **Cách của bài giảng trên lớp**: chốt $p_{34} = 1$ (bài giảng ghi $m_{34} = 1$, được phép vì $P$ chỉ xác định tới một hệ số scale). Còn 11 ẩn. Cột cuối của $A$ giờ nhân với số 1 nên chuyển sang vế phải, được $A' p' = b$ với $A'$ cỡ $2n \times 11$. Với điểm ví dụ ở trên, hàng 1 thành $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ nhân $p'$ bằng $150$, hàng 2 có vế phải $200$. Giải bằng least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
-2. **Cách chuẩn trong sách**: tìm $p$ với $\|p\| = 1$ làm $\|Ap\|$ nhỏ nhất. Nghiệm là **eigenvector của $A^{\top}A$ ứng với eigenvalue nhỏ nhất** (tương đương singular vector cuối của SVD). Cách này không hỏng khi $p_{34}$ thật sự gần 0.
+1. **Cố định phần tử cuối**. Nếu $p_{34}$ khác 0, chia cả $P$ cho phần tử này để được $p_{34} = 1$. Phép chia giữ nguyên mọi pixel và chỉ còn 11 ẩn. Cột cuối của $A$ giờ nhân với 1. Chuyển cột này sang vế phải thì đổi dấu từng phần tử. Ta được $A' p' = b$ với $A'$ cỡ $2n \times 11$. Ở hàng 1, số cuối là $-150$ nên ta được $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ nhân $p'$ bằng $150$. Ở hàng 2, số cuối là $-200$ nên vế phải là $200$. Khi các cột của $A'$ độc lập, nghiệm least squares là $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
+2. **Cố định độ dài của vector**. Tìm $p$ với $\|p\| = 1$ làm $\|Ap\|$ nhỏ nhất. Nghiệm là **eigenvector của $A^{\top}A$ ứng với eigenvalue nhỏ nhất** (tương đương right singular vector cuối trong SVD của $A$). Ta không phải chia cho $p_{34}$, nên vẫn dùng được cách này khi $p_{34}$ bằng 0 hoặc gần 0.
 
 ## Tách P ra K, R, t
 
@@ -440,7 +440,7 @@ Ba cột đầu của $P$ là $M = KR$, cột cuối là $p_4 = Kt$.
 - Rồi $t = -R\tilde{C}$.
 
 > [!tip] Công thức tay khi không có skew (theo Forsyth và Ponce)
-> Giả thiết "skew angle is 90", tức hai trục pixel vuông góc, $s = 0$. Gọi $a_1, a_2, a_3$ là ba hàng của khối $3 \times 3$ bên trái trong ma trận **vừa giải ra** (đã chốt $p_{34} = 1$), $b$ là cột cuối. Ma trận này lệch với $K[R \mid t]$ thật một hệ số $\rho$: hàng thứ $i$ của $KR$ là $\rho\,a_i$, và $Kt = \rho b$. Hàng cuối của $KR$ là $r_3$, dài đúng 1, nên $\rho = \pm 1/\|a_3\|$. Khi đó:
+> Giả sử hai trục pixel vuông góc. Khi đó $\theta = 90°$ và $s = 0$. Gọi $a_1, a_2, a_3$ là ba hàng của khối $3 \times 3$ bên trái trong ma trận **vừa giải ra** (đã chốt $p_{34} = 1$), $b$ là cột cuối. Ma trận này lệch với $K[R \mid t]$ thật một hệ số $\rho$: hàng thứ $i$ của $KR$ là $\rho\,a_i$, và $Kt = \rho b$. Hàng cuối của $KR$ là $r_3$, dài đúng 1, nên $\rho = \pm 1/\|a_3\|$. Khi đó:
 >
 > $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$
 >
@@ -450,9 +450,9 @@ Ba cột đầu của $P$ là $M = KR$, cột cuối là $p_4 = Kt$.
 >
 > $t = \rho K^{-1} b$. Chọn dấu của $\rho$ sao cho $t_z > 0$, tức vật mẫu nằm trước camera.
 
-Vì sao ra được như vậy: khi $s = 0$, ba hàng của $KR$ là $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ và $r_3$. Các hàng $r_i$ của ma trận xoay vuông góc nhau và dài 1. Nên dot product của hàng 1 với hàng 3 chỉ còn $x_0$, còn cross product của chúng có độ dài $\alpha_x$. Cụm "since R is a rotation matrix" hay gặp trong cách tách này chính là ý đó.
+Vì sao ra được như vậy: khi $s = 0$, ba hàng của $KR$ là $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ và $r_3$. Các hàng $r_i$ của ma trận xoay vuông góc nhau và dài 1. Nên dot product của hàng 1 với hàng 3 chỉ còn $x_0$, còn cross product của chúng có độ dài $\alpha_x$. Làm tương tự với hàng 2 và hàng 3 sẽ lấy được $y_0$ và $\alpha_y$. Vì mỗi hàng ta vừa khôi phục đều có một thừa số $\rho$, cả dot product lẫn cross product của hai hàng đều có thừa số $\rho^2$.
 
-Thử lại với $P$ của ví dụ đầy đủ ở trên. Chia cả $P$ cho $p_{34} = 5$ để ra đúng thứ mà cách thứ nhất ở trên trả về: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. Vậy $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, nên $\alpha_x = 25 \cdot 32 = 800$. Tương tự $a_2 \times a_3 = (32, 0, 0)$, nên $\alpha_y = 800$. Ra đúng $K$ ban đầu. Cột cuối là $b = (320, 240, 1)$, nên $K^{-1}b = (0, 0, 1)$ và $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, cũng đúng $t$ ban đầu. Lời nhắc "since we set m34 = 1, we need to take that into account at the end" là để tránh đúng lỗi này: quên $\rho$ thì mọi số đều sai scale.
+Thử lại với $P$ của ví dụ đầy đủ ở trên. Chia cả $P$ cho $p_{34} = 5$ để ra đúng thứ mà cách thứ nhất ở trên trả về: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. Vậy $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, nên $\alpha_x = 25 \cdot 32 = 800$. Tương tự $a_2 \times a_3 = (32, 0, 0)$, nên $\alpha_y = 800$. Ra đúng $K$ ban đầu. Cột cuối là $b = (320, 240, 1)$, nên $K^{-1}b = (0, 0, 1)$ và $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, cũng đúng $t$ ban đầu. Nếu quên nhân lại với $\rho$, ta sẽ đọc nhầm $(0, 0, 1)$ thành $t$. Chia cả $P$ cho 5 giữ nguyên pixel vì khi chiếu ta còn chia cho tọa độ cuối. Khi lấy lại $t$ thì không còn bước chia đó nữa.
 
 ## Tinh chỉnh
 
@@ -461,11 +461,11 @@ Nghiệm tuyến tính chỉ là điểm xuất phát. Bước cuối là tối 
 > [!tip] Ngoài đời làm thế nào
 > In một bàn cờ, chụp 10 tới 20 ảnh ở nhiều góc, gọi `cv2.findChessboardCorners` rồi `cv2.calibrateCamera` trong OpenCV (hoặc Camera Calibration Toolbox của Bouguet trong MATLAB). Kết quả là $K$, hệ số distortion, và $R$, $t$ cho từng ảnh.
 
-# Ví dụ tính tay kiểu đề thi
+# Bài tập tổng hợp có lời giải
 
-> [!ex] Đề mẫu
-> Camera có $K = \begin{bmatrix} 100 & 0 & 50 \\ 0 & 100 & 50 \\ 0 & 0 & 1 \end{bmatrix}$, không xoay, camera centre tại $\tilde{C} = (2, 0, 0)$ trong world frame.
-> (a) Tìm $t$ và $P$. (b) Chiếu điểm $(3, 1, 4)$. (c) Chứng minh $P$ chiếu $\tilde{C}$ ra vector 0. (d) $P$ có bao nhiêu degrees of freedom?
+> [!ex] Bài toán
+> A camera has $K = \begin{bmatrix} 100 & 0 & 50 \\ 0 & 100 & 50 \\ 0 & 0 & 1 \end{bmatrix}$, no rotation, camera centre at $\tilde{C} = (2, 0, 0)$ in the world frame.
+> (a) Find $t$ and $P$. (b) Project the point $(3, 1, 4)$. (c) Show that $P$ maps $\tilde{C}$ to the zero vector. (d) How many degrees of freedom does $P$ have?
 
 ## Lời giải
 
@@ -481,7 +481,7 @@ Kiểm tra theo từng bước: tọa độ camera $= (3 - 2, 1, 4) = (1, 1, 4)$
 
 (c) $P\,(2, 0, 0, 1)^{\top} = (200 - 200, \; 0, \; 0) = (0, 0, 0)$.
 
-(d) 11: 5 intrinsic, 3 rotation, 3 translation. Ở đề này $K$ có pixel vuông và skew 0 nên thật ra chỉ cần 3 intrinsic, tổng 9.
+(d) 11: 5 intrinsic, 3 rotation, 3 translation. Với pixel vuông và skew bằng 0 như trong bài toán này, $K$ chỉ còn 3 intrinsic parameters độc lập. Tổng cộng còn 9 degrees of freedom.
 
 > [!warn] Hay sai
 > - Quên chia cho số cuối, ghi luôn $(300, 300)$.
@@ -493,7 +493,7 @@ Kiểm tra theo từng bước: tọa độ camera $= (3 - 2, 1, 4) = (1, 1, 4)$
 
 # Năm câu tự kiểm tra
 
-Đề bằng tiếng Anh như đề thi. Tự làm ra giấy trước rồi mới mở lời giải.
+Tự làm ra giấy trước rồi mới mở lời giải.
 
 1. A thin lens has $f = 50$ mm. An object is $1$ m away. How far behind the lens is the sharp image? What happens to the image distance when the object moves very far away?
 2. A camera has $f = 400$ pixels, square pixels, no skew, principal point $(320, 240)$. Project the camera-frame point $(2, -1, 8)$ to pixel coordinates.
@@ -541,10 +541,9 @@ Kiểm tra theo từng bước: tọa độ camera $= (3 - 2, 1, 4) = (1, 1, 4)$
 | Tách $P$ | RQ decomposition của $M = KR$, $\tilde{C} = -M^{-1}p_4$ |
 | Reprojection error | Khoảng cách pixel đo với pixel chiếu lại, tối ưu ở bước cuối |
 
-# Mở rộng: field of view và vanishing point
+# Đi sâu hơn: field of view và vanishing point
 
-> [!tip] Ngoài chương trình của thầy
-> Hai mục này nằm ngoài chương trình nên không thi. Chúng được dạy ở CMU 16-385, Stanford CS231A và có trong sách của Szeliski, Hartley và Zisserman. Đọc để thấy $K$ dùng được vào việc gì.
+Nhìn vào $K$ của camera vừa dùng, ta biết focal length và vị trí principal point. Biết thêm bề rộng ảnh, ta tính được camera nhìn rộng bao nhiêu. Nếu biết thêm hướng của một cặp đường thẳng song song, ta còn tìm được điểm mà hai đường chụm lại trên ảnh.
 
 ## Focal length và field of view
 
@@ -560,7 +559,7 @@ $W$ và $f$ chỉ cần cùng đơn vị, cùng mm hoặc cùng pixel.
 
 ![Cùng bề rộng ảnh W = 640, focal length f càng lớn thì field of view càng hẹp, giống như zoom vào.](figures/cv11-fov.svg)
 
-Camera ví dụ của bài có $W = 640$ pixel. Thử ba giá trị $f$:
+Camera trong ví dụ có $W = 640$ pixel. Thử ba giá trị $f$. Bảng hiển thị cả nửa góc nhìn lẫn FOV đến một chữ số thập phân. Khi tính FOV, nhớ nhân đôi trước rồi mới làm tròn.
 
 | $f$ (pixel) | $W / 2f$ | FOV | Kiểu lens |
 |---|---|---|---|
@@ -633,14 +632,13 @@ $$
 (v_1 - c) \cdot (v_2 - c) = -f^2
 $$
 
-Thử với hai hướng $(1, 0, 1)$ và $(-1, 0, 1)$, vuông góc vì dot product bằng 0. Vanishing point là $(1120, 240)$ và $(-480, 240)$. Trừ $c = (320, 240)$ được $(800, 0)$ và $(-800, 0)$. Dot product là $-640000$, nên $f = 800$. Đúng focal length của camera. Stanford CS231A gọi hướng này là single view metrology.
+Thử với hai hướng $(1, 0, 1)$ và $(-1, 0, 1)$, vuông góc vì dot product bằng 0. Vanishing point là $(1120, 240)$ và $(-480, 240)$. Trừ $c = (320, 240)$ được $(800, 0)$ và $(-800, 0)$. Dot product là $-640000$, nên $f = 800$. Đúng focal length của camera. Đây là một ứng dụng của **single view metrology**. Chỉ từ một ảnh, ta đã dùng góc vuông ngoài đời để suy ra focal length tính bằng pixel.
 
-# Mở rộng: calibrate bằng một bàn cờ phẳng (Zhang)
+# Đi sâu hơn: calibrate bằng một bàn cờ phẳng (Zhang)
 
-> [!tip] Ngoài chương trình của thầy
-> Chương trình dừng ở DLT với vật mẫu 3D. Phần này giải thích ý tưởng đứng sau `cv2.calibrateCamera`, theo paper của Zhang (2000) và CMU 16-385. Không thi.
+In một bàn cờ lên giấy rồi chụp nhiều ảnh, mỗi lần nghiêng tờ giấy theo một hướng khác nhau. Trong từng ảnh, mọi góc ô cờ vẫn nằm trên cùng một mặt phẳng. Chỉ với một ảnh như vậy, hệ phương trình DLT có vô số nghiệm $P$. Vậy mỗi ảnh cho ta biết được phần nào?
 
-Ở phần calibration có một câu cảnh báo: DLT hỏng nếu mọi điểm nằm trên một mặt phẳng. Vậy mà ngoài đời ai cũng calibrate bằng một tờ giấy in bàn cờ, rõ ràng là phẳng. Làm sao được?
+Trong phương pháp của Zhang (2000), ta giữ nguyên lens, zoom và focus để mọi ảnh dùng chung một $K$. Mỗi lần nghiêng bàn cờ, $R$ và $t$ có thể thay đổi. Ta dùng các góc ô cờ trong từng ảnh để tìm những điều kiện mà $K$ phải thỏa mãn, rồi gộp các điều kiện từ nhiều ảnh để tìm $K$. Đó là cách `cv2.calibrateCamera` trong OpenCV có thể dùng một bàn cờ phẳng.
 
 **Bước 1: mặt phẳng biến $P$ thành một ma trận nhỏ hơn.** Đặt world frame nằm ngay trên bàn cờ, sao cho mọi góc ô cờ có $Z = 0$. Khi đó cột thứ ba của $[R \mid t]$ luôn nhân với 0 và rơi mất. Gọi $r_1, r_2, r_3$ là ba **cột** của $R$:
 
@@ -674,15 +672,15 @@ Hai phương trình này **tuyến tính** theo các số của $\omega$. Gom t�
 
 **Bước 4: tinh chỉnh.** Giống phần Tinh chỉnh của bài: tối ưu phi tuyến để giảm reprojection error trên mọi ảnh cùng lúc, kèm hệ số distortion.
 
-Để ý công thức vanishing point ở phần mở rộng trước. Viết đầy đủ nó là $v_1^{\top}\,\omega\,v_2 = 0$, cùng dạng với điều kiện đầu của Zhang. Không phải trùng hợp: $h_1$ và $h_2$ chính là vanishing point của hai cạnh bàn cờ, vốn vuông góc nhau.
+Để ý công thức vanishing point của hai hướng vuông góc. Viết đầy đủ nó là $v_1^{\top}\,\omega\,v_2 = 0$, cùng dạng với điều kiện đầu của Zhang. Không phải trùng hợp: $h_1$ và $h_2$ chính là vanishing point của hai cạnh bàn cờ, vốn vuông góc nhau.
 
 # Đọc thêm
 
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), mục 2.1 (geometric primitives và camera) và chương 11.1 (calibration). Sách miễn phí trên trang của tác giả.
 - Hartley và Zisserman, *Multiple View Geometry in Computer Vision*, chương 6 (camera models) và chương 7 (computation of the camera matrix, DLT). Đây là nguồn gốc của ký hiệu $P = K[R \mid t]$ và $\tilde{C}$.
 - Forsyth và Ponce, *Computer Vision: A Modern Approach*, chương 1, nguồn của công thức tách intrinsic ở trên.
-- CMU 16-385 Computer Vision, các bài Camera models và Camera calibration.
-- Stanford CS231A, course notes 1: Camera models, và course notes 2: Single view metrology (vanishing point, calibrate từ một ảnh).
+- CMU 16-385 Computer Vision, *Camera models* và *Camera calibration*.
+- Stanford CS231A, *Camera models* (1) và *Single view metrology* (2) về vanishing point và cách calibrate từ một ảnh.
 - Torralba, Isola và Freeman, *Foundations of Computer Vision* (MIT Press, 2024), sách của khóa MIT 6.8300, các chương về imaging và camera models.
 - Zhengyou Zhang, *A Flexible New Technique for Camera Calibration*, 2000: calibrate bằng một bàn cờ phẳng.
 - OpenCV tutorial *Camera Calibration* để tự làm với webcam.
