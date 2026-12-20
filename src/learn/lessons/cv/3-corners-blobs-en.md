@@ -15,7 +15,7 @@ Take two photos of a row of houses, turning the camera a little between the shot
 > Lesson [0.1](/learn/cv/0-1-vectors-matrices) (eigenvalues and eigenvectors of a 2 by 2 matrix), lesson [0.2](/learn/cv/0-2-derivative-gradient) (gradient, approximating it with differences), lesson [0.5](/learn/cv/0-5-digital-images-convolution) (convolution, Gaussian blur) and Part [2](/learn/cv/2-edges-contours) (Sobel, Laplacian, LoG). Level A means you must be able to compute it by hand, B means understand and remember, C means read once.
 
 > [!tip] Roadmap
-> What a feature is and what makes a good one. Harris's idea: look through a small window and shift it. Turn the shift into a matrix $M$ with Taylor. Read $M$ through its eigenvalues and an ellipse. The corner response $R$, so we never compute eigenvalues. The Harris algorithm in five steps. What Harris is and is not invariant to, which leads to the scale problem. Blob detection: a blob as two nearby edges, the normalized LoG, the characteristic scale, DoG. After the memory card come three sections beyond the lecturer's course: Shi-Tomasi, Harris-Laplace and affine regions, learned detectors.
+> What a feature is and what makes a good one. Harris's idea: look through a small window and shift it. Turn the shift into a matrix $M$ with Taylor. Read $M$ through its eigenvalues and an ellipse. The corner response $R$, so we never compute eigenvalues. The Harris algorithm in five steps. What Harris is and is not invariant to, which leads to the scale problem. Blob detection: a blob as two nearby edges, the normalized LoG, the characteristic scale, DoG. After the memory card, three going-deeper sections present Shi-Tomasi (scoring a corner by the smaller eigenvalue), Harris-Laplace and affine regions (giving corners a size and coping with a slanted view), then learned detectors.
 
 # What a feature is
 
@@ -109,10 +109,9 @@ $$
 
 $M$ is the **second moment matrix** (other books call it the structure tensor). It depends only on the gradients in the window, not on $(u, v)$. Compute $M$ once and you know $E$ for every small shift.
 
-> [!warn] Course lecture: notation in the Taylor step
-> - In the Taylor expansion step the lecture writes $I_u(x, y)\,u + I_v(x, y)\,v$. Read $I_u$, $I_v$ there as $I_x$, $I_y$: the derivatives of the image along $x$ and along $y$. Right after that the lecture writes them correctly as $I_x$, $I_y$ inside $M$.
-> - The lecture calls this step the "bilinear approximation". Books usually call $[u\ v]\,M\,[u\ v]^T$ a **quadratic form**, and the lecture's own part "Interpreting the second moment matrix" uses that word too.
-> - In the same step the lecture also writes $M = \sum \nabla I\,(\nabla I)^T$ with $\nabla I = [I_x\ \ I_y]^T$. It is the same matrix (without $w$): the gradient as a column times itself as a row gives exactly the four entries $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
+> [!tip] Two other views of the same matrix
+> - The expression $[u\ v]\,M\,[u\ v]^T$ is a **quadratic form** in $(u, v)$: every term has degree two, namely $u^2$, $uv$ and $v^2$. Some texts call this step the "bilinear approximation"; it is the same approximation.
+> - Stack the two derivatives into the column vector $\nabla I = [I_x\ \ I_y]^T$ and $M$ can be written compactly as $M = \sum \nabla I\,(\nabla I)^T$ (without $w$, for brevity). It is the same matrix: the gradient as a column times itself as a row gives exactly the four entries $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
 
 > [!tip] Check it on the example above
 > Use forward differences: $I_x(x, y) = I(x+1, y) - I(x, y)$, $I_y(x, y) = I(x, y+1) - I(x, y)$.
@@ -124,8 +123,10 @@ $M$ is the **second moment matrix** (other books call it the structure tensor). 
 
 ## Which filter gives the gradient
 
-> [!warn] Course lecture: masks written in convolution order
-> The lecture writes $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ and the column $[1;\ -1]$ for $\partial f / \partial y$. That is **convolution** order (the kernel is flipped). If you slide the mask as multiply-and-add (correlation, the usual hand method) you need $[-1\ \ 1]$ to get $f(x+1) - f(x)$. In an exam, write out which difference formula you use.
+The simplest choice is the difference between two neighbouring pixels. When this difference is written as a mask, the order of the coefficients matters.
+
+> [!warn] Difference masks: convolution or correlation
+> The same forward difference can be written with two opposite masks. In **convolution** order (the kernel is flipped before it slides) one writes $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ and the column $[1;\ -1]$ for $\partial f / \partial y$. If you slide the mask as multiply-and-add (correlation, the usual hand method) you need $[-1\ \ 1]$ to get $f(x+1) - f(x)$. When you read a mask in a text, check whether it means convolution or correlation; when you compute, write out which difference formula you use.
 
 In practice the image is smoothed with a Gaussian and Sobel (Part 2) gives $I_x$, $I_y$, because plain differences are very sensitive to noise. Three more things will be used in the blob part:
 
@@ -133,7 +134,7 @@ In practice the image is smoothed with a Gaussian and Sobel (Part 2) gives $I_x$
 - The Laplacian mask $\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$, the sum of the two filters above.
 - A 5 by 5 Gaussian filter with $\sigma = 1$.
 
-Mind the sign: here the Laplacian has $-4$ in the centre, while the edge part of the course lecture (Part 2) uses $4$ in the centre. This lesson follows the $-4$ version (the true definition of $\nabla^2 f$). The sign decides whether a bright blob gives a negative or a positive response.
+Mind the sign: here the Laplacian has $-4$ in the centre, as in Part 2. This lesson follows the $-4$ version because it matches the definition of $\nabla^2 f$ as the sum of the two second derivatives. Gonzalez and Woods also present the version with all signs flipped, with $4$ in the centre (see the Different conventions box in Part 2). The sign decides whether a bright blob gives a negative or a positive response.
 
 # Reading the matrix M
 
@@ -151,9 +152,6 @@ The two eigenvalues are just the diagonal entries. (In a small region we can omi
 - One large, one small: gradient in one direction only, an **edge**. The edge window above: $\lambda_1 = 0$, $\lambda_2 = 300$.
 - Both large: gradient in both directions, a **corner**. The corner window: $\lambda_1 = \lambda_2 = 200$.
 
-> [!warn] Course lecture: two steps merged into one
-> In the "axis-aligned case" part the lecture already writes $M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R$. With axis-aligned gradients $R$ is the identity and $M$ is already diagonal. The form with $R$ belongs to the general case just below.
-
 ## General case: rotate to axis-aligned (level B)
 
 For a $45°$ edge, $I_x I_y \ne 0$ and $M$ is not diagonal. But $M$ is symmetric, so (lesson 0.1) we can always write
@@ -162,7 +160,7 @@ $$
 M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R
 $$
 
-where $R$ is a rotation (the columns of $R^{-1}$ are the two eigenvectors, perpendicular to each other). Meaning: there is always a rotated pair of axes in which $M$ is diagonal. So everything above still holds, with "horizontal, vertical" replaced by "along the two eigenvectors".
+where $R$ is a rotation (the columns of $R^{-1}$ are the two eigenvectors, perpendicular to each other). Meaning: there is always a rotated pair of axes in which $M$ is diagonal. So everything above still holds, with "horizontal, vertical" replaced by "along the two eigenvectors". The axis-aligned case above is exactly the case where $R$ is the identity: $M$ is already diagonal and no rotation is needed.
 
 > [!ex] A 45° edge
 > A window has 3 pixels with the same gradient $(I_x, I_y) = (10, 10)$, and 0 elsewhere. Then $M = \begin{bmatrix} 300 & 300 \\ 300 & 300 \end{bmatrix}$.
@@ -222,8 +220,8 @@ The subtracted term $\alpha\,\text{trace}^2$ is what punishes edges: when one ei
 
 ![The plane of the two eigenvalues on log axes. The red band around the diagonal is corner, R positive. The two gold regions near the axes are edges, R negative. The lower left is flat.](figures/cv13-lambda-en.svg)
 
-> [!warn] Course lecture: the region picture is only a sketch
-> The lecture's region picture draws a very wide "edge" band. Computed for real with $\alpha = 0.05$: $R < 0$ only when $\lambda_2 / \lambda_1$ is below about $0.056$, so one eigenvalue is nearly 18 times the other. Solving $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ for the ratio $r = \lambda_2 / \lambda_1$ gives it: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
+> [!tip] The edge band is narrower than it looks
+> Many region diagrams draw a very wide "edge" band to make it easy to see. The figure above follows the boundary computed for real with $\alpha = 0.05$: $R < 0$ only when $\lambda_2 / \lambda_1$ is below about $0.056$, so one eigenvalue is nearly 18 times the other. Solving $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ for the ratio $r = \lambda_2 / \lambda_1$ gives it: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$. With $\alpha = 0.05$ the equation is $0.05 r^2 - 0.9 r + 0.05 = 0$, with roots $r \approx 0.056$ and $r \approx 17.9$. The two roots are reciprocals, because swapping the roles of $\lambda_1$ and $\lambda_2$ turns $r$ into $1/r$.
 
 > [!ex] R by hand
 > With $\alpha = 0.04$ and the three windows from the first example:
@@ -243,10 +241,10 @@ The algorithm has five steps:
 4. Compute $R = \det M - \alpha (\text{trace}\,M)^2$ at each pixel.
 5. Keep the pixels with $R > T$ (a threshold), then keep only those that are **local maxima** of $R$ (greater than or equal to their 8 neighbours in a 3 by 3 block). This is non-maximum suppression, the same idea as in Canny.
 
-Two lines of the algorithm as written in the course lecture are easy to misread:
+Two points of the algorithm are easy to misread:
 
-- "Compute magnitude of the x and y gradients": it means compute the two images $I_x$ and $I_y$. Not the gradient magnitude $\sqrt{I_x^2 + I_y^2}$ of Canny, because $M$ needs each component separately.
-- "Compute λs of M": the formula for $R$ needs no eigenvalues, that is the whole point of $R$. In a hand computation it is still worth finding both, as a cross-check: $\det = \lambda_1 \lambda_2$ and $\text{tr} = \lambda_1 + \lambda_2$.
+- Step 2 computes **two separate images** $I_x$ and $I_y$. Not the gradient magnitude $\sqrt{I_x^2 + I_y^2}$ of Canny, because $M$ needs each component separately.
+- Step 4: the formula for $R$ needs no eigenvalues, that is the whole point of $R$. In a hand computation it is still worth finding both, as a cross-check: $\det = \lambda_1 \lambda_2$ and $\text{tr} = \lambda_1 + \lambda_2$.
 
 The algorithm has two different Gaussians, do not mix them up: one smooths the image before the gradient (step 1), the other is the window $w$ that sums $I_x^2$, $I_y^2$, $I_x I_y$ (step 3).
 
@@ -270,15 +268,15 @@ We want to photograph the same scene twice, from another angle or under other li
 
 Rotating the image rotates the ellipse of $M$, but its shape (the two eigenvalues) stays the same. $R$ depends only on the eigenvalues, so it **does not change under rotation**.
 
-More precisely (going further, in the words of Cornell CS5670 and Szeliski): the **value** $R$ of a corner is invariant, while its **location** rotates with the image, which is called covariant (or equivariant). That is exactly what we need: features detected in "corresponding locations". In practice the image is a pixel grid and a box window is not round, so after a rotation $R$ is only nearly the same, not exactly. A Gaussian window is circularly symmetric, so it keeps the property better.
+More precisely (in the words of Cornell CS5670 and Szeliski): the **value** $R$ of a corner is invariant, while its **location** rotates with the image, which is called covariant (or equivariant). That is exactly what we need: features detected in "corresponding locations". In practice the image is a pixel grid and a box window is not round, so after a rotation $R$ is only nearly the same, not exactly. A Gaussian window is circularly symmetric, so it keeps the property better.
 
 ## Lighting: partly invariant (level A)
 
 - $I \to I + b$: the gradient is unchanged (adding a constant does not change derivatives), so $M$ and $R$ are unchanged. **Invariant**.
 - $I \to aI$: the gradient is multiplied by $a$, $M$ by $a^2$, both $\det M$ and $(\text{trace}\,M)^2$ by $a^4$, so $R$ by $a^4$. The maxima stay where they are, but with a **fixed threshold** the number of points above it changes. **Only partly invariant**.
 
-> [!warn] Course lecture: the comparison table says "Illumination: Yes"
-> The comparison table at the end of the lecture says "Yes" for Harris and illumination, while the invariance part just before it says clearly "partially invariant to affine intensity change". In the exam, give the full answer: invariant to $I + b$, not to $aI$ when the threshold is fixed.
+> [!warn] Do not just say "invariant to lighting"
+> Some summary tables give Harris a "Yes" for illumination. The full answer is "partially invariant to affine intensity change": invariant to $I + b$, not to $aI$ when the threshold is fixed. The positions of the maxima do not move in either case; only the number of points above the threshold changes.
 
 ## Scale: not invariant
 
@@ -348,8 +346,8 @@ $$
 
 For a disk of radius 8 pixels: $\sigma = 8 / \sqrt{2} \approx 5.66$.
 
-> [!warn] Course lecture: 1D and 2D give two different numbers
-> In the scale selection and scale normalization experiments the signal is **1D** (a box of radius 8) and the peak falls at $\sigma = 8$, that is $\sigma = r$. The "binary circle of radius r" example is **2D** and gives $\sigma = r/\sqrt{2}$. The two do not contradict each other. In 1D the second derivative of a Gaussian changes sign at $x = \pm\sigma$. In 2D the LoG changes sign on a circle of radius $\sigma\sqrt{2}$. The response is largest when the sign change sits on the rim of the blob, so 1D gives $\sigma = r$ and 2D gives $\sigma\sqrt{2} = r$. For a circle in an image, use $r/\sqrt{2}$.
+> [!warn] 1D and 2D give two different numbers
+> In the scale selection and scale normalization experiments above the signal is **1D** (a box of radius 8) and the peak falls at $\sigma = 8$, that is $\sigma = r$. The disk (binary circle) of radius $r$ in this part is **2D** and gives $\sigma = r/\sqrt{2}$. The two do not contradict each other. In 1D the second derivative of a Gaussian changes sign at $x = \pm\sigma$. In 2D the LoG changes sign on a circle of radius $\sigma\sqrt{2}$. The response is largest when the sign change sits on the rim of the blob, so 1D gives $\sigma = r$ and 2D gives $\sigma\sqrt{2} = r$. For a circle in an image, use $r/\sqrt{2}$.
 
 ![Size of the LoG response at the centre of a disk of radius 6 against σ. The plain LoG peaks at σ = 3, too small. The LoG times σ squared peaks at σ ≈ 4.24. The two curves use different vertical scales.](figures/cv13-curve-en.svg)
 
@@ -397,11 +395,11 @@ It is cheap because the blurred images at many scales have to be computed anyway
 | Harris corner | Partly | Yes | No | No |
 | Lowe 1999 (DoG) | Yes | Yes | Yes | No |
 
-The course lecture says "Yes" for Harris under Illumination; the table above corrects it to "Partly", following the invariance part (see the warning in the previous part). "Lowe '99 (DoG)" is the SIFT detector. Viewpoint is "No" for both: a slanted view turns circles into ellipses, and neither the Harris window nor the round LoG follows that.
+Harris gets only "Partly" under Illumination, exactly as found in the lighting part (see the warning there). "Lowe 1999 (DoG)" is the SIFT detector. Viewpoint is "No" for both: a slanted view turns circles into ellipses, and neither the Harris window nor the round LoG follows that.
 
-# An exam-style worked example
+# A full worked problem
 
-> [!ex] Sample problem
+> [!ex] Problem
 > In a $3 \times 3$ window with $w = 1$, the gradients are
 > $I_x = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 2 & 2 \\ 0 & 0 & 0 \end{bmatrix}$, $I_y = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 2 & 0 \end{bmatrix}$.
 > (a) Compute $M$, its eigenvalues and the Harris response $R$ with $\alpha = 0.04$. Classify the window.
@@ -498,9 +496,9 @@ Work them on paper before opening the solutions.
 | Blob detector | Normalized LoG at many scales, maxima of the square in $(x, y, \sigma)$, 26 neighbours |
 | DoG | $G(k\sigma) - G(\sigma) \approx (k - 1)\sigma^2 \nabla^2 G$, cheap, used in SIFT |
 
-# Going further: Shi-Tomasi, using the smaller eigenvalue
+# Going deeper: Shi-Tomasi, using the smaller eigenvalue
 
-This section is beyond the lecturer's course and not examined.
+Harris's $R$ mixes the two eigenvalues through a constant $\alpha$ chosen by experience. But when we read the matrix $M$, we saw that what really decides a corner is the **worst** direction: $\lambda_{min}$ must be large. So why not measure that number directly?
 
 Shi and Tomasi (1994, "Good Features to Track") drop the formula for $R$ and use
 
@@ -512,17 +510,17 @@ The reasoning: a point is good only when the **smaller eigenvalue** is large eno
 
 Another variant is the harmonic mean $\det M / \text{tr}\,M = \frac{\lambda_1 \lambda_2}{\lambda_1 + \lambda_2}$ (Brown, Szeliski, Winder 2005), which needs no $\alpha$.
 
-# Going further: Harris-Laplace and affine regions
+# Going deeper: Harris-Laplace and affine regions
 
-This section is beyond the lecturer's course and not examined.
+The comparison table at the end of the blob part leaves Harris two "No"s: scale and viewpoint. This section shows how those two cells are filled. First Harris is combined with the LoG so that each corner gets its own size, then the matrix $M$ itself is used to make the region around a point follow a slanted view.
 
 Harris locates corners very precisely but knows nothing of scale. The LoG knows scale but prefers blobs to corners. **Harris-Laplace** (Mikolajczyk and Schmid, 2004) combines them: find Harris points at many scales, then keep a point only if the scale-normalized LoG peaks over $\sigma$ at that same scale. The result is corners that carry their own size.
 
 Further still: a circle on a plane seen at a slant becomes an ellipse. **Affine adaptation** uses the matrix $M$ itself: stretch the region around the point until the two eigenvalues of $M$ are equal, that is, until the ellipse is "made round". The region found is an ellipse that follows the plane's perspective, so it is nearly invariant to viewpoint, the last empty cell of the comparison table. Another well-known affine region detector is MSER (Matas et al., 2002): regions that keep their shape while the threshold used to binarize the image is raised step by step.
 
-# Going further: learned detectors
+# Going deeper: learned detectors
 
-This section is beyond the lecturer's course and not examined.
+Every detector so far follows the same pattern: a person designs a measurement on the gradient (the matrix $M$, the LoG, the DoG) and picks a threshold. That measurement is fixed and does not adapt to the kind of images it will meet. The opposite road is to show the machine a great many images and let it learn which points are worth picking.
 
 Harris and DoG are hand-written formulas. From around 2016, CNNs have been trained to find keypoints themselves. A prominent example is **SuperPoint** (DeTone, Malisiewicz, Rabinovich, 2018): the network first learns on synthetic images with known corners (triangles, cubes), then labels real images itself by warping each image with many random homographies, detecting points in each version, mapping the results back to the original image and pooling them. Points found again many times become labels. That is the **repeatability** criterion from the start of this lesson, used as a training signal. The network outputs keypoint locations and descriptors together. Part 8 (CNNs) comes first if you want to follow this.
 
@@ -534,4 +532,4 @@ Harris and DoG are hand-written formulas. From around 2016, CNNs have been train
 - D. Lowe. *Distinctive Image Features from Scale-Invariant Keypoints*. IJCV 60(2), 2004. DoG is in section 3.
 - K. Mikolajczyk, C. Schmid. *Scale and Affine Invariant Interest Point Detectors*. IJCV 60(1), 2004.
 - R. Szeliski. *Computer Vision: Algorithms and Applications*, 2nd edition (2022), chapter 7, section 7.1 on points and patches.
-- The Harris corner lecture in CMU 16-385 and the feature detection lecture in Cornell CS5670: the same line of reasoning as this lesson, with many animations.
+- The Harris corner part of CMU 16-385 and the feature detection part of Cornell CS5670 (public material on the course pages): the same line of reasoning as this lesson, with many animations.

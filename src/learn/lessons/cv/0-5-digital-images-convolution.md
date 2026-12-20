@@ -177,7 +177,7 @@ Box, Gaussian, Laplacian, sharpen đều có tổng các ô bằng 1 hoặc 0. T
 
 # Ví dụ tính tay đầy đủ
 
-> [!ex] Đề
+> [!ex] Bài tập
 > Ảnh $4 \times 4$ có một dải sáng dọc ở giữa. Kernel $D$ lấy cột phải trừ cột trái.
 > $$
 > I = \begin{bmatrix} 1 & 8 & 8 & 1 \\ 2 & 9 & 8 & 1 \\ 1 & 8 & 9 & 2 \\ 1 & 7 & 8 & 1 \end{bmatrix}, \qquad D = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
@@ -199,7 +199,7 @@ Cùng một ảnh, kernel trung bình xoá chi tiết còn kernel hiệu làm ch
 
 # Năm câu tự kiểm tra
 
-Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu là xong phần nền tảng.
+Câu hỏi viết bằng tiếng Anh để bạn quen với thuật ngữ gốc. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu là xong phần nền tảng.
 
 1. Convert the RGB pixel $(100, 150, 200)$ to grayscale with $Y = 0.299R + 0.587G + 0.114B$. How many bytes does an uncompressed $1920 \times 1080$ 8-bit RGB image take?
 2. Apply the 3 × 3 Gaussian kernel $\frac{1}{16}[1, 2, 1; 2, 4, 2; 1, 2, 1]$ and the 3 × 3 box filter to the centre of the patch with rows $(10, 20, 30)$, $(20, 40, 20)$, $(30, 20, 10)$.

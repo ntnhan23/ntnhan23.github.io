@@ -186,7 +186,7 @@ $$
 
 ![Hình 2. Unit square trước và sau khi nhân M. Hướng (1, 1) dài gấp 3, hướng (1, −1) không đổi. Diện tích từ 1 thành 3, đúng bằng det M.](figures/cv01-eigen.svg)
 
-- Eigenvector không có độ dài cố định: $(1, 1)$, $(2, 2)$ đều được. Đề hỏi **unit eigenvector** thì chia cho norm.
+- Eigenvector không có độ dài cố định: $(1, 1)$, $(2, 2)$ đều được. Khi cần **unit eigenvector** (vector có độ dài 1) thì chia cho norm.
 - Symmetric matrix luôn có eigenvalue thực và các eigenvector orthogonal với nhau: $(1, 1) \cdot (1, -1) = 0$.
 
 # Homogeneous coordinates
@@ -199,7 +199,7 @@ Homogeneous coordinates viết một điểm 2 chiều bằng 3 số, thêm số
 | Homogeneous về thường | $(x, y, w) \to (x/w, y/w)$ | $(4, 6, 2) \to (2, 3)$ |
 
 > [!key]
-> $(2, 3, 1)$, $(4, 6, 2)$ và $(20, 30, 10)$ là cùng một điểm. Nhân cả ba số với cùng một hằng số khác 0 thì điểm không đổi. Đề hay hỏi câu này.
+> $(2, 3, 1)$, $(4, 6, 2)$ và $(20, 30, 10)$ là cùng một điểm. Nhân cả ba số với cùng một hằng số khác 0 thì điểm không đổi. Tính chất này sẽ gặp lại liên tục, nhất là ở Phần 1 (camera) và Phần 7 (homography).
 
 ## Vì sao phải thêm một số
 
@@ -254,7 +254,7 @@ Least squares rất nhạy với một điểm sai hẳn (**outlier**), vì sai 
 
 # Ví dụ tính tay đầy đủ
 
-> [!ex] Đề mẫu
+> [!ex] Bài tập
 > A point $P = (2, 1)$ is first rotated by 90° counter-clockwise about the origin, then translated by $(3, 2)$. (a) Write a single 3 × 3 matrix $H$ that performs both steps in homogeneous coordinates. (b) Find the new point $P'$. (c) Show that applying the two steps in the opposite order gives a different point.
 
 ## Lời giải
@@ -275,7 +275,7 @@ $$
 
 # Năm câu tự kiểm tra
 
-Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.2.
+Câu hỏi viết bằng tiếng Anh để bạn quen với thuật ngữ gốc. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.2.
 
 1. Given $a = (1, 2, 2)$ and $b = (2, 0, 1)$. Compute $a \cdot b$, the norms $\lVert a \rVert$ and $\lVert b \rVert$, and the cosine similarity between $a$ and $b$.
 2. Let $A$ have rows $(1, 2)$ and $(0, 1)$, and $B$ have rows $(3, 0)$ and $(1, 2)$. Compute $AB$ and $BA$. Are they equal?
@@ -336,6 +336,6 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Vector và Dot prod
 # Đọc thêm
 
 - Zico Kolter và các tác giả, *Linear Algebra Review and Reference*, tài liệu ôn của Stanford CS229: gọn, đủ mọi thứ bài này dùng.
-- Gilbert Strang, MIT 18.06 Linear Algebra (MIT OpenCourseWare): bài giảng gốc nếu muốn học kỹ eigenvalue và least squares.
+- Gilbert Strang, MIT 18.06 Linear Algebra (MIT OpenCourseWare): trọn khóa học gốc (video và bài tập) nếu muốn học kỹ eigenvalue và least squares.
 - 3Blue1Brown, *Essence of linear algebra*: video trực quan về matrix là transformation, determinant là diện tích.
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), chương 2 (homogeneous coordinates, camera) và Appendix A (linear algebra, least squares).

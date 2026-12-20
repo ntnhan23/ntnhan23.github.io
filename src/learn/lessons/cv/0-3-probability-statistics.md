@@ -67,7 +67,7 @@ Tám pixel có độ sáng $2, 4, 4, 4, 5, 5, 7, 9$.
 Với histogram 4×4 ở trên: $\mu = 0 \cdot 0.125 + 1 \cdot 0.375 + 2 \cdot 0.375 + 3 \cdot 0.125 = 1.5$, $E[X^2] = 0 + 0.375 + 1.5 + 1.125 = 3$, nên $\sigma^2 = 3 - 1.5^2 = 0.75$.
 
 > [!warn] Chia cho N hay N − 1
-> Chia cho $N$ là variance của chính đống dữ liệu đang có (**population variance**). Chia cho $N - 1$ là **sample variance**, dùng khi muốn đoán variance của cả tổng thể từ một mẫu nhỏ. Với tám pixel trên, sample variance là $32 / 7 \approx 4.571$. Một số tài liệu viết công thức color moment với $N - 1$. Khi làm bài, theo đúng công thức đề cho; nếu đề không nói thì dùng $N$ và ghi rõ.
+> Chia cho $N$ là variance của chính đống dữ liệu đang có (**population variance**). Chia cho $N - 1$ là **sample variance**, dùng khi muốn đoán variance của cả tổng thể từ một mẫu nhỏ. Với tám pixel trên, sample variance là $32 / 7 \approx 4.571$. Một số tài liệu viết công thức color moment với $N - 1$. Bài này dùng $N$. Khi một tài liệu ghi rõ $N - 1$ thì theo đúng tài liệu đó, và khi tự tính thì ghi rõ mình chia cho số nào.
 
 ## Skewness
 
@@ -186,8 +186,10 @@ Tên từng phần: $P(A)$ là **prior** (tin gì trước khi nhìn), $P(B \mid
 
 ![Cây tần suất cho Bayes rule](figures/cv03-bayes.svg)
 
-1. $P(\text{báo}) = 0.9 \cdot 0.01 + 0.05 \cdot 0.99 = 0.009 + 0.0495 = 0.0585$.
-2. $P(\text{mèo} \mid \text{báo}) = \frac{0.009}{0.0585} \approx 0.154$.
+Gọi cat là sự kiện ảnh có mèo, alarm là sự kiện detector báo.
+
+1. $P(\text{alarm}) = 0.9 \cdot 0.01 + 0.05 \cdot 0.99 = 0.009 + 0.0495 = 0.0585$.
+2. $P(\text{cat} \mid \text{alarm}) = \frac{0.009}{0.0585} \approx 0.154$.
 
 Chỉ khoảng 15%. Mèo hiếm (prior nhỏ) nên phần lớn lần báo là báo nhầm. Đây là lý do detection luôn phải xét cả precision chứ không chỉ "bắt được bao nhiêu" (bài 0.4).
 
@@ -199,7 +201,7 @@ Chỉ khoảng 15%. Mèo hiếm (prior nhỏ) nên phần lớn lần báo là b
 Có hai ước lượng của cùng một con số, mỗi cái có nhiễu Gaussian: ước lượng thứ nhất $a$ với variance $P$, phép đo thứ hai $x$ với variance $R$. Ví dụ: đoán vị trí quả bóng từ chỗ nó vừa ở, và một phép đo mới hơi rung. Cách gộp tốt nhất là trung bình có trọng số, cái nào ít nhiễu thì được tin nhiều hơn:
 
 $$
-K = \frac{P}{P + R}, \qquad \hat{a} = a + K(x - a), \qquad P_{\text{mới}} = (1 - K)P
+K = \frac{P}{P + R}, \qquad \hat{a} = a + K(x - a), \qquad P_{\text{new}} = (1 - K)P
 $$
 
 $K$ là trọng số dành cho phép đo mới, $x - a$ là phần chênh giữa hai nguồn (gọi là **innovation**).
@@ -215,7 +217,7 @@ Phần 7 của khoá học lặp lại phép gộp này ở mỗi khung hình vi
 
 # Ví dụ tính tay đầy đủ
 
-> [!ex] Đề
+> [!ex] Bài tập
 > Một quả bóng chạy trên đường ngang, mỗi khung hình tiến thêm khoảng 2 pixel. Ở khung trước, ta ước lượng vị trí $\hat{a} = 8$ với $P = 3$. Nhiễu model $Q = 1$, nhiễu đo $R = 1$. Khung này detector đo được $x = 12$. Đoán trước vị trí khung này (đi thêm 2 pixel, và vì đoán thì kém chắc hơn nên variance cộng thêm $Q$), rồi gộp với phép đo: tính trọng số $K$, ước lượng mới và variance mới. Detector có đáng tin hơn prediction không?
 
 ## Lời giải
@@ -230,7 +232,7 @@ $K = 0.8 > 0.5$ nên kết quả nghiêng về measurement: prediction có varia
 
 # Năm câu tự kiểm tra
 
-Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.4.
+Câu hỏi viết bằng tiếng Anh để bạn quen với thuật ngữ gốc. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.4.
 
 1. A grey patch has pixel values $1, 3, 3, 5, 8$. Compute the mean, the variance (divide by $N$) and the standard deviation.
 2. One image in 50 has a scratch. A test flags 95% of scratched images and 10% of good ones. An image is flagged. What is the probability that it really has a scratch?
@@ -244,9 +246,9 @@ Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhì
 > Hiệu $-3, -1, -1, 1, 4$, bình phương $9, 1, 1, 1, 16$, tổng 28. $\sigma^2 = 28 / 5 = 5.6$, $\sigma \approx 2.366$.
 
 > [!sol] Câu 2
-> $P(\text{báo}) = 0.95 \cdot 0.02 + 0.10 \cdot 0.98 = 0.019 + 0.098 = 0.117$.
+> $P(\text{flag}) = 0.95 \cdot 0.02 + 0.10 \cdot 0.98 = 0.019 + 0.098 = 0.117$.
 >
-> $P(\text{xước} \mid \text{báo}) = 0.019 / 0.117 \approx 0.162$. Chỉ khoảng 16%, vì ảnh xước hiếm.
+> $P(\text{scratch} \mid \text{flag}) = 0.019 / 0.117 \approx 0.162$. Chỉ khoảng 16%, vì ảnh xước hiếm.
 
 > [!sol] Câu 3
 > Cả hai có Euclidean distance 3. $\Sigma^{-1}$ có đường chéo $1/9$ và $1$.
@@ -277,7 +279,7 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Mean và variance, 
 | Covariance matrix | Symmetric, eigenvector là hướng trải rộng nhất |
 | Mahalanobis distance | $\sqrt{(x - \mu)^T\Sigma^{-1}(x - \mu)}$, đơn vị là số std |
 | Bayes rule | posterior $= \frac{\text{likelihood} \cdot \text{prior}}{P(B)}$ |
-| Gộp hai phép đo | $K = \frac{P}{P + R}$; $\hat{a} = a + K(x - a)$; $P_{\text{mới}} = (1 - K)P$ |
+| Gộp hai phép đo | $K = \frac{P}{P + R}$; $\hat{a} = a + K(x - a)$; $P_{\text{new}} = (1 - K)P$ |
 
 # Đọc thêm
 

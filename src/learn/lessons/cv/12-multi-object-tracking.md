@@ -14,7 +14,7 @@ Hai người đi ngược chiều nhau qua cửa hàng. Trước khi họ đi ng
 > Bài [7](/learn/cv/7-homography-ransac-tracking) về Kalman filter, [8](/learn/cv/8-neural-networks-cnn) về CNN và [9](/learn/cv/9-object-detection) về bounding box, detector và IoU. Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
 
 > [!tip] Lộ trình
-> Ta theo hai người qua từng frame. SORT dùng motion và IoU, DeepSORT nhìn thêm appearance, FairMOT học hai việc cùng lúc, ByteTrack tận dụng cả detection có score thấp. Sau vài model mới là phần thực hành trên một video bốn frame. Sau thẻ ghi nhớ có hai phần mở rộng về thứ tự đặt threshold và cách tính HOTA đủ 19 threshold.
+> Ta theo hai người qua từng frame. SORT dùng motion và IoU, DeepSORT nhìn thêm appearance, FairMOT học hai việc cùng lúc, ByteTrack tận dụng cả detection có score thấp. Sau vài model mới, ta chấm điểm một video bốn frame bằng MOTA, MOTP, IDF1 và HOTA, rồi làm một bài tập tổng hợp có lời giải. Sau thẻ ghi nhớ, hai mục **Đi sâu hơn** bàn về việc đặt threshold trước hay sau assignment và cách tính HOTA đủ 19 threshold.
 
 # Object tracking
 
@@ -51,14 +51,14 @@ Lịch sử của tracking có thể tóm tắt như sau (mức C). Trước 201
 
 Ba tiêu chí độc lập với nhau. SORT là detection-based, online và deterministic. Kalman filter bên trong SORT có mô hình hóa uncertainty bằng Gaussian, nhưng các phép tính không có bước ngẫu nhiên nào, nên output vẫn là deterministic.
 
-Phần giải thích ở trên theo survey “Multiple object tracking: A literature review” của Luo và cộng sự, có trong mục Đọc thêm. Bài giảng trên lớp tập trung vào detection-based tracking, và bài này cũng vậy.
+Phần giải thích ở trên theo survey “Multiple object tracking: A literature review” của Luo và cộng sự, có trong mục Đọc thêm. Từ đây bài tập trung vào detection-based tracking, hướng đang chiếm ưu thế trong MOT.
 
 # Tracking-by-detection
 
 Tách bài toán làm hai. **Detector** tìm vật trong từng ảnh. **Data association** ghép các detection mới với track đã có. Chẳng hạn detector trả về box bên trái trước ở cả hai ảnh. Sau khi hai người đổi bên, detection đầu tiên phải ghép với track 2.
 
-> [!warn] Bài giảng trên lớp: detection và tracklet
-> Phần giới thiệu tracking-by-detection trong bài giảng ghi “detections (tracklets)”, nhưng hai từ này khác nghĩa. Ta gọi một quan sát ở một frame là **detection**. Một đoạn track ngắn gồm các quan sát đã ghép qua thời gian gọi là **tracklet**.
+> [!warn] Detection và tracklet khác nhau
+> Hai từ này hay bị dùng lẫn nhưng khác nghĩa. Ta gọi một quan sát ở một frame là **detection**. Một đoạn track ngắn gồm các quan sát đã ghép qua thời gian gọi là **tracklet**.
 
 ## Bốn bước của pipeline
 
@@ -81,8 +81,8 @@ Hai hướng khác (mức C) cũng xử lý được chỗ mơ hồ. Giả sử 
 
 **Simple Online and Realtime Tracking** (Bewley và cộng sự, 2016) chỉ cần box từ detector. Bản thân tracker không chạy thêm CNN, chỉ có Kalman filter và Hungarian algorithm. Mỗi frame được xử lý qua bốn bước: detection, prediction, association, correction. Ta đi qua từng bước với hai người ở đầu bài.
 
-> [!warn] Bài giảng trên lớp: 260 FPS
-> Phần giới thiệu SORT trong bài giảng ghi SORT chạy 260 FPS. Paper ghi tracker update ở 260 Hz. Con số này chỉ đo phần tracking, gồm Kalman filter và assignment. Thời gian chạy detector tính riêng.
+> [!warn] 260 Hz đo phần nào
+> Paper SORT báo tracker update ở 260 Hz, và con số này hay được nhắc lại thành “SORT chạy 260 FPS”. Nó chỉ đo phần tracking, gồm Kalman filter và assignment. Thời gian chạy detector tính riêng.
 
 ## Kalman prediction trên box (mức A)
 
@@ -223,8 +223,8 @@ $$
 
 Với $\lambda=0$ như trong thí nghiệm của paper, cặp qua gate ở ví dụ trên có cost $0.2$ nếu dùng gallery vừa tính. Motion vẫn có quyền loại cặp.
 
-> [!warn] Bài giảng trên lớp: hai metric và matching cascade
-> Phần DeepSORT trong bài giảng mô tả motion gate rồi so appearance. Đó là cách xét **một cặp**. Matching cascade trong paper còn quy định **track nào được ghép trước**. Qua gate chưa có nghĩa là đã nhận ID.
+> [!warn] Qua gate chưa phải là đã ghép
+> Kiểm tra motion gate rồi so appearance là cách xét **một cặp**. Matching cascade trong paper còn quy định **track nào được ghép trước**. Qua gate chưa có nghĩa là đã nhận ID.
 
 Track lâu chưa thấy có uncertainty lớn. Cùng sai lệch 4 pixel, variance 1 cho số hạng $16$, variance 4 chỉ cho $4$. Track cũ có thể dễ qua gate quá mức. DeepSORT ưu tiên track vừa thấy.
 
@@ -248,7 +248,7 @@ Cuối cùng là vòng đời của một track. DeepSORT dùng ba trạng thái
 
 Nếu một frame có 20 người, pipeline tách riêng như DeepSORT phải chạy detector, rồi chạy thêm Re-ID network trên 20 crop. Cách này có mấy hạn chế. Cùng một ảnh bị tính hai lần. Re-ID network được train riêng nên feature không tối ưu cho ngữ cảnh detection. Cảnh càng đông thì càng khó đạt real-time.
 
-**Joint Detection and Embedding (JDE)** dùng một network cho ra cả bounding box lẫn appearance embedding từ chung một feature map. Theo bài giảng trên lớp, cách này nhanh hơn khoảng 1.5 tới 2 lần, embedding lấy từ chính feature của detection, cả hai việc được train end-to-end và pipeline gọn hơn. Tên gọi này đến từ model JDE của Wang và cộng sự (2020), xây trên một detector dùng anchor box.
+**Joint Detection and Embedding (JDE)** dùng một network cho ra cả bounding box lẫn appearance embedding từ chung một feature map. Cách này có mấy lợi ích. Ảnh chỉ đi qua backbone một lần nên nhanh hơn. Embedding lấy từ chính feature của detection. Cả hai việc được train end-to-end và pipeline gọn hơn. Tên gọi này đến từ model JDE của Wang và cộng sự (2020), xây trên một detector dùng anchor box.
 
 Hai việc học cùng nhau nhưng đòi hỏi khác nhau. Detector muốn mọi người đều cho ra đáp án “person”. Re-ID lại cần feature khác nhau cho từng người. Theo paper FairMOT, các model joint trước đó coi Re-ID là việc phụ nên identity kém chính xác. Chữ “fair” trong **FairMOT** (Zhang và cộng sự, 2021) nói về việc đối xử công bằng với hai việc này.
 
@@ -259,8 +259,8 @@ FairMOT cho hai nhánh ngang hàng cùng đọc một feature map có stride 4, 
 > [!ex] Tính tay vị trí đọc feature
 > Tâm box trên ảnh là $(43,26)$ pixel. Chia cho 4 được $(10.75,6.5)$. Lấy phần nguyên bên dưới được ô $(10,6)$ tính từ 0, offset $(0.75,0.5)$. Kiểm tra lại $4(10+0.75,6+0.5)=(43,26)$.
 
-> [!warn] Bài giảng trên lớp: box size
-> Phần FairMOT trong bài giảng ghi “3D box size”. Trong paper FairMOT, nhánh detection có ba head: heatmap, box offset và box size. Box size là **width và height của box 2D**. Offset sửa sai số khi làm tròn tâm, không cho biết độ sâu.
+> [!warn] Box size và offset là gì
+> Trong paper FairMOT, nhánh detection có ba head: heatmap, box offset và box size. Box size là **width và height của box 2D**. Offset sửa sai số khi làm tròn tâm, không cho biết độ sâu.
 
 # ByteTrack (mức A)
 
@@ -279,10 +279,11 @@ Người đeo ba lô đi sau một cột nhà. Detector vẫn thấy vai áo nh�
 >
 > H có score $0.92$, IoU với A và B lần lượt là $0.80,0.10$. A lấy H. B còn lại so với L (score $0.34$) và X (score $0.22$). IoU lần lượt là $0.70,0.05$. B lấy L, X bị bỏ. Nếu chỉ giữ nhóm high, B sẽ bị miss.
 
-> [!warn] Bài giảng trên lớp: threshold của BYTE so với paper
-> Bài giảng chia detection thành ba dải: high, low và background. Dải background nằm dưới low threshold và bị bỏ ngay. Algorithm 1 trong paper chỉ có một threshold $\tau$: score trên $\tau$ là high, còn lại là low. Paper dùng mặc định $\tau=0.6$ và giữ track lost trong 30 frame. Ngưỡng dưới $0.1$ cho nhóm low là của code chính thức.
->
-> Phần giới thiệu ByteTrack trong bài giảng còn viết “fragmented tracks (ID switches)”. Đó là hai lỗi khác nhau. Fragmentation là track bị đứt đoạn, ID switch là đổi ID. Xem phần MOT metrics.
+> [!warn] Ký hiệu khác nhau
+> Algorithm 1 trong paper ByteTrack (Zhang và cộng sự, 2022) chỉ có một threshold $\tau$: score trên $\tau$ là high, còn lại là low. Paper dùng mặc định $\tau=0.6$ và giữ track lost trong 30 frame. Code chính thức còn bỏ hẳn các box có score dưới $0.1$. Vì vậy nhiều tài liệu mô tả BYTE với ba dải: high, low và background. Dải background nằm dưới low threshold và bị bỏ ngay. Ví dụ ở trên dùng cách chia ba dải này.
+
+> [!warn] Fragmentation không phải ID switch
+> Bỏ hết box low làm track bị đứt đoạn khi người bị che. Đó là **fragmentation**, track bị cắt thành nhiều đoạn. Nếu track bị xóa rồi người đó nhận ID mới khi hiện lại, ta mới có thêm **ID switch**, tức đổi ID. Hai lỗi này được đếm riêng, xem phần MOT metrics.
 
 > [!key] Hai cách chia lượt
 > DeepSORT chia **track** theo thời gian từ lần thấy cuối. BYTE chia **detection** theo score. Nếu người bị che hoàn toàn và detector không trả box, lượt hai cũng không có gì để ghép.
@@ -294,8 +295,8 @@ Người đeo ba lô đi sau một cột nhà. Detector vẫn thấy vai áo nh�
 > [!ex] Kết hợp IoU và appearance
 > Cách kết hợp đơn giản nhất là cộng hai similarity. Với một track và hai ứng viên, tổng IoU và appearance similarity lần lượt là $0.70+0.10=0.80$ và $0.45+0.80=1.25$. Ứng viên thứ hai thắng dù IoU nhỏ hơn. Tổng có thể lớn hơn 1 nên nó không phải probability.
 
-> [!warn] Bài giảng trên lớp: GATE trong SMILEtrack
-> Bài giảng mô tả GATE như cách buộc motion và appearance phải đồng ý. Hình SMC lấy từ paper, cũng có trong bài giảng, lại cho thấy cả hai lượt association đều ghi “IoU + ReID matching”, tức hai similarity được kết hợp ngay trong bước matching. Khối GATE nằm sau lượt đầu, nhận phần chưa ghép được rồi đi vào bước tạo track. Nếu đề hỏi theo bài giảng thì trả lời theo bài giảng. Chi tiết nên đọc trong [paper SMILEtrack](https://arxiv.org/abs/2211.08824).
+> [!warn] GATE trong SMILEtrack làm gì
+> Dễ hình dung GATE là bước buộc motion và appearance phải đồng ý với nhau. Hình SMC trong paper lại cho thấy cả hai lượt association đều ghi “IoU + ReID matching”, tức hai similarity được kết hợp ngay trong bước matching. Khối GATE nằm sau lượt đầu, nhận phần chưa ghép được rồi đi vào bước tạo track. Chi tiết nên đọc trong [paper SMILEtrack](https://arxiv.org/abs/2211.08824).
 
 Có thể xếp các tracker kiểu tracking-by-detection thành từng nhóm (mức C). Nhóm joint-detection-embedding có JDE và FairMOT. Nhóm heuristic-based có ByteTrack và BoT-SORT. Nhóm motion-based có OC-SORT. Nhóm affinity learning có SMILEtrack và StrongSORT. Nhóm offline có SUSHI. Chỉ cần biết các model trong bài thuộc nhóm nào.
 
@@ -312,8 +313,8 @@ Các hướng mới dùng Transformer thay đổi nơi lưu thông tin về ngư
 
 Với SOT, **GOT-10k** có hơn 10,000 video với hơn 560 class vật chuyển động. **LaSOT** có video dài, trung bình khoảng 2,500 frame, để thử khả năng tìm lại vật sau khi nó biến mất. **VOT** là chuỗi challenge hằng năm, dataset và protocol đổi theo từng năm. Với MOT, **MOTChallenge** (MOT17, MOT20) tập trung vào người đi bộ, **BDD100K** có cảnh lái xe với nhiều class và **DanceTrack** có người nhảy thường xuyên đổi vị trí.
 
-> [!warn] Bài giảng trên lớp: DanceTrack
-> Phần dataset trong bài giảng gợi ý dựa nhiều hơn vào appearance với DanceTrack. [DanceTrack](https://arxiv.org/abs/2111.14690) cố ý chọn người có **uniform appearance** và **diverse motion**. Cả cách chỉ nhìn quần áo lẫn cách giả sử velocity không đổi đều gặp khó.
+> [!warn] DanceTrack khó ở cả hai mặt
+> Dễ nghĩ rằng với DanceTrack chỉ cần dựa nhiều hơn vào appearance. Thực ra [DanceTrack](https://arxiv.org/abs/2111.14690) cố ý chọn người có **uniform appearance** và **diverse motion**. Cả cách chỉ nhìn quần áo lẫn cách giả sử velocity không đổi đều gặp khó.
 
 ## Precision plot và success plot (mức A)
 
@@ -355,8 +356,8 @@ Trong bảng, $1\ (0.90)$ nghĩa là ID 1 khớp với GT ở cột đó, IoU b�
 
 B quay lại với ID 2 nên không có switch. A nhận 3 ở frame 3. Sang frame 4 vẫn là 3 nên cả video chỉ có một switch. Việc B bị mất rồi tìm lại là một **fragmentation** (một lần gián đoạn từ matched sang unmatched rồi matched lại), có thể xảy ra ngay cả khi ID không đổi.
 
-> [!warn] Bài giảng trên lớp: GT và gtDet
-> Công thức MOTA trong bài giảng ghi mẫu số là “Total number of ground truth objects”. Đó là tổng số **lượt** xuất hiện. Hai người trong bốn frame cho $\mathrm{gtDet}=2\cdot4=8$, không phải 2. Kiểm tra bằng $TP+FN=7+1=8$. Số box tracker báo là $TP+FP=8$ cũng bằng 8 do trùng hợp.
+> [!warn] gtDet đếm lượt, không đếm người
+> Mẫu số của MOTA hay được gọi là “total number of ground truth objects”. Đó là tổng số **lượt** xuất hiện trên mọi frame. Hai người trong bốn frame cho $\mathrm{gtDet}=2\cdot4=8$, không phải 2. Kiểm tra bằng $TP+FN=7+1=8$. Số box tracker báo là $TP+FP=8$ cũng bằng 8 do trùng hợp.
 
 ## MOTA và MOTP
 
@@ -377,8 +378,8 @@ $$
 >
 > Cộng IoU từng frame được $1.70,0.70,1.70,1.50$. Chia tổng cho số cặp khớp được $\mathrm{MOTP}=5.60/7=0.80$. Frame 2 chỉ góp một cặp.
 
-> [!warn] Bài giảng trên lớp: MOTP dùng similarity hay distance
-> Bài giảng và TrackEval dùng similarity, càng lớn càng tốt. CLEAR MOT gốc viết theo distance, càng nhỏ càng tốt. Với distance $1-\mathrm{IoU}$, kết quả tương ứng là $1-0.80=0.20$. Khi không có TP, trung bình này không xác định về mặt toán học.
+> [!warn] Ký hiệu khác nhau
+> Ở trên ta theo cách viết của TrackEval (Luiten và cộng sự), dùng similarity, càng lớn càng tốt. Paper CLEAR MOT gốc của Bernardin và Stiefelhagen (2008) viết MOTP theo distance, càng nhỏ càng tốt. Với distance $1-\mathrm{IoU}$, kết quả tương ứng là $1-0.80=0.20$. Khi không có TP, trung bình này không xác định về mặt toán học.
 
 ## IDF1, một assignment cho cả video
 
@@ -476,12 +477,14 @@ Giờ so ba metric trên cùng một thay đổi. Giả sử A giữ ID 1 trong 
 
 MOTA chỉ đếm số lần switch nên không phân biệt hai trường hợp. IDF1 và HOTA đều thưởng cho việc giữ đúng ID lâu hơn. Tóm lại, DetA gần với MOTA, AssA gần với IDF1, còn HOTA cân bằng cả hai.
 
-> [!warn] Bài giảng trên lớp: công thức HOTA rút gọn
-> Bài giảng viết HOTA là căn bậc hai của DetA nhân AssA. Căn bậc hai đó cho điểm tại **một** $\alpha$. HOTA chuẩn lấy trung bình 19 điểm từ $0.05$ tới $0.95$ cách nhau $0.05$. Khi có tranh chấp, HOTA dùng thông tin về độ khớp của từng cặp ID trên cả video để hỗ trợ assignment trong frame. Không dùng mapping cố định của IDF1. Phần mở rộng tính nốt cả 19 mức.
+> [!warn] HOTA là trung bình trên nhiều threshold
+> HOTA hay được viết gọn là căn bậc hai của DetA nhân AssA. Căn bậc hai đó cho điểm tại **một** $\alpha$. HOTA trong paper của Luiten và cộng sự (2021) lấy trung bình 19 điểm từ $0.05$ tới $0.95$ cách nhau $0.05$. Khi có tranh chấp, HOTA dùng thông tin về độ khớp của từng cặp ID trên cả video để hỗ trợ assignment trong frame. Không dùng mapping cố định của IDF1. Mục Đi sâu hơn ở cuối bài tính nốt cả 19 mức.
 
-# Ví dụ tính tay kiểu đề thi
+# Bài tập tổng hợp có lời giải
 
-> [!ex] Đề mẫu
+Thử làm ra giấy trước khi đọc lời giải. Bài này cho thấy ba metric phản ứng thế nào khi hai ID đổi chỗ dù mọi box đều khớp hoàn hảo.
+
+> [!ex] Bài tập
 > Two people A and B are present in all three frames. In frame order the reported IDs on A are $(1,1,2)$ and those on B are $(2,2,1)$. Every reported box has IoU 1 with its person and 0 with the other. There are no other predictions. Use threshold $0.5$.
 >
 > (a) Count TP, FN, FP and IDSW. Compute MOTA and MOTP using IoU.
@@ -568,10 +571,9 @@ Thử làm trên giấy trước khi mở lời giải.
 | AssA | Trung bình $A(c)=TPA/(TPA+FNA+FPA)$ trên từng TP |
 | HOTA | Tính $\sqrt{\mathrm{DetA}\cdot\mathrm{AssA}}$ ở từng mức rồi lấy trung bình |
 
-# Mở rộng: đặt threshold trước hay sau assignment
+# Đi sâu hơn: đặt threshold trước hay sau assignment
 
-> [!tip] Ngoài chương trình của thầy
-> Phần này là mở rộng và không thi.
+SORT giải assignment trước rồi mới loại các cặp có IoU dưới $\mathrm{IoU}_{\min}$. Thứ tự này nghe vô hại nhưng có thể làm mất một cặp hợp lệ. Một bảng $2\times2$ đủ để thấy điều đó.
 
 Giả sử cost tối đa chấp nhận được là $0.5$. Xét hai track và hai detection với bảng cost sau.
 
@@ -583,10 +585,9 @@ Giải trước thì đường chéo thắng vì $0.1+0.6=0.7$ nhỏ hơn $0.4+0
 
 Nếu mục tiêu là ghép nhiều cặp hợp lệ nhất rồi mới giảm tổng cost, cấm ô $0.6$ từ đầu. Ghép chéo cho **hai** cặp hợp lệ. Khi không thể ghép đủ, phải cho phép bỏ trống, chẳng hạn dùng dummy assignment với penalty thích hợp. Chỉ yêu cầu cost nhỏ nhất mà không phạt việc bỏ trống thì chẳng ghép gì cũng đạt cost 0.
 
-# Mở rộng: HOTA đủ 19 threshold
+# Đi sâu hơn: HOTA đủ 19 threshold
 
-> [!tip] Ngoài chương trình của thầy
-> Phần này là mở rộng và không thi. Ta làm theo paper HOTA và TrackEval.
+Phần HOTA ở trên chỉ tính tại $\alpha=0.5$. Con số HOTA báo trong paper và trên các benchmark là trung bình qua 19 threshold, từ $0.05$ tới $0.95$. Ta tính đủ cho video bốn frame, làm theo paper HOTA và TrackEval.
 
 Quay lại video bốn frame. Tăng $\alpha$ từ $0.60$ lên $0.65$ thì mất cặp A với 3 ở frame 4. Box GT và prediction đó vẫn ở trong video nên mỗi bên thêm một lỗi. $TP=6$, $FN=FP=2$. ID 3 vẫn dài hai frame nhưng chỉ khớp một lần, nên $A(A,3)=1/(4+2-1)=1/5$.
 

@@ -68,7 +68,7 @@ Eight pixels have brightness $2, 4, 4, 4, 5, 5, 7, 9$.
 For the 4×4 histogram above: $\mu = 0 \cdot 0.125 + 1 \cdot 0.375 + 2 \cdot 0.375 + 3 \cdot 0.125 = 1.5$, $E[X^2] = 0 + 0.375 + 1.5 + 1.125 = 3$, so $\sigma^2 = 3 - 1.5^2 = 0.75$.
 
 > [!warn] Divide by N or by N − 1
-> Dividing by $N$ gives the variance of the data you have (**population variance**). Dividing by $N - 1$ gives the **sample variance**, used to estimate the variance of a whole population from a small sample. For the eight pixels the sample variance is $32 / 7 \approx 4.571$. Some texts write the colour-moment formula with $N - 1$. In an exam, follow the formula you are given; if none is given, use $N$ and say so.
+> Dividing by $N$ gives the variance of the data you have (**population variance**). Dividing by $N - 1$ gives the **sample variance**, used to estimate the variance of a whole population from a small sample. For the eight pixels the sample variance is $32 / 7 \approx 4.571$. Some texts write the colour-moment formula with $N - 1$. This lesson uses $N$. When a text states $N - 1$, follow that text, and when you compute, say which one you divide by.
 
 ## Skewness
 

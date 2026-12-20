@@ -104,7 +104,7 @@ $$
 $$
 
 $$
-\delta_h = o_h(1 - o_h)\sum_k w_{kh}\,\delta_k \quad \text{(neuron ẩn } h\text{)}
+\delta_h = o_h(1 - o_h)\sum_k w_{kh}\,\delta_k \quad \text{(hidden neuron } h\text{)}
 $$
 
 $$
@@ -205,7 +205,7 @@ Ví dụ 100 ảnh với $TP = 40$, $FP = 10$, $FN = 20$, $TN = 30$: accuracy $=
 
 # Ví dụ tính tay đầy đủ
 
-> [!ex] Đề
+> [!ex] Bài tập
 > Mạng 2-2-1 dùng sigmoid ở mọi neuron, không có bias. Input $x = (1, 1)$, target $t = 1$, learning rate $\eta = 0.5$. Weight: vào H1 là $(0.5, -0.5)$, vào H2 là $(1, 1)$, từ H1 và H2 vào output O là $(1, -1)$. Làm một forward pass, tính loss $E = \frac{1}{2}(t - o)^2$, rồi backpropagate và cập nhật mọi weight.
 
 ![Mạng 2-2-1](figures/cv04-mlp.svg)
@@ -240,7 +240,7 @@ Bước 6 và 7 dùng weight **cũ** của lớp output. Tính hết mọi $\del
 
 # Năm câu tự kiểm tra
 
-Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.5.
+Câu hỏi viết bằng tiếng Anh để bạn quen với thuật ngữ gốc. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.5.
 
 1. A perceptron has $w = (1, -1)$, $b = 0.5$, step activation ($o = 1$ if $net > 0$, else 0) and learning rate $\eta = 0.5$. It sees $x = (1, 2)$ with target $t = 1$. Compute $net$ and $o$, then the updated $w$ and $b$.
 2. A classifier outputs scores $(1, 3, 0)$ for three classes and the correct class is the second one. Compute the softmax probabilities and the cross-entropy loss.

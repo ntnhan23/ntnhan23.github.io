@@ -131,7 +131,7 @@ Với $\nabla f = (8, 3)$: magnitude $= \sqrt{73} \approx 8.54$, $\theta = \tan^
 Image gradient tại một pixel là vector $(I_x, I_y)$: $I_x$ là derivative theo chiều ngang, $I_y$ theo chiều dọc. Trong ảnh, trục $x$ chỉ sang phải và trục $y$ chỉ **xuống dưới**. Mỗi thành phần tính bằng central difference như trên hàng pixel:
 
 $$
-I_x = \frac{\text{pixel bên phải} - \text{pixel bên trái}}{2}, \qquad I_y = \frac{\text{pixel bên dưới} - \text{pixel bên trên}}{2}
+I_x = \frac{\text{right pixel} - \text{left pixel}}{2}, \qquad I_y = \frac{\text{pixel below} - \text{pixel above}}{2}
 $$
 
 ## Patch có edge dọc
@@ -153,10 +153,10 @@ Gradient chỉ sang phải, từ vùng tối sang vùng sáng. Edge vuông góc 
 
 | Công thức | Khi nào dùng |
 |---|---|
-| $\sqrt{I_x^2 + I_y^2}$ | Định nghĩa chuẩn, dùng khi đề không nói gì thêm |
+| $\sqrt{I_x^2 + I_y^2}$ | Định nghĩa chuẩn, dùng khi không có yêu cầu gì khác |
 | $\lvert I_x \rvert + \lvert I_y \rvert$ | Bản xấp xỉ tính nhanh, không cần căn |
 
-Khi làm bài, ghi rõ mình dùng công thức nào.
+Khi tính, ghi rõ mình dùng công thức nào.
 
 # Second derivative, Laplacian, Hessian
 
@@ -268,7 +268,7 @@ Derivative âm nghĩa là tăng $w$ thì $E$ giảm, nên $w$ được cộng th
 | 1 | 0, 6, 0, 6, ... | Nhảy qua lại, không bao giờ tới |
 | 1.5 | 0, 9, −9, 27, ... | Càng lúc càng xa, diverge |
 
-Learning rate quá nhỏ thì tốn thời gian, quá lớn thì không hội tụ. Các ví dụ backpropagation trong bài giảng trên lớp dùng $\eta = 0.1$.
+Learning rate quá nhỏ thì tốn thời gian, quá lớn thì không hội tụ. Các ví dụ backpropagation ở [Phần 8](/learn/cv/8-neural-networks-cnn) dùng $\eta = 0.1$.
 
 # Backpropagation trên một neuron
 
@@ -309,7 +309,7 @@ Với neuron ở hidden layer, $\delta$ của nó lấy từ $\delta$ của các
 
 # Ví dụ tính tay đầy đủ
 
-> [!ex] Đề mẫu
+> [!ex] Bài tập
 > Given the 3×3 image patch $P$ below, use central differences to compute $I_x$ and $I_y$ at the centre pixel. Then compute the gradient magnitude and orientation. With threshold $T = 30$, is the centre pixel an edge pixel? In which direction does the edge run?
 
 $$
@@ -328,14 +328,14 @@ $$
 ![Hình 4. Patch có edge chéo: gradient chỉ xuống phải 45°, edge chạy chéo lên, vuông góc với gradient.](figures/cv02-cheo.svg)
 
 - Kiểm tra nhanh bằng mắt: ba ô trên đường chéo từ dưới trái lên trên phải đều bằng 60. Độ sáng không đổi dọc đường đó, nên đó là hướng của edge.
-- Nếu đề yêu cầu công thức xấp xỉ thì magnitude $= 40 + 40 = 80$. Kết luận không đổi, nhưng con số khác.
+- Nếu dùng công thức xấp xỉ thì magnitude $= 40 + 40 = 80$. Kết luận không đổi, nhưng con số khác.
 
 > [!warn] Hay sai
 > Quên chia 2, lấy nhầm trên trừ dưới (trục $y$ của ảnh chỉ xuống), và nhầm hướng gradient với hướng edge. Hai hướng này luôn lệch nhau 90°.
 
 # Năm câu tự kiểm tra
 
-Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.3.
+Câu hỏi viết bằng tiếng Anh để bạn quen với thuật ngữ gốc. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.3.
 
 1. Let $f(x) = 2x^3 - 4x + 1$. Find $f'(x)$ and $f'(2)$. Is $f$ increasing or decreasing at $x = 0$?
 2. A row of pixels has intensities $I = [10, 10, 50, 90, 90]$ at $x = 0, 1, 2, 3, 4$. Compute the central difference and the second derivative at $x = 1, 2, 3$. Where is the edge, and how do the two results show it?

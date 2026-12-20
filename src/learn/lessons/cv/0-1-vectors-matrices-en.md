@@ -187,7 +187,7 @@ $$
 
 ![Figure 2. The unit square before and after multiplying by M. The direction (1, 1) becomes 3 times longer, the direction (1, −1) is unchanged. The area goes from 1 to 3, which is det M.](figures/cv01-eigen-en.svg)
 
-- An eigenvector has no fixed length: $(1, 1)$ and $(2, 2)$ both work. If asked for a **unit eigenvector**, divide by the norm.
+- An eigenvector has no fixed length: $(1, 1)$ and $(2, 2)$ both work. When you need a **unit eigenvector** (a vector of length 1), divide by the norm.
 - A symmetric matrix always has real eigenvalues and orthogonal eigenvectors: $(1, 1) \cdot (1, -1) = 0$.
 
 # Homogeneous coordinates
@@ -200,7 +200,7 @@ Homogeneous coordinates write a 2D point with 3 numbers by appending a 1. Transl
 | Homogeneous to ordinary | $(x, y, w) \to (x/w, y/w)$ | $(4, 6, 2) \to (2, 3)$ |
 
 > [!key]
-> $(2, 3, 1)$, $(4, 6, 2)$ and $(20, 30, 10)$ are the same point. Multiplying all three numbers by the same non-zero constant leaves the point unchanged. Exams love this question.
+> $(2, 3, 1)$, $(4, 6, 2)$ and $(20, 30, 10)$ are the same point. Multiplying all three numbers by the same non-zero constant leaves the point unchanged. This fact comes back again and again, above all in Part 1 (cameras) and Part 7 (homography).
 
 ## Why the extra number
 
@@ -255,7 +255,7 @@ Least squares is very sensitive to a single point that is plainly wrong (an **ou
 
 # A full worked example
 
-> [!ex] Exam-style question
+> [!ex] Problem
 > A point $P = (2, 1)$ is first rotated by 90° counter-clockwise about the origin, then translated by $(3, 2)$. (a) Write a single 3 × 3 matrix $H$ that performs both steps in homogeneous coordinates. (b) Find the new point $P'$. (c) Show that applying the two steps in the opposite order gives a different point.
 
 ## Solution

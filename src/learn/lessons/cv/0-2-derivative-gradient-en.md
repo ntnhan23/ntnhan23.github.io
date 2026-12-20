@@ -154,10 +154,10 @@ The gradient points right, from the dark side to the bright side. The edge is pe
 
 | Formula | When to use it |
 |---|---|
-| $\sqrt{I_x^2 + I_y^2}$ | The standard definition; use it unless told otherwise |
+| $\sqrt{I_x^2 + I_y^2}$ | The standard definition; use it unless something else is asked for |
 | $\lvert I_x \rvert + \lvert I_y \rvert$ | A quick approximation without the square root |
 
-Say which formula you use in your answer.
+Say which formula you use when you compute.
 
 # Second derivative, Laplacian, Hessian
 
@@ -269,7 +269,7 @@ A negative derivative means increasing $w$ lowers $E$, so $w$ goes up. The close
 | 1 | 0, 6, 0, 6, ... | Bounces forever, never arrives |
 | 1.5 | 0, 9, −9, 27, ... | Moves further away each time, diverges |
 
-Too small a learning rate wastes time; too large and it does not converge. The backpropagation examples in the course lecture use $\eta = 0.1$.
+Too small a learning rate wastes time; too large and it does not converge. The backpropagation examples in [Part 8](/learn/cv/8-neural-networks-cnn) use $\eta = 0.1$.
 
 # Backpropagation on one neuron
 
@@ -310,7 +310,7 @@ For a neuron in a hidden layer, its $\delta$ comes from the $\delta$ of the neur
 
 # A full worked example
 
-> [!ex] Sample question
+> [!ex] Problem
 > Given the 3×3 image patch $P$ below, use central differences to compute $I_x$ and $I_y$ at the centre pixel. Then compute the gradient magnitude and orientation. With threshold $T = 30$, is the centre pixel an edge pixel? In which direction does the edge run?
 
 $$
@@ -329,7 +329,7 @@ $$
 ![Figure 4. A patch with a diagonal edge: the gradient points down and right at 45°, the edge runs diagonally up, perpendicular to it.](figures/cv02-cheo-en.svg)
 
 - Quick visual check: the three cells on the diagonal from bottom left to top right are all 60. Brightness does not change along that line, so that is the edge direction.
-- If the question asks for the approximate formula, the magnitude is $40 + 40 = 80$. The conclusion is the same, the number is not.
+- With the approximate formula, the magnitude is $40 + 40 = 80$. The conclusion is the same, the number is not.
 
 > [!warn] Common mistakes
 > Forgetting to halve, taking above minus below (the image $y$ axis points down), and mixing up the gradient direction with the edge direction. The two are always 90° apart.
