@@ -14,7 +14,7 @@ Bạn dùng ảnh một chiếc áo để tìm những mẫu tương tự. Nửa
 > Bài [0.3](/learn/cv/0-3-probability-statistics) về conditional probability, mean và variance, [0.5](/learn/cv/0-5-digital-images-convolution) về pixel, channel và cửa sổ trượt, [5](/learn/cv/5-similarity-measures) về cách so hai vector. Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
 
 > [!tip] Lộ trình
-> Phân biệt global với local. Giữ nguyên số pixel mỗi màu rồi đổi chỗ để thử histogram và correlogram. Tính ba colour moments trên mỗi channel, rồi trên từng vùng. Cuối cùng đi từ một bit của LBP tới cả vector của khuôn mặt. Sau thẻ ghi nhớ có hai phần mở rộng về circular mean cho hue và LBP ở nhiều scale.
+> Phân biệt global với local. Giữ nguyên số pixel mỗi màu rồi đổi chỗ để thử histogram và correlogram. Tính ba colour moments trên mỗi channel, rồi trên từng vùng. Cuối cùng đi từ một bit của LBP tới cả vector của khuôn mặt. Phần uniform pattern nằm ngoài slide và có ghi rõ ở tiêu đề. Sau thẻ ghi nhớ có hai phần mở rộng về circular mean cho hue và LBP ở nhiều scale.
 
 # Global feature và local feature (mức B)
 
@@ -27,6 +27,19 @@ Muốn tìm ảnh giống một ảnh mẫu (**query**), ta có thể lưu sẵn
 
 > [!ex] Tính tay
 > Gọi cam là A, xanh là B. Đếm theo thứ tự $(A,B)$ trên cả ảnh $4\times4$ thì cả X và Y đều cho $(8,8)$. Trong patch đánh dấu, X cho $(4,0)$ còn Y cho $(2,2)$. Cùng một phép đếm, đổi vùng đếm là đổi thông tin giữ lại.
+
+Slide định nghĩa hai loại rất ngắn. Bảng dưới đặt câu của slide cạnh ý nghĩa thực tế, nên thuộc để trả lời câu lý thuyết.
+
+| | Global feature | Local feature |
+|---|---|---|
+| Slide viết | information less dependent on local location | related to region detectors and local descriptors |
+| Ví dụ của slide | Color, HOG, Code | detector: Blob, Corner. Descriptor: SIFT, SURF |
+| Mô tả cái gì | cả ảnh hoặc cả vùng đã cắt | một patch nhỏ quanh một điểm |
+| Số vector mỗi ảnh | một | nhiều, mỗi điểm một vector |
+| Vật bị che, nền lộn xộn | dễ sai vì mọi pixel đều góp vào | vẫn so được các patch còn thấy |
+| Matching | so hai vector | so nhiều cặp descriptor |
+
+Corner và blob đã học ở [bài 3](/learn/cv/3-corners-blobs). Chữ "Code" trong slide không được giải thích thêm, có lẽ chỉ các mã nhị phân như LBP ở cuối bài. Bài này đi bốn global feature: colour histogram, colour correlogram, colour moments và LBP.
 
 > [!warn] Global vẫn có thể giữ vị trí
 > Slide xếp HOG (Histogram of Oriented Gradients) vào global feature. HOG đếm hướng gradient trong từng cell nhỏ. Ghép các cell theo vị trí cho một descriptor của cả cửa sổ. Tương tự, LBP bên dưới đo tại từng pixel rồi mới gom lại.
@@ -50,7 +63,19 @@ Slide dùng cả $h$ và $H$ cho số đếm. Ở đây $\sum_i h_{C_i}=N$ và $
 
 ## Histogram matching
 
-Dùng cùng colour space, cùng ranh giới và thứ tự bin. Xem định nghĩa ở [bài 5](/learn/cv/5-similarity-measures). **Histogram intersection** đo phần chung, càng lớn càng giống. Slide gọi $1$ trừ phần chung là **histint**, một distance cho normalized histogram. **Chi-square** trong bài dùng bản đối xứng có hệ số $1/2$. Bin cùng bằng 0 ở hai ảnh đóng góp 0.
+Có histogram rồi thì so hai ảnh là so hai vector. Hai ảnh phải dùng cùng colour space, cùng ranh giới và cùng thứ tự bin. Slide đưa hai distance cho hai histogram $h_i,h_j$ có $K$ bin. [Bài 5](/learn/cv/5-similarity-measures) giải thích kỹ từng công thức, ở đây chỉ nhắc lại để dùng.
+
+$$
+\mathrm{histint}(h_i,h_j)=1-\sum_{m=1}^{K}\min\big(h_i(m),h_j(m)\big),
+$$
+
+$$
+\chi^2(h_i,h_j)=\frac12\sum_{m=1}^{K}\frac{\big(h_i(m)-h_j(m)\big)^2}{h_i(m)+h_j(m)}.
+$$
+
+Tổng các min là **histogram intersection**, tức phần chung của hai histogram. Phần chung càng lớn thì hai ảnh càng giống, nên slide lấy $1$ trừ đi để thành distance và gọi là **histint**. Công thức này cần normalized histogram, khi đó histint nằm trong $[0,1]$.
+
+**Chi-square** chia bình phương độ lệch của mỗi bin cho tổng hai giá trị ở bin đó. Cùng một độ lệch sẽ bị phạt nặng hơn ở bin nhỏ. Bin cùng bằng 0 ở hai ảnh thì bỏ qua, coi như đóng góp 0. Đây chính là chi-square của bài 5: thay $m=(p+q)/2$ vào công thức ở đó là ra hệ số $1/2$.
 
 > [!ex] Tính tay
 > So X với ảnh Z có 4 A và 12 B. Hai vector là $(1/2,1/2)$ và $(1/4,3/4)$. Phần chung bằng $1/4+1/2=3/4$, nên histint bằng $1/4$. Hai bin đều lệch $1/4$, nhưng chi-square phạt bin A nặng hơn vì tổng của nó nhỏ hơn.
@@ -59,13 +84,19 @@ Dùng cùng colour space, cùng ranh giới và thứ tự bin. Xem định ngh�
 > \chi^2(X,Z)=\frac12\left(\frac{1/16}{3/4}+\frac{1/16}{5/4}\right)=\frac1{15}.
 > $$
 >
-> So X với Y thì cả hai distance đều bằng 0. Mọi hoán vị pixel đều giữ nguyên histogram. Xoay ảnh có interpolation hoặc cắt mất một phần ảnh vẫn có thể làm đổi số pixel mỗi màu.
+> So X với Y thì cả hai distance đều bằng 0. Mọi hoán vị pixel đều giữ nguyên histogram.
+
+Slide viết colour histogram "is independent to direction and location of objects in image". Ý tốt là vật dịch chỗ hay xoay trong ảnh thì số pixel mỗi màu gần như không đổi, nên vẫn tìm ra. Mặt trái là ví dụ X và Y: hai bố cục khác hẳn có cùng histogram. Slide gọi điều này là "no spatial information". Cũng đừng hiểu quá: xoay ảnh có interpolation hoặc cắt mất một phần ảnh vẫn làm đổi số pixel mỗi màu.
 
 # Colour correlogram (mức A)
 
-Ở X, đứng trên một pixel A rồi bước sang phải một ô, nếu còn trong ảnh thì luôn gặp A. Ở Y, bước đó luôn gặp B. **Colour correlogram** gom kết quả của những bước như vậy trên cả ảnh, tách riêng từng khoảng cách $k$.
+Ở X, đứng trên một pixel A rồi bước sang phải một ô, nếu còn trong ảnh thì luôn gặp A. Ở Y, bước đó luôn gặp B. **Colour correlogram** gom kết quả của những bước như vậy trên cả ảnh, tách riêng từng khoảng cách $k$. Slide tóm lại là nó cho biết "how the correlation of a pair of colors changes with distance", tức dùng cả thông tin màu lẫn thông tin không gian.
+
+Slide đặt ra hai câu hỏi. Từ $p_1$, tìm các vị trí $p_2$ ở khoảng cách $k$ thế nào cho đơn giản? Và tính probability để $p_2$ có màu $C_i$ ra sao? Phần chessboard distance trả lời câu đầu, phần đếm cặp trả lời câu sau.
 
 ## Chessboard distance
+
+Nếu dùng Euclidean distance thì ô kề chéo cách tâm $\sqrt2$, không phải số nguyên, và "các pixel cách đúng $k$" trên lưới rất khó liệt kê. Slide chọn một distance cho $k$ là số tự nhiên và $p_2$ nằm trên một vòng vuông quanh $p_1$.
 
 Quân vua đi được một ô theo chiều ngang, dọc hoặc chéo. Nếu cần sang ngang 3 ô và xuống 2 ô, đi chéo 2 bước rồi ngang 1 bước là tới. Số bước ít nhất bằng độ lệch lớn hơn trong hai trục. Với $p=(p_x,p_y)$ và $q=(q_x,q_y)$, ta có
 
@@ -95,14 +126,18 @@ Gọi $N_{ij}^{(k)}$ là số cặp đi từ $C_i$ tới $C_j$ ở khoảng các
 > [!def] Autocorrelogram
 > Chỉ giữ đường chéo $i=j$, tức đi từ màu nào lại gặp màu đó. Huang và cộng sự viết $\alpha_{C_i}^{(k)}=\gamma_{C_i,C_i}^{(k)}$. Với $m$ màu và $d$ khoảng cách, từ $m^2d$ số còn $md$ số. Ví dụ 512 màu và 5 khoảng cách cho $1\,310\,720$ và $2\,560$ số.
 
-> [!warn] Mẫu số trong slide
-> Slide gọi trường hợp cùng màu là $\gamma_{C_i}^{(k)}$ và viết cả $D=k$ ở **trước** dấu điều kiện. Nếu chọn $p_2$ đều trong ảnh, ta đang hỏi đồng thời hai điều, pixel đó có cách tâm đúng $k$ và có cùng màu với tâm hay không. Để tính đúng theo công thức đếm của slide, chọn đều một tâm màu $C_i$ rồi chọn đều một trong $8k$ vị trí trên vòng. Nếu vị trí đó ở ngoài ảnh, ta vẫn tính một lần thử và không trúng màu nào.
+> [!warn] Công thức và mẫu số trong slide
+> Slide chỉ viết trường hợp cùng màu, gọi là $\gamma_{C_i}^{(k)}$, và dùng ký hiệu $|p_1-p_2|$ cho chessboard distance.
 >
 > $$
-> \gamma^{(k)}_{C_i,\mathrm{slide}}=\frac{N_{ii}^{(k)}}{h_{C_i}(I)\,8k}.
+> \gamma^{(k)}_{C_i}(I)=\frac{\sum_{p_1\in I_{C_i}}\big|\{p_2\in I_{C_i}:|p_1-p_2|=k\}\big|}{h_{C_i}(I)\times 8k}.
 > $$
 >
-> Khi mọi vòng đều đủ, hai cách trùng nhau. Sát biên, ghi rõ cách dùng. Nếu mẫu số bằng 0, conditional probability không xác định. Có thể quy ước lưu 0 cho ô thiếu khi so vector, miễn áp dụng giống nhau cho cả kho ảnh.
+> Tử số chính là $N_{ii}^{(k)}$, số ordered pair cùng màu ở khoảng cách $k$. Mẫu số coi như tâm nào cũng có đủ $8k$ vị trí trên vòng. Vị trí rơi ra ngoài ảnh vẫn tính là một lần thử và không trúng màu nào. Huang và cộng sự cũng dùng mẫu số $h_{C_i}8k$ này khi tính.
+>
+> Ở dòng định nghĩa, slide đặt $|p_1-p_2|=k$ ở **trước** dấu điều kiện. Hãy đọc nó như điều kiện đã cho, vì công thức đếm ngay bên dưới chia cho số vị trí trên vòng.
+>
+> Khi mọi vòng nằm trọn trong ảnh, chia cho $h_{C_i}8k$ và chia cho tổng hàng cho cùng kết quả. Sát biên thì khác. Trong bài thi, dùng công thức của slide và ghi rõ mẫu số. Nếu đề yêu cầu chỉ đếm cặp nằm trong ảnh thì chia cho tổng hàng. Nếu tổng hàng bằng 0, conditional probability không xác định. Có thể quy ước lưu 0 cho ô đó, miễn áp dụng giống nhau cho cả kho ảnh.
 
 ## Tính đủ bảng cho ảnh 4 × 4
 
@@ -123,18 +158,40 @@ $$
 \gamma^{(1)}(Y)=\frac1{42}\begin{bmatrix}18&24\\24&18\end{bmatrix}.
 $$
 
-Mỗi hàng có tổng 1. Lấy đường chéo được $(16/21,16/21)$ và $(3/7,3/7)$. Theo **slide**, mẫu số là $8\cdot8=64$ cho mỗi màu. Hai vector thành $(1/2,1/2)$ và $(9/32,9/32)$. Cả hai cách đều cho thấy A hay đi với A hơn ở X.
+Mỗi hàng có tổng 1. Lấy đường chéo được $(16/21,16/21)$ và $(3/7,3/7)$. Theo **slide**, mẫu số là $h_{C_i}$ nhân $8k$, tức $8\cdot8=64$ cho mỗi màu vì mỗi màu có 8 pixel và $k=1$. Hai vector thành $(1/2,1/2)$ và $(9/32,9/32)$. Cả hai cách đều cho thấy A hay đi với A hơn ở X.
 
-**Đổi sang $k=2$.** Ở X, từ mỗi A có đúng hai A cách 2 cột, mỗi hàng cam một ô. Ở Y, từ mỗi A có một A cách 2 cột, một A cách 2 hàng và một A cách cả 2 hàng lẫn 2 cột. Vậy theo slide, X được $16/128=1/8$, Y được $24/128=3/16$. Thứ tự đã đảo. Một giá trị $k$ chỉ cho thấy một phần của hoa văn.
+**Đổi sang $k=2$.** Ở X, từ mỗi A có đúng hai A cách 2 cột, mỗi hàng cam một ô. Ở Y, từ mỗi A có một A cách 2 cột, một A cách 2 hàng và một A cách cả 2 hàng lẫn 2 cột. Mẫu số của slide bây giờ là $8\cdot16=128$. Vậy X được $16/128=1/8$, Y được $24/128=3/16$. Thứ tự đã đảo. Một giá trị $k$ chỉ cho thấy một phần của hoa văn.
 
 ## Matching và chi phí (mức B)
 
-Slide còn dùng **relative distance**. Với hai giá trị tương ứng $a,b$, tính $|a-b|/(1+a+b)$ rồi cộng qua màu cho histogram, qua cả màu và $k$ cho autocorrelogram. Cùng một độ lệch sẽ đóng góp ít hơn khi hai số đều lớn. Giữ cùng thang đo vì mẫu có số 1.
+Trang Measurement của slide so hai ảnh $I$ và $I'$ bằng một **relative distance**. Mỗi hạng là độ lệch tuyệt đối chia cho 1 cộng tổng hai giá trị. Với histogram, cộng qua $m$ màu. Với autocorrelogram, cộng qua cả $m$ màu và $d$ khoảng cách.
+
+$$
+|I-I'|_h=\sum_{i=1}^{m}\frac{|h_{C_i}(I)-h_{C_i}(I')|}{1+h_{C_i}(I)+h_{C_i}(I')},
+$$
+
+$$
+|I-I'|_\gamma=\sum_{i=1}^{m}\sum_{k=1}^{d}\frac{|\gamma^{(k)}_{C_i}(I)-\gamma^{(k)}_{C_i}(I')|}{1+\gamma^{(k)}_{C_i}(I)+\gamma^{(k)}_{C_i}(I')}.
+$$
+
+Chia cho tổng để cùng một độ lệch đóng góp ít hơn khi hai số đều lớn. Số 1 ở mẫu giữ cho phép chia không bao giờ gặp mẫu 0. Vì có số 1 này, kết quả phụ thuộc thang đo: dùng count hay tần suất sẽ ra số khác nhau. Giữ một thang cho cả kho ảnh.
 
 > [!ex] Tính tay
-> Chỉ dùng $k=1$ theo slide. Mỗi màu đóng góp $(7/32)/(57/32)=7/57$. Tổng là $14/57$, trong khi cùng phép so trên hai histogram cho 0.
+> So X với Y, chỉ dùng $k=1$ và mẫu số của slide. Hai autocorrelogram là $(1/2,1/2)$ và $(9/32,9/32)$. Mỗi màu lệch $1/2-9/32=7/32$, mẫu là $1+1/2+9/32=57/32$, nên đóng góp $(7/32)/(57/32)=7/57$. Tổng hai màu là $14/57\approx0.246$. Cùng phép so trên hai histogram cho 0. Correlogram đã phân biệt được áo hai nửa với áo ca rô.
 
-Histogram chỉ cần một lần tăng bộ đếm mỗi pixel. Duyệt trực tiếp hai vòng $k=1,2$ phải thử $8+16=24$ vị trí mỗi tâm. Trong ví dụ đổi nền của slide, ảnh cần tìm đứng thứ 1 với correlogram và thứ 48 với histogram. Khi đổi kích thước vật, hai thứ hạng là 1 và 31. Đây là kết quả của hai query cụ thể. Phóng to một hoa văn cũng làm đổi khoảng cách giữa các màu, nên correlogram với $k$ cố định vẫn có thể đổi.
+Slide dẫn ba thí nghiệm retrieval của Xiaoguang Feng (2002), query được lượng tử về 512 màu.
+
+- Ảnh test giống ảnh trong kho (kho 300 ảnh): cả hai feature đều trả về ảnh giống ở các hạng đầu.
+- Nền của ảnh test khác nền ảnh trong kho: ảnh cần tìm đứng thứ 1 với correlogram, thứ 48 với histogram.
+- Kích thước vật khác nhau: thứ 1 với correlogram, thứ 31 với histogram.
+
+Từ đó slide rút ra ba ý ở trang Discussions.
+
+1. Correlogram tốn nhiều tính toán hơn colour histogram. Histogram chỉ cần một lần tăng bộ đếm cho mỗi pixel. Duyệt trực tiếp hai vòng $k=1,2$ phải thử $8+16=24$ vị trí cho mỗi tâm.
+2. Correlogram **robust** hơn colour histogram: thứ hạng ít bị xáo trộn hơn khi nền hay kích thước vật thay đổi.
+3. Correlogram mô tả phân bố toàn cục của thông tin không gian gắn với màu. Nó vẫn là global feature, một vector cho cả ảnh.
+
+Đây là kết quả của vài query cụ thể, không phải một bảo đảm. Phóng to một hoa văn cũng làm đổi khoảng cách giữa các màu, nên correlogram với $k$ cố định vẫn có thể đổi.
 
 # Colour moments (mức A)
 
@@ -164,7 +221,7 @@ $$
 > Với $[0,4,4,4]$, độ lệch là $[-3,1,1,1]$. Tổng bình phương vẫn là 12, tổng lập phương bằng $-24$. Lấy căn bậc ba thực được $s=-2$. Mean và standard deviation đã bỏ sót sự khác biệt này.
 
 > [!warn] Hai quy ước cần tách riêng
-> Slide chia cả hai tổng cho $N-1$. Trong tài liệu *Color Moments* của Noah Keen, hai mẫu số đều là $N$. Viết $m_r=\sum_j\delta_j^r/N$ thì bản đó là $\sqrt{m_2}$ và $\sqrt[3]{m_3}$. Với dãy đầu, ta được $\sqrt{3}$ và $\sqrt[3]{6}$.
+> Slide chia cả hai tổng cho $N-1$. Stricker và Orengo (1995), và tài liệu *Color Moments* của Noah Keen mà slide lấy ví dụ, chia cả hai cho $N$. Viết $m_r=\sum_j\delta_j^r/N$ thì bản đó là $\sqrt{m_2}$ và $\sqrt[3]{m_3}$. Với dãy đầu, ta được $\sqrt{3}$ và $\sqrt[3]{6}$.
 >
 > Trong statistics, standardized skewness của distribution là $m_3/m_2^{3/2}$, không có đơn vị và chỉ xác định khi $m_2>0$. Số $s_C$ của slide vẫn có đơn vị của channel. Channel hằng có $\sigma_C=s_C=0$ với $N>1$. Dùng một quy ước xuyên suốt bài tính.
 
@@ -192,22 +249,52 @@ Distance nhỏ nghĩa là hai vector gần nhau theo các weight đã chọn. Ha
 - **HSV** tách hue (H, màu trên vòng tròn), saturation (S, mức đậm màu) và value (V, mức sáng lấy theo channel RGB lớn nhất). Trong ví dụ trên, nếu không làm tròn hay clipping, H và S giữ nguyên còn V giảm một nửa. Bóng đổ thật có thể làm đổi cả màu. Khi S gần 0, H rất dễ dao động.
 - **YCbCr** tách luma Y, thường dùng như ảnh grayscale, và hai thành phần chroma Cb, Cr liên quan đến mức chênh của xanh dương và đỏ so với luma. Có thể giảm weight của Y nếu muốn giảm ảnh hưởng của thay đổi độ sáng.
 
-> [!warn] Đọc nhận xét về colour space trong slide
-> Ta có thể mô tả RGB bằng các giá trị liên tục. Vấn đề là hai bước bằng nhau trong RGB có thể trông khác nhau về độ lớn. H là một góc **trên vòng tròn**. Hai hue $359°$ và $1°$ chỉ cách nhau $2°$ nhưng mean thông thường là $180°$. Còn YCbCr vẫn thay đổi theo ánh sáng, nhất là Y. Chỉ đổi cách biểu diễn không bảo đảm có thêm màu hay có brightness invariance.
+> [!warn] Slide nói gì về colour space, và nên hiểu thế nào
+> Ba câu của slide, nên thuộc để trả lời câu lý thuyết.
+>
+> - RGB phổ biến nhất, bộ chuyển analog sang digital đơn giản, nhưng RGB space "is not continuous in changes of color system".
+> - HSV: channel H là "a continuous space" và hay dùng cho colour detection. S và V nhạy với thay đổi brightness và shadow.
+> - YCbCr: Y là ảnh gray. Cb và Cr đóng vai trò như blue và red của RGB. Texture của Y tốt hơn của Cb và Cr. Dải màu của YCbCr rộng hơn RGB. YCbCr "is not sensitive to brightness and contrast".
+>
+> Cách hiểu cho đúng. Ý về RGB là hai bước bằng nhau trong RGB có thể trông khác nhau về độ lớn, và đổi độ sáng làm cả ba channel cùng đổi. H gom câu hỏi "màu gì" vào một số nên tiện cho colour detection. Nhưng H là góc **trên vòng tròn**: hai hue $359°$ và $1°$ chỉ cách nhau $2°$ mà mean thông thường là $180°$. Với YCbCr, phần ít đổi theo độ sáng là Cb và Cr, còn Y chính là độ sáng nên vẫn đổi. Khối YCbCr chứa cả những bộ số không ứng với màu RGB hợp lệ nào, nhưng ảnh chuyển từ RGB sang thì không có thêm màu mới.
 
-> [!ex] Tính tay với index image và hai test image
-> Dùng một bộ số minh họa cho cách xếp hạng HSV trong slide. H đo bằng độ, S và V trên thang 0 tới 100. Mỗi bộ ba trong bảng là $(E,\sigma,s)$ đã tính sẵn. Các hue nằm xa chỗ nối vòng.
+Slide ghi thêm: tùy colour space mà đổi các weight $w_{ij}$ để kết quả ổn định hơn. Ví dụ với HSV, giảm weight của V thì distance bớt phụ thuộc độ sáng. Weight cũng phải đi cùng thang đo. Nếu đổi S từ thang 0 tới 1 sang thang 0 tới 100 thì cả ba moment của S lớn lên 100 lần. Muốn giữ nguyên đóng góp thì chia weight của S cho 100.
 
-| Channel | Index $I$ | Test $T_1$ | Test $T_2$ | $(w_{i1},w_{i2},w_{i3})$ |
-|---|---|---|---|---|
-| H | $(30,2,0)$ | $(31,2,0)$ | $(34,2,0)$ | $(1,1,1)$ |
-| S | $(60,4,2)$ | $(60,5,1)$ | $(63,4,-2)$ | $(2,2,2)$ |
-| V | $(70,3,0)$ | $(72,3,0)$ | $(70,4,0)$ | $(1,1,1)$ |
+## Ví dụ HSV của slide
 
-- $T_1$ cho $1+2(0+1+1)+2=7$.
-- $T_2$ cho $4+2(3+0+4)+1=19$. Riêng $s_S$ lệch $|2-(-2)|=4$.
+Slide lấy ví dụ của Noah Keen (2005): một index image là hoa cam, Test Image 1 cũng là hoa cam, Test Image 2 là hoa trắng. Mỗi ảnh có một bảng $3\times3$. Hàng là moment 1, 2, 3, tức $E$, $\sigma$, $s$. Cột là H, S, V. Các số dưới đây chép từ slide.
 
-Chọn $T_1$ vì $7<19$. Ở đây mỗi đơn vị lệch của S có weight gấp đôi. Đổi thang S từ 0 tới 100 về 0 tới 1 sẽ làm cả ba moment của S nhỏ đi 100 lần. Muốn giữ nguyên đóng góp thì nhân cả hàng weight đó với 100.
+| Moment | Index $I$ (H, S, V) | Test $T_1$ (H, S, V) | Test $T_2$ (H, S, V) |
+|---|---|---|---|
+| $E$ | 0.1016, 0.1149, 0.1779 | 0.1718, 0.0986, 0.1400 | 0.1878, 0.1671, 0.2331 |
+| $\sigma$ | 0.8583, 0.1139, 0.0563 | 0.7619, 0.1508, 0.0455 | 0.2462, 0.2281, 0.2492 |
+| $s$ | 0.6416, 0.2994, 0.0974 | 0.7062, 0.2242, 0.0772 | 0.6052, 0.3532, 0.1534 |
+
+Weight matrix $W$ của slide có ba hàng giống nhau $(1,2,1)$. Theo công thức, hàng $i$ là channel và cột $j$ là moment. Vậy channel nào cũng dùng weight 1 cho $E$, 2 cho $\sigma$ và 1 cho $s$.
+
+> [!ex] Tính tay
+> **Bước 1.** Lấy trị tuyệt đối của hiệu từng ô giữa $I$ và $T_1$, theo thứ tự H, S, V.
+>
+> - $|\Delta E|$: $0.0702$, $0.0163$, $0.0379$. Tổng $0.1244$.
+> - $|\Delta\sigma|$: $0.0964$, $0.0369$, $0.0108$. Tổng $0.1441$.
+> - $|\Delta s|$: $0.0646$, $0.0752$, $0.0202$. Tổng $0.1600$.
+>
+> **Bước 2.** Nhân weight rồi cộng.
+>
+> $$
+> d(I,T_1)=0.1244+2(0.1441)+0.1600=0.5726.
+> $$
+>
+> **Bước 3.** Làm lại với $T_2$. Ba tổng là $0.1936$, $0.9192$ và $0.1462$.
+>
+> $$
+> d(I,T_2)=0.1936+2(0.9192)+0.1462=2.1782.
+> $$
+>
+> Vì $0.5726<2.1782$, Test Image 1 gần index image hơn. Riêng $\sigma_H$ đã lệch $0.6121$ ở $T_2$: hue của hoa trắng trải rất khác hue của hoa cam.
+
+> [!warn] Hai số in trên slide
+> Slide in $d(I,T_1)=0.5878$ và $d(I,T_2)=1.5585$. Tính lại từ chính bảng số của slide thì không ra đúng hai số này. Nếu hiểu weight 2 thuộc về cột S, theo cách xếp cột H, S, V của bảng, thì được $0.5569$ và $1.4792$. Cách nào cũng cho cùng kết luận là $T_1$ gần hơn. Trong bài thi, viết rõ weight nào nhân với ô nào rồi tính theo công thức. Ô thứ ba hàng $E$ của $T_1$ in là "0..1400", bài này đọc là $0.1400$.
 
 ## Per-region moments
 
@@ -248,8 +335,16 @@ $$
 \mathrm{LBP}_{P,R}=\sum_{p=0}^{P-1}b_p\,2^p.
 $$
 
-> [!warn] Dấu và thứ tự bit
-> Câu chữ trong slide dễ khiến ta trừ ngược. Biểu thức là $g_p-g_c$, bằng nhau cho bit 1. Bài này chọn $p=0$ ở **góc trên trái**, đi **theo chiều kim đồng hồ**. Ojala và cộng sự bắt đầu từ bên phải. Khi đề ghi thứ tự khác, đặt lại bảng weight đúng theo đề.
+> [!warn] Dấu và thứ tự bit: slide dùng ba cách
+> Câu chữ trong slide dễ khiến ta trừ ngược. Biểu thức là $g_p-g_c$, và bằng nhau thì bit là 1.
+>
+> Công thức chỉ nói bit $p$ có weight $2^p$. Nó không nói hàng xóm nào là $g_0$ và đi theo chiều nào. Slide không thống nhất ở chỗ này.
+>
+> - Hình vẽ neighbourhood và sơ đồ face recognition ghi nhãn $g_0$ ở **bên phải** rồi đi ngược chiều kim đồng hồ: $g_1$ trên phải, $g_2$ trên, $g_3$ trên trái. Đây là thứ tự của Ojala và cộng sự.
+> - Ví dụ ra số $211$ đọc từ góc trên trái theo chiều kim đồng hồ và viết bit đọc trước ở **bên trái** của số nhị phân.
+> - Ví dụ ra số $241$ cũng đọc từ góc trên trái theo chiều kim đồng hồ, nhưng bit đọc trước có weight 1.
+>
+> Bài này dùng cách thứ ba cho mọi bài tính tay: $p=0$ ở **góc trên trái**, đi **theo chiều kim đồng hồ**, bit $p$ có weight $2^p$. Khi đề ghi thứ tự khác, vẽ lại bảng weight theo đề. Nếu đề không ghi, nêu quy ước mình chọn ngay dòng đầu. Mọi cách đều dùng được, miễn là cùng một cách cho mọi ảnh đem so.
 
 ![So từng ô với 5 rồi cộng các weight tô xanh. Ô ngay phía trên bằng tâm nên vẫn góp 2.](figures/cv16g-threshold.svg)
 
@@ -258,43 +353,91 @@ $$
 >
 > Bật các bit 1, 2, 3, 4 nên code là $2+4+8+16=30$. Viết theo thứ tự $b_7$ tới $b_0$ được $(00011110)_2$.
 
+## Hai ví dụ số trong slide
+
+Hai ví dụ này là chỗ dễ lẫn nhất khi đọc slide, nên ta tính lại cả hai.
+
+![Hai ví dụ LBP của slide. Cùng một dãy bit, cách gán weight khác nhau cho số khác nhau.](figures/cv16m-slide-lbp.svg)
+
+> [!ex] Ví dụ ra 211
+> Patch có ba hàng $(5,9,1)$, $(4,4,6)$, $(7,2,3)$, tâm bằng 4. Đọc từ góc trên trái theo chiều kim đồng hồ được $5,9,1,6,3,2,7,4$. So với 4, kể cả bằng, được dãy bit $1,1,0,1,0,0,1,1$.
+>
+> Slide viết dãy này từ trái sang phải thành $(11010011)_2$, bằng $128+64+16+2+1=211$. Theo quy ước của bài, bit đọc trước có weight 1, nên code là $1+2+8+64+128=203$. Cùng một pattern, hai cách ghi số.
+
+> [!ex] Ví dụ ra 241 trong sơ đồ face recognition
+> Sau threshold, ba hàng bit là $(1,0,0)$, $(1,c,0)$, $(1,1,1)$ với $c$ là tâm. Đọc từ góc trên trái theo chiều kim đồng hồ được $1,0,0,0,1,1,1,1$. Với weight $1,2,4,\ldots,128$, code là $1+16+32+64+128=241$, đúng số trên slide. Viết từ $b_7$ về $b_0$ là $(11110001)_2$.
+>
+> Nếu dùng nhãn $g_0$ tới $g_7$ in trên cùng hình đó thì các bit bật là $g_3,g_4,g_5,g_6,g_7$, code là $8+16+32+64+128=248$. Vậy con số 241 không đi theo các nhãn $g_p$ của hình.
+
+## Mỗi code nói gì về texture
+
+Một code là một bức tranh nhỏ về vùng quanh tâm. Slide vẽ ba pattern tiêu biểu với $P=8$.
+
+- Code $0$: mọi hàng xóm đều tối hơn tâm. Tâm là một **bright spot**.
+- Code $255$: mọi hàng xóm đều sáng ít nhất bằng tâm. Tâm là một **dark spot**, hoặc nằm trong vùng **flat**, vì bằng nhau cũng cho bit 1.
+- Code $15=(00001111)_2$: bốn bit 1 liền nhau rồi bốn bit 0 liền nhau. Nửa vòng sáng, nửa vòng tối, tức tâm nằm trên một **edge**.
+
+![Code 0 là bright spot, 255 là dark spot hoặc vùng phẳng, 15 và 240 là cùng một edge theo hai hướng. Nhãn ri được giải thích ở phần rotation invariance.](figures/cv16n-patterns.svg)
+
+Slide cũng vẽ ba cách chọn sample: $P=8,R=1$, rồi $P=8,R=2$, rồi $P=16,R=2$. Cùng một ý, chỉ khác nhìn xa bao nhiêu và lấy bao nhiêu hướng.
+
 ## Histogram của LBP code
 
-Một code chỉ mô tả một tâm. Trượt qua mọi tâm có đủ hàng xóm, tính code, rồi tăng bin ứng với code đó lên 1. Có $2^P$ chuỗi bit khả dĩ nên với $P=8$, histogram gốc có 256 bin từ 0 tới 255. Chia cho **số tâm đã dùng** nếu cần normalized histogram.
+Một code chỉ mô tả một tâm. Đếm các code trên cả vùng ảnh là đếm xem vùng đó có bao nhiêu spot, edge, góc và chỗ phẳng. Đó là lý do histogram của LBP code mô tả được texture. Trượt qua mọi tâm có đủ hàng xóm, tính code, rồi tăng bin ứng với code đó lên 1. Có $2^P$ chuỗi bit khả dĩ nên với $P=8$, histogram gốc có 256 bin từ 0 tới 255. Chia cho **số tâm đã dùng** nếu cần normalized histogram.
 
 ![Ảnh 4 × 4 bỏ viền còn 4 tâm. Code map giữ vị trí từng code. Histogram bên phải chỉ vẽ các bin khác 0.](figures/cv16h-pooling.svg)
 
 > [!ex] Tính tay
 > Bốn số 2 nằm giữa nền 1. Tâm trên trái của khối 2 có ba ô bằng nó ở bên phải, dưới phải và bên dưới, được $8+16+32=56$. Ba tâm còn lại theo thứ tự đọc cho $32+64+128=224$, $2+4+8=14$ và $128+1+2=131$. Mỗi bin đó có count 1, tần suất $1/4$.
 
-## Uniform patterns và rotation invariance
+## Rotation invariance
 
-Bốn code vừa rồi đều có ba bit 1 liền nhau trên vòng. Chúng mô tả cùng kiểu góc quay theo bốn hướng. Để nhận ra điều đó, đếm số lần đổi bit $U$ khi đi hết vòng, **kể cả từ bit cuối về bit đầu**. Mỗi cặp khác nhau góp 1.
+Xoay ảnh thì các hàng xóm đổi chỗ quanh tâm. Dãy bit bị dịch vòng và code đổi theo. Slide lấy edge 15 làm ví dụ. Xoay pattern từng nấc $45°$, code lần lượt là $15,30,60,120,240,225,195,135$. Tám số khác nhau cho cùng một kiểu edge, và chúng rơi vào tám bin khác nhau của histogram.
+
+Muốn tám số đó về chung một bin, ta chọn một đại diện: số nhỏ nhất trong tất cả các cách dịch vòng. Slide viết
+
+$$
+\mathrm{LBP}^{ri}_{P,R}=\min\{\mathrm{ROR}(\mathrm{LBP}_{P,R},i)\mid i=0,\ldots,P-1\}.
+$$
+
+$\mathrm{ROR}(x,i)$ là rotate right: dịch vòng $P$ bit của $x$ sang phải $i$ lần, bit rơi ra ở đầu phải quay lại đầu trái. Giữ đủ $P$ bit, kể cả các số 0 ở đầu. Chữ **ri** là rotation invariant. Với edge của slide, cả tám code đều cho $\mathrm{LBP}^{ri}=15$. Với $P=8$ chỉ còn 36 giá trị ri khác nhau thay cho 256 code.
+
+> [!ex] Tính tay khi xoay
+> Xoay patch cho code 56 theo chiều kim đồng hồ $90°$. Ba bit đang bật ở vị trí 3, 4, 5 chuyển sang 5, 6, 7 nên code mới là $32+64+128=224$.
+>
+> Viết $56=(00111000)_2$. Dịch vòng phải từng bit được $28,14,7,131,193,224,112$ rồi về lại 56. Số nhỏ nhất là $7=(00000111)_2$, nên ri bằng 7. Bắt đầu từ 224 cũng gặp đúng tám số đó, nên ri cũng bằng 7.
+>
+> Code 30 của ví dụ tính tay đầu tiên nằm trong dãy $15,30,60,\ldots$ nên có ri bằng 15, cùng bin với edge của slide.
+
+Slide kết lại hai tính chất của $\mathrm{LBP}^{ri}$: **brightness invariance** và **rotation invariance**. Khối cảnh báo ở cuối phần này nói rõ hai tính chất đó đúng tới đâu.
+
+## Uniform patterns, u2 và riu2 (ngoài slide, mức C)
+
+Phần này theo Ojala và cộng sự (2002). Slide không có và không thi, nhưng các thư viện đều dùng. Nó giải thích vì sao histogram LBP trong thực tế chỉ có 59 hay 10 bin.
+
+Các code 0, 255, 15 và 56 ở trên có một điểm chung. Đi một vòng quanh tâm, bit chỉ đổi nhiều nhất hai lần. Những pattern như vậy ứng với spot, edge và góc. Pattern đổi bit liên tục thường do noise. Đếm số lần đổi bit $U$ khi đi hết vòng, **kể cả từ bit cuối về bit đầu**. Mỗi cặp kề nhau mà khác nhau góp 1.
 
 $$
 U=|b_{P-1}-b_0|+\sum_{p=1}^{P-1}|b_p-b_{p-1}|.
 $$
 
-**Uniform pattern** có $U\le2$. Hoặc tất cả bit giống nhau, hoặc có đúng một dải bit 1 liên tiếp trên vòng. Với 8 bit, hai chuỗi hằng cho 2 pattern. Dải dài 1 tới 7 có 7 cách chọn độ dài và 8 vị trí bắt đầu. Tổng $2+7\cdot8=58$. Bản **u2** giữ riêng từng pattern này và gom mọi pattern còn lại vào một bin, thành 59 bin. Vẫn phân biệt hướng.
+**Uniform pattern** có $U\le2$. Hoặc tất cả bit giống nhau, hoặc có đúng một dải bit 1 liên tiếp trên vòng. Với 8 bit, hai chuỗi hằng cho 2 pattern. Dải dài 1 tới 7 có 7 cách chọn độ dài và 8 vị trí bắt đầu. Tổng $2+7\cdot8=58$. Bản **u2** giữ riêng từng pattern này và gom mọi pattern còn lại vào một bin, thành 59 bin. Bản này vẫn phân biệt hướng.
 
 ![Các vòng bắt đầu ở góc trên trái. Hai pattern đầu chỉ khác hướng. Pattern cuối đổi bit ở mọi bước.](figures/cv16i-rotation.svg)
 
-Nếu muốn bỏ hướng, có hai cách hay gặp.
+Bản **riu2** bỏ luôn hướng. Uniform pattern vào bin bằng số bit 1 của nó. Mọi pattern khác vào bin $P+1$. Tổng cộng $P+2$ bin, tức 10 khi $P=8$.
 
-- **ri** lấy số nhỏ nhất trong tất cả các cyclic shift, tức dịch vòng để bit rơi ra một đầu quay lại đầu kia. Giữ đủ $P$ bit kể cả các số 0 ở đầu.
-- **riu2** gán uniform pattern vào bin bằng số bit 1. Mọi pattern khác vào bin $P+1$. Tổng cộng $P+2$ bin, tức 10 khi $P=8$.
-
-> [!ex] Tính tay khi xoay
-> Xoay patch cho code 56 theo chiều kim đồng hồ $90°$. Ba bit đang bật từ vị trí 3, 4, 5 sang 5, 6, 7 nên code mới là 224. Dịch vòng trái từng bit của 56 được $56,112,224,193,131,7,14,28$. Bắt đầu từ 224 cũng gặp đúng các số đó. Cả hai có ri bằng 7 và riu2 bằng 3 vì $U=2$.
->
-> Code $(01010101)_2=85$ có $U=8$, nên riu2 bằng 9 dù chỉ có bốn bit 1. Với bốn tâm của ảnh $4\times4$, histogram riu2 chỉ có bin 3 khác 0, count bằng 4.
+> [!ex] Tính tay
+> Code 56 và 224 đều có $U=2$ và ba bit 1, nên riu2 bằng 3. Edge 15 có bốn bit 1 nên riu2 bằng 4. Code $(01010101)_2=85$ có $U=8$, nên riu2 bằng 9 dù chỉ có bốn bit 1. Với bốn tâm của ảnh $4\times4$ ở trên, histogram riu2 chỉ có bin 3 khác 0, count bằng 4.
 
 > [!warn] Giới hạn của invariance
 > **Brightness invariance** đúng khi thứ tự và các quan hệ bằng nhau của những giá trị đem so được giữ nguyên, chẳng hạn cộng 10 mà không clipping. Noise làm ô bằng 5 tụt xuống 4 trong ví dụ code 30 sẽ tắt bit 1, còn 28. **Rotation invariance** của ri và riu2 là chính xác cho cyclic shift của dãy bit. Xoay ảnh thật có thể phải nội suy lại, nên dãy bit có thể đổi.
 
 # Face recognition với LBP
 
-Một vệt tối sát vùng sáng có thể xuất hiện ở mắt lẫn miệng. Nếu đếm chung cho cả khuôn mặt, ta quên mất vệt đó ở đâu. Cách của Ahonen, Hadid và Pietikäinen giữ thông tin ở ba mức. Mỗi pixel có một code, mỗi vùng có một histogram, cả khuôn mặt có một vector ghép từ các histogram.
+Một vệt tối sát vùng sáng có thể xuất hiện ở mắt lẫn miệng. Nếu đếm chung cho cả khuôn mặt, ta quên mất vệt đó ở đâu. Sơ đồ của slide đi như sau. Với mỗi pixel $g_c$ của input image, lấy neighbourhood $3\times3$, threshold với $g_c$, đổi dãy bit thành một số và ghi số đó vào vị trí của $g_c$. Làm hết mọi pixel thì được **LBP image**. Đếm các code thành **LBP histogram**, rồi so histogram của ảnh test với histogram của các ảnh mẫu (slide gọi là sampling image). Ví dụ ra số 241 ở trên lấy từ chính sơ đồ này.
+
+Slide chỉ vẽ một histogram cho cả ảnh. Một histogram chung thì quên mất vị trí, đúng như colour histogram ở đầu bài. Cách của Ahonen, Hadid và Pietikäinen (2006) sửa điều đó bằng cách giữ thông tin ở ba mức. Mỗi pixel có một code, mỗi vùng có một histogram, cả khuôn mặt có một vector ghép từ các histogram. Các bước chi tiết dưới đây theo bài báo đó, nên biết ở mức B.
 
 1. **Alignment**. Cắt ảnh grayscale và căn hai mắt về các vị trí tương ứng để cùng một cell trên hai ảnh nhìn vào cùng một phần khuôn mặt.
 2. Tính LBP code map. Chia map thành các **cell** và đếm theo vị trí của tâm. Như vậy một tâm sát đường chia vẫn dùng được hàng xóm ở cell bên cạnh.
@@ -325,7 +468,7 @@ Một vệt tối sát vùng sáng có thể xuất hiện ở mắt lẫn miệ
 >
 > (c) Compute the three slide moments of the grayscale channel.
 >
-> (d) Compute the centre LBP using the eight square neighbours. Start at the top left with weight 1, move clockwise and include ties. Give $U$, the ri code and the riu2 label.
+> (d) Compute the centre LBP using the eight square neighbours. Start at the top left with weight 1, move clockwise and include ties. Give the ri code. Beyond the slides: also give $U$ and the riu2 label.
 
 ## Lời giải
 
@@ -346,14 +489,16 @@ $$
 
 Chia cho $9-1=8$ rồi lấy căn được $\sigma=\sqrt{72/8}=3$ và $s=\sqrt[3]{144/8}=\sqrt[3]{18}\approx2.621$.
 
-**(d)** Tâm bằng 6. Chỉ góc trên phải và ô bên phải đạt threshold. Từ $b_0$ tới $b_7$ được $0,0,1,1,0,0,0,0$. Code bằng $2^2+2^3=12$. Có một dải hai bit 1 nên $U=2$. Dịch hai bit này về vị trí 0 và 1 cho số nhỏ nhất $1+2=3$, tức ri bằng 3. Nhãn riu2 bằng 2.
+**(d)** Tâm bằng 6. Chỉ góc trên phải và ô bên phải đạt threshold. Từ $b_0$ tới $b_7$ được $0,0,1,1,0,0,0,0$. Code bằng $2^2+2^3=12$. Có một dải hai bit 1 nên $U=2$. Dịch vòng để hai bit này về vị trí 0 và 1 cho số nhỏ nhất $1+2=3$, tức ri bằng 3. Vì uniform và có hai bit 1, nhãn riu2 bằng 2.
 
 > [!warn] Hay sai
 > - Lấy cả hình vuông $D\le k$ hoặc bỏ bốn ô chéo khi $k=1$.
 > - Đếm cặp không thứ tự ở tử nhưng dùng mẫu số dành cho ordered pair.
 > - Lấy trung bình các tỉ lệ từng tâm thay cho tỉ lệ của hai tổng khi đề chọn đều cặp hợp lệ.
 > - Dùng $N-1$ cho mean, hoặc lấy trị tuyệt đối trước khi lập phương.
-> - Viết $b_0$ ở đầu trái của số nhị phân hoặc quên bước khép vòng khi tính $U$.
+> - Không ghi quy ước bit. Cùng patch của slide cho 211 hay 203 tùy cách gán weight.
+> - Viết $b_0$ ở đầu trái của số nhị phân khi đề cho weight $2^p$, hoặc quên bước khép vòng khi tính $U$.
+> - Lấy ri bằng cách chỉ dịch về một phía vài bước rồi dừng. Phải thử đủ $P$ cách dịch vòng.
 > - Cộng các cell làm mất vị trí trước khi so khuôn mặt.
 
 # Năm câu tự kiểm tra
@@ -363,7 +508,7 @@ Chia cho $9-1=8$ rồi lấy căn được $\sigma=\sqrt{72/8}=3$ và $s=\sqrt[3
 1. An image has colour counts $(6,2)$ and another has $(3,1)$. Find their normalised histograms and intersection distance. Can you conclude that their layouts agree? How many bins does a joint RGB histogram with 4 levels per channel need?
 2. The rows of a $3\times3$ image are ABA, BBB, ABA. For $k=1$, count B-to-B and B-to-A ordered pairs. Find the B autocorrelogram entry under both border conventions and the valid-pair A-to-B probability.
 3. Channel R has values $[6,6,6,2]$ in image I and $[4,4,4,4]$ in T. Other channels match. Find both slide triples and the weighted distance with R weights $(2,1,3)$.
-4. The rows of a square patch are $(5,2,5)$, $(2,5,2)$, $(5,2,5)$. Use the exam bit order and tie rule. Find the raw code, $U$, ri and riu2. What happens if every value increases by 10?
+4. The rows of a square patch are $(5,2,5)$, $(2,5,2)$, $(5,2,5)$. Use the bit order and tie rule of the worked example above. Find the raw code and ri. Beyond the slides: find $U$ and riu2. What happens if every value increases by 10?
 5. Two cells give count histograms $(4,0)$ and $(2,2)$ for a query, $(3,1)$ and $(2,2)$ for a template. Write both concatenated vectors and compute symmetric chi-square with the factor $1/2$ and unit cell weights. What changes if each cell is normalised first?
 
 > [!sol] Câu 1
@@ -391,13 +536,18 @@ Chia cho $9-1=8$ rồi lấy căn được $\sigma=\sqrt{72/8}=3$ và $s=\sqrt[3
 | Chessboard | Lấy max hai độ lệch tuyệt đối, vòng đủ có $8k$ vị trí |
 | Correlogram | Hàng là màu đầu, cột là màu đích, mỗi $k$ một bảng |
 | Autocorrelogram | Đường chéo. Slide chia cho $h_i8k$, valid pairs chia cho tổng hàng |
-| Colour moments | $E,\sigma,s$ mỗi channel. Slide dùng $N,N-1,N-1$ |
+| Colour moments | $E,\sigma,s$ mỗi channel. Slide chia cho $N,N-1,N-1$. Stricker và Orengo chia cho $N$ |
 | Weighted distance | Cộng chênh lệch tuyệt đối nhân weight của từng moment |
 | Regions | Nối theo thứ tự vùng. RGB có 9 số mỗi vùng |
+| Relative distance | Mỗi hạng là $\lvert a-b\rvert/(1+a+b)$, cộng qua màu và qua $k$ |
+| Discussions | Correlogram tốn tính toán hơn, robust hơn, vẫn là mô tả toàn cục |
+| Colour space | Thuộc ba câu của slide về RGB, HSV, YCbCr. H là góc trên vòng tròn |
 | LBP | $g_p\ge g_c$ thì cộng $2^p$. Mỗi tâm góp một code |
-| Uniform | $U\le2$ kể cả khép vòng. u2 có 59 bin khi $P=8$ |
-| ri, riu2 | ri lấy min khi dịch vòng. riu2 đếm bit 1 nếu uniform, còn lại là $P+1$ |
-| Face recognition | Căn ảnh, tính LBP, nối histogram từng cell, so chi-square |
+| Thứ tự bit | Slide: 211 viết bit đọc trước ở bên trái, 241 cho bit đọc trước weight 1. Luôn ghi quy ước |
+| Pattern | 0 là bright spot, 255 là dark spot hoặc flat, 15 là edge |
+| ri | Số nhỏ nhất qua mọi ROR. Edge 15, 30, 60, ... đều về 15 |
+| Uniform, riu2 (ngoài slide) | $U\le2$ kể cả khép vòng. u2 có 59 bin, riu2 có $P+2$ bin |
+| Face recognition | Tính LBP image, lập histogram (theo cell rồi nối lại), so với ảnh mẫu bằng chi-square |
 
 # Mở rộng: circular mean cho hue
 
@@ -425,9 +575,9 @@ Thử dùng hai vòng của hình sampling. Lập histogram riu2 riêng cho $(P,
 
 # Đọc thêm
 
-- Swain và Ballard, [Color Indexing](https://www.cs.utexas.edu/~dana/Swain1.pdf) (1991), histogram intersection trong image retrieval.
-- Huang và cộng sự, [Image Indexing Using Color Correlograms](https://www.cs.cornell.edu/~rdz/Papers/Huang-CVPR97.pdf) (1997), công thức (2) và (3) cho correlogram và autocorrelogram.
-- Stricker và Orengo, *Similarity of Color Images* (1995). Xem thêm Noah Keen, [Color Moments](https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/AV0405/KEEN/av_as2_nkeen.pdf) (2005) về weighted distance và ví dụ HSV.
-- Ojala, Pietikäinen và Mäenpää, [Multiresolution Gray-Scale and Rotation Invariant Texture Classification with Local Binary Patterns](https://dev.ipol.im/~reyotero/bib/bib_all/2002_Ojala_Pietakainen_multiresolution_texture_classification.pdf) (2002), circular sampling, uniform patterns và riu2.
-- Ahonen, Hadid và Pietikäinen, [Face Description with Local Binary Patterns: Application to Face Recognition](https://pubmed.ncbi.nlm.nih.gov/17108377/) (2006), cách ghép histogram theo vùng.
+- Swain và Ballard, [Color Indexing](https://doi.org/10.1007/BF00130487), International Journal of Computer Vision 7(1), 1991, histogram intersection trong image retrieval.
+- Huang, Kumar, Mitra, Zhu và Zabih, [Image Indexing Using Color Correlograms](https://www.cs.cornell.edu/~rdz/Papers/Huang-CVPR97.pdf), CVPR 1997, định nghĩa correlogram, autocorrelogram và mẫu số $8k$.
+- Stricker và Orengo, *Similarity of Color Images*, Proc. SPIE 2420, 1995, ba colour moments mỗi channel và weighted distance. Xem thêm Noah Keen, [Color Moments](https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/AV0405/KEEN/av_as2_nkeen.pdf) (2005), nguồn của ví dụ HSV trong slide.
+- Ojala, Pietikäinen và Mäenpää, [Multiresolution Gray-Scale and Rotation Invariant Texture Classification with Local Binary Patterns](https://doi.org/10.1109/TPAMI.2002.1017623), IEEE TPAMI 24(7), 2002, circular sampling, uniform patterns và riu2.
+- Ahonen, Hadid và Pietikäinen, [Face Description with Local Binary Patterns: Application to Face Recognition](https://doi.org/10.1109/TPAMI.2006.244), IEEE TPAMI 28(12), 2006, cách ghép histogram theo vùng.
 - SciPy, [circmean](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.circmean.html), cách tính circular mean.

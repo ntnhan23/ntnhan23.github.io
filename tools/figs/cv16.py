@@ -328,6 +328,78 @@ def hue():
            'Hues 1° and 359° average to 180° arithmetically. The vector sum points to 0°.')
 
 
+def slide_examples():
+    # The two worked LBP examples of the lecture, read with each bit convention.
+    o = [label(360, 28, 'Hai ví dụ LBP trong slide', 'The two LBP examples of the slides', 19)]
+    ex1 = [[5, 9, 1], [4, 4, 6], [7, 2, 3]]
+    names = [['g3', 'g2', 'g1'], ['g4', 'gc', 'g0'], ['g5', 'g6', 'g7']]
+    bits2 = [[1, 0, 0], [1, None, 0], [1, 1, 1]]
+    code1 = lbp(ex1, 1, 1)
+
+    def p1(i, j, v):
+        return (YELLOW if (i, j) == (1, 1) else PAPER), v
+
+    def b1(i, j, v):
+        if (i, j) == (1, 1):
+            return YELLOW, 'c'
+        bit = int(v >= ex1[1][1])
+        return (B if bit else PAPER), bit
+
+    def p2(i, j, v):
+        return (YELLOW if (i, j) == (1, 1) else PAPER), v
+
+    def b2(i, j, v):
+        if v is None:
+            return YELLOW, 'c'
+        return (B if v else PAPER), v
+
+    top = 52
+    o += [grid(82, top, ex1, 38, p1, 17), flow(148, top+57, 182),
+          grid(248, top, ex1, 38, b1, 17),
+          label(520, top+22, 'Đọc từ góc trên trái, clockwise', 'Read from top left, clockwise', 16, muted=True),
+          number(520, top+50, '1, 1, 0, 1, 0, 0, 1, 1', 18),
+          number(520, top+80, 'MSB-first: (11010011)₂ = 211', 17, BLUE),
+          number(520, top+106, f'2^p: 1 + 2 + 8 + 64 + 128 = {code1}', 17, OK)]
+    top = 214
+    o += [grid(82, top, names, 38, p2, 15), flow(148, top+57, 182),
+          grid(248, top, bits2, 38, b2, 17),
+          label(520, top+22, 'Đọc từ góc trên trái, clockwise', 'Read from top left, clockwise', 16, muted=True),
+          number(520, top+50, '1, 0, 0, 0, 1, 1, 1, 1', 18),
+          number(520, top+80, '2^p: 1 + 16 + 32 + 64 + 128 = 241', 17, OK),
+          number(520, top+106, 'g0 … g7: 8 + 16 + 32 + 64 + 128 = 248', 17, RED)]
+    o += [path('M24 190H696', 'stroke:var(--hair)'),
+          label(360, 360, 'Slide in 211 cho ví dụ trên và 241 cho ví dụ dưới.',
+                'The slides print 211 for the top example and 241 for the bottom one.', 16, muted=True)]
+    finish('m-slide-lbp', 380, o,
+           'Hai ví dụ LBP của slide. Cùng dãy bit, cách gán weight khác nhau cho số khác nhau.',
+           'The two slide LBP examples. The same bits give different numbers under different weightings.')
+
+
+def ring(cx, cy, code, r=56):
+    bits = [(code >> p) & 1 for p in range(8)]
+    o = [dot(cx, cy, r, 'none', BLUE)]
+    for p, bit in enumerate(bits):
+        angle = (p-3)*pi/4
+        x, y = cx+r*cos(angle), cy+r*sin(angle)
+        o += [dot(x, y, 13, B if bit else PAPER),
+              T(x, y+5, L(str(bit), str(bit)), 15, style=f'fill:{INK};stroke:none')]
+    return o
+
+
+def patterns():
+    o = []
+    for cx, code, name in [(96, 0, 'bright spot'), (272, 15, 'edge'),
+                           (448, 240, 'edge'), (624, 255, 'dark spot / flat')]:
+        o += [number(cx, 30, f'LBP = {code}', 18)] + ring(cx, 122, code)
+        o += [number(cx, 127, 'c', 16), number(cx, 222, name, 17, BLUE)]
+    o += [flow(420, 250, 300), number(360, 278, 'ri = 15', 17, OK),
+          label(360, 308, '240 là 15 dịch vòng 4 bước. Cả hai có ri = 15.',
+                '240 is 15 shifted cyclically by 4 steps. Both have ri = 15.', 16, muted=True)]
+    finish('n-patterns', 330, o,
+           'Code 0 là bright spot, 255 là dark spot hoặc vùng phẳng, 15 và 240 là edge theo hai hướng.',
+           'Code 0 is a bright spot, 255 a dark spot or flat area, 15 and 240 are edges in two directions.')
+
+
 if __name__ == '__main__':
     histograms()
     rings()
@@ -341,3 +413,5 @@ if __name__ == '__main__':
     faces()
     exam()
     hue()
+    slide_examples()
+    patterns()
