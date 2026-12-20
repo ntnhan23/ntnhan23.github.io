@@ -11,10 +11,10 @@ translation: "cv/9-object-detection-en"
 Camera ở cổng trường chụp được hai chiếc xe và một người. Biết trong ảnh có xe vẫn chưa đủ để đếm xe. Nếu máy vẽ ba khung quanh chiếc xe thứ nhất và bỏ sót chiếc thứ hai thì đếm khung cũng sai. Bài này đi từ cách tìm từng vật tới cách gỡ khung trùng, chấm kết quả và xem YOLO học vẽ khung như thế nào.
 
 > [!key] Bài này cần gì
-> Bài [8](/learn/cv/8-neural-networks-cnn) (CNN, feature map, pooling, fully connected layer) và [0.4](/learn/cv/0-4-machine-learning-basics) (classification, regression, loss). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
+> Bài [8](/learn/cv/8-neural-networks-cnn) (CNN, feature map, pooling, fully connected layer) và [0.4](/learn/cv/0-4-machine-learning-basics) (classification, regression, loss). Ở **mức A**, bạn nên tự tính được bằng tay. **Mức B** cần hiểu và nhớ. Với **mức C**, đọc để nắm ý chính.
 
 > [!tip] Lộ trình
-> Tìm chỗ đáng nhìn bằng sliding window và Selective Search. Theo một vùng ảnh qua R-CNN và SPPNet. Dùng IoU để đọc output của YOLO v1, chạy NMS rồi tính AP. Sau đó mới tính loss và xem từng bản tới v12 đổi gì. Sau thẻ ghi nhớ có hai phần mở rộng về Fast R-CNN và Faster R-CNN, rồi các cách tính AP.
+> Ta bắt đầu với sliding window và Selective Search để chọn vùng ảnh cần xét. Theo một vùng qua R-CNN và SPPNet, ta sẽ thấy những phép tính nào có thể dùng chung. Sau đó ta dùng IoU để đọc output của YOLO v1, chạy NMS, tính AP rồi tính loss và xem từng bản tới v12 đổi gì. Sau thẻ ghi nhớ, ta đi sâu hơn vào cách Fast R-CNN và Faster R-CNN cải tiến SPPNet, rồi tìm hiểu vì sao cùng một bảng detection có thể cho các giá trị AP khác nhau.
 
 # Object detection
 
@@ -30,8 +30,8 @@ Có ba bài toán gần nhau, xếp theo độ khó tăng dần.
 
 Muốn so hai detector, ta cho cả hai làm cùng một bộ ảnh có **ground truth** (GT), tức class và box do người gán sẵn. Hai benchmark hay dùng là PASCAL VOC và COCO.
 
-> [!warn] Bài giảng trên lớp: hai con số về class
-> PASCAL VOC detection có 20 object class. Phần mở đầu của bài giảng ghi COCO có 200 class. [COCO detection](https://docs.ultralytics.com/datasets/detect/coco/) chuẩn dùng **80** class. Con số 200 là số class của bài detection trong ImageNet (ILSVRC). Background là phần không thuộc object class cần tìm.
+> [!def] Object class và background
+> PASCAL VOC detection có 20 object class, [COCO detection](https://docs.ultralytics.com/datasets/detect/coco/) có **80**, còn ImageNet (ILSVRC) detection có 200. Mỗi benchmark quy định những class nào cần tìm. Phần ảnh nằm ngoài các class ấy là **background**. Chẳng hạn, nếu ta chỉ tìm car và person ở cổng trường thì chính cánh cổng cũng thuộc background.
 
 # Sliding window và Selective Search (mức B)
 
@@ -46,8 +46,7 @@ Giả sử đã có một binary classifier nhìn vào một mẩu ảnh và cho
 
 Có hai chỗ lãng phí. Khi train, phần lớn cửa sổ chỉ có background, nhiều mẫu dễ đến mức classifier đã làm đúng. **Hard negative mining** là chạy classifier trên ảnh train, nhặt các negative mà nó cho điểm cao, chẳng hạn cánh cổng được 0.92 điểm car, rồi dùng chúng để train tiếp. Khi chạy trên ảnh mới (**inference**), nhiều cửa sổ cùng báo một xe. Ta sẽ xử lý bằng **non-maximum suppression** (NMS), giữ box điểm cao rồi loại các box trùng nhiều với nó.
 
-> [!warn] Bài giảng trên lớp: tên trong outline
-> “Sibling Window” trong outline đầu bài giảng chính là **sliding window**, đúng như phần nội dung phía sau ghi.
+NMS gỡ được box trùng khi ta đã có score. Đến lúc đó, classifier đã chạy ở mọi vị trí trên ảnh. Muốn giảm số lần chạy, ta phải chọn vùng cần xét từ trước.
 
 ## Selective Search
 
@@ -91,7 +90,7 @@ Với $C=20$, classification head cho 20 điểm. Class-agnostic regression cho 
 
 Có thể chạy cả hai head trên từng cửa sổ. Nhưng tám pixel chung trong ví dụ đầu sẽ bị xử lý nhiều lần. [OverFeat](https://arxiv.org/abs/1312.6229) tận dụng việc một fully connected layer (FC) nhìn toàn bộ feature map nhỏ cũng chính là một convolution có kernel phủ kín map đó. Mỗi neuron dùng lại đúng các weight cũ, chỉ xếp chúng về hình dạng kernel.
 
-> [!ex] Tính tay theo sơ đồ OverFeat
+> [!ex] Tính tay với OverFeat
 > Feature map có 1024 channel, mỗi channel $5\times5$. Mỗi neuron FC nhận $1024\cdot25=25600$ số. Đổi 4096 neuron thành 4096 filter $5\times5$ đi qua đủ 1024 channel. Stride 1, không padding, map $5\times5$ cho một vị trí, map $6\times6$ cho $2\times2$. Các FC sau thành convolution $1\times1$. Ví dụ minh họa dùng input $221\times221$ và $257\times257$, với bốn điểm cat trên ảnh lớn là $0.5,0.75,0.6,0.8$. Điểm cao nhất ở dưới phải.
 
 Lúc train, input nhỏ nên classifier cho output $1\times1$. Lúc test, ảnh lớn hơn cho output $2\times2$ và phần phải tính thêm chỉ nằm ở dải viền mới. Lặp ở nhiều scale rồi ghép box và score theo kiểu greedy. OverFeat (Sermanet et al., ICLR 2014) thắng phần localization của ILSVRC 2013 bằng cách này.
@@ -121,8 +120,8 @@ Với 2000 proposal ta có thể chấm 2000 lần câu hỏi quen thuộc “m�
 
 **Pretraining** học classification trên ImageNet với 1000 class. **Fine-tuning** thay FC cuối bằng 21 output cho VOC (20 class và background) rồi cập nhật CNN trên các region. Sau đó trích và lưu feature, train riêng từng SVM với hard negative mining và fit các linear regressor cho box. Một chiếc xe đạp là positive cho bicycle và có thể là negative cho motorbike.
 
-> [!warn] Bài giảng trên lớp: pool5 và FC
-> Phần lưu feature của bài giảng nhắc pool5, phần tóm tắt lại ghi 4096 số. Với AlexNet trong [paper R-CNN](https://arxiv.org/pdf/1311.2524), pool5 có $6\cdot6\cdot256=9216$ số. FC6 và FC7 mỗi layer cho 4096 số. Có thể lưu pool5 rồi tính tiếp FC.
+> [!tip] Từ pool5 tới FC7
+> Độ dài của vector phụ thuộc vào layer ta chọn để lưu feature. Trong AlexNet dùng cho [R-CNN](https://arxiv.org/pdf/1311.2524), pool5 còn giữ vị trí trên một lưới cho từng channel, tổng cộng $6\cdot6\cdot256=9216$ số. Xếp các số đó thành một vector rồi đưa qua FC6, ta được 4096 số. FC7 cũng cho 4096 số. Nếu đã lưu pool5, ta có thể tính tiếp cả hai FC layer mà không cần chạy lại convolution.
 
 R-CNN có ba vấn đề.
 
@@ -146,10 +145,10 @@ Convolution dùng cùng kernel ở mọi vị trí nên chạy được trên �
 > [!ex] Tính tay
 > Bin trên trái có $1,6,3,2$ nên cho 6. Hai mức trong hình cho $(9,6,8,9,7)$. Đổi RoI từ $4\times4$ sang $8\times6$ thì mỗi góc từ $2\times2$ thành $4\times3$, vẫn lấy một max. Với 256 channel, độ dài luôn là $(1+4)\cdot256=1280$. Paper SPPNet dùng bốn mức $1\times1$, $2\times2$, $3\times3$, $6\times6$ cho detection, tức 50 bin mỗi channel.
 
-SPPNet vẫn thừa hưởng các vấn đề còn lại của R-CNN: training objective chắp vá (vẫn SVM và regressor riêng), train chậm (khoảng 25 giờ) và tốn đĩa. Nó còn có thêm một vấn đề mới: không cập nhật được các parameter nằm dưới SPP layer khi train.
+SPPNet dùng chung kết quả convolution cho mọi RoI ở cùng một scale. Sau pooling, mỗi RoI lại có một vector riêng nên vẫn phải chạy FC, SVM và box regression cho từng vùng. Như ở R-CNN, ta vẫn phải lưu nhiều feature ra đĩa và train riêng SVM với box regressor. Quá trình train mất khoảng 25 giờ trong thiết lập ban đầu.
 
-> [!warn] Bài giảng trên lớp: SSP-Net
-> Bài giảng viết SSP-Net và RHCNN. Tên đúng là **SPPNet** và R-CNN. FC, SVM và box regression vẫn chạy theo từng RoI, chỉ convolution là dùng chung. Câu “cannot update parameters below SPP layer” mô tả cách fine-tune trong paper gốc, vốn chỉ cập nhật các FC layer. Bản thân max pooling vẫn truyền được gradient về vị trí đạt max, và Fast R-CNN ở phần mở rộng tận dụng điều đó. Khi thi, trả lời theo bài giảng.
+> [!tip] Gradient qua max pooling
+> Khi fine-tune SPPNet, He và cộng sự giữ nguyên các convolutional layer trước SPP và chỉ cập nhật các FC layer. Để thấy gradient vẫn có thể đi qua max pooling, nhìn lại bin trên trái trong hình. Trong bốn giá trị đầu vào, giá trị lớn nhất là 6 nên nó quyết định output của bin. Khi backpropagation, gradient từ output này đi về đúng vị trí có giá trị 6. Fast R-CNN tận dụng điều đó để cập nhật cả các convolutional layer trước pooling.
 
 # Intersection over Union (mức A)
 
@@ -173,8 +172,9 @@ $$
 > [!ex] Tính tay
 > $A=(10,10,50,40)$, $B=(20,20,60,50)$. Mỗi box có diện tích $40\cdot30=1200$. Phần giao đi từ $(20,20)$ tới $(50,40)$ nên $I=(50-20)(40-20)=600$. Vậy $U=1200+1200-600=1800$ và IoU $=600/1800=1/3$.
 
-> [!warn] Bài giảng trên lớp: quy ước tọa độ và threshold
-> Bài này dùng tọa độ mép liên tục, không cộng 1. Nếu đề cho chỉ số pixel nguyên và tính cả hai đầu thì chiều rộng là $x_2-x_1+1$. Phần localization của ImageNet trong bài giảng lấy “at least 0.5” trong 5 cặp (class, box), chỉ cần một cặp đúng cả hai. Phần IoU sau đó lại dùng $>$ threshold. Ở đây ta chấm detection bằng $\mathrm{IoU}\ge0.50$ trừ khi đề nói khác. Nếu dùng $>0.50$ thì đúng 0.50 sẽ trượt. Còn phải xét class và trùng GT.
+> [!warn] Ký hiệu khác nhau
+> - Bài này dùng **tọa độ mép liên tục**. Từ mép 10 đến mép 50 là 40 pixel. Nếu 10 và 50 là chỉ số của cột pixel đầu và cuối, ta đếm cả hai cột nên chiều rộng là $x_2-x_1+1$. Code đánh giá VOC của Girshick dùng cách đếm này cho cả box và phần giao.
+> - Dấu so sánh quyết định cách xử lý khi IoU **đúng bằng threshold**. Với ImageNet localization ở trên, chỉ cần một trong 5 cặp (class, box) đúng class và đạt IoU từ 0.5. Dùng dấu $>$ sẽ loại trường hợp bằng nhau. Với detection, bài này dùng $\mathrm{IoU}\ge0.50$ trừ khi có ghi khác. Đúng 0.50 vẫn đạt, như khi so với cùng threshold trong code đánh giá COCO. Trong paper *The PASCAL Visual Object Classes (VOC) Challenge*, Everingham và cộng sự yêu cầu IoU $>0.50$ nên đúng 0.50 sẽ trượt. Qua bước so IoU, ta còn phải kiểm tra class và xem GT đã được ghép chưa.
 
 # YOLO v1 (mức A)
 
@@ -187,12 +187,9 @@ R-CNN thuộc nhóm **two-stage**. Bước đầu tìm proposal, bước sau quy
 | Complexity | More complex | Simple, lightweight | Heavy |
 | Training | Hard | Easy | Heavy |
 
-Đây là nhận xét chung của bài giảng trên lớp, nên nhớ để trả lời câu hỏi so sánh. Tốc độ thực tế còn phụ thuộc kích thước ảnh, model và phần cứng. YOLO phổ biến vì bốn lý do: chạy real-time, một network thống nhất, có sẵn nhiều pretrained weight và công cụ, cân bằng tốt giữa tốc độ và độ chính xác.
+Bảng chỉ cho biết xu hướng chung. Chẳng hạn, ở R-CNN, càng nhiều proposal thì càng phải chạy CNN nhiều lần. Với YOLO, cùng kích thước input, ảnh cổng trường đông xe và ảnh cổng vắng đều chỉ cần một lần chạy network. Tốc độ thực tế còn phụ thuộc kích thước ảnh, model và phần cứng. YOLO phổ biến vì có thể chạy real-time, dùng một network thống nhất, có sẵn nhiều pretrained weight và công cụ, đồng thời cân bằng tốt giữa tốc độ và độ chính xác.
 
-Ý chính của YOLO v1 là coi detection như **một bài toán regression duy nhất**, đi thẳng từ pixel tới tọa độ box, confidence và class probability. Một network, một forward pass, train end-to-end.
-
-> [!warn] Bài giảng trên lớp: tên và năm của YOLO
-> Trong bài giảng, một tiêu đề ghi “You only look one”, vài chân trang ghi Redmon et al., 2025. Tên đúng là **You Only Look Once**. [Preprint](https://arxiv.org/abs/1506.02640) ra năm 2015, paper ở CVPR 2016.
+YOLO là viết tắt của **You Only Look Once**. Redmon và cộng sự công bố [preprint](https://arxiv.org/abs/1506.02640) năm 2015 và trình bày paper tại CVPR 2016. Chữ “Once” chỉ một forward pass trên toàn ảnh. YOLO v1 coi detection là **một bài toán regression duy nhất**. Từ pixel, cùng một network dự đoán cả tọa độ box, confidence và class probability. Ta train toàn bộ network end-to-end.
 
 ## Grid và trách nhiệm của cell
 
@@ -233,7 +230,7 @@ $$
 > Mỗi cell rộng và cao $448/7=64$. Với $(u,v)=(3,2)$, góc cell là $(192,128)$. Cho $(x,y)=(0.25,0.75)$, $(w,h)=(0.25,0.125)$. Tâm là $(192+16,128+48)=(208,176)$. Box rộng 112, cao 56. Trừ và cộng nửa kích thước $(56,28)$ được hai góc $(152,148)$ và $(264,204)$.
 
 > [!tip] Raw output và kích thước sau decode
-> Các ví dụ cho $w,h$ là kích thước đã normalize. Nếu bật tùy chọn square root trong [Darknet](https://github.com/pjreddie/darknet/blob/master/src/detection_layer.c), trước hết phải bình phương hai raw output chỉ kích thước. Chẳng hạn raw output cho chiều rộng là $0.5$ thì $w=0.5^2=0.25$, tức 112 pixel trên ảnh rộng 448 pixel. Nếu đề đã cho $w$ là tỉ lệ so với chiều rộng ảnh thì bỏ qua bước này.
+> Các ví dụ cho $w,h$ là kích thước đã normalize. Nếu bật tùy chọn square root trong [Darknet](https://github.com/pjreddie/darknet/blob/master/src/detection_layer.c), trước hết phải bình phương hai raw output chỉ kích thước. Chẳng hạn raw output cho chiều rộng là $0.5$ thì $w=0.5^2=0.25$, tức 112 pixel trên ảnh rộng 448 pixel. Nếu $w$ đã là tỉ lệ so với chiều rộng ảnh thì bỏ qua bước này.
 
 ## Confidence và class score
 
@@ -249,8 +246,8 @@ $$
 > [!ex] Tính tay
 > $p_i(\mathrm{car})=0.8$. Hai confidence dự đoán là 0.9 và 0.4. Điểm car lần lượt là $0.72$ và $0.32$. Với score threshold 0.5 chỉ box đầu qua. Lúc test không có GT để tính IoU với vật thật. CNN đã học **ước lượng** confidence. Không nhân IoU thêm lần nữa.
 
-> [!warn] Bài giảng trên lớp: thứ tự ở phần Grid & Predictions
-> Bài giảng đặt “Final Output” dạng tensor sau NMS. Tensor cố định là output **trước** NMS. Sau khi decode, lọc score và chạy NMS ta có danh sách detection dài ngắn tùy ảnh.
+> [!tip] Từ tensor tới danh sách detection
+> Với VOC, dù ảnh có bao nhiêu xe, network luôn xuất tensor có cùng shape **trước** NMS. Ta decode 98 box, tính score cho từng class rồi lọc theo score. Trong ví dụ vừa rồi, chỉ một trong hai box còn là ứng viên cho car. Các cell khác vẫn có thể báo cùng chiếc xe đó. Sau khi chạy NMS để gỡ box trùng, ta mới có danh sách detection dài ngắn tùy ảnh.
 
 # Non-maximum suppression (mức A)
 
@@ -429,7 +426,7 @@ $$
 
 # YOLO v2 tới v12 (mức C)
 
-Phần này chỉ cần nhớ mỗi bản đổi gì, không cần tính. Các nhóm khác nhau dùng tên YOLO. Khi đọc một bản mới, hãy tìm xem box được biểu diễn ra sao, model lấy feature ở đâu và lúc inference cần những bước nào. Không áp công thức $5B+C$ của v1 cho mọi bản.
+Các nhóm khác nhau dùng tên YOLO. Khi đọc một bản mới, hãy tìm xem box được biểu diễn ra sao, model lấy feature ở đâu và lúc inference cần những bước nào. Không áp công thức $5B+C$ của v1 cho mọi bản.
 
 | Bản | Năm | Tác giả | Điểm chính |
 |---|---|---|---|
@@ -466,8 +463,7 @@ Classifier được pretrain ở $224\times224$ rồi fine-tune ở $448\times44
 
 [YOLOv4](https://arxiv.org/abs/2004.10934) ghép feature qua SPP và một biến thể PANet để thông tin đi từ map thô tới mịn rồi ngược lại. **Mosaic augmentation** ghép bốn ảnh train vào một ảnh, chỉnh box theo từng mảnh. Cách này thuộc “bag of freebies”, nhóm kỹ thuật chỉ đổi cách train nên không tốn thêm gì lúc inference. Cùng nhóm này còn có Self-Adversarial Training (SAT), CmBN, DropBlock và CIoU loss. “Bag of specials” là các module nhỏ thêm vào kiến trúc, ví dụ Mish activation và SAM. Head của v4 vẫn dùng anchor ở ba scale như v3.
 
-> [!warn] Bài giảng trên lớp: backbone của v4
-> Phần overview của bài giảng ghi Darknet-53. Phần architecture và paper ghi cụ thể **CSPDarknet53**. CSP tách một phần feature đi theo nhánh riêng rồi ghép lại.
+Backbone cũng đổi từ Darknet-53 của v3 sang **CSPDarknet53** của v4. Trong một stage dùng Cross Stage Partial (CSP), ta chia feature map thành hai phần theo channel. Một phần đi qua một dãy block, phần còn lại đi theo nhánh riêng. Hai nhánh ghép lại ở cuối stage, nên chỉ một phần channel phải đi qua cả dãy block.
 
 ## YOLOv5 tới YOLOv9
 
@@ -477,17 +473,15 @@ Classifier được pretrain ở $224\times224$ rồi fine-tune ở $448\times44
 - **[YOLOv8](https://docs.ultralytics.com/models/yolov8/)** của Ultralytics cũng không có paper chính thức. Nó dùng head anchor-free và decoupled, hỗ trợ nhiều task ngoài detection như segmentation. Vẫn có điểm tham chiếu trên map, nhưng không cần chọn sẵn box mẫu rộng 50 cao 20. Có thể mô tả box bằng bốn khoảng cách từ một điểm tới bốn cạnh.
 - **[YOLOv9](https://arxiv.org/abs/2402.13616)** đề xuất GELAN để ghép feature và Programmable Gradient Information (PGI) để hỗ trợ gradient khi train. PGI có nhánh phụ reversible, cho phép khôi phục thông tin đi vào nhánh. Khi inference dùng nhánh chính.
 
-> [!warn] Bài giảng trên lớp: re-parameterization ở v7
-> Bài giảng mô tả re-parameterization là lấy trung bình weight của nhiều model. Paper YOLOv7 gọi đó là kiểu model-level. Thứ YOLOv7 lên kế hoạch dùng (planned re-parameterized convolution) là kiểu module-level: lúc train một block có nhiều nhánh, lúc inference gộp các nhánh thành một convolution tương đương về đại số. Chẳng hạn hai nhánh tuyến tính cùng input cho $2x$ và $3x$, cộng output được $5x$, nên weight gộp phải là tổng. Lấy trung bình sẽ ra $2.5x$, khác hàm ban đầu.
+> [!ex] Re-parameterization trong YOLOv7
+> Paper YOLOv7 phân biệt hai cách kết hợp weight. Ở mức model, ta có thể lấy trung bình các weight tương ứng của nhiều model. Ở mức module, **planned re-parameterized convolution** gộp các nhánh trong một block thành một convolution duy nhất khi inference. Mục tiêu là giữ nguyên output của block cho cùng input.
+> Giả sử hai nhánh tuyến tính cùng nhận một input, cho $2x$ và $3x$. Block cộng hai output nên kết quả là $5x$. Muốn bỏ hai nhánh mà vẫn giữ kết quả này, ta phải cộng hai weight. Lấy trung bình sẽ cho $2.5x$, chỉ bằng một nửa output ban đầu.
 
 ## YOLOv10, YOLO11 và YOLOv12
 
-**[YOLOv10](https://arxiv.org/abs/2405.14458)** xử lý box trùng ngay từ cách gán target. Trong training, nhánh **one-to-many** có thể cho nhiều dự đoán cùng học một vật. Nhánh **one-to-one** chọn một dự đoán cho vật đó. Hai nhánh dùng matching metric nhất quán để ưu tiên các ứng viên tương tự. Khi inference chỉ dùng nhánh one-to-one nên có thể bỏ NMS. Các chỉnh sửa kiến trúc khác gồm: classification head nhẹ hơn, spatial-channel decoupled downsampling, rank-guided block design, large-kernel convolution và partial self-attention (PSA).
+**[YOLOv10](https://arxiv.org/abs/2405.14458)** xử lý box trùng ngay từ cách gán target. Trong training, nhánh **one-to-many** có thể cho nhiều dự đoán cùng học một vật. Nhánh **one-to-one** chọn một dự đoán cho vật đó. Hai nhánh dùng **consistent matching metric** để xếp hạng ứng viên. Nếu cùng nhận một bộ dự đoán, hai cách tính điểm sẽ chọn cùng ứng viên tốt nhất. Khi train, mỗi nhánh tự dự đoán class score và box nên thứ hạng thực tế vẫn có thể khác nhau. Khi inference chỉ dùng nhánh one-to-one nên có thể bỏ NMS. Model vẫn có thể dự đoán trùng một vật. Các chỉnh sửa kiến trúc khác gồm: classification head nhẹ hơn, spatial-channel decoupled downsampling, rank-guided block design, large-kernel convolution và partial self-attention (PSA).
 
-**[YOLO11](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/11/yolo11.yaml)** là tên Ultralytics dùng cho bản hay được gọi là YOLOv11. Trong cấu hình detection, block C3k2 thay cho C2f của v8, còn C2PSA thêm attention. **Attention** cho một vị trí trộn thông tin từ các vị trí khác với trọng số phụ thuộc nội dung.
-
-> [!warn] Bài giảng trên lớp: sơ đồ v10 và v11
-> Phần v10 của bài giảng mô tả hai nhánh luôn chọn chung điểm tốt nhất. Paper dùng consistent matching metric để tăng mức đồng thuận, không bảo đảm hai nhánh luôn xếp hạng giống nhau hay hết sạch box trùng. Phần v11 đặt C2PSA trong neck. File cấu hình trên xếp nó sau SPPF ở cuối backbone.
+**[YOLO11](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/11/yolo11.yaml)** là tên Ultralytics dùng cho bản hay được gọi là YOLOv11. Trong cấu hình detection, block C3k2 thay cho C2f của v8, còn block C2PSA thêm attention ngay sau SPPF ở cuối backbone. **Attention** cho một vị trí trộn thông tin từ các vị trí khác với trọng số phụ thuộc nội dung.
 
 **[YOLOv12](https://arxiv.org/abs/2502.12524)** dùng area attention, chia feature map thành các dải và tính attention riêng trong từng dải. R-ELAN ghép feature với residual connection ở cấp block để hỗ trợ training. YOLOv12 còn dùng FlashAttention, bỏ positional encoding và thêm một separable convolution $7\times7$ (“position perceiver”) để giữ thông tin vị trí.
 
@@ -500,15 +494,15 @@ Khi chọn detector cho camera, đo trên đúng phần cứng, cùng độ phâ
 
 Tóm lại phần YOLO. YOLO coi detection là regression trong một lần chạy nên đạt real-time. Kiến trúc gồm backbone, neck và head, thay đổi theo từng bản. Bản mới thêm backbone mạnh hơn, feature fusion tốt hơn và training trick. Chọn model là đánh đổi giữa accuracy, tốc độ và phần cứng.
 
-# Ví dụ tính tay kiểu đề thi
+# Bài tập tổng hợp có lời giải
 
-> [!ex] Đề mẫu
+> [!ex] Bài tập
 > A YOLO v1 style detector uses $S=4$, $B=2$, $C=3$ on a $200\times200$ image. In column 2, row 1 (zero-based), predictor A gives $(x,y,w,h)=(0.2,0.6,0.2,0.1)$ and confidence 0.90. Predictor B has the same size and vertical centre but its centre is 4 pixels farther right. Its confidence is 0.675. The cell gives car probability 0.80 conditional on an object. A third car detection D elsewhere scores 0.80 and overlaps nothing.
 > (a) Give the output shape and total number of candidate boxes. Decode A and B into corners and compute their car scores.
 > (b) These are the only car candidates. Apply greedy NMS with a strict threshold of 0.50.
 > (c) There are two GT cars in the test set. One has corners $(100,70,140,90)$. The other overlaps no prediction. Match at IoU $\ge0.50$. Give the ranked precision and recall, then all-points interpolated AP.
 
-![Phóng to vùng có A và B. B gần GT hơn nhưng điểm thấp hơn A.](figures/cv19k-exam.svg)
+![Phóng to vùng có A và B. B gần GT hơn nhưng điểm thấp hơn A.](figures/cv19k-problem.svg)
 
 ## Lời giải
 
@@ -532,7 +526,7 @@ Kiểm tra thêm, nếu còn B thì IoU với GT là $680/920=17/23\approx0.739$
 
 # Năm câu tự kiểm tra
 
-Đề bằng tiếng Anh như đề thi. Tự làm ra giấy trước rồi mới mở lời giải.
+Tự làm ra giấy trước rồi mới mở lời giải.
 
 1. A single-scale SPPNet detector has 100 proposals and 64 channels. It pools at $1\times1$, $2\times2$ and $4\times4$. How many values does each RoI produce before the FC layers? How many full convolutional feature extractions are needed for SPPNet and for original R-CNN?
 2. Three same-class boxes in score order are $A=(0,0,12,6)$, $B=(4,0,16,6)$ and $C=(5,0,17,6)$. Compute all pairwise IoUs. Which survive greedy NMS suppressing IoU $>0.50$? What changes with $\ge0.50$?
@@ -582,10 +576,9 @@ Kiểm tra thêm, nếu còn B thì IoU với GT là $680/920=17/23\approx0.739$
 | Two-stage, one-stage | R-CNN tìm proposal rồi phân loại. YOLO và SSD dự đoán thẳng. DETR dùng Transformer |
 | YOLO | v2 anchor, v3 ba scale, v4 CSPDarknet53, v8 anchor-free, v10 bỏ NMS, v12 area attention |
 
-# Mở rộng: Fast R-CNN và Faster R-CNN
+# Đi sâu hơn: Fast R-CNN và Faster R-CNN
 
-> [!tip] Ngoài chương trình của thầy
-> Phần nối từ SPPNet tới hai detector này nằm ngoài chương trình và không thi.
+Ở R-CNN, ta mất thời gian cả khi tìm proposal lẫn khi phân loại từng proposal. SPPNet đã cho các vùng dùng chung feature map. Fast R-CNN dùng map này để học cách phân loại và chỉnh box cùng lúc. Faster R-CNN còn dùng chính map đó để tìm proposal.
 
 ## Fast R-CNN
 
@@ -600,10 +593,9 @@ Khi chấm một proposal đã rẻ thì bước tìm proposal trở nên đáng
 > [!ex] Tính tay
 > Ba scale và ba aspect ratio cho 9 anchor mỗi vị trí. Trên map $20\times30$ có $20\cdot30\cdot9=5400$ anchor trước khi lọc. RPN gốc dùng hai logit (điểm trước softmax) cho object và background, nên mỗi vị trí có 18 logit và $9\cdot4=36$ số chỉnh box.
 
-# Mở rộng: cùng bảng, khác AP
+# Đi sâu hơn: cùng bảng, khác AP
 
-> [!tip] Ngoài chương trình của thầy
-> Phần so sánh các protocol này nằm ngoài chương trình và không thi.
+Giữ nguyên thứ tự năm detection và các nhãn TP, FP trong bảng ở trên. Ta đã tính được AP bằng 0.55 khi cộng diện tích từng hình chữ nhật. Bây giờ thử đọc chiều cao của precision envelope tại các mức recall cách đều nhau rồi lấy trung bình.
 
 **VOC 2007** lấy precision envelope tại 11 mức recall $0,0.1,\ldots,1$ rồi lấy trung bình. Trên bảng năm detection, các mức 0 tới 0.2 có 3 giá trị bằng 1, từ 0.3 tới 0.7 có 5 giá trị bằng 0.6, ba mức còn lại bằng 0.
 

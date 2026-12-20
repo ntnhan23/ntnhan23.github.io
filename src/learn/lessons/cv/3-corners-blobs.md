@@ -11,10 +11,10 @@ translation: "cv/3-corners-blobs-en"
 Chụp hai tấm ảnh một dãy nhà, máy hơi xoay giữa hai lần bấm, rồi muốn ghép thành một tấm panorama. Máy tính không biết tấm nào nằm bên nào. Cách làm của mọi phần mềm ghép ảnh là: tìm vài chục điểm đặc biệt trên mỗi ảnh, tìm cặp điểm giống nhau giữa hai ảnh, rồi tính phép biến đổi đưa ảnh này chồng lên ảnh kia. Bài này lo bước đầu tiên: **điểm nào đáng chọn**. Câu trả lời là **corner** (góc) và **blob** (đốm), và ta sẽ đi từ một cửa sổ 3 nhân 3 tới thuật toán Harris và bộ dò blob theo scale.
 
 > [!key] Bài này cần gì
-> Bài [0.1](/learn/cv/0-1-vectors-matrices) (eigenvalue, eigenvector của ma trận 2 nhân 2), bài [0.2](/learn/cv/0-2-derivative-gradient) (gradient, xấp xỉ bằng hiệu), bài [0.5](/learn/cv/0-5-digital-images-convolution) (convolution, Gaussian blur) và Phần [2](/learn/cv/2-edges-contours) (Sobel, Laplacian, LoG). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
+> Bài [0.1](/learn/cv/0-1-vectors-matrices) (eigenvalue, eigenvector của ma trận 2 nhân 2), bài [0.2](/learn/cv/0-2-derivative-gradient) (gradient, xấp xỉ bằng hiệu), bài [0.5](/learn/cv/0-5-digital-images-convolution) (convolution, Gaussian blur) và Phần [2](/learn/cv/2-edges-contours) (Sobel, Laplacian, LoG). Ở mức A, bạn cần tự tính được bằng tay. Mức B cần hiểu và nhớ. Với mức C, đọc để nắm ý chính.
 
 > [!tip] Lộ trình
-> Feature là gì và thế nào là feature tốt. Ý tưởng Harris: nhìn qua một cửa sổ nhỏ rồi dịch nó đi. Biến phép dịch thành một ma trận $M$ nhờ Taylor. Đọc $M$ qua eigenvalue và ellipse. Corner response $R$ để khỏi phải tính eigenvalue. Thuật toán Harris năm bước. Harris bất biến với gì và không bất biến với gì, dẫn tới bài toán scale. Blob detection: blob là hai edge đứng gần nhau, LoG chuẩn hóa, characteristic scale, DoG. Sau thẻ ghi nhớ có ba phần mở rộng ngoài chương trình: Shi-Tomasi, Harris-Laplace và vùng affine, detector học từ dữ liệu.
+> Ta bắt đầu bằng cách chọn feature để ghép hai ảnh. Thử dịch một cửa sổ nhỏ trên ảnh, ta sẽ thấy vì sao Harris chọn corner. Dùng Taylor, ta đưa độ thay đổi trong cửa sổ về ma trận $M$, rồi đọc các hướng thay đổi nhanh và chậm qua eigenvalue và ellipse. Từ đó ta xây dựng corner response $R$ và thực hiện năm bước của thuật toán Harris. Ta lần lượt xoay ảnh, đổi sáng và phóng to để xem Harris còn tìm được những corner nào. Khi phóng to, ta sẽ thấy vì sao cần chọn scale. Ta xem hai edge gần nhau tạo thành blob như thế nào, rồi dùng scale-normalized LoG và DoG để tìm vị trí và characteristic scale của blob. Sau thẻ ghi nhớ, ta đi sâu hơn vào cách Shi-Tomasi chọn điểm để theo dõi, cách Harris-Laplace và affine adaptation xử lý thay đổi kích thước và góc nhìn, rồi cách detector học từ dữ liệu.
 
 # Feature là gì
 
@@ -72,7 +72,7 @@ $$
 
 Đọc bảng:
 
-- Cửa sổ trên edge, dịch sang phải $(1, 0)$: cửa sổ trượt dọc edge, 9 pixel vẫn thấy đúng giá trị cũ, $E = 0$. Dịch xuống $(0, 1)$: hàng trên cùng của cửa sổ (đang là 0) nhận giá trị 10 của hàng bên dưới, 3 pixel đổi 10, $E = 3 \cdot 10^2 = 300$.
+- Cửa sổ trên edge, dịch sang phải $(1, 0)$: cửa sổ dịch dọc theo edge, 9 pixel vẫn thấy đúng giá trị cũ, $E = 0$. Dịch xuống $(0, 1)$: hàng trên cùng của cửa sổ (đang là 0) nhận giá trị 10 của hàng bên dưới, 3 pixel đổi 10, $E = 3 \cdot 10^2 = 300$.
 - Cửa sổ ở góc, dịch sang phải: cột trái của cửa sổ có 2 pixel đổi từ 0 sang 10, $E = 2 \cdot 100 = 200$. Dịch xuống cũng 200. Dịch chéo $(1, 1)$ được 500.
 - Cửa sổ phẳng: luôn 0.
 
@@ -106,12 +106,11 @@ E(u, v) \approx \begin{bmatrix} u & v \end{bmatrix} M \begin{bmatrix} u \\ v \en
 M = \sum_{x, y} w(x, y) \begin{bmatrix} I_x^2 & I_x I_y \\ I_x I_y & I_y^2 \end{bmatrix}
 $$
 
-$M$ gọi là **second moment matrix** (sách khác gọi là structure tensor). Nó chỉ phụ thuộc vào gradient trong cửa sổ, không phụ thuộc $(u, v)$. Tính $M$ một lần là biết $E$ cho mọi hướng dịch nhỏ.
+$M$ là **second moment matrix**, còn gọi là **structure tensor**. Với một cửa sổ và trọng số $w$ đã chọn, ta chỉ cần tính $M$ một lần từ các gradient trong cửa sổ. Mỗi lần muốn ước lượng $E$ theo một hướng khác, ta chỉ việc thay $u, v$ vào biểu thức trên.
 
-> [!warn] Bài giảng trên lớp: ký hiệu ở bước Taylor
-> - Ở bước khai triển Taylor, bài giảng viết $I_u(x, y)\,u + I_v(x, y)\,v$. Hiểu $I_u$, $I_v$ ở đó là $I_x$, $I_y$: đạo hàm của ảnh theo $x$ và theo $y$. Ngay sau đó bài giảng viết lại đúng là $I_x$, $I_y$ trong $M$.
-> - Bài giảng gọi bước này là "bilinear approximation". Sách thường gọi $[u\ v]\,M\,[u\ v]^T$ là **quadratic form** (dạng toàn phương), và chính phần "Interpreting the second moment matrix" của bài giảng cũng dùng từ này.
-> - Cũng ở bước này, bài giảng viết thêm $M = \sum \nabla I\,(\nabla I)^T$ với $\nabla I = [I_x\ \ I_y]^T$. Vẫn là ma trận trên (bỏ $w$): nhân vector gradient dạng cột với chính nó dạng hàng thì ra đúng bốn ô $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
+Taylor cho ta một xấp xỉ bậc một của độ chênh giữa hai pixel. Trong SSD, ta **bình phương** độ chênh ấy. Vì vậy mỗi số hạng sau khi khai triển đều chứa $u^2$, $uv$ hoặc $v^2$. Biểu thức $[u\ v]\,M\,[u\ v]^T$ được gọi là **quadratic form** theo độ dịch $(u, v)$.
+
+Ta cũng có thể dựng $M$ từng pixel một. Viết gradient thành vector cột $\nabla I = [I_x\ \ I_y]^T$. Nhân cột này với hàng $(\nabla I)^T$ được **outer product**. Hàng đầu là $I_x^2$, $I_x I_y$, hàng sau là $I_x I_y$, $I_y^2$. Nhân từng ma trận với trọng số của pixel rồi cộng lại, ta được $M$ ở trên. Khi $w = 1$ trong cửa sổ, viết gọn là $M = \sum \nabla I\,(\nabla I)^T$, với tổng lấy trên các pixel trong cửa sổ.
 
 > [!tip] Kiểm tra lại bằng ví dụ trên
 > Dùng hiệu tiến: $I_x(x, y) = I(x+1, y) - I(x, y)$, $I_y(x, y) = I(x, y+1) - I(x, y)$.
@@ -123,8 +122,10 @@ $M$ gọi là **second moment matrix** (sách khác gọi là structure tensor).
 
 ## Tính gradient bằng filter nào
 
-> [!warn] Bài giảng trên lớp: mask ghi theo kiểu convolution
-> Bài giảng viết $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ và cột $[1;\ -1]$ cho $\partial f / \partial y$. Đó là thứ tự của **convolution** (kernel bị lật). Nếu trượt mask như một phép nhân từng ô rồi cộng (correlation, cách tính tay thường làm) thì phải dùng $[-1\ \ 1]$ để được $f(x+1) - f(x)$. Khi làm bài, cứ viết rõ công thức hiệu bạn dùng.
+> [!warn] Ký hiệu khác nhau
+> Để tính forward difference $\partial f / \partial x \approx f(x+1, y) - f(x, y)$, ta cần lấy pixel bên phải trừ pixel hiện tại. Thứ tự hai hệ số trong mask tùy vào phép lọc. Gonzalez và Woods giải thích cách phân biệt **correlation** và **convolution** trong *Digital Image Processing*, chương 3.
+> - Với correlation, đặt $[-1\ \ 1]$ lên hai pixel theo thứ tự từ trái sang phải rồi nhân từng ô và cộng. Tại chỗ độ sáng tăng từ 0 lên 10, ta được $10 - 0 = 10$.
+> - Với convolution, dùng $[1\ \ {-1}]$ vì phép lọc lật kernel trước khi nhân. Kết quả vẫn là 10. Để lấy $\partial f / \partial y$, đặt mask theo cột, với $[1;\ -1]$ cho convolution và $[-1;\ 1]$ cho correlation.
 
 Trong thực tế người ta làm mượt bằng Gaussian rồi dùng Sobel (Phần 2) để lấy $I_x$, $I_y$, vì hiệu đơn giản rất nhạy với noise. Ba thứ sau cũng sẽ dùng ở phần blob:
 
@@ -132,7 +133,8 @@ Trong thực tế người ta làm mượt bằng Gaussian rồi dùng Sobel (Ph
 - Mask Laplacian $\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$, là tổng của hai filter trên.
 - Một Gaussian filter 5 nhân 5 với $\sigma = 1$.
 
-Để ý dấu: ở đây Laplacian có $-4$ ở giữa, còn phần edge của bài giảng trên lớp (Phần 2) dùng $4$ ở giữa. Bài này theo bản $-4$ (đúng định nghĩa $\nabla^2 f$). Dấu sẽ quyết định blob sáng cho đáp ứng âm hay dương.
+> [!warn] Ký hiệu khác nhau
+> Gonzalez và Woods trình bày cả hai quy ước dấu của Laplacian trong *Digital Image Processing*, chương 3. Ở đây ta cộng hai second derivative nên mask của $\nabla^2 f$ có $-4$ ở tâm và $1$ ở bốn ô kề. Nếu pixel ở tâm sáng hơn cả bốn ô kề, lấy tổng bốn ô ấy trừ đi bốn lần giá trị ở tâm sẽ cho kết quả âm. Đổi dấu toàn bộ mask cho ta $4$ ở tâm và $-1$ ở bốn ô kề. Khi đó response tại cùng pixel sẽ dương. Vị trí zero-crossing giữ nguyên, còn cực tiểu ở tâm blob sáng trở thành cực đại.
 
 # Đọc ma trận M
 
@@ -150,8 +152,7 @@ Hai eigenvalue chính là hai số trên đường chéo. (Trong một vùng nh�
 - Một lớn một nhỏ: gradient chỉ theo một hướng, **edge**. Ví dụ cửa sổ edge ở trên: $\lambda_1 = 0$, $\lambda_2 = 300$.
 - Cả hai lớn: gradient theo cả hai hướng, **corner**. Ví dụ cửa sổ góc: $\lambda_1 = \lambda_2 = 200$.
 
-> [!warn] Bài giảng trên lớp: ghi gộp hai bước
-> Ở phần "axis-aligned case", bài giảng viết luôn $M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R$. Khi gradient thẳng trục thì $R$ là ma trận đơn vị và $M$ đã chéo sẵn. Dạng có $R$ là của trường hợp tổng quát ngay dưới.
+Hai trục ảnh đã là hai hướng eigenvector của $M$, nên ta có thể giữ nguyên hệ trục. Trong cửa sổ edge ở trên, dịch ngang cho $E = 0$, còn dịch dọc một pixel cho $E \approx 300$. Nếu edge nằm xiên, hướng dọc theo edge cũng xiên theo. Muốn đọc được hai hướng ấy dễ như trên, ta cần xoay hệ trục.
 
 ## Trường hợp tổng quát: xoay về thẳng trục (mức B)
 
@@ -221,8 +222,9 @@ Số hạng trừ $\alpha\,\text{trace}^2$ là cái phạt edge: khi một eigen
 
 ![Mặt phẳng hai eigenvalue, trục log. Dải đỏ quanh đường chéo là corner, R dương. Hai vùng vàng sát hai trục là edge, R âm. Góc dưới trái là vùng phẳng.](figures/cv13-lambda.svg)
 
-> [!warn] Bài giảng trên lớp: hình phân vùng chỉ là hình minh họa
-> Hình phân vùng trong bài giảng vẽ dải "edge" rất rộng. Tính thật với $\alpha = 0.05$: $R < 0$ chỉ khi $\lambda_2 / \lambda_1$ nhỏ hơn khoảng $0.056$, tức một eigenvalue lớn gấp gần 18 lần cái kia. Giải $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ theo tỷ số $r = \lambda_2 / \lambda_1$ là ra: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
+> [!tip] R đổi dấu ở đâu
+> Hai vùng edge trong hình đối xứng nhau vì đổi chỗ hai eigenvalue vẫn cho cùng $R$. Xét nửa có $\lambda_1 \ge \lambda_2$ và $\lambda_1 > 0$. Đặt $r = \lambda_2 / \lambda_1$. Trên đường biên $R = 0$, ta có $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$. Chia hai vế cho $\lambda_1^2$ rồi chuyển vế, ta được $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
+> Với $\alpha = 0.05$, nghiệm trong đoạn từ 0 đến 1 xấp xỉ $0.056$. Dưới tỷ số này, $R < 0$. Ngay tại đường biên, eigenvalue lớn gấp gần 18 lần eigenvalue nhỏ. Muốn phân biệt với vùng phẳng, ta còn cần xem độ lớn của $R$.
 
 > [!ex] Tính tay R
 > Với $\alpha = 0.04$ và ba cửa sổ của ví dụ đầu bài:
@@ -242,10 +244,10 @@ Thuật toán gồm năm bước:
 4. Tính $R = \det M - \alpha (\text{trace}\,M)^2$ tại mỗi pixel.
 5. Giữ các pixel có $R > T$ (ngưỡng), rồi chỉ giữ những pixel là **cực đại địa phương** của $R$ (lớn hơn hoặc bằng 8 hàng xóm trong ô 3 nhân 3). Đây là non-maximum suppression, giống ý tưởng ở Canny.
 
-Cách viết thuật toán trong bài giảng trên lớp có hai câu dễ gây hiểu nhầm:
+Khi tính từng bước, hãy để ý thông tin cần giữ lại cho bước kế tiếp.
 
-- "Compute magnitude of the x and y gradients": ý là tính hai ảnh $I_x$ và $I_y$. Không phải gradient magnitude $\sqrt{I_x^2 + I_y^2}$ như ở Canny, vì $M$ cần riêng từng thành phần.
-- "Compute λs of M": công thức $R$ không cần eigenvalue, đó chính là lý do người ta dùng $R$. Khi tính tay thì tính cả hai vẫn tốt, để kiểm tra chéo: $\det = \lambda_1 \lambda_2$ và $\text{tr} = \lambda_1 + \lambda_2$.
+- Ở bước 2, giữ riêng hai ảnh $I_x$ và $I_y$, kể cả dấu của từng giá trị. Gradient magnitude $\sqrt{I_x^2 + I_y^2}$ dùng trong Canny chỉ cho biết độ lớn. Hai gradient $(10, 0)$ và $(0, 10)$ đều có độ lớn 10. Gradient thứ nhất đóng góp vào ô trên trái của $M$, gradient thứ hai vào ô dưới phải. Để tính đúng hai ô ngoài đường chéo ở bước 3, ta còn phải giữ dấu của từng tích $I_x I_y$ khi cộng.
+- Ở bước 4, chỉ cần tính $\det M$ và $\text{tr}\,M$ từ các ô của $M$ là có thể tính $R$. Khi tính tay, nếu đã tìm cả hai eigenvalue, ta có thể kiểm tra chéo bằng $\det = \lambda_1 \lambda_2$ và $\text{tr} = \lambda_1 + \lambda_2$.
 
 Thuật toán có hai Gaussian khác nhau, đừng lẫn: một cái làm mượt ảnh trước khi lấy gradient (bước 1), một cái là window $w$ để cộng $I_x^2$, $I_y^2$, $I_x I_y$ (bước 3).
 
@@ -269,15 +271,15 @@ Ta muốn chụp cùng một cảnh hai lần, đổi góc chụp hay ánh sáng
 
 Xoay ảnh thì ellipse của $M$ xoay theo, nhưng hình dạng của nó (hai eigenvalue) giữ nguyên. $R$ chỉ phụ thuộc eigenvalue nên **không đổi khi xoay ảnh**.
 
-Nói kỹ hơn (mở rộng, theo cách nói của Cornell CS5670 và Szeliski): **giá trị** $R$ của một corner là invariant, còn **vị trí** của nó thì xoay theo ảnh, gọi là covariant (hay equivariant). Đó đúng là điều cần có: feature được tìm thấy ở "corresponding locations". Trong thực tế, ảnh là lưới pixel và cửa sổ vuông không tròn đều, nên sau khi xoay $R$ chỉ gần bằng chứ không bằng tuyệt đối. Cửa sổ Gaussian đối xứng tròn nên giữ tính chất này tốt hơn.
+Hãy hình dung ta đánh dấu một góc cửa sổ trên ảnh dãy nhà rồi xoay cả ảnh. Ta muốn detector tìm lại đúng góc cửa sổ ấy ở tọa độ mới. **Giá trị** $R$ tại góc đó giữ nguyên, gọi là invariant. **Vị trí** của góc xoay theo ảnh, gọi là covariant (hay equivariant). Trên lưới pixel, khi xoay ảnh ta thường phải nội suy độ sáng. Cửa sổ vuông cũng có thể bao lấy một tập pixel khác. Vì vậy $R$ trong thực tế chỉ gần bằng giá trị ban đầu. Cửa sổ Gaussian đối xứng tròn giúp giữ $R$ ổn định hơn khi xoay.
 
 ## Đổi sáng: bất biến một phần (mức A)
 
 - $I \to I + b$: gradient không đổi (cộng hằng số thì đạo hàm vẫn vậy), nên $M$ và $R$ không đổi. **Bất biến**.
 - $I \to aI$: gradient nhân $a$, $M$ nhân $a^2$, $\det M$ và $(\text{trace}\,M)^2$ đều nhân $a^4$, nên $R$ nhân $a^4$. Vị trí các cực đại không đổi, nhưng với **ngưỡng cố định** thì số điểm vượt ngưỡng thay đổi. **Chỉ bất biến một phần**.
 
-> [!warn] Bài giảng trên lớp: bảng so sánh ghi "Illumination: Yes"
-> Bảng so sánh ở cuối bài giảng ghi Harris "Yes" với illumination, trong khi phần invariance ngay trước đó ghi rõ là "partially invariant to affine intensity change". Đi thi nên trả lời đầy đủ: bất biến với $I + b$, không bất biến với $aI$ khi giữ ngưỡng cố định.
+> [!warn] Cực đại có thể vẫn ở chỗ cũ mà corner biến mất
+> Giả sử một cực đại của $R$ vừa đủ cao để vượt ngưỡng. Cộng cùng một hằng số $b$ vào mọi pixel thì điểm ấy vẫn vượt ngưỡng. Nếu giảm contrast bằng cách nhân ảnh với $a$, trong đó $0 < a < 1$, mọi giá trị $R$ đều được nhân với cùng hệ số $a^4$. Điểm ấy vẫn cao hơn các điểm lân cận, nhưng có thể đã thấp hơn ngưỡng cố định. Khi đó bước 5 loại nó ngay trước khi so với hàng xóm.
 
 ## Scale: không bất biến
 
@@ -302,9 +304,9 @@ Vậy cùng một bộ lọc nhưng đọc theo hai cách. Phần 2 dùng **zero
 
 ## Ý tưởng: thử nhiều kích thước, chọn cái khớp nhất
 
-Từ nhận xét trên, ý tưởng là: convolve ảnh với LoG ở **nhiều** $\sigma$, và với mỗi blob, chọn $\sigma$ cho đáp ứng lớn nhất tại tâm. $\sigma$ đó cho biết kích thước blob.
+Ta convolve ảnh với LoG ở **nhiều** giá trị $\sigma$. Tại tâm mỗi blob, ta so sánh trị tuyệt đối của các response. Giá trị $\sigma$ cho trị tuyệt đối lớn nhất giúp ta ước lượng kích thước blob.
 
-Thử ngay trên một tín hiệu 1D hình hộp "radius = 8", lọc với $\sigma = 1, 2, 4, 8, 16$. Ta mong $\sigma = 8$ thắng. Nhưng đáp ứng cứ bé dần theo $\sigma$, tới $\sigma = 8$ thì gần như phẳng. Trục trặc nằm ở chỗ: đáp ứng của bộ lọc đạo hàm Gaussian **tự giảm dần khi $\sigma$ tăng**, kể cả khi ảnh không đổi gì. Nếu cứ chọn đáp ứng lớn nhất thì sẽ luôn chọn $\sigma$ nhỏ.
+Thử lại với box 1D từ $-8$ đến $8$, nghĩa là nửa chiều rộng bằng 8. Ta lọc với $\sigma = 1, 2, 4, 8, 16$ và mong độ lớn response ở tâm đạt cực đại tại $\sigma = 8$. Có hai hiệu ứng cùng xảy ra. Khi $\sigma$ tăng, hai bướu âm tiến lại gần tâm. Đồng thời, biên độ của từng bướu **giảm dần khi $\sigma$ tăng**. Nếu so trực tiếp các giá trị trước khi chuẩn hóa, ta dễ chọn một $\sigma$ quá nhỏ. Để tách riêng hiệu ứng thứ hai, ta thử lọc một edge đứng riêng lẻ.
 
 ## Vì sao đáp ứng giảm theo σ (mức B)
 
@@ -337,9 +339,9 @@ $$
 ## Characteristic scale (mức A)
 
 > [!def] Characteristic scale
-> Characteristic scale của một điểm là $\sigma$ làm đáp ứng scale-normalized LoG tại điểm đó đạt cực đại (Lindeberg, 1998).
+> Characteristic scale của một điểm là $\sigma$ làm trị tuyệt đối của scale-normalized LoG response tại điểm đó đạt cực đại (Lindeberg, 1998).
 
-Với một **đĩa tròn** bán kính $r$, đáp ứng tại tâm đạt cực đại khi
+Với một **đĩa tròn** bán kính $r$, độ lớn của response tại tâm đạt cực đại khi
 
 $$
 \sigma = \frac{r}{\sqrt{2}}
@@ -347,8 +349,10 @@ $$
 
 Ví dụ đĩa bán kính 8 pixel: $\sigma = 8 / \sqrt{2} \approx 5.66$.
 
-> [!warn] Bài giảng trên lớp: 1D và 2D cho hai con số khác nhau
-> Ở thí nghiệm scale selection và scale normalization, tín hiệu là **1D** (hình hộp, radius 8) và đỉnh rơi vào $\sigma = 8$, tức $\sigma = r$. Ví dụ "binary circle of radius r" là **2D** và cho $\sigma = r/\sqrt{2}$. Hai kết quả không mâu thuẫn nhau. Trong 1D, second derivative của Gaussian đổi dấu tại $x = \pm\sigma$. Trong 2D, LoG đổi dấu trên vòng tròn bán kính $\sigma\sqrt{2}$. Đáp ứng lớn nhất khi chỗ đổi dấu trùng với mép blob, nên 1D ra $\sigma = r$ và 2D ra $\sigma\sqrt{2} = r$. Đề hỏi về hình tròn trong ảnh thì dùng $r/\sqrt{2}$.
+> [!warn] Phân biệt box 1D và disk 2D
+> Cùng một giá trị $r$ có hai ý nghĩa hình học. Trên một đường thẳng, $r$ là nửa chiều rộng của box. Trên ảnh, $r$ là bán kính của disk. Để biết khi nào trị tuyệt đối của response sau chuẩn hóa đạt cực đại ở tâm, ta xem chỗ filter đổi dấu có khớp với biên hay chưa.
+> - Trong **1D**, second derivative của Gaussian đổi dấu tại $x = \pm\sigma$. Hai điểm ấy trùng với hai đầu box khi $\sigma = r$. Với box từ $-8$ đến $8$, ta được $\sigma = 8$.
+> - Trong **2D**, LoG đổi dấu trên đường tròn bán kính $\sigma\sqrt{2}$. Đường tròn ấy trùng với mép disk khi $\sigma\sqrt{2} = r$, tức $\sigma = r/\sqrt{2}$. Với bán kính 8 pixel, ta được $\sigma \approx 5.66$.
 
 ![Độ lớn đáp ứng LoG tại tâm đĩa bán kính 6 theo σ. LoG thường đỉnh ở σ = 3, quá nhỏ. LoG nhân σ bình phương đỉnh ở σ ≈ 4.24. Hai đường vẽ theo hai thang khác nhau.](figures/cv13-curve.svg)
 
@@ -396,11 +400,11 @@ Rẻ vì các ảnh blur ở nhiều scale đằng nào cũng phải tính để
 | Harris corner | Một phần | Có | Không | Không |
 | Lowe 1999 (DoG) | Có | Có | Có | Không |
 
-Bài giảng trên lớp ghi "Yes" cho Harris ở cột Illumination; bảng trên sửa thành "Một phần" theo đúng phần invariance (xem cảnh báo ở phần trước). "Lowe '99 (DoG)" là detector của SIFT. Cột Viewpoint là "Không" cho cả hai: nhìn nghiêng làm hình tròn thành ellipse, cả cửa sổ Harris lẫn LoG tròn đều không theo kịp.
+Harris chỉ bất biến một phần với illumination. Cộng $b$ vào mọi pixel giữ nguyên $R$, còn nhân ảnh với $a$ làm $R$ thay đổi theo $a^4$ và có thể làm thay đổi tập điểm vượt ngưỡng. Lowe 1999 (DoG) là detector của SIFT. Khi ta trừ hai ảnh đã blur để tính DoG, hằng số cộng vào cả hai ảnh sẽ triệt tiêu. Nhân cả hai ảnh với cùng một hệ số dương giữ nguyên thứ tự các giá trị DoG, nên vị trí cực trị giữ nguyên. Nếu lọc tiếp bằng ngưỡng contrast cố định, tập điểm giữ lại vẫn có thể thay đổi. Cả hai detector đều nhạy với viewpoint vì khi nhìn nghiêng, hình tròn biến thành ellipse mà cửa sổ Harris và LoG tròn đều không tự biến dạng theo.
 
-# Ví dụ tính tay kiểu đề thi
+# Bài tập tổng hợp có lời giải
 
-> [!ex] Đề mẫu
+> [!ex] Bài tập
 > In a $3 \times 3$ window with $w = 1$, the gradients are
 > $I_x = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 2 & 2 \\ 0 & 0 & 0 \end{bmatrix}$, $I_y = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 2 & 0 \end{bmatrix}$.
 > (a) Compute $M$, its eigenvalues and the Harris response $R$ with $\alpha = 0.04$. Classify the window.
@@ -437,7 +441,7 @@ $R = 48 - 0.04 \cdot 256 = 48 - 10.24 = 37.76 > 0$. Hai eigenvalue cùng cỡ: c
 
 # Năm câu tự kiểm tra
 
-Đề bằng tiếng Anh như đề thi. Tự làm ra giấy trước rồi mới mở lời giải.
+Tự làm ra giấy trước rồi mới mở lời giải.
 
 1. With $\alpha = 0.05$ and the rule "flat if $|R| < 100$", classify the windows with $M_1 = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$, $M_2 = \begin{bmatrix} 200 & 0 \\ 0 & 5 \end{bmatrix}$, $M_3 = \begin{bmatrix} 150 & 30 \\ 30 & 150 \end{bmatrix}$. For $M_2$, which way does the edge run?
 2. A $3 \times 3$ window ($w = 1$) has $I_x = \begin{bmatrix} 0 & 1 & 2 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}$ and $I_y = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{bmatrix}$. Compute $M$, its eigenvalues and $R$ with $\alpha = 0.04$.
@@ -473,7 +477,7 @@ $R = 48 - 0.04 \cdot 256 = 48 - 10.24 = 37.76 > 0$. Hai eigenvalue cùng cỡ: c
 > [!sol] Câu 5
 > Nhân $\sigma^2$: $250 \cdot 4 = 1000$, $601 \cdot 9 = 5409$, $457 \cdot 16 = 7312$, $280 \cdot 25 = 7000$, $168 \cdot 36 = 6048$.
 > Có chuẩn hóa: thắng ở $\sigma = 4$. Không chuẩn hóa: thắng ở $\sigma = 3$ (lệch về scale nhỏ).
-> Bán kính ước lượng $r \approx 4\sqrt{2} \approx 5.7$. Với đĩa bán kính đúng $5.7$ thì đỉnh chính xác nằm ngay $\sigma = 4$. Các số trong đề thật ra sinh từ một đĩa bán kính 6, đỉnh đúng ở $6/\sqrt{2} \approx 4.24$, nằm giữa 4 và 5: lưới $\sigma$ thưa nên ước lượng lệch một chút.
+> Bán kính ước lượng $r \approx 4\sqrt{2} \approx 5.7$. Dùng bán kính ước lượng trước khi làm tròn thành $5.7$ thì đỉnh nằm đúng tại $\sigma = 4$. Các giá trị LoG đã cho được tính từ một đĩa bán kính 6, đỉnh đúng ở $6/\sqrt{2} \approx 4.24$, nằm giữa 4 và 5. Lưới $\sigma$ thưa nên bán kính ước lượng lệch một chút.
 
 # Thẻ ghi nhớ
 
@@ -493,13 +497,11 @@ $R = 48 - 0.04 \cdot 256 = 48 - 10.24 = 37.76 > 0$. Hai eigenvalue cùng cỡ: c
 | Bất biến | Xoay: có. $I + b$: có. $aI$: một phần ($R \times a^4$). Scale: không |
 | Scale normalization | Đạo hàm bậc 1 nhân $\sigma$, bậc 2 (LoG) nhân $\sigma^2$ |
 | Blob | Hai edge gần nhau. LoG: zero-crossing cho edge, cực trị cho blob. Blob sáng: đáp ứng âm ở tâm |
-| Characteristic scale | $\sigma$ cho đáp ứng LoG chuẩn hóa lớn nhất. Đĩa 2D bán kính $r$: $\sigma = r/\sqrt{2}$. Hình hộp 1D: $\sigma = r$ |
+| Characteristic scale | $\sigma$ làm trị tuyệt đối của response LoG chuẩn hóa đạt cực đại. Đĩa 2D bán kính $r$: $\sigma = r/\sqrt{2}$. Hình hộp 1D: $\sigma = r$ |
 | Blob detector | LoG chuẩn hóa nhiều scale, cực đại của bình phương trong $(x, y, \sigma)$, 26 hàng xóm |
 | DoG | $G(k\sigma) - G(\sigma) \approx (k - 1)\sigma^2 \nabla^2 G$, rẻ, dùng trong SIFT |
 
-# Mở rộng: Shi-Tomasi, chọn thẳng eigenvalue nhỏ
-
-Phần này nằm ngoài chương trình của thầy, không thi.
+# Đi sâu hơn: Shi-Tomasi, chọn thẳng eigenvalue nhỏ
 
 Shi và Tomasi (1994, "Good Features to Track") đề xuất bỏ công thức $R$ và dùng thẳng
 
@@ -509,19 +511,15 @@ $$
 
 Lý do: một điểm chỉ tốt khi **eigenvalue nhỏ hơn** đủ lớn, tức là hướng thay đổi chậm nhất cũng đã đủ nhanh. Họ lập luận rằng tiêu chí này chính là điều kiện để bộ theo dõi Lucas-Kanade (KLT) giải ổn định ở điểm đó. Vì vậy hàm `goodFeaturesToTrack` của OpenCV dùng Shi-Tomasi, và đây là detector quen thuộc trong theo dõi điểm qua video. Trên mặt phẳng $(\lambda_1, \lambda_2)$, vùng corner của Shi-Tomasi là một góc vuông $\lambda_1 > T$, $\lambda_2 > T$, thay cho dải cong của Harris.
 
-Một biến thể khác là harmonic mean $\det M / \text{tr}\,M = \frac{\lambda_1 \lambda_2}{\lambda_1 + \lambda_2}$ (Brown, Szeliski, Winder 2005), không cần chọn $\alpha$.
+Một biến thể khác dùng một nửa harmonic mean của hai eigenvalue, $\det M / \text{tr}\,M = \frac{\lambda_1 \lambda_2}{\lambda_1 + \lambda_2}$ (Brown, Szeliski, Winder 2005), không cần chọn $\alpha$.
 
-# Mở rộng: Harris-Laplace và vùng affine
-
-Phần này nằm ngoài chương trình của thầy, không thi.
+# Đi sâu hơn: Harris-Laplace và vùng affine
 
 Harris định vị góc rất chính xác nhưng không biết scale. LoG biết scale nhưng thích blob hơn góc. **Harris-Laplace** (Mikolajczyk và Schmid, 2004) ghép hai cái: tìm điểm Harris ở nhiều scale, rồi chỉ giữ điểm nào mà scale-normalized LoG đạt cực đại theo $\sigma$ tại đúng scale đó. Kết quả là góc có kèm kích thước riêng.
 
 Đi xa hơn, khi nhìn một mặt phẳng từ góc nghiêng, hình tròn biến thành ellipse. **Affine adaptation** dùng chính ma trận $M$: kéo giãn vùng quanh điểm sao cho hai eigenvalue của $M$ bằng nhau, tức là "làm tròn" ellipse lại. Vùng tìm được là một ellipse đi theo phối cảnh của mặt phẳng, nên gần như bất biến với viewpoint, ô cuối cùng còn trống trong bảng so sánh. Một detector vùng affine nổi tiếng khác là MSER (Matas và cộng sự, 2002): các vùng giữ nguyên hình dạng khi ta tăng dần ngưỡng nhị phân hóa ảnh.
 
-# Mở rộng: detector học từ dữ liệu
-
-Phần này nằm ngoài chương trình của thầy, không thi.
+# Đi sâu hơn: detector học từ dữ liệu
 
 Harris và DoG là công thức viết tay. Từ khoảng 2016, người ta huấn luyện mạng CNN để tự tìm keypoint. Một ví dụ nổi bật là **SuperPoint** (DeTone, Malisiewicz, Rabinovich, 2018): mạng học trước trên ảnh tổng hợp có góc biết sẵn (tam giác, khối hộp), rồi tự gán nhãn ảnh thật bằng cách biến dạng ảnh bằng nhiều homography ngẫu nhiên, dò điểm trên từng phiên bản, đưa kết quả về lại ảnh gốc rồi gộp lại. Điểm nào được tìm lại nhiều lần thì thành nhãn. Chính là tiêu chí **repeatability** ở đầu bài, nhưng dùng làm tín hiệu huấn luyện. Mạng trả ra cùng lúc vị trí điểm và descriptor. Muốn hiểu phần này cần Phần 8 (CNN) trước.
 
@@ -533,4 +531,4 @@ Harris và DoG là công thức viết tay. Từ khoảng 2016, người ta hu�
 - D. Lowe. *Distinctive Image Features from Scale-Invariant Keypoints*. IJCV 60(2), 2004. Phần DoG ở mục 3.
 - K. Mikolajczyk, C. Schmid. *Scale and Affine Invariant Interest Point Detectors*. IJCV 60(1), 2004.
 - R. Szeliski. *Computer Vision: Algorithms and Applications*, bản 2 (2022), chương 7, mục 7.1 về điểm và patch.
-- Bài giảng Harris corner trong CMU 16-385 và bài giảng feature detection trong Cornell CS5670: cùng mạch suy luận như bài này, nhiều hình động.
+- CMU 16-385 (Harris corner) và Cornell CS5670 (feature detection) có hình động minh họa cách tìm feature trên ảnh.

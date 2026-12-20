@@ -3,7 +3,7 @@ title: "CV 0.2: Derivatives, gradient and the chain rule"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "Derivatives on a row of pixels, image gradients, the chain rule, gradient descent and backpropagation on one neuron, with hand-worked examples."
+summary: "Derivatives on a row of pixels, image gradients, the chain rule, gradient descent and backpropagation on one neuron, with calculations worked out by hand."
 lang: "en"
 translation: "cv/0-2-derivative-gradient"
 twin: "yes"
@@ -11,8 +11,11 @@ twin: "yes"
 
 A derivative measures how fast a value changes when you nudge its input a little. In an image, the places where brightness changes fast are the edges. In a neural network, the derivative of the loss tells you which way to move each weight. This whole lesson is about those two ideas.
 
-> [!key] What this lesson needs
-> Only lesson 0.1 (vectors, norms, angles). A gradient is a vector, so its magnitude and angle are computed exactly as there. Level A means you must compute it by hand, B means understand it and know the formula.
+> [!key] What you need
+> You only need the vectors, norms and angles from lesson 0.1. A gradient is a vector, so you can find its magnitude and angle in the same way. At **level A**, you should be able to do the calculations by hand. At **level B**, understand and remember the material. At **level C**, read for the main idea.
+
+> [!tip] Roadmap
+> Start with a row of pixels and find where brightness changes fastest. In a 2D image, measure the change both across and down, then use the gradient to find the direction of the edge. After seeing what second derivatives tell us, we turn to a neural network. The chain rule tells us how each weight affects the loss, and gradient descent uses that information to update the weights.
 
 # Derivative
 
@@ -47,7 +50,7 @@ The smaller $h$, the closer the result gets to 6. The rule for $x^2$ is $2x$, wh
 | $\ln x$ | $1/x$ |
 | $f(g(x))$ | $f'(g(x)) \cdot g'(x)$, the chain rule |
 
-Example: $f(x) = 3x^2 + 2x - 5$ gives $f'(x) = 6x + 2$, and $f'(1) = 8$.
+For $f(x) = 3x^2 + 2x - 5$, differentiating each term gives $f'(x) = 6x + 2$, so $f'(1) = 8$.
 
 ## Reading the sign
 
@@ -72,7 +75,7 @@ The central difference is the one used most: it is balanced on both sides and it
 
 ## By hand on a row of 7 pixels
 
-The row goes from a dark region (20) to a bright one (100):
+The row goes from a dark region (20) to a bright one (100). We track two quantities. The central difference estimates the slope at each pixel. To see how the slope changes, take the increase from the centre pixel to its right neighbour and subtract the increase from the left neighbour to the centre. This gives the **second derivative** in the last row of the table.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
@@ -80,7 +83,7 @@ The row goes from a dark region (20) to a bright one (100):
 | Central difference |  | 0 | 20 | 40 | 20 | 0 |  |
 | Second derivative |  | 0 | 40 | 0 | −40 | 0 |  |
 
-Taking $x = 3$ as the example:
+At $x = 3$, both calculations use the same three pixels.
 
 - Central difference: $\frac{I(4) - I(2)}{2} = \frac{100 - 20}{2} = 40$.
 - Second derivative: $I(4) - 2 I(3) + I(2) = 100 - 120 + 20 = 0$.
@@ -100,7 +103,7 @@ The two border cells ($x = 0$ and $x = 6$) stay empty because they are missing a
 
 An image is a function of two variables, $I(x, y)$. For a function of several variables we differentiate with respect to one variable at a time and treat the others as constants. Each of these is a **partial derivative**, written $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$.
 
-Example with $f(x, y) = x^2 + 3xy$:
+Take the function $f(x, y) = x^2 + 3xy$.
 
 - $\frac{\partial f}{\partial x}$: treat $y$ as a constant, giving $2x + 3y$.
 - $\frac{\partial f}{\partial y}$: treat $x$ as a constant, giving $3x$.
@@ -110,7 +113,7 @@ Example with $f(x, y) = x^2 + 3xy$:
 > [!def] Gradient
 > The vector of all partial derivatives: $\nabla f = \left( \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y} \right)$.
 
-At the point $(1, 2)$ of the example: $\frac{\partial f}{\partial x} = 2 + 6 = 8$ and $\frac{\partial f}{\partial y} = 3$, so $\nabla f = (8, 3)$. Since the gradient is a vector, it has a magnitude and an orientation:
+At $(1, 2)$ we have $\frac{\partial f}{\partial x} = 2 + 6 = 8$ and $\frac{\partial f}{\partial y} = 3$, so $\nabla f = (8, 3)$. Write the two partial derivatives as $f_x$ and $f_y$ for short. We use these components to find the magnitude and orientation of the gradient. The angle formula below applies when $f_x > 0$.
 
 $$
 \lVert \nabla f \rVert = \sqrt{f_x^2 + f_y^2}, \qquad \theta = \tan^{-1}\!\left( \frac{f_y}{f_x} \right)
@@ -118,9 +121,11 @@ $$
 
 For $\nabla f = (8, 3)$: magnitude $= \sqrt{73} \approx 8.54$, $\theta = \tan^{-1}(3/8) \approx 20.6°$.
 
+For any nonzero gradient, use **atan2** with $f_y$ first and $f_x$ second. It uses the signs of both components, so it also works when the gradient points left or straight up or down. If both components are zero, the gradient has no defined direction.
+
 ## Three things to remember
 
-1. The gradient points in the direction where $f$ grows fastest. In words: *the gradient points in the direction of most rapid change in intensity*.
+1. A nonzero gradient points in the direction where $f$ increases fastest. In an image, a tiny step in that direction gives the greatest increase in brightness among steps of the same length.
 2. The magnitude of the gradient is how fast $f$ grows in that direction. In an image it is the **edge strength**.
 3. The gradient is perpendicular to the line along which $f$ stays constant. In an image that line is the edge, so the gradient is always perpendicular to the edge and points from the dark side to the bright side.
 
@@ -129,7 +134,7 @@ For $\nabla f = (8, 3)$: magnitude $= \sqrt{73} \approx 8.54$, $\theta = \tan^{-
 
 # Image gradient by hand
 
-The image gradient at a pixel is the vector $(I_x, I_y)$: $I_x$ is the derivative across, $I_y$ the derivative down. In an image the $x$ axis points right and the $y$ axis points **down**. Each part is a central difference, just like on a row of pixels:
+The image gradient at a pixel is the vector $(I_x, I_y)$. The $x$ axis points right and the $y$ axis points **down**. For $I_x$, subtract the brightness on the left from that on the right. For $I_y$, subtract the brightness above from that below. Both are central differences, so divide each difference by 2.
 
 $$
 I_x = \frac{\text{right pixel} - \text{left pixel}}{2}, \qquad I_y = \frac{\text{pixel below} - \text{pixel above}}{2}
@@ -148,22 +153,24 @@ $$
 The gradient points right, from the dark side to the bright side. The edge is perpendicular to the gradient, so it runs vertically.
 
 > [!tip] As a kernel
-> $I_x$ is the kernel $[-\tfrac12, \; 0, \; \tfrac12]$ laid on the image, multiplied cell by cell and added up: the dot product of lesson 0.1 and the convolution of lesson 0.5. Part 2 of the course uses finer 3×3 kernels built on the same idea.
+> Place the kernel $[-\tfrac12, \; 0, \; \tfrac12]$ across the middle row of the patch. Multiply each pair of entries and add the products, just as for the dot product in lesson 0.1. The centre coefficient is zero, so only the left and right pixels contribute to $I_x$. Using the coefficients in this order is **correlation**. In **convolution** (lesson 0.5), we first flip the kernel, which reverses the sign for this particular kernel. The 3×3 Sobel kernel in lesson 2 also takes right minus left, then combines the differences across three rows, giving more weight to the middle row.
 
 ## Two magnitude formulas
 
 | Formula | When to use it |
 |---|---|
-| $\sqrt{I_x^2 + I_y^2}$ | The standard definition; use it unless told otherwise |
+| $\sqrt{I_x^2 + I_y^2}$ | The Euclidean length of the gradient vector, the standard definition of magnitude |
 | $\lvert I_x \rvert + \lvert I_y \rvert$ | A quick approximation without the square root |
 
-Say which formula you use in your answer.
+In the patch above the two formulas agree because one component is zero. When both components are nonzero, the approximation gives a larger value. When comparing the magnitude with a threshold, check which formula was used to set that threshold.
 
 # Second derivative, Laplacian, Hessian
 
 The second derivative is the derivative of the derivative: it measures how fast the slope itself changes. On a row of pixels it is $I(x+1) - 2I(x) + I(x-1)$, the mask `[1, −2, 1]`.
 
 ## Laplacian
+
+In an image we can take the second derivative along a row and along a column, then add the results. This sum is the **Laplacian**. The centre pixel has a coefficient of −2 in each direction, so its coefficient in the combined mask is −4.
 
 $$
 \nabla^2 f = \frac{\partial^2 f}{\partial x^2} + \frac{\partial^2 f}{\partial y^2}, \qquad \text{mask } \begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}
@@ -174,13 +181,15 @@ $$
 | Flat, every cell 10 | $4 \cdot 10 - 4 \cdot 10$ | 0 |
 | A bright spot of 50 on a background of 10 | $4 \cdot 10 - 4 \cdot 50$ | −160 |
 
-Flat regions give 0, a bright spot gives a large negative value. So the Laplacian is used for two things:
+A flat region gives 0 because all four neighbours are as bright as the centre. At the bright spot the centre is much brighter than its neighbours, so the Laplacian has a large negative value.
 
-- Finding edges by zero-crossings, as on the row of pixels above. It is very sensitive to noise, so the image is smoothed first.
+- To find an edge, look for a change in the sign of the Laplacian across it, just as we looked for a zero-crossing on a row of pixels. The Laplacian is very sensitive to noise, so we smooth the image first.
 
 Unlike the gradient, the Laplacian is a single number, not a vector, so it does not tell you the direction of the edge.
 
 ## Hessian matrix
+
+The Laplacian keeps only the sum of two second derivatives. To see how each component of the gradient changes along each axis, collect the second partial derivatives in the **Hessian matrix**. When the second partial derivatives are continuous, the two off-diagonal entries are equal.
 
 $$
 H = \begin{bmatrix} f_{xx} & f_{xy} \\ f_{xy} & f_{yy} \end{bmatrix}
@@ -196,12 +205,12 @@ $$
 \frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}
 $$
 
-Intuition: nudge $x$ by 1 and $u$ moves by $\frac{du}{dx}$; nudge $u$ by 1 and $y$ moves by $\frac{dy}{du}$; so nudging $x$ by 1 moves $y$ by the product of the two.
+For a tiny change in $x$, multiply that change by $\frac{du}{dx}$ to estimate the change in $u$. Multiply the result by $\frac{dy}{du}$ to estimate the change in $y$. This is why the two derivatives multiply.
 
 > [!ex] One variable
 > $y = (3x + 1)^2$. Let $u = 3x + 1$, so $y = u^2$, $\frac{dy}{du} = 2u$, $\frac{du}{dx} = 3$, and $\frac{dy}{dx} = 6(3x + 1)$. At $x = 1$ that is 24. Expanding, $y = 9x^2 + 6x + 1$ and $y' = 18x + 6$, also 24.
 
-## Example: f = (x + y) × z
+## The chain rule for f = (x + y) × z
 
 Take $x = -2$, $y = 5$, $z = -4$. Let $q = x + y$, so $f = q z$.
 
@@ -222,6 +231,8 @@ The **forward** pass computes values from the inputs to the output. The **backwa
 
 ## Derivatives of activation functions
 
+A neuron computes a weighted sum $net$ of its inputs and passes it through an **activation function** to produce an output. On the backward pass we need to know how sensitive the output is to $net$. For the **sigmoid**, we can compute the derivative directly from the output.
+
 $$
 \sigma(net) = \frac{1}{1 + e^{-net}}, \qquad \sigma'(net) = \sigma(net)\,\bigl(1 - \sigma(net)\bigr)
 $$
@@ -232,9 +243,9 @@ $$
 | 2 | 0.881 | 0.105 |
 | 5 | 0.993 | 0.007 |
 
-The sigmoid's derivative is at most 0.25 and drops towards 0 when $|net|$ is large. Multiply many such small numbers across layers and the gradient almost vanishes: *saturated neurons kill the gradients*.
+The sigmoid derivative is at most 0.25. When $|net|$ is large, the output is close to 0 or 1 and the derivative is close to 0. We say the neuron is **saturated**. On the backward pass, multiplying by small derivatives like these across many layers can make the gradient almost vanish.
 
-ReLU is $\max(0, x)$: its derivative is 1 for $x > 0$ and 0 for $x < 0$. The positive side does not shrink the gradient, but a neuron whose input is always negative never gets updated: *ReLU units can die*.
+ReLU is $\max(0, x)$. Its derivative is 1 for $x > 0$ and 0 for $x < 0$. On the positive side, ReLU passes the gradient through unchanged. If its input is negative for every sample, the gradient it passes back to its incoming weights is always zero. This is called a **dead ReLU**.
 
 # Gradient descent
 
@@ -269,15 +280,17 @@ A negative derivative means increasing $w$ lowers $E$, so $w$ goes up. The close
 | 1 | 0, 6, 0, 6, ... | Bounces forever, never arrives |
 | 1.5 | 0, 9, −9, 27, ... | Moves further away each time, diverges |
 
-Too small a learning rate wastes time; too large and it does not converge. The backpropagation examples in the course lecture use $\eta = 0.1$.
+A very small learning rate takes many steps to get close to the minimum. Too large a step can overshoot the minimum and take us further away each time. With $\eta = 0.1$, for instance, we subtract one tenth of the derivative from the current weight. The step size also depends on the magnitude of the derivative.
 
 # Backpropagation on one neuron
 
-Backpropagation joins the two previous parts: the chain rule computes $\frac{\partial E}{\partial w}$ for every weight, and gradient descent updates them. Notation: $net$ is the weighted sum, $o$ the output, $t$ the target, $E$ the error.
+Backpropagation uses the chain rule to compute $\frac{\partial E}{\partial w}$ for each weight. Gradient descent then uses those derivatives to update the weights. Consider a neuron with two inputs. Let $net$ be the weighted sum, $o$ the sigmoid output, $t$ the target and $E$ the error.
 
 $$
 net = w_1 x_1 + w_2 x_2, \qquad o = \sigma(net), \qquad E = \tfrac{1}{2}(t - o)^2
 $$
+
+Changing a weight changes the weighted sum, which in turn affects the output and finally the error. Working backwards from the error to the weight, we multiply the derivatives of these three steps.
 
 $$
 \frac{\partial E}{\partial w_i} = \frac{\partial E}{\partial o} \cdot \frac{\partial o}{\partial net} \cdot \frac{\partial net}{\partial w_i} = -(t - o) \cdot o(1 - o) \cdot x_i
@@ -304,13 +317,13 @@ $$
 \delta = (t - o)\, o\,(1 - o), \qquad \Delta w_i = \eta \, \delta \, x_i, \qquad w_i \leftarrow w_i + \Delta w_i
 $$
 
-For the example: $\delta = 0.125$, $\Delta w_1 = 0.25$, $\Delta w_2 = 0.125$, the same result. The minus sign of gradient descent is already inside $(t - o)$, which is why the update uses a plus.
+For this neuron, $\delta = 0.125$, $\Delta w_1 = 0.25$ and $\Delta w_2 = 0.125$. These are the same updates as before. The minus sign from gradient descent is already in $(t - o)$, which is why the update uses a plus sign.
 
-For a neuron in a hidden layer, its $\delta$ comes from the $\delta$ of the neurons after it, times the weights connecting to them. That part comes in Part 8 (neural networks and CNNs).
+For a hidden neuron, add the contributions from all its outgoing branches. Multiply each $\delta$ in the next layer by the weight connecting the hidden neuron to that neuron, then sum the products. Multiply this sum by the derivative of the hidden neuron's activation function to obtain its $\delta$. Lesson 8 applies this calculation to neural networks and CNNs.
 
-# A full worked example
+# A full worked problem
 
-> [!ex] Sample question
+> [!ex] Problem
 > Given the 3×3 image patch $P$ below, use central differences to compute $I_x$ and $I_y$ at the centre pixel. Then compute the gradient magnitude and orientation. With threshold $T = 30$, is the centre pixel an edge pixel? In which direction does the edge run?
 
 $$
@@ -329,14 +342,14 @@ $$
 ![Figure 4. A patch with a diagonal edge: the gradient points down and right at 45°, the edge runs diagonally up, perpendicular to it.](figures/cv02-cheo-en.svg)
 
 - Quick visual check: the three cells on the diagonal from bottom left to top right are all 60. Brightness does not change along that line, so that is the edge direction.
-- If the question asks for the approximate formula, the magnitude is $40 + 40 = 80$. The conclusion is the same, the number is not.
+- The approximate formula gives a magnitude of $40 + 40 = 80$. Both 80 and 56.6 exceed the threshold of 30, so both methods identify the centre pixel as an edge pixel.
 
 > [!warn] Common mistakes
 > Forgetting to halve, taking above minus below (the image $y$ axis points down), and mixing up the gradient direction with the edge direction. The two are always 90° apart.
 
 # Five self-check questions
 
-Work on paper without looking back at the lesson. Pass with 4 out of 5, then go on to lesson 0.3.
+Work through the questions on paper before opening the solutions. If you can solve 4 out of 5 on your own, review the remaining question before moving on to lesson 0.3.
 
 1. Let $f(x) = 2x^3 - 4x + 1$. Find $f'(x)$ and $f'(2)$. Is $f$ increasing or decreasing at $x = 0$?
 2. A row of pixels has intensities $I = [10, 10, 50, 90, 90]$ at $x = 0, 1, 2, 3, 4$. Compute the central difference and the second derivative at $x = 1, 2, 3$. Where is the edge, and how do the two results show it?
@@ -344,7 +357,7 @@ Work on paper without looking back at the lesson. Pass with 4 out of 5, then go 
 4. Use central differences at the centre of the patch whose rows are $[10, 10, 10]$, $[10, 10, 10]$, $[90, 90, 90]$. Give $I_x$, $I_y$, the gradient magnitude, the orientation, and say whether the edge is horizontal or vertical.
 5. A sigmoid neuron has inputs $x = (1, 2)$, weights $w = (2, -1)$, target $t = 0$ and learning rate $\eta = 2$, with $E = \frac{1}{2}(t - o)^2$. Compute $net$, $o$, $\frac{\partial E}{\partial w_1}$, $\frac{\partial E}{\partial w_2}$ and the two updated weights.
 
-If you miss one, reread the matching part: question 1 Derivative, 2 Finite differences, 3 Gradient, 4 Image gradient and the worked example, 5 Backpropagation.
+If you get stuck, revisit Derivative for question 1, Finite differences for question 2 and Gradient for question 3. For question 4, review Image gradient and the full worked problem. For question 5, return to Backpropagation.
 
 > [!sol] Question 1
 > $f'(x) = 6x^2 - 4$, so $f'(2) = 24 - 4 = 20$. At $x = 0$: $f'(0) = -4 < 0$, so $f$ is **decreasing**.

@@ -3,16 +3,19 @@ title: "CV 0.3: Probability and statistics"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "Histograms as distributions, mean, variance, the Gaussian, covariance, Mahalanobis distance, Bayes rule and combining two noisy measurements, with hand-worked examples."
+summary: "Histograms as distributions, mean, variance, the Gaussian, covariance, Mahalanobis distance, Bayes rule and combining two noisy measurements, with step-by-step calculations."
 lang: "en"
 translation: "cv/0-3-probability-statistics"
 twin: "yes"
 ---
 
-Real images are always noisy, detectors are sometimes wrong, and a tracked object never moves in a perfect straight line. Probability is the language for "how sure are we", and statistics is how we squeeze a pile of numbers into a few useful ones. This lesson collects the parts the whole course needs: histograms, mean and variance, the Gaussian, covariance, Bayes rule, and how to combine two noisy measurements.
+In a video, we predict that the centre of a ball will be at pixel 10, but the detector puts it at pixel 12. If the detector is usually accurate, we should move our estimate close to 12. If its readings jump around even when the ball is still, we should move it less. **Statistics** helps us summarise how much the readings vary. **Probability** tells us how likely a discrepancy of this size is. We start with the brightness of individual pixels and work up to combining two sources of information to track the ball.
 
-> [!key] What this lesson needs
-> Only lesson 0.1 (vectors, matrices, eigenvectors). Level A means you must compute it by hand, B means understand it and know the formula.
+> [!key] What you need
+> All you need from lesson 0.1 is vectors, matrices and eigenvectors. At **level A**, you should be able to do the calculations by hand. At **level B**, understand and remember the formulas. At **level C**, read for the main idea.
+
+> [!tip] Roadmap
+> We count pixels to build a histogram, then use the mean and variance to describe brightness and its spread. The Gaussian helps us picture which deviations are common. For a position with two coordinates, covariance tells us how the coordinates vary together and Mahalanobis distance measures how far a point lies from the centre. Finally, we use Bayes rule to interpret a cat detector's alarm, then return to the ball to combine a prediction with a measurement.
 
 # Random variables and distributions
 
@@ -21,7 +24,7 @@ A **random variable** is a number we do not know for sure before measuring it, s
 - **Discrete**: takes separate values only, like grey levels 0 to 255. The distribution is a table $P(X = k)$, the **probability mass function** (PMF). Every $P(X = k)$ lies in $[0, 1]$ and they add up to 1.
 - **Continuous**: takes any real value, like an object's coordinate. The distribution is a **probability density function** (PDF) $p(x)$. The probability of landing in $[a, b]$ is the area under $p(x)$ from $a$ to $b$, and the total area is 1. The value $p(x)$ itself can exceed 1; it is not a probability.
 
-> [!key] A histogram is a distribution
+> [!key] A normalized histogram is a distribution
 > Count the pixels at each grey level and divide by the total number of pixels: that is the **normalized histogram**. It is exactly the PMF of the random variable "brightness of a pixel picked at random".
 
 ![A 4×4 image and its histogram](figures/cv03-histogram.svg)
@@ -38,13 +41,13 @@ The image above has 16 pixels with grey levels 0, 1, 2, 3. Counting: level 0 has
 Check: $0.125 + 0.375 + 0.375 + 0.125 = 1$.
 
 > [!warn] Why normalize
-> A 100×100 and a 1000×1000 picture of the same scene have counts 100 times apart. Only after dividing by the pixel count can the two histograms be compared. Measures such as histogram intersection below assume normalized histograms.
+> A 1000×1000 image has 100 times as many pixels as a 100×100 image. If each grey level accounts for the same fraction of both images, its count is also 100 times as large. Dividing by the total pixel count gives identical histograms. Histogram intersection can then compare the proportions that overlap at each grey level.
 
-A colour histogram ignores where pixels are, so rotating or moving the object barely changes it. That is a strength when searching for similar images and also a weakness: two images with completely different layouts can share a histogram. The **colour correlogram** fixes this by also asking about positions (see the Bayes part below).
+A colour histogram counts pixels of each colour. If rotating or moving an object preserves those counts, the histogram stays the same. This helps us find similar images, but two images with very different layouts can share a histogram. A **colour correlogram** adds spatial information. Given a red pixel, for instance, how likely are we to find a blue pixel at a specified distance from it?
 
 # Mean, variance, standard deviation
 
-Three numbers summarise a distribution:
+Let $p_j$ be the brightness of pixel $j$ in a group of $N$ pixels. We want to know where the values cluster and how far they typically lie from that centre. If we simply add the deviations from the mean, the positive and negative terms cancel. That is why we square each deviation before averaging.
 
 $$
 \mu = \frac{1}{N}\sum_{j=1}^{N} p_j, \qquad \sigma^2 = \frac{1}{N}\sum_{j=1}^{N} (p_j - \mu)^2, \qquad \sigma = \sqrt{\sigma^2}
@@ -67,12 +70,14 @@ Eight pixels have brightness $2, 4, 4, 4, 5, 5, 7, 9$.
 
 For the 4×4 histogram above: $\mu = 0 \cdot 0.125 + 1 \cdot 0.375 + 2 \cdot 0.375 + 3 \cdot 0.125 = 1.5$, $E[X^2] = 0 + 0.375 + 1.5 + 1.125 = 3$, so $\sigma^2 = 3 - 1.5^2 = 0.75$.
 
-> [!warn] Divide by N or by N − 1
-> Dividing by $N$ gives the variance of the data you have (**population variance**). Dividing by $N - 1$ gives the **sample variance**, used to estimate the variance of a whole population from a small sample. For the eight pixels the sample variance is $32 / 7 \approx 4.571$. Some texts write the colour-moment formula with $N - 1$. In an exam, follow the formula you are given; if none is given, use $N$ and say so.
+> [!warn] Different conventions
+> To describe the brightness of these eight pixels themselves, divide by $N$ to get the **population variance**. We also use this divisor when computing a colour moment for an entire image region. If we treat the eight pixels as independent observations drawn from the same distribution, we can use the **sample variance** to estimate the variance of that distribution.
+>
+> Since we used the same sample to compute the mean, the deviations must sum to zero. Once we know the first seven deviations, we can deduce the eighth. Dividing by $N - 1$ gives an **unbiased estimator**. Over repeated samples, the average of the estimates converges to the true variance. For the eight pixels this gives $32 / 7 \approx 4.571$. In *Pattern Recognition and Machine Learning*, section 1.2.4, Bishop explains why dividing by $N$ tends to underestimate the variance of a Gaussian from a sample and how dividing by $N - 1$ corrects the bias.
 
 ## Skewness
 
-**Skewness** measures lopsidedness: positive when there is a long tail towards bright values, negative for a long tail towards dark values, zero when balanced:
+Two groups of pixels can have the same mean and variance yet differ in which side has a long tail. Cubing each deviation preserves its sign. In this set of **colour moments**, we measure **skewness** by taking the cube root of the average cubed deviation. The result tends to be positive for a long tail towards bright values and negative for a long tail towards dark values. It is zero for a symmetric distribution.
 
 $$
 s = \Big(\frac{1}{N}\sum_j (p_j - \mu)^3\Big)^{1/3}
@@ -93,7 +98,7 @@ $\mu$ places the peak and $\sigma$ decides how wide the bell is. A narrow bell h
 ![The standard Gaussian with σ bands](figures/cv03-gaussian.svg)
 
 > [!key] The 68, 95, 99.7 rule
-> About 68% of values lie within $\mu \pm \sigma$, 95% within $\mu \pm 2\sigma$, 99.7% within $\mu \pm 3\sigma$. A point more than $3\sigma$ from the mean is almost surely an **outlier**.
+> About 68% of values lie within $\mu \pm \sigma$, 95% within $\mu \pm 2\sigma$, 99.7% within $\mu \pm 3\sigma$. A point more than $3\sigma$ from the mean is rare. We can flag it as a possible **outlier** for closer inspection.
 
 ## A Gaussian kernel by hand
 
@@ -103,7 +108,7 @@ To blur an image (**Gaussian smoothing**) we sample the Gaussian at integer posi
 2. Sum $0.242 + 0.399 + 0.242 = 0.883$.
 3. Divide by the sum: the 3-tap kernel is $[0.274, 0.452, 0.274]$.
 
-This is very close to $\frac{1}{4}[1, 2, 1]$, the weight row inside Sobel from lesson 0.2. A 2D Gaussian with the same $\sigma$ in both directions is the product of two 1D Gaussians (**separable**), so the 3×3 kernel is an outer product:
+This is very close to $\frac{1}{4}[1, 2, 1]$, the weight row inside Sobel from lesson 0.2. An isotropic 2D Gaussian with the same $\sigma$ along both axes factors into two 1D Gaussians (**separable**). Using the approximate weights above for both axes, we form the 3×3 kernel by taking the outer product of a column and a row.
 
 $$
 \frac{1}{4}\begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix} \cdot \frac{1}{4}\begin{bmatrix} 1 & 2 & 1 \end{bmatrix} = \frac{1}{16}\begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 2 \\ 1 & 2 & 1 \end{bmatrix}
@@ -122,13 +127,13 @@ $$
 \operatorname{cov}(x, y) = \frac{1}{N}\sum_j (x_j - \mu_x)(y_j - \mu_y)
 $$
 
-Positive when large $x$ tends to come with large $y$, negative for the opposite, near 0 when unrelated. The **covariance matrix** holds everything:
+If $x$ and $y$ tend to be above their respective means together or below them together, the deviations have the same sign and covariance is positive. If they tend to have opposite signs, covariance is negative. A covariance close to zero relative to the product of the two standard deviations suggests a weak linear relationship. The **covariance matrix** puts the two variances on its diagonal and the covariance in the other two entries.
 
 $$
 \Sigma = \begin{bmatrix} \sigma_x^2 & \operatorname{cov}(x, y) \\ \operatorname{cov}(x, y) & \sigma_y^2 \end{bmatrix}
 $$
 
-$\Sigma$ is always a symmetric matrix. Its eigenvectors point where the data spreads most and the eigenvalues are the variances along them, just as in lesson 0.1. The Harris matrix $M$ has the same shape, with $I_x$, $I_y$ in place of coordinates.
+$\Sigma$ is always a symmetric matrix. Each eigenvalue gives the variance along its eigenvector. To find the direction of greatest spread, choose the eigenvector with the largest eigenvalue, as in lesson 0.1. The Harris matrix $M$ has a similar layout, but uses products of the gradient components $I_x$, $I_y$ without subtracting their means.
 
 ## Covariance by hand
 
@@ -156,7 +161,7 @@ With $\Sigma = \begin{bmatrix} 4 & 0 \\ 0 & 1 \end{bmatrix}$ and $\mu = (0, 0)$:
 - $A = (2, 0)$: $d_M = \sqrt{2^2/4} = 1$.
 - $B = (0, 2)$: $d_M = \sqrt{2^2/1} = 2$.
 
-Both points are 2 from the centre in Euclidean terms, but B is twice as unusual. When $\Sigma$ is diagonal, Mahalanobis just divides each coordinate by its standard deviation and then takes the Euclidean distance.
+Both points are 2 from the centre in Euclidean terms, but B has twice the Mahalanobis distance of A. When $\Sigma$ is diagonal, Mahalanobis just divides each coordinate by its standard deviation and then takes the Euclidean distance.
 
 > [!ex] When Σ is not diagonal
 > Take $\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ (the matrix from lesson 0.1, eigenvalue 3 along $(1, 1)$ and 1 along $(1, -1)$). $\Sigma^{-1} = \frac{1}{3}\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$.
@@ -165,7 +170,7 @@ Both points are 2 from the centre in Euclidean terms, but B is twice as unusual.
 
 # Conditional probability and Bayes rule
 
-The **conditional probability** $P(A \mid B)$ is the probability of $A$ once we know $B$ happened:
+Suppose we know that $B$ happened. We now consider only the cases where $B$ occurred. What fraction of those cases also had $A$? This is the **conditional probability** $P(A \mid B)$. When $P(B)$ is positive, divide the probability of both events occurring, written $P(A, B)$, by the probability of $B$.
 
 $$
 P(A \mid B) = \frac{P(A, B)}{P(B)}
@@ -173,7 +178,7 @@ $$
 
 $A$ and $B$ are **independent** when knowing $B$ tells nothing about $A$: $P(A \mid B) = P(A)$, equivalently $P(A, B) = P(A)P(B)$.
 
-**Bayes rule** flips the condition:
+We may know how often a detector fires when an object is present, yet need the probability that the object is present when the detector fires. To reverse the condition, write the probability of both events occurring as the product of $P(B \mid A)$ and $P(A)$. Substituting this product in the numerator gives **Bayes rule**.
 
 $$
 P(A \mid B) = \frac{P(B \mid A) \, P(A)}{P(B)}
@@ -181,9 +186,9 @@ $$
 
 The parts: $P(A)$ is the **prior** (what we believe before looking), $P(B \mid A)$ is the **likelihood** (if $A$ is true, how easily we would see $B$), $P(A \mid B)$ is the **posterior** (what we believe after looking).
 
-## Example: the detector says "cat"
+## When a detector reports a cat
 
-1% of images contain a cat. The detector fires on 90% of cat images (**true positive rate**) and wrongly on 5% of the others (**false positive rate**). It just fired. What is the probability that there really is a cat?
+1% of images contain a cat. The detector fires on 90% of cat images (**true positive rate**) and wrongly on 5% of the others (**false positive rate**). Call the event that a cat is present **cat** and the event that the detector fires **alarm**. Given an alarm, what is the probability that the image really contains a cat?
 
 ![A frequency tree for Bayes rule](figures/cv03-bayes.svg)
 
@@ -197,7 +202,9 @@ Only about 15%. Cats are rare (small prior), so most alarms are false. This is w
 
 # Combining two noisy measurements
 
-Suppose we have two estimates of the same number, each with Gaussian noise: a first estimate $a$ with variance $P$, and a second measurement $x$ with variance $R$. For example, a guess of where a ball is from where it just was, and a new, slightly shaky reading. The best way to combine them is a weighted average that trusts the less noisy one more:
+Return to the ball at the start of the lesson. From its position in the previous frame and its motion, we predict a current position $a$ with variance $P$. In this frame the detector measures a position $x$ with variance $R$. Assume the two errors are independent and Gaussian, each with zero mean and positive variance.
+
+Start at $a$ and move a fraction $K$ of the way towards $x$. This gives a **weighted average** of the prediction and the measurement. To minimise the variance of the result, we give more weight to the source that varies less. Under these assumptions, the weight, updated position and updated variance are
 
 $$
 K = \frac{P}{P + R}, \qquad \hat{a} = a + K(x - a), \qquad P_{\text{new}} = (1 - K)P
@@ -206,18 +213,24 @@ $$
 $K$ is the weight given to the new measurement, and $x - a$ is the disagreement between the two sources (the **innovation**).
 
 > [!key] K is "whom to trust"
-> $K$ is near 1 when the old estimate is vague ($P$ large) or the measurement is precise ($R$ small): the result follows the measurement. $K$ is near 0 in the opposite case. The new variance is always smaller than both $P$ and $R$, because two sources of information add up.
+> When $P$ is much larger than $R$, the prediction is less certain than the measurement, so $K$ is near 1. The result lies close to $x$. When $R$ is much larger than $P$, $K$ is near 0 and the result stays close to $a$. Because the errors are independent, the updated variance is smaller than both $P$ and $R$.
 
-This is Bayes rule for Gaussians: the old estimate is the prior, the measurement is the likelihood, and the product of two Gaussians is a new Gaussian, the posterior. Drag the two peaks below:
+We can also see this through Bayes rule. The Gaussian prediction is the prior. For each possible position of the ball, the likelihood tells us how well that position explains the reading we just received. Multiply the prior by the likelihood and normalize the product to give it unit area. The posterior is also Gaussian. In the figure, drag the measurement peak upwards to reduce its variance and watch which way the posterior peak moves.
 
 ![Combine a prediction with a measurement](figures/fusion.fig)
 
-Part 7 of the course repeats this combination at every video frame to follow a moving object; that is called the Kalman filter.
+In the **Kalman filter** in lesson 7, this calculation is the **update** step for tracking a position in one dimension. Each frame starts with a **prediction**. We use the updated position from the previous frame and the expected motion to predict the new position. The distance the ball travels can differ from our prediction, so we add the process noise variance $Q$ to the old variance. We write $a^-$ and $P^-$ for the position and variance just before using the new measurement.
 
-# A full worked example
+# A full worked problem
 
 > [!ex] Problem
-> A ball rolls along a horizontal line, moving about 2 pixels per frame. In the previous frame we estimated its position $\hat{a} = 8$ with $P = 3$. Model noise $Q = 1$, measurement noise $R = 1$. In this frame the detector measures $x = 12$. First predict this frame (move 2 pixels on, and since a guess is less certain, add $Q$ to the variance), then combine with the measurement: compute the weight $K$, the new estimate and the new variance. Is the detector trusted more than the prediction?
+> A ball rolls along a horizontal line, moving about 2 pixels per frame. In the previous frame, the position estimate was $\hat{a} = 8$ with variance $P = 3$. The motion model adds noise with variance $Q = 1$ at each step. The detector's measurement noise has variance $R = 1$. In the current frame, the detector reports $x = 12$.
+>
+> (a) Predict the current position and variance. Move the ball forward by 2 pixels and add $Q$ to the variance to account for uncertainty in the motion.
+>
+> (b) Compute the weight $K$ and the innovation. Use them to find the updated position and variance.
+>
+> (c) Which carries more weight, the prediction or the detector reading? Explain why.
 
 ## Solution
 
@@ -227,11 +240,15 @@ Part 7 of the course repeats this combination at every video frame to follow a m
 4. **New estimate**: $\hat{a} = 10 + 0.8 \cdot 2 = 11.6$.
 5. **New uncertainty**: $P = (1 - 0.8) \cdot 4 = 0.8$.
 
-$K = 0.8 > 0.5$, so the result leans towards the measurement: the prediction's variance of 4 is four times the measurement's. The uncertainty drops from 4 to 0.8, below even $R = 1$, because we now have two sources of information instead of one. Press "Back to the worked example" in the figure above to see these numbers.
+$K = 0.8 > 0.5$, so the result leans towards the measurement: the prediction's variance of 4 is four times the measurement's. The uncertainty drops from 4 to 0.8, below even $R = 1$, because we now have two sources of information instead of one. Use the reset button in the figure above to restore these values.
+
+> [!warn] Common mistakes
+> - Using the previous frame's variance to compute $K$. Add $Q$ first to get the prediction variance $P^- = 4$.
+> - Subtracting the measurement from the prediction. Here the detector reading exceeds the prediction, so the innovation must be positive. The updated position must lie between 10 and 12, closer to 12.
 
 # Five self-check questions
 
-Work on paper without looking back at the lesson. Pass with 4 out of 5, then go on to lesson 0.4.
+Try the questions on paper before opening the solutions. If you get 4 out of 5 right, review the one you missed and move on to lesson 0.4.
 
 1. A grey patch has pixel values $1, 3, 3, 5, 8$. Compute the mean, the variance (divide by $N$) and the standard deviation.
 2. One image in 50 has a scratch. A test flags 95% of scratched images and 10% of good ones. An image is flagged. What is the probability that it really has a scratch?
@@ -272,10 +289,10 @@ If you miss one, reread the matching part: question 1 Mean and variance, 2 Bayes
 | Normalized histogram | Count, then divide by the pixel count: the PMF of brightness |
 | Mean, expected value | $\frac{1}{N}\sum p_j$, or $\sum_k k\,P(k)$ |
 | Variance | $\frac{1}{N}\sum (p_j - \mu)^2 = E[X^2] - \mu^2$; sample variance divides by $N - 1$ |
-| Skewness | $\big(\frac{1}{N}\sum (p_j - \mu)^3\big)^{1/3}$, positive means a bright tail |
+| Skewness (colour moment) | $\big(\frac{1}{N}\sum (p_j - \mu)^3\big)^{1/3}$, positive means a bright tail |
 | Gaussian | $\frac{1}{\sigma\sqrt{2\pi}}e^{-(x - \mu)^2 / 2\sigma^2}$; 68, 95, 99.7% |
 | Gaussian kernel $\sigma = 1$ | $[0.274, 0.452, 0.274] \approx \frac{1}{4}[1, 2, 1]$, separable |
-| Covariance matrix | Symmetric, eigenvectors point along the widest spread |
+| Covariance matrix | Symmetric. The eigenvector with the largest eigenvalue points along the direction of greatest variance |
 | Mahalanobis distance | $\sqrt{(x - \mu)^T\Sigma^{-1}(x - \mu)}$, measured in standard deviations |
 | Bayes rule | posterior $= \frac{\text{likelihood} \cdot \text{prior}}{P(B)}$ |
 | Combining two measurements | $K = \frac{P}{P + R}$; $\hat{a} = a + K(x - a)$; $P_{\text{new}} = (1 - K)P$ |

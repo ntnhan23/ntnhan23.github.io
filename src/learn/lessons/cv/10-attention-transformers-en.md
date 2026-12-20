@@ -12,10 +12,10 @@ twin: "yes"
 A dog stands on the left of a photo and a ball lies at the far right. A model is writing “a dog chases a ball”. A floppy ear helps with “dog”. For “ball” it needs the other side of the photo. **Attention** lets the model draw different information from the same image at each step. We will compute that change by hand, build a Transformer around attention and use its encoder for image classification.
 
 > [!key] What you need
-> Lessons [0.1](/learn/cv/0-1-vectors-matrices) (dot products, matrix multiplication), [0.4](/learn/cv/0-4-machine-learning-basics) (softmax, loss) and [8](/learn/cv/8-neural-networks-cnn) (linear layers, convolution, residual connections). Level A means compute it by hand, B means understand and remember, C means read once.
+> Lessons [0.1](/learn/cv/0-1-vectors-matrices) (dot products, matrix multiplication), [0.4](/learn/cv/0-4-machine-learning-basics) (softmax, loss) and [8](/learn/cv/8-neural-networks-cnn) (linear layers, convolution, residual connections). At **level A**, you should be able to do the calculations by hand. At **level B**, understand and remember the concepts. At **level C**, read for the main idea.
 
 > [!tip] Roadmap
-> Trace how far information travels in an RNN and a CNN. Start with one query reading three image regions, then compute three queries at once. Add positions, multiple heads and masks to build the encoder and decoder. Finally follow one image through ViT. Two sections after the memory card cover patch embedding by convolution and changing resolution during fine-tuning. They are not examined.
+> Trace how far information travels in an RNN and a CNN. Start with one query reading three image regions, then compute three queries at once. Add positions, multiple heads and masks to build the encoder and decoder. Finally follow one image through ViT. After the memory card, we go deeper into two steps in ViT. We use convolution to compute patch embeddings, then adapt the position embeddings for fine-tuning on higher-resolution images.
 
 # Sequence models and context (level B)
 
@@ -71,15 +71,15 @@ Stack the weights from successive steps to see the **alignment**, which source p
 
 ## Self-attention and cross-attention
 
-In the example the caption queries the image. This is **cross-attention**, the case the course lecture calls “General Attention”. If “bank” itself queries words in its own sentence we have **self-attention**, also called **intra-attention**. It captures relations inside one sequence. The same idea works within an image by treating each feature map cell as one token. One example places it inside a CNN (Self-Attention GAN, Zhang et al., ICML 2019), where one cell can read cells far outside its convolution kernel.
+When generating “ball”, the decoder forms a query from the caption so far and reads the dog, grass and ball regions of the image. A query from one sequence reads another sequence. This is **cross-attention**. If “bank” itself queries words in its own sentence we have **self-attention**, also called **intra-attention**. It captures relations inside one sequence. The same idea works within an image by treating each feature map cell as one token. One example places it inside a CNN (Self-Attention GAN, Zhang et al., ICML 2019), where one cell can read cells far outside its convolution kernel.
 
-| Type | From (who asks) | At (who is read) |
+| Type | Where the query comes from | What it reads |
 |---|---|---|
-| General attention | One current decoder state | All encoder states |
-| Self-attention | Each state in a set | The states of the same set |
+| Cross-attention | The current decoder state | All encoder states |
+| Self-attention | Each state in a sequence | The states of that same sequence |
 
-> [!warn] Course lecture: “All other states”
-> The table comparing general attention with self-attention says that self-attention reads “all other states”. In full self-attention a token can **include itself**. Row 2 can give cell $(2,2)$ its largest weight. Only an explicit mask rules out entries.
+> [!tip] Reading the diagonal of the attention table
+> In full self-attention each token can **attend to itself**. List the tokens in the same order on both axes of the table. Row 2 tells us how much weight the second token gives each token. Cell $(2,2)$ lies on the diagonal and can receive the largest weight in the row. To exclude an entry we need to block it with a mask.
 
 # Scaled dot-product attention (level A)
 
@@ -135,22 +135,22 @@ Consider one example for now. A batch is a group of examples processed together.
 | $QK^\top$ | $(M\times d_k)(d_k\times N)$ | $M\times N$ |
 | $AV$ | $(M\times N)(N\times d_v)$ | $M\times d_v$ |
 
-The course lecture builds this formula in seven small changes. The table shows what each step adds.
+We can get from one query reading image regions to self-attention in seven steps. Initially each row of $X$ has width $D$ and serves as both key and value. At each step, keep track of two things. Which vectors determine the scores, and which rows go into the weighted average?
 
 | Step | What changes | Formula |
 |---|---|---|
 | 1 | One query, any score function | $e_i=f_{\rm att}(q,X_i)$ and $c=\sum_i a_i X_i$ |
 | 2 | The score is a dot product | $e_i=q\cdot X_i$ |
 | 3 | The score is scaled | $e_i=q\cdot X_i/\sqrt D$ |
-| 4 | $M$ queries at once, matrix form | $E=QX^\top$ and $Y=AX$ |
+| 4 | $M$ queries at once, matrix form | $E=QX^\top/\sqrt D$ and $Y=AX$ |
 | 5 | Keys and values get their own projections | $K=XW_k$, $V=XW_v$, $Y=AV$ |
-| 6 | Queries are also made from the input | $Q=XW_q$ |
-| 7 | No outside query is left: self-attention | $D_q=D_k$ is required |
+| 6 | Each input row produces a query | $Q=XW_q$ |
+| 7 | Self-attention uses the same sequence for all three projections | The dot product requires $D_q=D_k$ |
 
-> [!warn] Course lecture: matrix form and the shapes of the W
-> - From step 4 of the table above, the matrix lines give $E=QX^\top$ and later $E=QK^\top$. These are raw dot products. The entrywise lines include scaling. To match them use $E=QX^\top/\sqrt D$ before separating keys and $E=QK^\top/\sqrt{D_q}$ afterwards.
-> - The lecture gives the $W$ matrices a first dimension of $N$. For $X$ of shape $N\times D_x$, **$D_x$** must be the first dimension of $W_k,W_v$ and also $W_q$ in self-attention. For instance $(3\times2)(2\times2)$ works, while $(3\times2)(3\times2)$ fails.
-> - The self-attention steps retain $M$ in the shapes of $A,Y$. With one query per input, $M=N$, so $A$ is $N\times N$ and $Y$ is $N\times d_v$.
+> [!tip] Checking the scale and the matrix shapes
+> - **Scale.** Each entry of $QX^\top$ or $QK^\top$ is a raw dot product. Stacking queries into a matrix leaves the length of each query unchanged, so we still divide every entry before applying softmax. Using the rows of $X$ directly as keys gives $E=QX^\top/\sqrt D$. Projecting the keys gives $E=QK^\top/\sqrt{D_q}$ because queries and keys have equal length.
+> - **Rows in each projection matrix.** Each projection acts independently on each token, so its matrix needs one row per input feature. For $X$ of shape $N\times D_x$, **$D_x$** must be the first dimension of $W_k,W_v$ and also $W_q$ in self-attention. For instance $(3\times2)(2\times2)$ works, while $(3\times2)(3\times2)$ fails.
+> - **Output rows.** Each query produces one row of $A$ and one row of $Y$. Self-attention gives us one query per input token, so $M=N$. Thus $A$ is $N\times N$ and $Y$ is $N\times d_v$.
 
 ## Softmax and scaling
 
@@ -229,7 +229,7 @@ $$
 
 ![Each row goes from dot products through scaling and softmax to one output. Row 3 assigns the first key the largest weight, 0.576.](figures/cv20d-attention-en.svg)
 
-> [!tip] A check before handing in
+> [!tip] Checking the range and rounding error
 > Each head output at the $AV$ step is a weighted average of values. The first coordinate must lie in $[0,2]$ and the second in $[0,1]$. Using the printed weights for row 2 gives $(1.502,0.496)$, off in both coordinates. Round only at the end.
 
 # The Transformer and positional encoding
@@ -240,8 +240,8 @@ The original Transformer by Vaswani and colleagues stacks **encoder blocks**, th
 
 “Dog chases cat” and “cat chases dog” contain the same words. With full self-attention on word embeddings alone the query for “chases” still meets the same three keys. Two weights swap together with their values, leaving the sum unchanged. Nothing tells it which animal came first.
 
-> [!warn] Course lecture: invariant or equivariant
-> The lecture calls self-attention “permutation invariant”. For full self-attention $F$ without position information or a mask, a row permutation matrix $P$ gives $F(PX)=PF(X)$. The precise term is **permutation equivariant**. Swap tokens 1 and 3 above and their output rows swap too. **Invariant** would mean $F(PX)=F(X)$, as when we additionally take the mean of all output rows.
+> [!tip] Permutation equivariance and permutation invariance
+> Follow all three output rows. When tokens 1 and 3 swap, the row for “chases” stays in the middle and the rows for “dog” and “cat” follow their words. Let $P$ be the permutation matrix that reorders the rows. For full self-attention $F$ without position information or a mask, $F(PX)=PF(X)$. This property is **permutation equivariance**. Now take the mean of all output rows. Reordering them leaves that single vector unchanged. The operation that includes this final mean has **permutation invariance**. Writing $F$ for the whole operation gives $F(PX)=F(X)$.
 
 ## Sinusoidal positional encoding (level A)
 
@@ -277,8 +277,8 @@ Add $PE(p)$ to the embedding at position $p$. Concatenation instead of addition 
 
 Moving one position forward advances each pair by a fixed angle regardless of sentence length. The formula extends to new positions. How well a trained model uses them on longer sentences still needs testing.
 
-> [!tip] Going further: why sine and cosine come in pairs
-> This note goes beyond the course and is not examined. Write one pair as $(\sin\theta,\cos\theta)$ with $\theta=p\omega$. Moving $k$ positions adds $k\omega$ to the angle, and $\sin(\theta+k\omega)=\sin\theta\cos k\omega+\cos\theta\sin k\omega$. So the pair at $p+k$ is the pair at $p$ rotated by an angle that depends on $k$ alone. Vaswani and colleagues give this as the reason for their choice: a model can read a relative offset with a linear map.
+> [!tip] Going deeper: why sine and cosine come in pairs
+> Let $\omega$ be the angle a given pair of columns advances per step. Write one pair as $(\sin\theta,\cos\theta)$ with $\theta=p\omega$. Moving $k$ positions adds $k\omega$ to the angle, and $\sin(\theta+k\omega)=\sin\theta\cos k\omega+\cos\theta\sin k\omega$. The cosine addition formula uses the same two entries. So the pair at $p+k$ is the pair at $p$ rotated by an angle that depends on $k$ alone. Vaswani and colleagues chose this encoding because for each fixed offset a linear map can take the code at the original position to the code at the new one.
 
 # Multi-head attention (level A)
 
@@ -343,8 +343,8 @@ $$
 > [!ex] By hand
 > For $x=(2,1)$ choose a first layer giving $(x_1,x_2,x_2-x_1)=(2,1,-1)$. ReLU yields $u=(2,1,0)$. Let the second layer give $(u_1+u_3,u_2)=(2,1)$. It is still one row, with width going from 2 to 3 and back to 2.
 
-> [!warn] Course lecture: the 2/3 share of the FFN
-> For $d_{\rm ff}=4d$, the two FFN matrices have $8d^2$ weights. MHA with $h d_k=h d_v=d$ has $4d^2$ weights across four projections. The fraction $8/(8+4)=2/3$ holds when counting just these matrices in one encoder block. A full model also has embeddings, biases and possibly cross-attention.
+> [!tip] When does the FFN account for 2/3 of the weights?
+> For $d_{\rm ff}=4d$, the first linear layer of the FFN expands each row from $d$ to $4d$ features and the second brings it back from $4d$ to $d$. The two matrices together have $8d^2$ weights. MHA with $h d_k=h d_v=d$ has $4d^2$ weights across four projections. The fraction $8/(8+4)=2/3$ holds when counting just these matrices in one encoder block. A full model also has embeddings, biases and possibly cross-attention.
 
 ## Add and Norm
 
@@ -359,8 +359,8 @@ $$
 > [!ex] By hand
 > $x=(1,2)$ and $F(x)=(1,2)$ give $z=(2,4)$. Then $\mu=3$, $\sigma^2=(1+1)/2=1$. For $\gamma=(1,1)$, $\beta=(0,0)$ and very small $\epsilon$, the result is approximately $(-1,1)$.
 
-> [!warn] Course lecture: the LN axis
-> The layer normalization part of the lecture mentions “channels and spatial dims” in a general description. For a Transformer input of shape $(B,N,d)$ here, compute statistics along **$d$** alone, separately for each token in each example. Shape $(2,3,8)$ gives six means, each computed from eight entries.
+> [!tip] Which axis does layer normalization use?
+> For input of shape $(B,N,d)$, pick one sample in the batch and one token in that sample. This leaves a row of $d$ features. Transformer LN computes the mean and variance along the **feature axis** of this row alone. With shape $(2,3,8)$ there are two samples with three tokens each. We compute six means and six variances, each pair from the eight entries of a single token.
 
 ## Assembling one block
 
@@ -392,14 +392,14 @@ For captioning, supply the decoder with the known tokens and the final encoder o
 
 ## What each part is for
 
-The full Transformer diagram is usually summed up by four short notes in English. They are worth knowing by heart.
+Return to the decoder as it writes “a dog”. It needs the order of the words, a way to find relevant image regions and a way to process what it reads. During training we also need to hide the word it is about to predict. Here is how four components do those jobs.
 
-| Component | Note | Where it was in this lesson |
+| Component | Role | How it works |
 |---|---|---|
-| Positional encoding | Addresses lack of sequence information | Self-attention alone cannot tell the order of tokens |
-| Multi-head attention | Allows querying multiple positions at each layer | Each head has its own weight table $A$ |
-| Feed-forward network | Adding nonlinearities | ReLU or GELU between two linear layers, row by row |
-| Masked multi-head attention | Prevents attention lookups into the future | $-\infty$ above the diagonal before softmax |
+| Positional encoding | Supplies token order | Adding a position code to the embedding distinguishes occurrences of the same word at different positions |
+| Multi-head attention | Reads multiple positions in different ways in one layer | Each head has its own weight matrix $A$ and can focus on a different region |
+| Feed-forward network | Processes the features of each token | ReLU or GELU between two linear layers introduces nonlinearity |
+| Masked multi-head attention | Hides future tokens in the decoder | Set scores above the diagonal to $-\infty$ before softmax |
 
 The Transformer has three main hyperparameters. The values of the base model in the original paper are given for reference.
 
@@ -411,17 +411,17 @@ The Transformer has three main hyperparameters. The values of the base model in 
 
 ## RNN, CNN or Transformer
 
-This comparison closes the sequence part. It answers the question of the first figure.
+Return to the clues at positions 1 and 7. To choose a model, consider how many steps the information travels, which computations can run in parallel and how many scores we need to store.
 
-| Model | Plus | Minus |
+| Model | Strength | Limitation |
 |---|---|---|
-| RNN | Good at long sequences: the last hidden state has passed over the whole input | Sequential: a hidden state can be computed only after the previous one |
-| 1D convolution | Highly parallel: each output can be computed independently | Bad at long sequences: many layers must be stacked before an output sees the whole input |
-| Transformer | Good at long sequences: each attention reads all inputs. Works on unordered sets, or on ordered sequences once positional encoding is added. Highly parallel | Memory intensive: attention is $O(n^2)$ in the sequence length $n$ |
+| RNN | The last hidden state can carry information from every earlier position | Each hidden state must wait for the previous one |
+| 1D convolution | Output positions in one layer can be computed in parallel | With small kernels and no dilation, each output needs many layers to see a long sequence in full |
+| Transformer | Full self-attention lets each token read the whole input in one step. Queries run in parallel. It can process unordered sets or use positional encoding for ordered sequences | Storing the full attention matrix takes $O(n^2)$ memory for a sequence of length $n$ |
 
-> [!warn] Course lecture: comparing RNN, CNN and Transformer
-> - “RNN: good at long sequences” says that a path from the first input to the last state exists. The Seq2Seq bottleneck part says that an RNN encoder loses information when the sentence is long. Both hold. The path exists but is long: six updates between positions 1 and 7 in the first figure, against one step for attention.
-> - The lecture concludes that the Transformer is the best approach overall. Remember the price. Full self-attention has $N^2$ pairs per head. Going from 100 to 200 tokens increases the score count from 10,000 to 40,000, and storing the table takes four times the memory. A convolution with a fixed small kernel only visits twice as many positions.
+> [!tip] Path length and memory use
+> - In an RNN, information from position 1 must pass through six updates to reach position 7. Each update can preserve an earlier detail or replace it with new information. So even though the last hidden state depends on the whole sequence, it can lose details from the start. This is the bottleneck when the decoder receives only the final encoder state.
+> - Full self-attention connects positions 1 and 7 in one step. Providing that direct path for every pair of tokens takes $N^2$ scores per head. Going from 100 to 200 tokens increases the score count from 10,000 to 40,000, and storing the table takes four times the memory. A convolution with a fixed small kernel only visits twice as many positions.
 
 # Vision Transformer (ViT, level A)
 
@@ -515,7 +515,7 @@ Table 1 of the paper defines three sizes. A name such as ViT-L/16 means the Larg
 **ViT and ResNet.** Two differences are worth remembering.
 
 - **Shape through the network.** A ResNet is hierarchical. Each stage halves the resolution and widens the channels. For a $224\times224$ input, ResNet-18 goes through $56\times56\times64$, $28\times28\times128$, $14\times14\times256$ and $7\times7\times512$. ViT keeps one shape in every block, $197\times768$ for ViT-B/16.
-- **What is built in.** A convolution favours local neighbourhoods and treats every location alike by construction. ViT cuts local patches, but even its first block lets opposite corners of an image exchange information, and it must learn most spatial relations from data. In the experiments of the ViT paper, ViT trained on ImageNet alone (about 1.3 million images) stays a few points below ResNets of similar size. Pre-trained on larger sets (ImageNet-21k with 14 million images, JFT with 300 million) it catches up and then overtakes them. Later work such as DeiT, in the lecturer's reading list, trains ViT well on ImageNet alone with stronger augmentation and distillation. Comparisons depend on the data and the training procedure.
+- **What is built in.** A convolution favours local neighbourhoods and treats every location alike by construction. ViT cuts local patches, but even its first block lets opposite corners of an image exchange information, and it must learn most spatial relations from data. In the experiments of the ViT paper, ViT trained on ImageNet alone (about 1.3 million images) stays a few points below ResNets of similar size. Pre-trained on larger sets (ImageNet-21k with 14 million images, JFT with 300 million) it catches up and then overtakes them. DeiT shows that ViT can perform well when trained on ImageNet alone. Stronger augmentation creates varied versions of the same image. In the version with distillation, the model also learns from predictions made by a previously trained model. Comparisons depend on the data and the training procedure.
 
 **Swin Transformer.** Swin is a “Hierarchical ViT”, as its paper title says. Swin brings the stages of a CNN back and makes attention cheaper. To reduce pair counts, partition the grid into windows and compute attention inside each. Shift the partition in the next block so previously separated cells can interact. Between stages, patch merging combines $2\times2$ groups of tokens into one, which halves each side of the grid and doubles the width. The paper starts from $4\times4$ patches and uses $7\times7$ windows.
 
@@ -527,13 +527,10 @@ Table 1 of the paper defines three sizes. A name such as ViT-L/16 means the Larg
 There are several more ways to choose tokens and queries.
 
 - **[CrossViT](https://arxiv.org/abs/2103.14899)** uses two branches with different patch sizes and exchanges information through cross-attention. **[CCT](https://arxiv.org/abs/2104.05704)** uses convolution to form tokens.
-- **DETR** (also in lesson [9](/learn/cv/9-object-detection)) passes CNN features through a Transformer encoder. Its decoder receives a fixed set of learned **object queries**, 100 in the paper. Each query reads the image by cross-attention and outputs one bounding box and one class. A query can predict “no object”.
+- **DETR** (DEtection TRansformer) by Carion and colleagues, also covered in lesson [9](/learn/cv/9-object-detection), passes CNN features through a Transformer encoder. Its decoder receives a fixed set of learned **object queries**, 100 in the paper. Each query reads the image by cross-attention and outputs one bounding box and one class. A query can predict “no object”.
 - In **[Taming Transformers](https://arxiv.org/abs/2012.09841)**, VQGAN represents an image by a grid of discrete codes. A Transformer learns to generate code sequences and the VQGAN decoder reconstructs images.
 
-> [!warn] Course lecture: “DERT”
-> The DETR part of the lecture writes “DERT”. Carion and colleagues call the model **DETR** (DEtection TRansformer).
-
-# An exam-style worked example
+# A full worked problem
 
 > [!ex] Problem
 > A small ViT takes a $4\times8$ RGB image, non-overlapping $4\times4$ patches and one class token. Let $D=8$, $h=2$ and $d_k=d_v=D/h$. Ignore biases.
@@ -542,7 +539,7 @@ There are several more ways to choose tokens and queries.
 > (c) The first coordinates of the corresponding values are $2,4,8$. Find the first coordinate of the class output of this head. Repeat with the right patch masked.
 > (d) Give the shapes after concatenation and after a linear classifier for five classes.
 
-![The exam image has two patches. The class query reads three keys. Hiding the right patch changes the denominator.](figures/cv20l-exam-en.svg)
+![The image has two patches. The class token queries three keys. Masking the right patch changes the softmax denominator.](figures/cv20l-problem-en.svg)
 
 ## Solution
 
@@ -611,7 +608,7 @@ Work on paper before opening the solutions. Count attention rows and columns fro
 | Output | $(M\times N)(N\times d_v)=M\times d_v$ |
 | Self / cross | Self takes all three from $X$. Cross takes $Q$ from $U$ and $K,V$ from $X$ |
 | Position | Sinusoidal encoding uses sine in even columns and cosine in odd ones, with one angle per pair |
-| Why position | Self-attention without it gives $F(PX)=PF(X)$. The course lecture says permutation invariant |
+| Why position matters | Full self-attention without position information or a mask is permutation equivariant. Reordering the inputs reorders the outputs, $F(PX)=PF(X)$ |
 | Multi-head | Join columns then apply $W_O$, often $d_k=d_v=d/h$ |
 | Causal mask | Set $j>i$ to $-\infty$ before softmax |
 | Encoder | MHA mixes tokens, FFN acts per token, LN across features |
@@ -625,10 +622,7 @@ Work on paper before opening the solutions. Count attention rows and columns fro
 | ViT-B/16 | A $224\times224$ image gives $197\times768$, 12 heads per block, 12 blocks |
 | Swin | Attention inside windows, shifted windows, patch merging between stages |
 
-# Going further: patch embedding by convolution
-
-> [!tip] Beyond the lecturer's syllabus
-> This section is outside the course and is not examined.
+# Going deeper: patch embedding by convolution
 
 Revisit the first column of $E_p$ in the $4\times4$ image example. It multiplies each pixel by 1 and adds. Reshape the two columns as kernels in the same order used to flatten.
 
@@ -641,10 +635,7 @@ Place both on the first patch, multiply cell by cell and sum to get 10 and $-3$.
 
 In general use $D$ filters of shape $P\times P\times C$, stride $P$, no padding and the same biases as the linear layer. The output has shape $(H/P)\times(W/P)\times D$. Flatten the first two axes in patch order to recover exactly $N\times D$.
 
-# Going further: changing resolution at fine-tuning time
-
-> [!tip] Beyond the lecturer's syllabus
-> This section is outside the course and is not examined.
+# Going deeper: changing resolution during fine-tuning
 
 Suppose ViT-B/16 was trained on $224\times224$ images. We now want to continue training on $384\times384$ images for finer detail. Patches still have side 16, so the old projection works. But each side now has $384/16=24$ patches. The old position table has 197 rows and the new sequence needs $24^2+1=577$.
 

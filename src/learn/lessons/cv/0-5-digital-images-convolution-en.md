@@ -3,16 +3,21 @@ title: "CV 0.5: Digital images and convolution"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "Pixels, sampling, quantization, colour spaces, point operations, histogram equalization, then convolution: kernels, padding, stride, the usual filters, and the median filter, with hand-worked examples."
+summary: "Learn how pixels, sampling, quantization, colour spaces, point operations and histogram equalization work, then compute convolution by hand with different kernels, padding and strides and compare it with the median filter."
 lang: "en"
 translation: "cv/0-5-digital-images-convolution"
 twin: "yes"
 ---
 
-A machine does not see "a cat", only a table of numbers. This lesson explains where that table comes from and the most important computation done on it: convolution. Blurring, sharpening, finding where brightness changes, and later every neural network that looks at images: it is all "put a small kernel on the image, multiply, add".
+In a photo of a cat, a bright pixel might lie on a white whisker or in a patch of white fur. Its brightness alone cannot tell us which. When a white whisker crosses a dark background, the pixels on either side are darker. In the middle of the white patch, the neighbours are bright too. We will see how a computer stores the photo as a grid of numbers and how **convolution** uses neighbouring pixels to blur an image, sharpen it or find changes in brightness.
 
-> [!tip] Start with the drag-along pages
-> Two notebook pages go with this lesson: [Convolution on a row of pixels](/learn/cv/0-5-conv-1d/) and [Convolution on an image](/learn/cv/0-5-conv-2d/). The notes below go deeper, with worked examples and exercises with solutions. You only need lesson 0.1 (dot product) first.
+> [!key] What you need
+> All you need is the dot product from lesson 0.1. At **level A**, you should be able to compute pixel values and output sizes by hand. At **level B**, understand and remember what each filter does. At **level C**, read to get the general idea of how neural networks learn and share weights.
+
+> [!tip] Roadmap
+> We start with how an image records each pixel’s position, brightness and colour. We then change brightness one pixel at a time before looking at whole neighbourhoods to see how different filters treat the same bright dot. Finally, we compute two outputs by hand for an image with a bright vertical band.
+>
+> To try the interactive notebooks first, start with [Convolution on a row of pixels](/learn/cv/0-5-conv-1d/) and then open [Convolution on an image](/learn/cv/0-5-conv-2d/).
 
 # What a digital image is
 
@@ -64,17 +69,17 @@ A **point operation** changes each pixel using only its own value, without looki
 | Contrast stretching | $I' = \frac{I - I_{\min}}{I_{\max} - I_{\min}} \cdot 255$ | Stretches $[I_{\min}, I_{\max}]$ to the full $[0, 255]$ |
 | Thresholding | $I' = 255$ if $I > T$, else 0 | Gives a binary image |
 
-Example of contrast stretching from $[50, 150]$: pixel 100 becomes $\frac{100 - 50}{100} \cdot 255 = 127.5$.
+For contrast stretching from $[50, 150]$, a pixel of value 100 lies halfway between the two endpoints. Its new value is halfway across the new range too, at $\frac{100 - 50}{100} \cdot 255 = 127.5$.
 
 ## Histogram equalization
 
-A dark image has its histogram piled on the left. **Histogram equalization** spreads the histogram out by using the **cumulative distribution** (CDF) itself as the mapping:
+A **histogram** counts the pixels at each brightness level. In a dark image, many pixels have low values, so the histogram is concentrated on the left. Divide each count by the total number of pixels to get the fraction at each level (the PMF). Add those fractions up to and including level $I$ to get the **cumulative distribution function** (CDF) at $I$. **Histogram equalization** uses this cumulative fraction to choose a new brightness level for each pixel.
 
 $$
 I' = \operatorname{round}\big((L - 1) \cdot \text{CDF}(I)\big)
 $$
 
-where $L$ is the number of grey levels. Take the 4-level image from lesson 0.3 again (histogram $2, 6, 6, 2$ over 16 pixels):
+Here $L$ is the number of grey levels. Take the 4-level image from lesson 0.3 with histogram $2, 6, 6, 2$ over 16 pixels.
 
 | Old level | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
@@ -83,11 +88,13 @@ where $L$ is the number of grey levels. Take the 4-level image from lesson 0.3 a
 | $3 \cdot \text{CDF}$ | 0.375 | 1.5 | 2.625 | 3 |
 | New level | 0 | 2 | 3 | 3 |
 
-The two middle levels move apart (1 becomes 2, 2 becomes 3), so the contrast rises where most pixels are.
+Read down the column for level 1. The first two PMF entries add up to 0.5. Multiplying by 3 and rounding gives level 2. Both middle levels move up one step (1 becomes 2, 2 becomes 3), so they remain one step apart. The gap between the two lowest levels widens, while the original levels 2 and 3 both map to 3. With a finite set of levels, the resulting histogram need not be uniform.
 
 # Convolution
 
-This is the most important operation of the whole course. Put a small **kernel** (also **filter** or **mask**), usually $3 \times 3$, on a patch of the image, multiply each cell with the cell under it, add everything up, and write the result at the centre pixel. Slide the kernel over every position.
+To tell whether a pixel is brighter than its surroundings, we need to compare it with its neighbours. Blurring uses the same neighbours but averages their values. We can express both operations as a **dot product** by choosing a different set of weights for each one.
+
+Arrange the weights in a small grid called a **kernel** (also called a **filter** or **mask**), usually $3 \times 3$. Centre the kernel on row $i$, column $j$ of image $I$. Each kernel cell has a row offset $u$ and a column offset $v$ from the centre. Multiply each weight $K(u,v)$ by the pixel value directly beneath it and add the products to get $G(i,j)$. Move the kernel to the next position and repeat across the image.
 
 $$
 G(i, j) = \sum_{u=-1}^{1}\sum_{v=-1}^{1} K(u, v)\, I(i + u, j + v)
@@ -101,12 +108,12 @@ $$
 
 ![Correlation and convolution](figures/cv05-flip.svg)
 
-> [!key] When the flip matters
-> For symmetric kernels (box, Gaussian, Laplacian) flipping changes nothing. For an asymmetric kernel like $[-1, 0, 1]$, convolution gives the opposite sign to correlation. Neural network libraries actually compute correlation but still call it convolution; since their kernels are learned, the flip makes no difference.
+> [!key] When rotating the kernel changes the result
+> Rotate a box, Gaussian or Laplacian kernel by 180° and every weight stays the same. Correlation and convolution therefore agree. For $[-1, 0, 1]$, rotation swaps the two end weights. Correlation subtracts the left pixel from the right, while convolution subtracts the right from the left, reversing the sign. For other kernels, check where each weight ends up after rotation.
 
-Drag the gold window below and change the kernel to see each computation:
+The interactive figure computes correlation. Choose **Edge x** and drag the gold window from the left edge of the bright square to the right. Watch the sign of the sum at each edge. Keep the window in place and switch to **Box** to see how each product changes.
 
-![Slide a kernel over an image](figures/conv.fig)
+![Move a kernel across an image](figures/conv.fig)
 
 ## By hand on a single bright dot
 
@@ -138,13 +145,13 @@ At pixels near the edge, the kernel sticks out of the image. Three ways to handl
 
 ![Padding and output size](figures/cv05-padding.svg)
 
-For an image of width $W$, kernel $F$, padding $P$ and **stride** $S$ (jumping $S$ pixels each step):
+Start with an image of width $W$ and add $P$ pixels of padding on each side. Place a kernel of width $F$ at the left edge. The remaining width tells us how far the kernel can move to the right. Each step covers $S$ pixels, the **stride**. Count the complete steps and add one for the starting position. When the distance is divisible by $S$, the following formula gives the output width.
 
 $$
 W_{\text{out}} = \frac{W - F + 2P}{S} + 1
 $$
 
-Image 5, kernel 3: no padding gives 3, padding 1 gives 5 (same size, called **same**), padding 1 with stride 2 gives 3.
+If the division leaves a remainder, discard it before adding 1. For an image of width 5 and a kernel of width 3 at stride 1, the output width is 3 without padding and 5 with padding 1 (preserving the size, called **same**). Keeping padding 1 and increasing the stride to 2 gives width 3.
 
 ## The usual filters
 
@@ -160,7 +167,7 @@ Box, Gaussian, Laplacian and sharpen all have cells summing to 1 or 0. A sum of 
 
 ## The median filter
 
-The **median filter** is not a convolution: it takes the **median** of the 9 pixels instead of a weighted sum. It is ideal for **salt-and-pepper** noise (isolated white or black pixels).
+The **median filter** also uses a window. In a $3 \times 3$ window, sort the 9 values from smallest to largest and take the middle value, the **median**. This operation is not a convolution because it does not compute a fixed weighted sum. It is particularly useful for **salt-and-pepper noise**, where isolated pixels turn completely white or black.
 
 > [!ex] Median versus mean
 > A $3 \times 3$ patch: $10, 12, 11, 255, 10, 13, 12, 0, 11$ (one white pixel 255 and one black pixel 0).
@@ -176,10 +183,14 @@ The **median filter** is not a convolution: it takes the **median** of the 9 pix
 - **Associative**: $K_2 * (K_1 * I) = (K_2 * K_1) * I$. Blurring twice with a Gaussian of $\sigma$ equals blurring once with a Gaussian of $\sigma\sqrt{2}$.
 - **Separable**: a $K \times K$ kernel that is a column times a row (like the Gaussian) can be applied as two 1D passes, costing $2K$ multiplications per pixel instead of $K^2$. For $K = 7$: 14 instead of 49.
 
-# A full worked example
+In a **convolutional layer**, a neural network learns the kernel weights from data. Many libraries call the operation convolution even though they compute correlation. When training from scratch, the network can learn either arrangement of weights. When reusing a learned kernel, we need to know which way to orient it.
 
-> [!ex] Question
-> A $4 \times 4$ image has a bright vertical band in the middle. Kernel $D$ takes the right column minus the left column.
+Using the same weights at every position is called **weight sharing**. For each output channel, a filter has $F \times F$ weights per input channel and one bias shared across positions. To count the layer’s parameters, multiply the number of cells in a 2D kernel by the number of input channels $C_{\text{in}}$ and output channels $C_{\text{out}}$, then add one bias per output channel.
+
+# A full worked problem
+
+> [!ex] Problem
+> A $4 \times 4$ image has a bright vertical band in the middle. Kernel $D$ subtracts the sum of the left column of each patch from the sum of the right column.
 > $$
 > I = \begin{bmatrix} 1 & 8 & 8 & 1 \\ 2 & 9 & 8 & 1 \\ 1 & 8 & 9 & 2 \\ 1 & 7 & 8 & 1 \end{bmatrix}, \qquad D = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
 > $$
@@ -198,9 +209,14 @@ The **median filter** is not a convolution: it takes the **median** of the 9 pix
 
 On the same image the averaging kernel wipes out detail while the difference kernel makes detail (changes in brightness) stand out. The notebook page [Convolution on an image](/learn/cv/0-5-conv-2d/) lets you drag both kinds of kernel.
 
+> [!warn] Common mistakes
+> - Part (a) uses correlation, so keep $D$ in its original orientation. Rotating it reverses all four signs.
+> - In part (b), each output cell averages the 9 pixels in its window. Even though the output has only four cells, divide each sum by 9.
+> - Padding 1 adds one row at the top and one at the bottom, plus one column on each side.
+
 # Five self-check questions
 
-Work on paper without looking back at the lesson. Pass with 4 out of 5 and the foundations are done.
+Work on paper before opening the solutions. If you got 4 out of 5 right, explain each step of the remaining solution and try that question again.
 
 1. Convert the RGB pixel $(100, 150, 200)$ to grayscale with $Y = 0.299R + 0.587G + 0.114B$. How many bytes does an uncompressed $1920 \times 1080$ 8-bit RGB image take?
 2. Apply the 3 × 3 Gaussian kernel $\frac{1}{16}[1, 2, 1; 2, 4, 2; 1, 2, 1]$ and the 3 × 3 box filter to the centre of the patch with rows $(10, 20, 30)$, $(20, 40, 20)$, $(30, 20, 10)$.
@@ -245,13 +261,14 @@ If you miss one, reread the matching part: question 1 Coordinates and Colour spa
 | Grayscale | $0.299R + 0.587G + 0.114B$ |
 | HSV | Hue (colour angle), Saturation, Value |
 | Histogram equalization | $I' = \operatorname{round}((L - 1)\,\text{CDF}(I))$ |
-| Correlation | Slide the kernel as it is, multiply and add |
-| Convolution | Turn the kernel 180°, then slide; equals correlation for a symmetric kernel |
-| Output size | $\frac{W - F + 2P}{S} + 1$ |
+| Correlation | Keep the kernel in its original orientation at each position, multiply corresponding entries and sum |
+| Convolution | Rotate the kernel 180° before computing correlation. The results agree for kernels with this symmetry |
+| Output size | $\frac{W - F + 2P}{S} + 1$, dropping any remainder before adding 1 |
 | Box, Gaussian | Blur; Gaussian $\frac{1}{16}[1,2,1;2,4,2;1,2,1]$ |
 | Laplacian | $[0,1,0;1,-4,1;0,1,0]$, sums to 0 |
-| Median filter | The median, not a convolution; cures salt-and-pepper |
+| Median filter | Take the middle value after sorting to suppress salt-and-pepper noise |
 | Separable | $K^2 \to 2K$ multiplications per pixel |
+| Conv layer params | $F \cdot F \cdot C_{\text{in}} \cdot C_{\text{out}} + C_{\text{out}}$ |
 | Weight sharing | Every position uses the same kernel |
 
 # Further reading

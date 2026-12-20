@@ -12,10 +12,10 @@ twin: "yes"
 Take two photos of a row of houses, turning the camera a little between the shots, and try to join them into one panorama. The computer has no idea which photo goes where. Every stitching program does the same thing: find a few dozen special points in each photo, find pairs of points that look alike across the two, then compute the transformation that lays one photo over the other. This lesson handles the first step: **which points are worth picking**. The answer is **corners** and **blobs**, and we will go from a 3 by 3 window to the Harris algorithm and a scale-aware blob detector.
 
 > [!key] What you need
-> Lesson [0.1](/learn/cv/0-1-vectors-matrices) (eigenvalues and eigenvectors of a 2 by 2 matrix), lesson [0.2](/learn/cv/0-2-derivative-gradient) (gradient, approximating it with differences), lesson [0.5](/learn/cv/0-5-digital-images-convolution) (convolution, Gaussian blur) and Part [2](/learn/cv/2-edges-contours) (Sobel, Laplacian, LoG). Level A means you must be able to compute it by hand, B means understand and remember, C means read once.
+> Lesson [0.1](/learn/cv/0-1-vectors-matrices) (eigenvalues and eigenvectors of a 2 by 2 matrix), lesson [0.2](/learn/cv/0-2-derivative-gradient) (gradient, approximating it with differences), lesson [0.5](/learn/cv/0-5-digital-images-convolution) (convolution, Gaussian blur) and Part [2](/learn/cv/2-edges-contours) (Sobel, Laplacian, LoG). At level A, you should be able to work through the calculation by hand. At level B, understand and remember the result. At level C, read for the main idea.
 
 > [!tip] Roadmap
-> What a feature is and what makes a good one. Harris's idea: look through a small window and shift it. Turn the shift into a matrix $M$ with Taylor. Read $M$ through its eigenvalues and an ellipse. The corner response $R$, so we never compute eigenvalues. The Harris algorithm in five steps. What Harris is and is not invariant to, which leads to the scale problem. Blob detection: a blob as two nearby edges, the normalized LoG, the characteristic scale, DoG. After the memory card come three sections beyond the lecturer's course: Shi-Tomasi, Harris-Laplace and affine regions, learned detectors.
+> We start by choosing features to stitch two photos together. Shifting a small window across the image shows why Harris looks for corners. A Taylor approximation lets us describe the change in the window with a matrix $M$. Its eigenvalues and an ellipse reveal the directions of fastest and slowest change. We then derive the corner response $R$ and work through the five steps of Harris. We test what happens when we rotate the image, change the lighting or zoom in. Zooming in reveals why we need to choose a scale. We see how two nearby edges form a blob and use the scale-normalized LoG and DoG to find its location and characteristic scale. After the memory card, we go deeper into how Shi-Tomasi selects points to track, how Harris-Laplace and affine adaptation handle changes in size and viewpoint, and how detectors learn from data.
 
 # What a feature is
 
@@ -73,7 +73,7 @@ $$
 
 Reading the table:
 
-- Edge window, shift right $(1, 0)$: the window slides along the edge, all 9 pixels see the same values as before, $E = 0$. Shift down $(0, 1)$: the window's top row (now 0) takes the value 10 from the row below, 3 pixels change by 10, $E = 3 \cdot 10^2 = 300$.
+- Edge window, shift right $(1, 0)$: the window moves along the edge, so all 9 pixels retain their values, $E = 0$. Shift down $(0, 1)$: the window's top row (now 0) takes the value 10 from the row below, 3 pixels change by 10, $E = 3 \cdot 10^2 = 300$.
 - Corner window, shift right: 2 pixels of the left column change from 0 to 10, $E = 2 \cdot 100 = 200$. Down is also 200. Diagonal $(1, 1)$ gives 500.
 - Flat window: always 0.
 
@@ -107,12 +107,11 @@ E(u, v) \approx \begin{bmatrix} u & v \end{bmatrix} M \begin{bmatrix} u \\ v \en
 M = \sum_{x, y} w(x, y) \begin{bmatrix} I_x^2 & I_x I_y \\ I_x I_y & I_y^2 \end{bmatrix}
 $$
 
-$M$ is the **second moment matrix** (other books call it the structure tensor). It depends only on the gradients in the window, not on $(u, v)$. Compute $M$ once and you know $E$ for every small shift.
+$M$ is the **second moment matrix**, also called the **structure tensor**. Once we have chosen a window and its weights $w$, we compute $M$ just once from the gradients in the window. To estimate $E$ for a shift in any other direction, we simply substitute new values of $u, v$ into the expression above.
 
-> [!warn] Course lecture: notation in the Taylor step
-> - In the Taylor expansion step the lecture writes $I_u(x, y)\,u + I_v(x, y)\,v$. Read $I_u$, $I_v$ there as $I_x$, $I_y$: the derivatives of the image along $x$ and along $y$. Right after that the lecture writes them correctly as $I_x$, $I_y$ inside $M$.
-> - The lecture calls this step the "bilinear approximation". Books usually call $[u\ v]\,M\,[u\ v]^T$ a **quadratic form**, and the lecture's own part "Interpreting the second moment matrix" uses that word too.
-> - In the same step the lecture also writes $M = \sum \nabla I\,(\nabla I)^T$ with $\nabla I = [I_x\ \ I_y]^T$. It is the same matrix (without $w$): the gradient as a column times itself as a row gives exactly the four entries $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
+Taylor gives us a first-order approximation to the brightness difference between two pixels. In the SSD we **square** that difference. Every term in the expansion therefore contains $u^2$, $uv$ or $v^2$. We call the expression $[u\ v]\,M\,[u\ v]^T$ a **quadratic form** in the shift $(u, v)$.
+
+We can also build $M$ one pixel at a time. Write the gradient as a column vector $\nabla I = [I_x\ \ I_y]^T$. Multiplying this column by the row $(\nabla I)^T$ gives the **outer product**. Its first row contains $I_x^2$, $I_x I_y$ and its second row contains $I_x I_y$, $I_y^2$. Multiply each matrix by the weight of its pixel and add them up to get $M$ above. When $w = 1$ inside the window, we can write $M = \sum \nabla I\,(\nabla I)^T$, summing over the pixels in the window.
 
 > [!tip] Check it on the example above
 > Use forward differences: $I_x(x, y) = I(x+1, y) - I(x, y)$, $I_y(x, y) = I(x, y+1) - I(x, y)$.
@@ -124,8 +123,10 @@ $M$ is the **second moment matrix** (other books call it the structure tensor). 
 
 ## Which filter gives the gradient
 
-> [!warn] Course lecture: masks written in convolution order
-> The lecture writes $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ and the column $[1;\ -1]$ for $\partial f / \partial y$. That is **convolution** order (the kernel is flipped). If you slide the mask as multiply-and-add (correlation, the usual hand method) you need $[-1\ \ 1]$ to get $f(x+1) - f(x)$. In an exam, write out which difference formula you use.
+> [!warn] Different conventions
+> For the forward difference $\partial f / \partial x \approx f(x+1, y) - f(x, y)$, we subtract the current pixel from the pixel on its right. The order of the two mask coefficients depends on the filtering operation. Gonzalez and Woods explain the distinction between **correlation** and **convolution** in Chapter 3 of *Digital Image Processing*.
+> - For correlation, place $[-1\ \ 1]$ over the two pixels from left to right, multiply corresponding entries and add. Where the brightness rises from 0 to 10, we get $10 - 0 = 10$.
+> - For convolution, use $[1\ \ {-1}]$ because the operation flips the kernel before multiplying. The result is still 10. For $\partial f / \partial y$, use a column mask, $[1;\ -1]$ for convolution and $[-1;\ 1]$ for correlation.
 
 In practice the image is smoothed with a Gaussian and Sobel (Part 2) gives $I_x$, $I_y$, because plain differences are very sensitive to noise. Three more things will be used in the blob part:
 
@@ -133,7 +134,8 @@ In practice the image is smoothed with a Gaussian and Sobel (Part 2) gives $I_x$
 - The Laplacian mask $\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$, the sum of the two filters above.
 - A 5 by 5 Gaussian filter with $\sigma = 1$.
 
-Mind the sign: here the Laplacian has $-4$ in the centre, while the edge part of the course lecture (Part 2) uses $4$ in the centre. This lesson follows the $-4$ version (the true definition of $\nabla^2 f$). The sign decides whether a bright blob gives a negative or a positive response.
+> [!warn] Different conventions
+> Gonzalez and Woods present both sign conventions for the Laplacian in Chapter 3 of *Digital Image Processing*. Here we add the two second derivatives, so the mask for $\nabla^2 f$ has $-4$ at the centre and $1$ at each of its four neighbours. If the centre is brighter than all four neighbours, their sum minus four times the centre value is negative. Reversing every sign gives $4$ at the centre and $-1$ at each neighbour. The same pixel now gives a positive response. The zero crossings stay in place, while a minimum at the centre of a bright blob becomes a maximum.
 
 # Reading the matrix M
 
@@ -151,8 +153,7 @@ The two eigenvalues are just the diagonal entries. (In a small region we can omi
 - One large, one small: gradient in one direction only, an **edge**. The edge window above: $\lambda_1 = 0$, $\lambda_2 = 300$.
 - Both large: gradient in both directions, a **corner**. The corner window: $\lambda_1 = \lambda_2 = 200$.
 
-> [!warn] Course lecture: two steps merged into one
-> In the "axis-aligned case" part the lecture already writes $M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R$. With axis-aligned gradients $R$ is the identity and $M$ is already diagonal. The form with $R$ belongs to the general case just below.
+The two image axes are already eigenvector directions of $M$, so we can keep the axes as they are. In the edge window above, a horizontal shift gives $E = 0$, while a vertical shift of one pixel gives $E \approx 300$. If the edge tilts, the direction along it tilts too. Rotating the axes will let us read off the two directions just as easily.
 
 ## General case: rotate to axis-aligned (level B)
 
@@ -222,8 +223,9 @@ The subtracted term $\alpha\,\text{trace}^2$ is what punishes edges: when one ei
 
 ![The plane of the two eigenvalues on log axes. The red band around the diagonal is corner, R positive. The two gold regions near the axes are edges, R negative. The lower left is flat.](figures/cv13-lambda-en.svg)
 
-> [!warn] Course lecture: the region picture is only a sketch
-> The lecture's region picture draws a very wide "edge" band. Computed for real with $\alpha = 0.05$: $R < 0$ only when $\lambda_2 / \lambda_1$ is below about $0.056$, so one eigenvalue is nearly 18 times the other. Solving $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ for the ratio $r = \lambda_2 / \lambda_1$ gives it: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
+> [!tip] Where R changes sign
+> The two edge regions in the figure are symmetric because swapping the eigenvalues leaves $R$ unchanged. Consider the half where $\lambda_1 \ge \lambda_2$ and $\lambda_1 > 0$. Set $r = \lambda_2 / \lambda_1$. On the boundary $R = 0$, we have $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$. Dividing both sides by $\lambda_1^2$ and collecting terms gives $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
+> With $\alpha = 0.05$, the root between 0 and 1 is about $0.056$. Below this ratio, $R < 0$. Right at the boundary, the larger eigenvalue is nearly 18 times the smaller one. To distinguish an edge from a flat region, we also need to check the magnitude of $R$.
 
 > [!ex] R by hand
 > With $\alpha = 0.04$ and the three windows from the first example:
@@ -243,10 +245,10 @@ The algorithm has five steps:
 4. Compute $R = \det M - \alpha (\text{trace}\,M)^2$ at each pixel.
 5. Keep the pixels with $R > T$ (a threshold), then keep only those that are **local maxima** of $R$ (greater than or equal to their 8 neighbours in a 3 by 3 block). This is non-maximum suppression, the same idea as in Canny.
 
-Two lines of the algorithm as written in the course lecture are easy to misread:
+As you work through the steps, keep track of the information each step needs from the previous one.
 
-- "Compute magnitude of the x and y gradients": it means compute the two images $I_x$ and $I_y$. Not the gradient magnitude $\sqrt{I_x^2 + I_y^2}$ of Canny, because $M$ needs each component separately.
-- "Compute λs of M": the formula for $R$ needs no eigenvalues, that is the whole point of $R$. In a hand computation it is still worth finding both, as a cross-check: $\det = \lambda_1 \lambda_2$ and $\text{tr} = \lambda_1 + \lambda_2$.
+- In step 2, keep $I_x$ and $I_y$ as separate images, including the sign of each value. The gradient magnitude $\sqrt{I_x^2 + I_y^2}$ used in Canny gives only the strength. The gradients $(10, 0)$ and $(0, 10)$ both have magnitude 10, yet one contributes to the top left entry of $M$ and the other to the bottom right. Step 3 also needs the signed products $I_x I_y$ to sum the off-diagonal entries correctly.
+- In step 4, computing $\det M$ and $\text{tr}\,M$ directly from the entries of $M$ gives everything we need for $R$. If you also find the eigenvalues by hand, you can cross-check them with $\det = \lambda_1 \lambda_2$ and $\text{tr} = \lambda_1 + \lambda_2$.
 
 The algorithm has two different Gaussians, do not mix them up: one smooths the image before the gradient (step 1), the other is the window $w$ that sums $I_x^2$, $I_y^2$, $I_x I_y$ (step 3).
 
@@ -270,15 +272,15 @@ We want to photograph the same scene twice, from another angle or under other li
 
 Rotating the image rotates the ellipse of $M$, but its shape (the two eigenvalues) stays the same. $R$ depends only on the eigenvalues, so it **does not change under rotation**.
 
-More precisely (going further, in the words of Cornell CS5670 and Szeliski): the **value** $R$ of a corner is invariant, while its **location** rotates with the image, which is called covariant (or equivariant). That is exactly what we need: features detected in "corresponding locations". In practice the image is a pixel grid and a box window is not round, so after a rotation $R$ is only nearly the same, not exactly. A Gaussian window is circularly symmetric, so it keeps the property better.
+Imagine marking a window corner in the photo of the houses and rotating the whole photo. We want the detector to find that same corner at its new coordinates. The **value** of $R$ at the corner is invariant, meaning it stays the same. The **location** is covariant (or equivariant), meaning it rotates with the image. On a pixel grid, rotation usually requires interpolating intensities. A square window may also cover a different set of pixels. In practice $R$ therefore stays only approximately constant. A circularly symmetric Gaussian window helps keep $R$ more stable under rotation.
 
 ## Lighting: partly invariant (level A)
 
 - $I \to I + b$: the gradient is unchanged (adding a constant does not change derivatives), so $M$ and $R$ are unchanged. **Invariant**.
 - $I \to aI$: the gradient is multiplied by $a$, $M$ by $a^2$, both $\det M$ and $(\text{trace}\,M)^2$ by $a^4$, so $R$ by $a^4$. The maxima stay where they are, but with a **fixed threshold** the number of points above it changes. **Only partly invariant**.
 
-> [!warn] Course lecture: the comparison table says "Illumination: Yes"
-> The comparison table at the end of the lecture says "Yes" for Harris and illumination, while the invariance part just before it says clearly "partially invariant to affine intensity change". In the exam, give the full answer: invariant to $I + b$, not to $aI$ when the threshold is fixed.
+> [!warn] A peak can stay in place while a corner disappears
+> Suppose a local maximum of $R$ just clears the threshold. Adding the same constant $b$ to every pixel leaves it above the threshold. If we reduce contrast by multiplying the image by $a$, where $0 < a < 1$, all values of $R$ scale by the same factor $a^4$. The peak still stands above its neighbours, but it may now fall below the fixed threshold. Step 5 then discards it before comparing it with its neighbours.
 
 ## Scale: not invariant
 
@@ -303,9 +305,9 @@ So the same filter is read in two ways. Part 2 used the **zero crossings** of th
 
 ## The idea: try many sizes, pick the best fit
 
-From this observation the idea is: convolve the image with the LoG at **many** values of $\sigma$, and for each blob pick the $\sigma$ with the largest response at its centre. That $\sigma$ tells us the blob's size.
+From this observation the idea is: convolve the image with the LoG at **many** values of $\sigma$, and for each blob pick the $\sigma$ with the greatest response magnitude at its centre. That $\sigma$ tells us the blob's size.
 
-Try it at once on a 1D box signal of "radius = 8", filtered with $\sigma = 1, 2, 4, 8, 16$. We hope $\sigma = 8$ wins. But the response keeps shrinking with $\sigma$, and at $\sigma = 8$ it is almost flat. The catch: the response of a derivative-of-Gaussian filter **shrinks as $\sigma$ grows**, even when the image does not change. Picking the largest response would always pick a small $\sigma$.
+Try the 1D box from $-8$ to $8$ again. Its half-width is 8. We filter it at $\sigma = 1, 2, 4, 8, 16$ and expect the response magnitude at the centre to peak at $\sigma = 8$. Two effects compete. As $\sigma$ grows, the two negative lobes move closer to the centre. At the same time, the amplitude of each lobe **decreases as $\sigma$ grows**. Comparing raw responses can therefore favour a scale that is too small. To isolate the second effect, we can filter a single edge.
 
 ## Why the response shrinks with σ (level B)
 
@@ -338,9 +340,9 @@ This is the **scale-normalized LoG**. It is circularly symmetric, which suits ro
 ## Characteristic scale (level A)
 
 > [!def] Characteristic scale
-> The characteristic scale of a point is the $\sigma$ at which the scale-normalized LoG response at that point peaks (Lindeberg, 1998).
+> The characteristic scale of a point is the $\sigma$ at which the magnitude of the scale-normalized LoG response at that point peaks (Lindeberg, 1998).
 
-For a **disk** of radius $r$, the response at the centre peaks at
+For a **disk** of radius $r$, the magnitude of the response at the centre peaks at
 
 $$
 \sigma = \frac{r}{\sqrt{2}}
@@ -348,8 +350,10 @@ $$
 
 For a disk of radius 8 pixels: $\sigma = 8 / \sqrt{2} \approx 5.66$.
 
-> [!warn] Course lecture: 1D and 2D give two different numbers
-> In the scale selection and scale normalization experiments the signal is **1D** (a box of radius 8) and the peak falls at $\sigma = 8$, that is $\sigma = r$. The "binary circle of radius r" example is **2D** and gives $\sigma = r/\sqrt{2}$. The two do not contradict each other. In 1D the second derivative of a Gaussian changes sign at $x = \pm\sigma$. In 2D the LoG changes sign on a circle of radius $\sigma\sqrt{2}$. The response is largest when the sign change sits on the rim of the blob, so 1D gives $\sigma = r$ and 2D gives $\sigma\sqrt{2} = r$. For a circle in an image, use $r/\sqrt{2}$.
+> [!warn] A 1D box and a 2D disk have different characteristic scales
+> The same $r$ has two geometric meanings. On a line, $r$ is the half-width of the box. In an image, $r$ is the radius of the disk. To find the scale that maximizes the magnitude of the normalized response at the centre, look at where the filter changes sign relative to the boundary.
+> - In **1D**, the second derivative of a Gaussian changes sign at $x = \pm\sigma$. These two points coincide with the ends of the box when $\sigma = r$. For the box from $-8$ to $8$, we get $\sigma = 8$.
+> - In **2D**, the LoG changes sign on a circle of radius $\sigma\sqrt{2}$. This circle coincides with the rim of the disk when $\sigma\sqrt{2} = r$, so $\sigma = r/\sqrt{2}$. For a radius of 8 pixels, we get $\sigma \approx 5.66$.
 
 ![Size of the LoG response at the centre of a disk of radius 6 against σ. The plain LoG peaks at σ = 3, too small. The LoG times σ squared peaks at σ ≈ 4.24. The two curves use different vertical scales.](figures/cv13-curve-en.svg)
 
@@ -397,11 +401,11 @@ It is cheap because the blurred images at many scales have to be computed anyway
 | Harris corner | Partly | Yes | No | No |
 | Lowe 1999 (DoG) | Yes | Yes | Yes | No |
 
-The course lecture says "Yes" for Harris under Illumination; the table above corrects it to "Partly", following the invariance part (see the warning in the previous part). "Lowe '99 (DoG)" is the SIFT detector. Viewpoint is "No" for both: a slanted view turns circles into ellipses, and neither the Harris window nor the round LoG follows that.
+Harris is only partly invariant to illumination. Adding $b$ to every pixel preserves $R$, while multiplying the image by $a$ scales $R$ by $a^4$ and can change which points clear the threshold. Lowe 1999 (DoG) is the SIFT detector. When we subtract the two blurred images to form the DoG, any constant added to both cancels out. Multiplying both images by the same positive factor preserves the ordering of the DoG values, so the extrema stay in place. A subsequent fixed contrast threshold can still change which points survive. Both detectors are sensitive to viewpoint because a slanted view turns a circle into an ellipse, and neither the Harris window nor the circular LoG adapts to that deformation.
 
-# An exam-style worked example
+# A full worked problem
 
-> [!ex] Sample problem
+> [!ex] Problem
 > In a $3 \times 3$ window with $w = 1$, the gradients are
 > $I_x = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 2 & 2 \\ 0 & 0 & 0 \end{bmatrix}$, $I_y = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 2 & 0 \end{bmatrix}$.
 > (a) Compute $M$, its eigenvalues and the Harris response $R$ with $\alpha = 0.04$. Classify the window.
@@ -474,7 +478,7 @@ Work them on paper before opening the solutions.
 > [!sol] Question 5
 > Times $\sigma^2$: $250 \cdot 4 = 1000$, $601 \cdot 9 = 5409$, $457 \cdot 16 = 7312$, $280 \cdot 25 = 7000$, $168 \cdot 36 = 6048$.
 > Normalized: $\sigma = 4$ wins. Plain: $\sigma = 3$ wins (biased towards small scales).
-> Estimated radius $r \approx 4\sqrt{2} \approx 5.7$. For a disk of radius exactly $5.7$ the exact peak is right at $\sigma = 4$. The numbers in the question were in fact generated from a disk of radius 6, whose exact peak is $6/\sqrt{2} \approx 4.24$, between 4 and 5: the $\sigma$ grid is coarse, so the estimate is slightly off.
+> Estimated radius $r \approx 4\sqrt{2} \approx 5.7$. Using the estimated radius before rounding it to $5.7$ gives a peak at exactly $\sigma = 4$. The given LoG values were generated from a disk of radius 6, whose exact peak is $6/\sqrt{2} \approx 4.24$, between 4 and 5. The coarse $\sigma$ grid explains the small error in the estimated radius.
 
 # Memory card
 
@@ -494,13 +498,11 @@ Work them on paper before opening the solutions.
 | Invariance | Rotation: yes. $I + b$: yes. $aI$: partly ($R \times a^4$). Scale: no |
 | Scale normalization | First derivative times $\sigma$, second (LoG) times $\sigma^2$ |
 | Blob | Two nearby edges. LoG: zero crossings for edges, extrema for blobs. Bright blob: negative response at the centre |
-| Characteristic scale | The $\sigma$ with the largest normalized LoG response. 2D disk of radius $r$: $\sigma = r/\sqrt{2}$. 1D box: $\sigma = r$ |
+| Characteristic scale | The $\sigma$ with the largest normalized LoG response magnitude. 2D disk of radius $r$: $\sigma = r/\sqrt{2}$. 1D box: $\sigma = r$ |
 | Blob detector | Normalized LoG at many scales, maxima of the square in $(x, y, \sigma)$, 26 neighbours |
 | DoG | $G(k\sigma) - G(\sigma) \approx (k - 1)\sigma^2 \nabla^2 G$, cheap, used in SIFT |
 
-# Going further: Shi-Tomasi, using the smaller eigenvalue
-
-This section is beyond the lecturer's course and not examined.
+# Going deeper: Shi-Tomasi, using the smaller eigenvalue
 
 Shi and Tomasi (1994, "Good Features to Track") drop the formula for $R$ and use
 
@@ -510,19 +512,15 @@ $$
 
 The reasoning: a point is good only when the **smaller eigenvalue** is large enough, meaning even the slowest direction changes fast enough. They argue this is exactly what makes the Lucas-Kanade (KLT) tracker well conditioned at that point. That is why OpenCV's `goodFeaturesToTrack` uses Shi-Tomasi, and why it is the usual detector for tracking points through video. In the $(\lambda_1, \lambda_2)$ plane, the Shi-Tomasi corner region is a square corner $\lambda_1 > T$, $\lambda_2 > T$, instead of Harris's curved band.
 
-Another variant is the harmonic mean $\det M / \text{tr}\,M = \frac{\lambda_1 \lambda_2}{\lambda_1 + \lambda_2}$ (Brown, Szeliski, Winder 2005), which needs no $\alpha$.
+Another variant uses half the harmonic mean of the two eigenvalues, $\det M / \text{tr}\,M = \frac{\lambda_1 \lambda_2}{\lambda_1 + \lambda_2}$ (Brown, Szeliski, Winder 2005), which needs no $\alpha$.
 
-# Going further: Harris-Laplace and affine regions
-
-This section is beyond the lecturer's course and not examined.
+# Going deeper: Harris-Laplace and affine regions
 
 Harris locates corners very precisely but knows nothing of scale. The LoG knows scale but prefers blobs to corners. **Harris-Laplace** (Mikolajczyk and Schmid, 2004) combines them: find Harris points at many scales, then keep a point only if the scale-normalized LoG peaks over $\sigma$ at that same scale. The result is corners that carry their own size.
 
 Further still: a circle on a plane seen at a slant becomes an ellipse. **Affine adaptation** uses the matrix $M$ itself: stretch the region around the point until the two eigenvalues of $M$ are equal, that is, until the ellipse is "made round". The region found is an ellipse that follows the plane's perspective, so it is nearly invariant to viewpoint, the last empty cell of the comparison table. Another well-known affine region detector is MSER (Matas et al., 2002): regions that keep their shape while the threshold used to binarize the image is raised step by step.
 
-# Going further: learned detectors
-
-This section is beyond the lecturer's course and not examined.
+# Going deeper: learned detectors
 
 Harris and DoG are hand-written formulas. From around 2016, CNNs have been trained to find keypoints themselves. A prominent example is **SuperPoint** (DeTone, Malisiewicz, Rabinovich, 2018): the network first learns on synthetic images with known corners (triangles, cubes), then labels real images itself by warping each image with many random homographies, detecting points in each version, mapping the results back to the original image and pooling them. Points found again many times become labels. That is the **repeatability** criterion from the start of this lesson, used as a training signal. The network outputs keypoint locations and descriptors together. Part 8 (CNNs) comes first if you want to follow this.
 
@@ -534,4 +532,4 @@ Harris and DoG are hand-written formulas. From around 2016, CNNs have been train
 - D. Lowe. *Distinctive Image Features from Scale-Invariant Keypoints*. IJCV 60(2), 2004. DoG is in section 3.
 - K. Mikolajczyk, C. Schmid. *Scale and Affine Invariant Interest Point Detectors*. IJCV 60(1), 2004.
 - R. Szeliski. *Computer Vision: Algorithms and Applications*, 2nd edition (2022), chapter 7, section 7.1 on points and patches.
-- The Harris corner lecture in CMU 16-385 and the feature detection lecture in Cornell CS5670: the same line of reasoning as this lesson, with many animations.
+- CMU 16-385 (Harris corners) and Cornell CS5670 (feature detection) include animations showing how to locate features in an image.
