@@ -11,10 +11,10 @@ translation: "cv/2-edges-contours-en"
 Nhìn một bức tranh vẽ chì chỉ có vài nét viền, ta vẫn nhận ra ngay đó là con mèo hay cái ghế. Phần lớn thông tin hình dạng nằm ở **edge**: chỗ độ sáng đổi đột ngột. Bài này đi từ một pixel bị nhiễu tới thuật toán Canny, rồi tới cách lưu các edge nối thành **contour** cho gọn.
 
 > [!key] Bài này cần gì
-> Bài [0.2](/learn/cv/0-2-derivative-gradient) (derivative, gradient, central difference) và bài [0.5](/learn/cv/0-5-digital-images-convolution) (ảnh số, convolution, Gaussian blur). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
+> Bài [0.2](/learn/cv/0-2-derivative-gradient) (derivative, gradient, central difference) và bài [0.5](/learn/cv/0-5-digital-images-convolution) (digital image, convolution, Gaussian blur). Ở **mức A**, bạn cần tự tính được bằng tay. **Mức B** cần hiểu và nhớ. Với **mức C**, đọc để nắm ý chính.
 
 > [!tip] Lộ trình
-> Ảnh và noise. Edge là gì, sinh ra từ đâu. Edge 1D: làm mượt rồi lấy derivative. Point và line detection bằng mask. Gradient 2D với Sobel. Second derivative: Laplacian, LoG, zero-crossing. Canny năm bước. Cuối cùng là contour: chain code, Ψ-s plot, polyline. Sau thẻ ghi nhớ có ba phần mở rộng ngoài chương trình của thầy: vì sao lại là Gaussian, Hough transform, và edge detector học từ dữ liệu.
+> Ta bắt đầu với một hàng pixel để thấy vì sao cần làm mượt trước khi lấy derivative. Sang ảnh 2D, ta dùng mask để tìm point và line, rồi tìm edge bằng Sobel, Laplacian và LoG. Canny kết hợp gradient với hai bước làm mỏng và nối edge. Tiếp đó ta biểu diễn contour bằng chain code, Ψ-s plot và polyline. Sau thẻ ghi nhớ, ba phần đi sâu hơn giải thích vì sao thường chọn Gaussian, cách Hough transform tìm đường thẳng từ các edge rời rạc và cách edge detector học từ dữ liệu.
 
 # Ảnh và noise
 
@@ -68,7 +68,7 @@ Ví dụ $l = 0.95$: khoảng 95% pixel giữ nguyên, 5% còn lại bị thay b
 ![Gaussian noise làm mọi pixel lệch một chút. Salt and pepper noise làm vài pixel sai hẳn thành đen hoặc trắng.](figures/cv12-noise.svg)
 
 > [!tip] Lọc noise nào bằng gì
-> Gaussian noise: Gaussian blur. Salt and pepper: **median filter** (lấy trung vị của cửa sổ $3 \times 3$), vì một pixel 255 lạc loài không kéo được trung vị như kéo trung bình. Ví dụ cửa sổ $10, 12, 11, 255, 10, 13, 12, 11, 10$: trung bình là $344 / 9 \approx 38$, bị kéo lệch hẳn. Sắp xếp lại thì số đứng giữa là $11$, đúng với vùng xung quanh. Median filter nằm ngoài chương trình nhưng gần như sách nào cũng dạy.
+> Với Gaussian noise, Gaussian blur giúp các sai lệch nhỏ ở những pixel gần nhau bù trừ cho nhau. Với salt and pepper noise, thử dùng **median filter**. Xét cửa sổ $3 \times 3$ gồm $10, 12, 11, 255, 10, 13, 12, 11, 10$. Chỉ một pixel có giá trị 255 đã kéo mean lên $344 / 9 \approx 38$. Sắp các giá trị theo thứ tự tăng dần thì 255 đứng cuối, còn số ở giữa vẫn là $11$. Median filter lấy chính số ở giữa này thay cho giá trị của pixel ở tâm cửa sổ.
 
 Noise quan trọng với edge vì derivative **khuếch đại** noise. Phần dưới sẽ thấy tận mắt.
 
@@ -140,7 +140,7 @@ $$
 \frac{d}{dx}(f * g) = f * \frac{dg}{dx}
 $$
 
-Thay vì làm mượt rồi mới lấy derivative (hai lần convolve), ta lấy derivative của Gaussian **một lần** cho kernel, rồi convolve ảnh **một lần** với kernel đó. Kernel này gọi là **derivative of Gaussian**. Cách này bớt được một phép convolution ("this saves us one operation").
+Ta có thể lấy derivative của Gaussian trước khi xử lý ảnh. Kernel thu được gọi là **derivative of Gaussian**. Chỉ cần tính kernel này **một lần** rồi dùng lại ở mọi vị trí. Mỗi lần convolve ảnh với kernel đó, ta nhận ngay derivative của ảnh đã làm mượt, tiết kiệm được một phép convolution trên toàn ảnh.
 
 Thử ngay với ví dụ trên. Gộp làm mượt $\frac{1}{4}[1, 2, 1]$ với phép lấy hiệu thì được một bộ trọng số duy nhất $\frac{1}{4}[-1, -1, 1, 1]$. Áp vào bốn pixel quanh edge là $26, 18, 60, 64$: $\frac{-26 - 18 + 60 + 64}{4} = 20$. Đúng con số 20 trong bảng, mà chỉ cần trượt một lần.
 
@@ -195,7 +195,7 @@ $R_1$ ngang, $R_2$ chéo $+45°$, $R_3$ dọc, $R_4$ chéo $-45°$. Tại mỗi 
 > Patch $\begin{bmatrix} 0 & 50 & 0 \\ 0 & 50 & 0 \\ 0 & 50 & 0 \end{bmatrix}$ (vạch dọc sáng):
 > $R_3 = 2 \cdot 150 = 300$, $R_1 = -50 + 100 - 50 = 0$, $R_2 = R_4 = -50 + 100 - 50 = 0$. Thắng là $R_3$, vạch dọc.
 
-Hai mask chéo hay bị các sách gọi tên ngược nhau vì khác quy ước trục. Cách chắc nhất là nhìn các số 2: chúng xếp theo đường nào thì mask thích vạch chạy theo đường đó.
+Để nhận ra hướng của mỗi mask chéo, hãy nhìn ba ô mang trọng số 2. Với $R_2$, chúng đi từ dưới trái lên trên phải. Với $R_4$, chúng đi từ trên trái xuống dưới phải. Nếu đổi chiều trục $y$, dấu của góc sẽ đổi nhưng ba ô này vẫn nằm trên cùng vạch cần tìm.
 
 Trong ba loại, edge detection được dùng nhiều nhất, vì điểm lẻ và vạch mảnh ít gặp trong ứng dụng thật. Ý chung của hầu hết edge detector là tính một local derivative operator. Đó là phần tiếp theo.
 
@@ -223,10 +223,10 @@ $$
 G_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}
 $$
 
-Prewitt lấy trung bình ba hàng ("averaging provides noise suppression"). Sobel cho hàng giữa trọng số 2 ("more importance to the center point"). Sobel chính là tích của làm mượt $[1, 2, 1]$ và derivative $[-1, 0, 1]$.
+Để tính $G_x$, ta lấy hiệu giữa pixel bên phải và pixel bên trái trên từng hàng. Prewitt cộng ba hiệu với trọng số bằng nhau để giảm ảnh hưởng của noise. Sobel cho hiệu ở hàng giữa trọng số 2 vì hàng này đi qua pixel đang xét. Đó là lý do ta có thể tách mask Sobel thành hai phần, làm mượt theo chiều dọc với $[1, 2, 1]$ và lấy derivative theo chiều ngang với $[-1, 0, 1]$.
 
 > [!warn] Quy ước trục y
-> Trong ảnh, trục $y$ **chỉ xuống**. Với mask $G_y$ ở trên, $G_y > 0$ nghĩa là bên dưới sáng hơn bên trên. Ghi rõ quy ước khi làm bài.
+> Trong ảnh này, trục $y$ **chỉ xuống**. Mask $G_y$ lấy tổng có trọng số của hàng dưới trừ đi tổng có trọng số của hàng trên. Vì vậy, $G_y > 0$ nghĩa là phía dưới sáng hơn. Khi $G_y < 0$, gradient có thành phần hướng lên trên.
 
 ## Tính tay Sobel
 
@@ -268,7 +268,8 @@ $$
 
 Edge là chỗ $\nabla^2 f$ **đổi dấu** (zero-crossing). Laplacian **không có hướng** (isotropic): một mask cho mọi hướng edge.
 
-Hai điều nên biết về dấu. Mask 8-neighbour ở trên chính là mask point detection đổi dấu. Và **bài giảng trên lớp dùng dấu ngược lại**: $4$ ở giữa, $-1$ ở bốn ô kề (và $8$ ở giữa, $-1$ xung quanh cho bản 8-neighbour), nhiều sách khác cũng viết vậy. Hai bản chỉ khác dấu, zero-crossing vẫn nằm cùng một chỗ.
+> [!warn] Ký hiệu khác nhau
+> Trong *Digital Image Processing*, chương 3, Gonzalez và Woods trình bày cả hai quy ước dấu cho Laplacian. Bài này dùng mask có tâm âm như trên. Đổi dấu mọi hệ số thì mask 4-neighbour có $4$ ở tâm và $-1$ ở bốn ô kề. Mask 8-neighbour có $8$ ở tâm và $-1$ ở cả tám ô xung quanh, đúng bằng mask point detection. Mọi response đều đổi dấu cùng lúc, nên hai pixel có response trái dấu vẫn trái dấu. Vị trí zero-crossing giữ nguyên.
 
 > [!ex] Tính tay
 > Hàng giữa của một ảnh có step edge, các hàng trên dưới giống hệt: $\ldots, 10, 10, 50, 50, \ldots$. Với mask 4-neighbour:
@@ -306,7 +307,7 @@ Tổng các số bằng 0, nên vùng phẳng cho kết quả 0. Số giữa âm
 
 | | Gradient (Sobel) | Zero-crossing (LoG) |
 |---|---|---|
-| Đạo hàm | Bậc 1, tìm đỉnh | Bậc 2, tìm chỗ đổi dấu |
+| Derivative | Bậc 1, tìm đỉnh | Bậc 2, tìm chỗ đổi dấu |
 | Hướng edge | Có ($\theta$) | Không |
 | Edge | Dày, cần làm mỏng | **Mỏng** sẵn (1 pixel) |
 | Đặc điểm | | Tạo nhiều **vòng kín** (closed loops), trông như mì spaghetti |
@@ -331,7 +332,7 @@ Canny (1986) sửa cả hai chỗ. Ông đặt ra ba tiêu chí cho một edge d
 |---|---|---|
 | 1. Image smoothing | Convolve với Gaussian | Bớt noise, tránh edge giả |
 | 2. Gradient computation | Sobel ra $G_x, G_y$, magnitude | Tìm chỗ đổi mạnh |
-| 3. Edge direction | $\theta = \tan^{-1}(G_y/G_x)$, làm tròn về 0°, 45°, 90°, 135° | Để biết so sánh với hàng xóm nào |
+| 3. Gradient direction | $\theta = \tan^{-1}(G_y/G_x)$, làm tròn về 0°, 45°, 90°, 135° | Để biết so sánh với hàng xóm nào |
 | 4. Non-maximum suppression | Giữ pixel chỉ khi nó lớn hơn **cả hai** hàng xóm **theo hướng gradient** | Edge mỏng 1 pixel (single response) |
 | 5. Hysteresis | Hai threshold high, low, giữ edge yếu nếu nối với edge mạnh | Edge liền mạch, bỏ đốm lẻ |
 
@@ -350,9 +351,9 @@ $$
 
 159 là tổng các số trong mask ($17 + 38 + 49 + 38 + 17$), chia cho nó để độ sáng trung bình giữ nguyên.
 
-> [!warn] Bài giảng trên lớp: hai chỗ dễ đọc nhầm
-> - Bài giảng ghi $\Theta = \tan^{-1}(x / y)$ và gọi nó là edge direction. Công thức chuẩn là $\theta = \tan^{-1}(G_y / G_x)$ (hoặc atan2), và góc này là hướng của **gradient**, đo từ trục $x$. Edge chạy vuông góc với nó. Đi thi nên viết bản chuẩn và ghi rõ mình đang nói góc nào.
-> - Non-maximum suppression so sánh với hai hàng xóm **dọc theo gradient**, tức **vuông góc với edge**. Cụm "perpendicular neighbors" trong bài giảng là vuông góc với edge, không phải vuông góc với gradient.
+Ta đo góc $\theta$ của **gradient** từ trục $x$. Khi $G_x$ khác 0, $\theta = \tan^{-1}(G_y / G_x)$ cho ta hướng của đường thẳng dọc theo gradient, tính theo mod 180°. Muốn biết gradient chỉ về phía nào trên đường đó, dùng $\text{atan2}(G_y, G_x)$. Hàm này xét dấu của cả hai thành phần và xử lý được cả gradient thẳng đứng. Nếu cả hai thành phần đều bằng 0 thì pixel đó không có hướng gradient xác định.
+
+Để làm mỏng edge, ta cần tìm đỉnh của gradient magnitude khi đi **ngang qua bề rộng của edge**. Vì vậy non-maximum suppression so pixel đang xét với hai hàng xóm **dọc theo gradient**, mỗi bên một ô. Chẳng hạn, nếu edge chạy dọc, ta đi ngang qua nó và so với ô bên trái và ô bên phải.
 
 ## Làm tròn hướng
 
@@ -420,7 +421,7 @@ Cách đơn giản nhất là **danh sách có thứ tự các edge pixel**: ch�
 - **Edge list**: dãy có thứ tự các edge point (hoặc edge fragment). Contour là một edge list, hoặc là đường cong dùng để biểu diễn edge list đó.
 - Contour là dãy pixel **8-connected** (mỗi pixel có 8 hàng xóm: 4 cạnh và 4 chéo), từ pixel nào cũng đi tới được pixel khác trong contour.
 - **Open contour**: có hai đầu, mỗi đầu chỉ có một hàng xóm. **Closed contour**: không có đầu, mọi pixel có đúng hai hàng xóm.
-- **Độ dài contour**: hai pixel kề ngang hoặc dọc cách nhau 1, kề chéo cách nhau $\sqrt{2}$ (dễ đọc nhầm thành 2 khi dấu căn bị mất lúc in; đúng là $\sqrt{2}$, đường chéo của ô vuông cạnh 1).
+- **Contour length** tính bằng tổng độ dài các bước liên tiếp. Đi ngang hoặc dọc là đi 1 đơn vị. Đi chéo là đi theo đường chéo của ô vuông cạnh 1, nên theo định lý Pythagoras, mỗi bước chéo dài $\sqrt{2}$.
 - **Interpolation**: đường cong đi **qua** các điểm. **Approximation**: đi **gần** các điểm, không bắt buộc qua.
 
 ## Hình học của đường cong (mức C)
@@ -452,7 +453,7 @@ Contour đóng bắt đầu ở $(0, 0)$, đi theo chiều kim đồng hồ: san
 - Độ dài: 4 bước thẳng, 2 bước chéo: $4 + 2\sqrt{2} \approx 6.83$.
 - Đóng hay hở: cộng các vector bước, về đúng $(0, 0)$, nên đóng.
 
-## Chuẩn hóa (mức B, theo Gonzalez và Woods)
+## Normalization (mức B, theo Gonzalez và Woods)
 
 - **Phụ thuộc điểm bắt đầu**: xoay vòng dãy code sao cho được số nhỏ nhất. Dãy 0 7 6 4 3 2 xoay ra 076432, 764320, ..., nhỏ nhất là 076432.
 - **Phụ thuộc phép xoay**: dùng **first difference**, số bước xoay ngược chiều kim đồng hồ giữa hai code liên tiếp, $(c_i - c_{i-1}) \bmod 8$, coi dãy là vòng tròn. Với 0 7 6 4 3 2: $(0 - 2) \bmod 8 = 6$, rồi $7, 7, 6, 7, 7$. Xoay hình $90°$ thì mọi code cộng 2, first difference không đổi. Thử: cộng 2 (mod 8) vào 0 7 6 4 3 2 được 2 1 0 6 5 4, first difference của nó vẫn là $6, 7, 7, 6, 7, 7$.
@@ -511,7 +512,7 @@ $$
 >
 > Maximum absolute error $= 0.8$. Mean squared error $= \frac{0.64 + 0.04}{2} = 0.34$. Normalized maximum error $= 0.8 / 5 = 0.16$.
 >
-> Độ dài đi qua cả bốn điểm: $S \approx 2.06 + 1.80 + 1.41 = 5.28$, nên $S / D \approx 1.06$. Gần 1, tức đoạn contour này gần thẳng.
+> Ba đoạn nối bốn điểm có độ dài lần lượt xấp xỉ $2.06$, $1.80$ và $1.41$. Cộng độ dài ba đoạn rồi mới làm tròn tổng, ta được $S \approx 5.28$, nên $S / D \approx 1.06$. Gần 1, tức đoạn contour này gần thẳng.
 
 ## Polyline splitting (top-down)
 
@@ -539,10 +540,11 @@ Cách đầu tiên đi từ trên xuống: bắt đầu bằng một đoạn th�
 >
 > Kết quả: polyline $P_0 P_2 P_3 P_5$, 6 điểm còn 4 vertex.
 
-Bài giảng trên lớp dùng **normalized** maximum error (chia cho độ dài đoạn) làm tiêu chí. Cách làm y hệt, chỉ đổi con số đem so với threshold. Với ví dụ trên và threshold normalized $0.1$: $P_0P_5$ có $3 / 6 = 0.5$, cắt. $P_0P_2$ có $0.28 / 3.61 \approx 0.08$, giữ. $P_2P_5$ có $0.8 / 5 = 0.16$, cắt. $P_3P_5$ có $0.16 / 3.20 \approx 0.05$, giữ. Kết quả vẫn là $P_0 P_2 P_3 P_5$.
+Nếu phóng to contour, khoảng cách từ mỗi điểm tới đoạn thẳng cũng tăng theo. Muốn quyết định cắt hay giữ dựa vào sai số tương đối, ta dùng **normalized maximum error**. Chia khoảng cách lớn nhất cho độ dài của chính đoạn đang xét, rồi so tỉ số đó với threshold. Điểm xa nhất vẫn là điểm cũ vì mọi khoảng cách trên cùng một đoạn đều được chia cho cùng một số. Với ví dụ trên và threshold normalized $0.1$: $P_0P_5$ có $3 / 6 = 0.5$, cắt. $P_0P_2$ có $0.28 / 3.61 \approx 0.08$, giữ. $P_2P_5$ có $0.8 / 5 = 0.16$, cắt. $P_3P_5$ có $0.16 / 3.20 \approx 0.05$, giữ. Kết quả vẫn là $P_0 P_2 P_3 P_5$.
 
-> [!warn] Bài giảng trên lớp: ghi ngược một chữ
-> Bước 1 của thuật toán splitting trong bài giảng viết: "if the contour is **not** closed, consider the line segment connecting the two farthest points". Contour hở thì đã có sẵn hai đầu để nối. Chính contour **đóng** mới không có đầu, nên mới phải lấy hai điểm xa nhau nhất.
+Với **open contour**, ta đã có hai đầu mút để nối. Với **closed contour**, đi hết một vòng lại về đúng điểm đầu. Nối điểm đầu với điểm cuối lúc này sẽ cho một đoạn có độ dài bằng 0, nên không thể dùng độ dài ấy để tính normalized maximum error.
+
+Ta chọn hai điểm xa nhau nhất trên closed contour. Hai điểm này chia contour thành hai phần, mỗi phần có hai đầu mút riêng biệt. Ta áp dụng splitting cho từng phần như với open contour rồi ghép hai polyline lại thành một vòng kín.
 
 ## Các cách khác
 
@@ -554,19 +556,19 @@ Splitting nhìn cả contour rồi mới cắt. Ba cách còn lại đi dọc co
 - **Circular arcs**: thay vài đoạn thẳng liên tiếp bằng một cung tròn qua điểm đầu, điểm cuối và một điểm giữa. Tiện khi cần ước lượng curvature.
 - **Conic sections và cubic splines**: biểu diễn contour phức tạp bằng ít đoạn hơn. Conic fit được qua ba vertex của polyline.
 
-# Ví dụ tính tay kiểu đề thi
+# Bài tập tổng hợp có lời giải
 
-> [!ex] Đề mẫu
-> Cho patch $\begin{bmatrix} 100 & 100 & 100 \\ 100 & 100 & 100 \\ 20 & 20 & 20 \end{bmatrix}$.
-> (a) Tính Sobel $G_x$, $G_y$ ở pixel giữa, magnitude (cả hai công thức), hướng gradient và hướng edge.
-> (b) Trong Canny, pixel này so sánh với hai hàng xóm nào ở bước non-maximum suppression?
-> (c) Tính Laplacian (mask 4-neighbour) ở pixel giữa.
+> [!ex] Bài tập
+> Given the patch $\begin{bmatrix} 100 & 100 & 100 \\ 100 & 100 & 100 \\ 20 & 20 & 20 \end{bmatrix}$.
+> (a) Compute Sobel $G_x$, $G_y$ at the centre, the magnitude (both formulas), the gradient direction and the edge direction.
+> (b) In Canny, which two neighbours does this pixel compare with during non-maximum suppression?
+> (c) Compute the Laplacian (4-neighbour mask) at the centre.
 
 ## Lời giải
 
 (a) $G_x = (100 + 200 + 20) - (100 + 200 + 20) = 0$. $G_y = (20 + 40 + 20) - (100 + 200 + 100)$ $= 80 - 400 = -320$.
 
-Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 0) = -90°$: gradient chỉ **lên trên** (trục $y$ chỉ xuống, $G_y < 0$ nghĩa là phía trên sáng hơn). Edge nằm **ngang**.
+Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. Vì $G_x = 0$ nên gradient thẳng đứng. Trục $y$ chỉ xuống nên $G_y < 0$ nghĩa là phía trên sáng hơn. Gradient chỉ **lên trên** và edge nằm **ngang**. Dùng $\text{atan2}(-320, 0)$ ta được góc $-90°$. Tránh viết $\theta = \tan^{-1}(-320 / 0) = -90°$ vì phép chia cho 0 không xác định.
 
 (b) Hướng $90°$ (theo mod 180°): so với ô **trên** và ô **dưới**.
 
@@ -582,7 +584,7 @@ Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 
 
 # Năm câu tự kiểm tra
 
-Đề bằng tiếng Anh như đề thi. Tự làm ra giấy trước rồi mới mở lời giải.
+Tự làm ra giấy trước rồi mới mở lời giải.
 
 1. Apply the Sobel operator to the centre of $\begin{bmatrix} 50 & 50 & 50 \\ 50 & 50 & 10 \\ 50 & 10 & 10 \end{bmatrix}$. Give $G_x$, $G_y$, the magnitude ($\sqrt{G_x^2 + G_y^2}$ and $|G_x| + |G_y|$) and the gradient direction. Which way does the edge run?
 2. For the patch $\begin{bmatrix} 10 & 10 & 10 \\ 10 & 50 & 10 \\ 10 & 10 & 10 \end{bmatrix}$, compute the 4-neighbour Laplacian and the point-detection response at the centre. Is it a point if $T = 200$?
@@ -638,12 +640,9 @@ Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 
 | Ψ-s plot | Góc tangent theo độ dài cung, xoay thì dịch $\psi$, đổi điểm đầu thì dịch $s$ |
 | Polyline splitting | Nối hai đầu, cắt ở điểm xa nhất, lặp |
 
-# Mở rộng: vì sao lại là Gaussian
+# Đi sâu hơn: vì sao lại là Gaussian
 
-> [!tip] Ngoài chương trình của thầy
-> Bài này dùng Gaussian ở khắp nơi mà chưa nói vì sao. Phần này theo CMU 16-385, Stanford CS131 và sách của Szeliski. Không thi, nhưng đọc xong sẽ thấy các mask trong bài không phải từ trên trời rơi xuống.
-
-Lấy trung bình đều ba pixel, tức box filter $\frac{1}{3}[1, 1, 1]$, cũng bớt được noise. Sao cứ phải là Gaussian? Có bốn lý do, đi từ dễ tới khó.
+Ở ví dụ 1D, ta cho pixel giữa trọng số lớn hơn hai pixel bên cạnh. Nếu cho cả ba pixel trọng số bằng nhau thì sao? Box filter $\frac{1}{3}[1, 1, 1]$ cũng làm giảm noise. Để hiểu vì sao thường chọn Gaussian, ta sẽ so hai cách đặt trọng số trên cùng một hàng pixel, rồi xét chi phí tính toán và cách thay đổi scale.
 
 **1. Box filter để lọt noise nhanh.** Lấy loại noise khó chịu nhất, nhảy lên xuống ở từng pixel: $0, 10, 0, 10, 0, 10$. Giá trị thật là 5 ở mọi chỗ.
 
@@ -683,10 +682,7 @@ Cột $[1, 2, 1]$ làm mượt theo chiều dọc, hàng $[-1, 0, 1]$ lấy deri
 
 Thêm một ý từ chính Canny: với step edge lẫn Gaussian noise, filter tối ưu theo ba tiêu chí của ông gần trùng với derivative of Gaussian. Nên bước 1 và 2 của Canny không phải chọn bừa.
 
-# Mở rộng: Hough transform, từ edge pixel tới đường thẳng
-
-> [!tip] Ngoài chương trình của thầy
-> Hough transform nằm ngoài chương trình. Nó là bài kế tiếp sau edge detection ở CMU 16-385 và Stanford CS131, có trong Gonzalez và Woods chương 10 và Szeliski mục 7.4. Không thi.
+# Đi sâu hơn: Hough transform, từ edge pixel tới đường thẳng
 
 Phần contour của bài nối các edge pixel theo thứ tự rồi fit polyline. Cách đó cần edge liền mạch. Một vạch kẻ đường bị xe che mất một khúc, hoặc vốn là vạch đứt nét, sẽ vỡ thành nhiều mảnh rời, không còn thứ tự nào để đi theo. Vậy làm sao biết các mảnh đó cùng thuộc một đường thẳng?
 
@@ -698,7 +694,7 @@ $$
 \rho = x\cos\theta + y\sin\theta
 $$
 
-$\rho$ là khoảng cách từ gốc tọa độ tới đường thẳng, $\theta$ là góc của pháp tuyến. Mỗi cặp $(\theta, \rho)$ là một đường.
+$\rho$ là khoảng cách từ gốc tọa độ tới đường thẳng, $\theta$ là góc của normal vector. Mỗi cặp $(\theta, \rho)$ là một đường.
 
 **Thuật toán.**
 
@@ -727,14 +723,11 @@ Ba điều đáng nhớ:
 
 - Trong không gian $(\theta, \rho)$, mỗi pixel vẽ ra một đường hình sin. Các pixel thẳng hàng cho các đường sin cắt nhau tại một điểm. Tìm đường thẳng trở thành tìm điểm cao nhất trong accumulator.
 - Edge đứt khúc hay bị che chỉ làm mất vài phiếu, đường vẫn thắng. Đây là điểm mạnh so với fit polyline.
-- Sobel đã cho hướng gradient ở mỗi pixel, và gradient vuông góc với edge, tức trùng hướng pháp tuyến. Nên mỗi pixel chỉ cần bỏ phiếu cho các $\theta$ gần hướng gradient của nó: nhanh hơn và ít phiếu rác hơn.
+- Sobel đã cho hướng gradient ở mỗi pixel, và gradient vuông góc với edge, tức trùng hướng normal vector. Nên mỗi pixel chỉ cần bỏ phiếu cho các $\theta$ gần hướng gradient của nó: nhanh hơn và ít phiếu rác hơn.
 
 Cùng ý tưởng dùng được cho hình tròn (ba tham số: tâm và bán kính, accumulator 3D). Trong OpenCV là `cv2.HoughLines` và `cv2.HoughCircles`, thường chạy ngay sau `cv2.Canny`.
 
-# Mở rộng: edge detector học từ dữ liệu
-
-> [!tip] Ngoài chương trình của thầy
-> Một đoạn ngắn để biết sau Canny người ta đã đi tới đâu, theo Szeliski mục 7.2 và các paper gốc. Không thi.
+# Đi sâu hơn: edge detector học từ dữ liệu
 
 Canny chỉ nhìn độ sáng đổi trong một cửa sổ nhỏ. Bãi cỏ hay bộ lông ngựa vằn cho ra hàng nghìn edge mà không ai coi là viền vật. Ngược lại, vai áo trắng trước bức tường trắng gần như không đổi độ sáng, nhưng người nhìn vẫn thấy viền. Viền mà người thấy phụ thuộc vào việc hiểu vật thể, không chỉ vào gradient.
 
@@ -749,9 +742,8 @@ Canny vẫn chưa bị bỏ: không cần train, chạy rất nhanh, hành vi đ
 - Szeliski, *Computer Vision: Algorithms and Applications* (bản 2), mục 7.2 (edges và contour tracking).
 - John Canny, *A Computational Approach to Edge Detection*, IEEE TPAMI 1986.
 - Marr và Hildreth, *Theory of Edge Detection*, 1980: nguồn gốc của LoG và zero-crossing.
-- CMU 16-385 các bài Image gradients and edges và Hough transform, Stanford CS131 các bài Edge detection và Lines (Hough, RANSAC).
-- Torralba, Isola và Freeman, *Foundations of Computer Vision* (MIT Press, 2024), sách của khóa MIT 6.8300, các chương về linear filters và image derivatives.
+- CMU 16-385, *Image gradients and edges* và *Hough transform*. Stanford CS131, *Edge detection* và *Lines* (Hough, RANSAC).
+- Torralba, Isola và Freeman, *Foundations of Computer Vision* (MIT Press, 2024), các chương về linear filters và image derivatives.
 - Forsyth và Ponce, *Computer Vision: A Modern Approach*, các chương về linear filters và edge detection.
 - Duda và Hart, *Use of the Hough Transformation to Detect Lines and Curves in Pictures*, 1972.
 - Xie và Tu, *Holistically-Nested Edge Detection*, ICCV 2015.
-- Slide bài giảng của Rob Fergus (NYU), một nguồn tham khảo của môn học.
