@@ -1118,3 +1118,4 @@ body:has(.herosec) .bsky :is(.bs-kite,.bsx-bf){opacity:0;transition:opacity .8s 
 html.past-hero body:has(.herosec) .bsky :is(.bs-kite,.bsx-bf){opacity:1}
 .nw{white-space:nowrap}
 @media (min-width:1260px){.t-night .bs-veil{background:linear-gradient(var(--skyt,var(--bg)),var(--bg) 62%,var(--bg) var(--vh0,100%),color-mix(in srgb,var(--bg) var(--vlo,100%),transparent) 100%)!important}}
+.md th .katex{text-transform:none}
