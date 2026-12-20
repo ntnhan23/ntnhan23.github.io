@@ -5,6 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Derivative trên hàng pixel, image gradient với Sobel, chain rule, gradient descent và backpropagation trên một neuron, kèm ví dụ tính tay."
 lang: "vi"
+translation: "2026-12-20-cv-0-2-derivative-gradient-en"
 ---
 
 Derivative đo một giá trị đổi nhanh cỡ nào khi ta nhích đầu vào một chút. Trong ảnh, chỗ độ sáng đổi nhanh chính là edge. Trong neural network, derivative của loss cho biết phải chỉnh weight theo hướng nào. Cả bài chỉ xoay quanh hai việc đó.

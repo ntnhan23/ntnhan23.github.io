@@ -1119,3 +1119,10 @@ html.past-hero body:has(.herosec) .bsky :is(.bs-kite,.bsx-bf){opacity:1}
 .nw{white-space:nowrap}
 @media (min-width:1260px){.t-night .bs-veil{background:linear-gradient(var(--skyt,var(--bg)),var(--bg) 62%,var(--bg) var(--vh0,100%),color-mix(in srgb,var(--bg) var(--vlo,100%),transparent) 100%)!important}}
 .md th .katex{text-transform:none}
+.lsw{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--hair);border-radius:99px;background:var(--tile);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em}
+.lsw::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:var(--gold);transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
+.lsw[data-on=en]::before{translate:100% 0}
+.lsw a{position:relative;z-index:1;min-width:44px;padding:7px 12px;text-align:center;text-decoration:none;color:var(--mute);border-radius:99px;transition:color .3s}
+.lsw a.on{color:#1B2233}.lsw a:not(.on):hover{color:var(--ink)}
+.lsw a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.lsw::before{transition:none}}

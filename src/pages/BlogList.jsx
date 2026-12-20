@@ -8,7 +8,7 @@ import lamps from '../partials/lamps.html?raw';
 const TITLE = ['Notes', 'from', 'the'];
 
 export default function BlogList() {
-  const posts = getAllPosts();
+  const posts = getAllPosts().filter((p) => p.metadata.twin !== 'yes'); // a translated twin is reached from its post
   const tags = useMemo(() => [...new Set(posts.flatMap((p) => p.metadata.tags || []))], [posts]);
   const [tag, setTag] = useState(null);
   const shown = tag ? posts.filter((p) => (p.metadata.tags || []).includes(tag)) : posts;

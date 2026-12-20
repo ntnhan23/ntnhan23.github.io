@@ -30,6 +30,26 @@ const COMPLEXITY = /^(ĐPT|Độ phức tạp|Complexity)/i;
 
 const textOf = (node) => (node.type === 'text' ? node.value : (node.children || []).map(textOf).join(''));
 
+// A post written in both languages names its twin with `translation:` in the front matter.
+// The switch is a two-segment pill; the thumb slides to the language picked before the page swaps.
+function LangSwitch({ lang, here, other }) {
+  const [on, setOn] = useState(lang);
+  const seg = (code) => {
+    const mine = code === lang;
+    return (
+      <a href={`/blog/${mine ? here : other}`} lang={code} aria-current={mine ? 'page' : undefined}
+        className={on === code ? 'on' : undefined} onClick={() => setOn(code)}>
+        {code.toUpperCase()}
+      </a>
+    );
+  };
+  return (
+    <nav className="lsw" data-on={on} aria-label={lang === 'vi' ? 'Ngôn ngữ' : 'Language'}>
+      {seg('vi')}{seg('en')}
+    </nav>
+  );
+}
+
 export default function BlogPost() {
   const { slug } = useParams();
   const post = getPostBySlug(slug);
@@ -124,8 +144,9 @@ export default function BlogPost() {
     );
   }
 
-  const { title, date, author, tags = [] } = post.metadata;
+  const { title, date, author, tags = [], translation } = post.metadata;
   const lang = langOf(post);
+  const twin = translation && getPostBySlug(translation);
 
   return (
     <>
@@ -143,6 +164,7 @@ export default function BlogPost() {
           <header className="arthead">
             <div className="artmeta">
               <div className="mono" style={{ color: 'var(--mute)' }}><Spaced parts={[formatDate(date), author]} /></div>
+              {twin && <LangSwitch lang={lang} here={post.slug} other={twin.slug} />}
             </div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
             {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className={`chip c-${tagColor(t)}`} key={t}>{t}</span>)}</div>}
