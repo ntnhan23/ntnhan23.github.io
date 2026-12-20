@@ -154,5 +154,12 @@ button{cursor:pointer}
 [data-theme=night] .rail li button b{color:var(--c)}
 /* site additions: a small 2x2 matrix in a readout, the link to the next page */
 .mt{display:inline-grid;grid-template-columns:auto auto;column-gap:.7em;vertical-align:middle;padding:0 .35em;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:4px;line-height:1.2;text-align:right}
-a.nx{display:inline-block;margin-top:.6em;color:var(--line);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-a.nx:hover{color:var(--c,var(--blue))}
+aa
+/* last step: the main button leads to the next page; a quiet link starts the steps again */
+.nav:has(.far),.book-small .nav:has(.far){flex-wrap:wrap}
+.btn.go.far,.book-small .nav .btn.go.far{flex:1 1 100%;order:-1;height:auto;min-height:42px;white-space:normal!important;text-wrap:balance;text-align:center;line-height:1.3;padding:8px 16px;box-shadow:0 3px 0 color-mix(in srgb,var(--cta) 55%,#000);animation:far-in .5s ease both}
+@keyframes far-in{from{transform:translateY(4px);opacity:.4}}
+.again{align-self:flex-end;margin-top:8px;padding:4px 2px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.again:hover{color:var(--line)}
+.again[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.btn.go.far{animation:none}}

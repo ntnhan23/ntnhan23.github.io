@@ -314,7 +314,8 @@ function Lesson({ l }) {
       <span className={'lr-state ' + l.state}>{l.slug ? 'read' : STATE[l.state]}</span>
     </>
   );
-  if (l.href) return <a className="lr-ls" href={l.href} data-full="">{inner}</a>;
+  // A lesson always opens on its reading page; the pages to drag are offered at its top.
+  if (!l.slug && l.href) return <a className="lr-ls" href={l.href} data-full="">{inner}</a>;
   return l.slug
     ? <a className="lr-ls" href={`/learn/${l.slug}`}>{inner}</a>
     : <div className="lr-ls soon">{inner}</div>;

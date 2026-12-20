@@ -53,8 +53,8 @@ Fig.create({
      readout: (s, n) => { const [r, c] = rc(s); return `5·${px(s, r, c)} − (${px(s, r-1, c)}+${px(s, r+1, c)}+${px(s, r, c-1)}+${px(s, r, c+1)})<br>= <span class="orange">${fr(out(s, r, c))}</span>` }},
 
     {nav: {vi:'Kích thước', en:'Output size'}, title: {vi:'Output to bao nhiêu?', en:'How big is the output?'}, show: ['win', 'all', 'pad'], set: {k:0, pad:1, r:0, c:0},
-     text: {vi:'Không pad, khung 3×3 chỉ đặt được 4×4 chỗ trong ảnh 6×6. Thêm viền 0 (padding P = 1) thì khung đặt được cả ở mép và output giữ 6×6. Công thức chung với kernel K, padding P, bước nhảy (stride) S:<br>output = (N − K + 2P) / S + 1<br><a class="nx" href="/learn/cv/0-5-digital-images-convolution">Đọc tiếp bài 0.5 và làm bài tập →</a>',
-            en:'Without padding a 3×3 frame fits in only 4×4 places on a 6×6 image. Add a border of zeros (padding P = 1) and the frame fits at the edges too, so the output stays 6×6. The general rule for kernel K, padding P and stride S:<br>output = (N − K + 2P) / S + 1<br><a class="nx" href="/learn/cv/0-5-digital-images-convolution-en">Read the rest of 0.5 and do the exercises →</a>'},
+     text: {vi:'Không pad, khung 3×3 chỉ đặt được 4×4 chỗ trong ảnh 6×6. Thêm viền 0 (padding P = 1) thì khung đặt được cả ở mép và output giữ 6×6. Công thức chung với kernel K, padding P, bước nhảy (stride) S:<br>output = (N − K + 2P) / S + 1',
+            en:'Without padding a 3×3 frame fits in only 4×4 places on a 6×6 image. Add a border of zeros (padding P = 1) and the frame fits at the edges too, so the output stays 6×6. The general rule for kernel K, padding P and stride S:<br>output = (N − K + 2P) / S + 1'},
      key: {vi:'N = 6, K = 3: P = 0 cho 4×4, P = 1 cho 6×6. Stride 2 thì khung nhảy 2 ô một lần, output nhỏ đi một nửa.', en:'N = 6, K = 3: P = 0 gives 4×4, P = 1 gives 6×6. With stride 2 the frame jumps 2 pixels at a time and the output shrinks by half.'},
      readout: (s, n) => `(6 − 3 + 2·${P(s)}) / 1 + 1 = <span class="orange">${M(s)}</span>`}
   ],

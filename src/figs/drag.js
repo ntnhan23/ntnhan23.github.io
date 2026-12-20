@@ -6,8 +6,11 @@ export const fmt = (v, d = 2) => {
   return (r < 0 ? '−' : '') + Math.abs(r);
 };
 
-export function usePlane({ w, h, unit, ox, oy }) {
+// Give xr, yr and unit: the picture is then exactly the plane plus `pad`, with no blank margin.
+export function usePlane({ xr, yr, unit, pad = 26 }) {
   const ref = useRef(null);
+  const w = (xr[1] - xr[0]) * unit + 2 * pad, h = (yr[1] - yr[0]) * unit + 2 * pad;
+  const ox = pad - xr[0] * unit, oy = pad + yr[1] * unit;
   const P = (x, y) => [ox + x * unit, oy - y * unit];
   const toWorld = (e) => {
     const r = ref.current.getBoundingClientRect();

@@ -17,6 +17,7 @@ import { formatDate, outline } from '../utils/text';
 import { titleIsMorphing } from '../lib/site';
 import { langOf } from '../lib/seo';
 import { FIGS } from '../figs';
+import Notebooks from '../figs/Notebooks';
 
 // Hand-drawn figures: an image whose path is figures/<name>.svg is drawn inline from
 // src/posts/figures, so its colours follow the night / day theme. The alt text is the caption.
@@ -170,6 +171,7 @@ export default function BlogPost({ learn = false }) {
           h4: heading('h5'),
           p({ node, children }) {
             const fig = figureOf(node);
+            if (fig && fig.Live === Notebooks) return <Notebooks lang={langOf(post)} lesson={post.slug.replace(/-en$/, "")} />;
             if (!fig) {
               const lead = node.children[0];
               const cx = lead && lead.tagName === 'strong' && COMPLEXITY.test(textOf(lead));

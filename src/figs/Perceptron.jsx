@@ -35,7 +35,7 @@ export default function Perceptron({ lang = 'vi' }) {
   const t = T[lang] || T.vi;
   const clip = useId().replace(/:/g, '');
   const [s, setS] = useState(START);
-  const pl = usePlane({ w: 640, h: 380, unit: 44, ox: 130, oy: 310 });
+  const pl = usePlane({ xr: XR, yr: YR, unit: 46 });
   const { handlers, clamp } = useDrag(pl, (id, x, y, d) => setS((o) => {
     const w = d ? [clamp(o.w[0] + d[0], [-2, 5]), clamp(o.w[1] + d[1], [-1, 5])] : [x, y];
     if (w[0] === 0 && w[1] === 0) return o;
@@ -91,7 +91,7 @@ export default function Perceptron({ lang = 'vi' }) {
             </g>
           );
         })}
-        <Arrow from={pl.P(0, 0)} to={pl.P(w[0], w[1])} cls="nf-c3" />
+        <Arrow from={pl.P(0, 0)} to={pl.P(w[0], w[1])} cls="nf-c3" gap={10} />
         <text x={pl.P(w[0], w[1])[0] + 14} y={pl.P(w[0], w[1])[1] - 8} className="nf-lab nf-c3">w</text>
         <Handle at={pl.P(w[0], w[1])} label="w" cls="nf-c3" h={handlers('w')} />
       </svg>

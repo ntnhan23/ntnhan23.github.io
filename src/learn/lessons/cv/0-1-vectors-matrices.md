@@ -10,8 +10,7 @@ translation: "cv/0-1-vectors-matrices-en"
 
 Ảnh là một bảng số, nên gần như mọi thuật toán trong Computer Vision đều là phép tính trên vector và matrix. Bài này dạy 6 công cụ mà cả khoá học dùng đi dùng lại, mỗi công cụ có một ví dụ số nhỏ để tự tính lại bằng tay.
 
-> [!tip] Học bằng hình kéo thả trước
-> Bài này có bốn trang notebook để kéo thả: [Dot product](/learn/cv/0-1-dot-product/), [Matrix là phép biến đổi](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) và [Least squares](/learn/cv/0-1-least-squares/). Bài đọc dưới đây đi kỹ hơn, có ví dụ tính tay và bài tập có lời giải.
+![Các trang kéo thả của bài này](figures/notebooks.fig)
 
 # Vector
 

@@ -44,8 +44,8 @@ Fig.create({
      readout: (s, n) => { const i = pos(s); return `corr g[${i}] = f[${i-1}] = <span class="orange">${frac(at(s, i))}</span><br>conv g[${i}] = f[${i+1}] = <span class="purple">${frac(at(s, i, true))}</span>` }},
 
     {nav: 'Padding', title: {vi:'Ở mép thì sao?', en:'What happens at the edge?'}, show: ['win', 'all', 'pad'], set: {k:0, pad:1, p:3},
-     text: {vi:'Ở mép, cửa sổ thò ra ngoài hàng. <b>Zero padding</b> thêm ô giá trị 0 bên ngoài (ô nét đứt), nên output dài bằng input, nhưng mép bị tối đi. Không pad (valid) thì output ngắn hơn: n − k + 1 = 12 − 3 + 1 = 10.<br><a class="nx" href="/learn/cv/0-5-conv-2d/">Trang tiếp: Convolution trên ảnh →</a>',
-            en:'At the edge the window sticks out of the row. <b>Zero padding</b> adds pixels of value 0 outside (dashed), so the output is as long as the input, but the edges get darker. Without padding (valid) the output is shorter: n − k + 1 = 12 − 3 + 1 = 10.<br><a class="nx" href="/learn/cv/0-5-conv-2d/">Next page: Convolution on an image →</a>'},
+     text: {vi:'Ở mép, cửa sổ thò ra ngoài hàng. <b>Zero padding</b> thêm ô giá trị 0 bên ngoài (ô nét đứt), nên output dài bằng input, nhưng mép bị tối đi. Không pad (valid) thì output ngắn hơn: n − k + 1 = 12 − 3 + 1 = 10.',
+            en:'At the edge the window sticks out of the row. <b>Zero padding</b> adds pixels of value 0 outside (dashed), so the output is as long as the input, but the edges get darker. Without padding (valid) the output is shorter: n − k + 1 = 12 − 3 + 1 = 10.'},
      key: {vi:'Valid: output n − k + 1. Same (pad (k − 1)/2 mỗi bên): output n.', en:'Valid: output n − k + 1. Same (pad (k − 1)/2 on each side): output n.'},
      task: {text: {vi:'Kéo cửa sổ tới mép trái (ô 0).', en:'Drag the window to the left edge (index 0).'}, done: s => pos(s) === 0,
             ok: {vi:'g[0] = (0 + 1 + 1)/3 ≈ 0.67: số 0 ngoài mép kéo pixel mép tối đi.', en:'g[0] = (0 + 1 + 1)/3 ≈ 0.67: the 0 outside darkens the edge pixel.'}},

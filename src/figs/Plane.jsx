@@ -22,12 +22,14 @@ export function Grid({ pl, xr, yr }) {
   );
 }
 
-export function Arrow({ from, to, cls, width = 3 }) {
+// gap: stop this many pixels before `to`, so a handle drawn there does not cover the head.
+export function Arrow({ from, to, cls, width = 3, gap = 0 }) {
   const [x1, y1] = from;
-  const [x2, y2] = to;
-  const a = Math.atan2(y2 - y1, x2 - x1);
-  const L = Math.hypot(x2 - x1, y2 - y1);
-  if (L < 2) return null;
+  const a = Math.atan2(to[1] - y1, to[0] - x1);
+  const L0 = Math.hypot(to[0] - x1, to[1] - y1);
+  const L = L0 - gap;
+  if (L < 6) return null;
+  const x2 = x1 + L * Math.cos(a), y2 = y1 + L * Math.sin(a);
   const hd = Math.min(13, L * 0.4);
   const h1 = [x2 - hd * Math.cos(a - 0.42), y2 - hd * Math.sin(a - 0.42)];
   const h2 = [x2 - hd * Math.cos(a + 0.42), y2 - hd * Math.sin(a + 0.42)];
@@ -55,12 +57,15 @@ export function Frame({ title, hint, note, children, controls, noteBelow = false
         <span className="nf-title">{title}</span>
         {hint && <span className="nf-hint">{hint}</span>}
       </div>
-      <div className="nf-paper">
-        {note && !noteBelow && <div className="nf-note" aria-live="polite">{note}</div>}
-        {children}
-        {note && noteBelow && <div className="nf-note below" aria-live="polite">{note}</div>}
+      <div className={'nf-paper' + (noteBelow ? ' below' : ' side')}>
+        <div className="nf-plot">{children}</div>
+        {(note || controls) && (
+          <div className="nf-side">
+            {note && <div className="nf-note" aria-live="polite">{note}</div>}
+            {controls && <div className="nf-ctl">{controls}</div>}
+          </div>
+        )}
       </div>
-      {controls && <div className="nf-ctl">{controls}</div>}
     </div>
   );
 }
