@@ -2,6 +2,7 @@
 // `kind: 'notebook'` marks the ones built around a figure the reader can drag.
 // `slug` is filled in when the lesson is published; until then the row shows its state.
 // `href` sends a notebook row to its interactive pages under public/learn/cv/ (a full page load); the post at `slug` holds the notes and exercises.
+// A lecture part (no `lessons`) with a `slug` links to its post from the list on the right page.
 // A subject may set `spine` (a shorter title for the spine) and `art` (its own cover drawing).
 // The shelf adds rows by itself as subjects are added.
 export const SUBJECTS = [
@@ -24,8 +25,8 @@ export const SUBJECTS = [
           { no: '0.5', title: 'Digital images and convolution', kind: 'notebook', state: 'done', slug: '2026-12-20-cv-0-5-digital-images-convolution', href: '/learn/cv/0-5-conv-1d/' },
         ],
       },
-      { no: '1', title: 'Camera models and calibration' },
-      { no: '2', title: 'Edges and contours' },
+      { no: '1', title: 'Camera models and calibration', slug: '2026-12-20-cv-1-camera-calibration' },
+      { no: '2', title: 'Edges and contours', slug: '2026-12-20-cv-2-edges-contours' },
       { no: '3', title: 'Corners and blobs' },
       { no: '4', title: 'SIFT and HOG' },
       { no: '5', title: 'Similarity measures' },

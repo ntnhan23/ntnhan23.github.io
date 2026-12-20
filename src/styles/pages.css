@@ -389,6 +389,9 @@ a.lr-ls:hover .lr-lt{text-decoration:underline;text-decoration-color:var(--gold)
 .lr-parts{list-style:none;margin:0;padding:0;columns:2;column-gap:28px;font-size:16.5px;line-height:1.3}
 .lr-parts li{display:flex;gap:10px;align-items:baseline;padding:6px 0;break-inside:avoid;color:var(--ink)}
 .lr-parts .lr-no{flex:none;width:22px;text-align:right}
+.lr-parts a.lr-pl{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold-t) 70%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.lr-parts a.lr-pl:hover{color:var(--gold-t)}
+.lr-rd{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-left:8px;text-decoration:none;display:inline-block}
 
 @media (max-width:1020px){
   .lr-row{padding:0 18px}
