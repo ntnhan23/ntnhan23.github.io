@@ -15,7 +15,7 @@ To find a bicycle in a photo, we could start by looking for two wheels. But one 
 > Lessons [0.2](/learn/cv/0-2-derivative-gradient) (chain rule, gradient descent, one sigmoid neuron), [0.4](/learn/cv/0-4-machine-learning-basics) (classification, loss, softmax) and [0.5](/learn/cv/0-5-digital-images-convolution) (channels, kernels, convolution). Level A means compute by hand, B means understand and remember, C means read once.
 
 > [!tip] Roadmap
-> Teach a perceptron OR and see why XOR needs another layer. Trace the gradient back through each operation and work through the two-output example from the slides. Compare activation functions, slide a filter across an image and compute sizes, parameter counts and how much of the image a neuron sees in AlexNet. After the memory card come five extensions: why networks go deep and why ReLU, the gradient of softmax with cross-entropy, gradients of shared filters, transfer learning and residual connections.
+> Teach a perceptron OR and see why XOR needs another layer. Trace the gradient back through each operation and work through a full example with two outputs. Compare activation functions, slide a filter across an image and compute sizes, parameter counts and how much of the image a neuron sees in AlexNet. After the memory card come five extensions: why networks go deep and why ReLU, the gradient of softmax with cross-entropy, gradients of shared filters, transfer learning and residual connections.
 
 # Generic features
 
@@ -38,16 +38,16 @@ o=\operatorname{step}(net)=
 \begin{cases}1 & net> 0\\0 & net\le 0.\end{cases}
 $$
 
-This is the convention of lesson [0.4](/learn/cv/0-4-machine-learning-basics) and of the slides: the output is 1 only when $net$ is **strictly greater** than 0. A point exactly on the line $net=0$ belongs to the 0 side.
+This is the convention of lesson [0.4](/learn/cv/0-4-machine-learning-basics): the output is 1 only when $net$ is **strictly greater** than 0. A point exactly on the line $net=0$ belongs to the 0 side.
 
-With a positive weight, increasing the input raises $net$. The bias moves the **decision boundary** $net=0$ without changing its orientation. With two inputs and $w\ne 0$ this is a line perpendicular to $w$. In higher dimensions it is a **hyperplane**. That is what the slides mean by a **linear classifier**.
+With a positive weight, increasing the input raises $net$. The bias moves the **decision boundary** $net=0$ without changing its orientation. With two inputs and $w\ne 0$ this is a line perpendicular to $w$. In higher dimensions it is a **hyperplane**. That is what **linear classifier** means.
 
 > [!ex] By hand
 > Take $w=(1,1)$ and $b=-0.5$. At $(0,0)$, $net=-0.5$ gives $o=0$. At $(1,0)$ or $(0,1)$, $net=0.5$ gives $o=1$. At $(1,1)$, $net=1.5$ gives $o=1$. This is OR. Change $b$ to $-1$ and $(1,0)$ gives $net=0$, exactly on the boundary, so $o=0$, which is wrong. In hand calculations always check the case $net=0$ against the convention of the problem.
 
-> [!warn] Output and bias on the slides
-> - The slides write the output with the sign function, $o=\operatorname{sgn}(w\cdot x)$, equal to $1$ when $w\cdot x>0$ and $-1$ in every other case. The two labels are $+1,-1$ instead of $1,0$. The decision boundary is the same and only the name of the negative side changes. This lesson uses $1,0$ as in lesson 0.4 and says so whenever it uses $\pm1$.
-> - The perceptron diagram on the slides has a Bias box equal to 1 connected to $w_0$. That is $x_0=1$, $w_0=b$ and $net=\sum_{i=0}^n w_i x_i=w\cdot x$. The sigmoid diagram on a later slide labels the input next to $w_0$ as $x_1=1$ although $x_1$ already carries data. Read it as $x_0=1$.
+> [!warn] Course lecture: output and bias
+> - The lecture writes the output with the sign function, $o=\operatorname{sgn}(w\cdot x)$, equal to $1$ when $w\cdot x>0$ and $-1$ in every other case. The two labels are $+1,-1$ instead of $1,0$. The decision boundary is the same and only the name of the negative side changes. This lesson uses $1,0$ as in lesson 0.4 and says so whenever it uses $\pm1$.
+> - The lecture's perceptron diagram has a Bias box equal to 1 connected to $w_0$. That is $x_0=1$, $w_0=b$ and $net=\sum_{i=0}^n w_i x_i=w\cdot x$. The accompanying sigmoid diagram labels the input next to $w_0$ as $x_1=1$ although $x_1$ already carries data. Read it as $x_0=1$.
 > - For a threshold $\theta$, comparing $\sum_{i=1}^n w_i x_i$ with $\theta$ corresponds to $b=-\theta$.
 
 ## Perceptron learning rule (level A)
@@ -59,7 +59,7 @@ w_i\leftarrow w_i+\eta(t-o)x_i,\qquad
 b\leftarrow b+\eta(t-o).
 $$
 
-The slides write the same rule in two lines, $w_i\leftarrow w_i+\Delta w_i$ with $\Delta w_i=\eta(t-o)x_i$. The bias is $w_0$ paired with $x_0=1$, so it follows the same formula. A correct prediction has $t-o=0$ and changes no weight.
+The same rule is often written in two lines, $w_i\leftarrow w_i+\Delta w_i$ with $\Delta w_i=\eta(t-o)x_i$. The bias is $w_0$ paired with $x_0=1$, so it follows the same formula. A correct prediction has $t-o=0$ and changes no weight.
 
 > [!ex] A perceptron learns OR by hand
 > Start at $(w_1,w_2,b)=(0,0,0.5)$ with $\eta=1$. The initial bias $0.5$ keeps every $net$ away from 0, so the result does not depend on the convention at the boundary. Visit the four examples in the order below. A full pass over the data is an **epoch**. Compute $o$ before the update and use the new weights for the next example.
@@ -80,14 +80,14 @@ The first row changes only the bias because both inputs are zero. The second add
 
 ![The last three corrections. Points carry targets. Shading marks where the perceptron returns 1.](figures/cv18a-perceptron-en.svg)
 
-> [!ex] The same rule with the slides' ±1 labels
+> [!ex] The same rule with ±1 labels
 > $w=(0,0)$, $b=0$, $\eta=0.5$. The example $x=(1,2)$ has $t=+1$. Since $net=0$ is not greater than 0, $o=-1$. Then $t-o=2$ and each weight receives $\eta(t-o)x_i=1\cdot x_i$. The new weights are $(1,2)$ and the new bias is 1. Check: $net=1+4+1=6>0$, so $o=+1$, correct. With $\pm1$ labels $t-o$ is $0$, $2$ or $-2$. With $1,0$ labels it is $0$, $1$ or $-1$. For the same $\eta$ the correction is twice as large and points the same way.
 
 If a hyperplane strictly separates the two classes of a finite training set (**linearly separable**), cycling through the data with this rule and a fixed positive learning rate stops after finitely many corrections. Otherwise the corrections may continue forever.
 
 ## Gradient descent on an error function (level A)
 
-The perceptron rule only knows right from wrong. It does not say **how** wrong, and it never stops when no hyperplane separates the data. The slides move to another approach: define one number measuring the total error over the training set, then walk downhill along the gradient as in lesson [0.2](/learn/cv/0-2-derivative-gradient).
+The perceptron rule only knows right from wrong. It does not say **how** wrong, and it never stops when no hyperplane separates the data. So we move to another approach: define one number measuring the total error over the training set, then walk downhill along the gradient as in lesson [0.2](/learn/cv/0-2-derivative-gradient).
 
 To have a derivative, drop the step for now and take the weighted sum itself as the output, $o_d=w\cdot x_d$ for example $d$. Such a neuron is a **linear unit**. The error is half the sum of squared differences over the training set $D$.
 
@@ -108,7 +108,7 @@ $$
 \Delta w_i=\eta\sum_{d\in D}(t_d-o_d)\,x_{id}.
 $$
 
-The formula on the right is the last line of the slide, usually called the **delta rule**. Each term looks just like the perceptron rule. There are two differences. First, $o_d$ is a real number that has not gone through a step. Second, we **sum over all examples** and then update once, which is **batch** gradient descent. Updating right after each example, as in the OR table above, is **stochastic** (or incremental) gradient descent.
+The formula on the right is usually called the **delta rule**. Each term looks just like the perceptron rule. There are two differences. First, $o_d$ is a real number that has not gone through a step. Second, we **sum over all examples** and then update once, which is **batch** gradient descent. Updating right after each example, as in the OR table above, is **stochastic** (or incremental) gradient descent.
 
 > [!ex] One batch step by hand
 > No bias, $w=(0,0)$, $\eta=0.1$. Example A has $x=(1,2)$, $t=1$. Example B has $x=(2,0)$, $t=-1$.
@@ -117,14 +117,14 @@ The formula on the right is the last line of the slide, usually called the **del
 > - Update. $w=(0,0)+0.1(-1,2)=(-0.1,0.2)$.
 > - Check. $o_A=-0.1+0.4=0.3$ and $o_B=-0.2$. $E=\tfrac12(0.7^2+0.8^2)=0.565$, below 1.
 
-> [!warn] Which output the slide's gradient formula uses
-> The slides put $\Delta w_i=\eta\sum_{d\in D}(t_d-o_d)x_{id}$ right under the perceptron without saying what $o_d$ is. It is gradient descent on $E$ only when $o_d=w\cdot x_d$, before any step or sign. The step has zero derivative on both sides and no derivative at zero, so differentiating squared error through a step gives no usable rule. With a sigmoid each term gains a factor $o_d(1-o_d)$, as the section on backpropagation in an MLP will show.
+> [!warn] Course lecture: which output the gradient formula uses
+> The lecture puts $\Delta w_i=\eta\sum_{d\in D}(t_d-o_d)x_{id}$ right under the perceptron without saying what $o_d$ is. It is gradient descent on $E$ only when $o_d=w\cdot x_d$, before any step or sign. The step has zero derivative on both sides and no derivative at zero, so differentiating squared error through a step gives no usable rule. With a sigmoid each term gains a factor $o_d(1-o_d)$, as the section on backpropagation in an MLP will show.
 
 # Backpropagation one operation at a time
 
 A weight near the input affects the loss through many operations. Draw each operation as a **gate** and connect the gates according to which uses which result. This gives a **computational graph**. The **forward** pass saves values at each gate. The **backward** pass multiplies the gradient arriving from the output side by the **local gradient** of the gate with respect to each input. This is the chain rule from lesson 0.2.
 
-The slides draw a gate $f$ taking $x,y$ and returning $z$. The gate only needs its own operation to know the two local gradients $\partial z/\partial x$ and $\partial z/\partial y$. In the backward pass it receives $\partial L/\partial z$ from behind, where $L$ is the loss at the end of the graph, and sends to its two inputs
+Consider a gate $f$ taking $x,y$ and returning $z$. The gate only needs its own operation to know the two local gradients $\partial z/\partial x$ and $\partial z/\partial y$. In the backward pass it receives $\partial L/\partial z$ from behind, where $L$ is the loss at the end of the graph, and sends to its two inputs
 
 $$
 \frac{\partial L}{\partial x}=\frac{\partial L}{\partial z}\frac{\partial z}{\partial x},
@@ -134,12 +134,12 @@ $$
 
 Each gate does just this one small job. Put together, they give the gradient of the whole network without ever writing one giant formula.
 
-> [!ex] The slide example by hand
+> [!ex] A three-input example by hand
 > Take $x=-2$, $y=5$, $z=-4$. Forward gives $q=x+y=3$ and then $f=qz=-12$. Backward starts with $\partial f/\partial f=1$. At the product, $\partial f/\partial q=z=-4$ and $\partial f/\partial z=q=3$. At the sum, both $x$ and $y$ receive $-4\cdot 1=-4$.
 
 ![Read the top row left to right to compute f. Read the bottom row right to left for its three partial derivatives.](figures/cv18b-gates-en.svg)
 
-Let $g$ be the gradient arriving at a gate during the backward pass. The slides give three common patterns.
+Let $g$ be the gradient arriving at a gate during the backward pass. There are three common patterns.
 
 | Gate | Gradients sent to $(a,b)$ | Example $a=2,b=5,g=3$ |
 |---|---|---|
@@ -147,9 +147,9 @@ Let $g$ be the gradient arriving at a gate during the backward pass. The slides 
 | $ab$ | $(gb,ga)$ | $(15,6)$ |
 | $\max(a,b)$ | $g$ to the larger input, 0 to the other | $(0,3)$ |
 
-The slides name these three patterns: the add gate is a gradient distributor (copies to every input), the max gate is a gradient router (sends everything to one input) and the mul gate is a gradient switcher (each input receives the value of the other). The second slide example uses all three.
+These three patterns have names: the add gate is a gradient distributor (copies to every input), the max gate is a gradient router (sends everything to one input) and the mul gate is a gradient switcher (each input receives the value of the other). The example below uses all three.
 
-> [!ex] The four-input slide example by hand
+> [!ex] The four-input example by hand
 > $f=2\,(xy+\max(z,w))$ with $x=3$, $y=-4$, $z=2$, $w=-1$.
 > - Forward. $xy=-12$, $\max(z,w)=2$, the sum is $-10$ and doubling gives $f=-20$.
 > - Backward. Start with 1. Through the times 2 gate the gradient becomes 2. The add gate copies 2 to both branches.
@@ -199,16 +199,16 @@ $$
 W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2).
 $$
 
-The illustration on the slides is a speech recognition task. The network takes two measurements F1, F2 of a sound and tells apart the vowels in words such as head, hid, who'd, hood. The decision regions drawn in the plane of the two measurements have curved borders, which a single perceptron cannot produce.
+A classic illustration is a speech recognition task. The network takes two measurements F1, F2 of a sound and tells apart the vowels in words such as head, hid, who'd, hood. The decision regions drawn in the plane of the two measurements have curved borders, which a single perceptron cannot produce.
 
 > [!warn] Multilayer and nonlinear
-> The slide calling a multilayer network a nonlinear classifier assumes a **nonlinearity between layers**. Stacking linear layers with a single step at the end still gives only one hyperplane.
+> Calling a multilayer network a nonlinear classifier assumes a **nonlinearity between layers**. Stacking linear layers with a single step at the end still gives only one hyperplane.
 
 # Backpropagation in an MLP (level A)
 
 ## Sigmoid and the error function
 
-For XOR we picked the weights ourselves. To learn weights by gradient descent the slides replace the step with a **sigmoid**. It rises smoothly from near 0 to near 1. Its forward value is all we need to compute its derivative.
+For XOR we picked the weights ourselves. To learn weights by gradient descent we replace the step with a **sigmoid**. It rises smoothly from near 0 to near 1. Its forward value is all we need to compute its derivative.
 
 $$
 o=\sigma(net)=\frac{1}{1+e^{-net}},\qquad
@@ -228,16 +228,16 @@ Here $D$ is the training set. For a single-example update write $E=E_d$. For exa
 
 Read $w_{ji}$ as **destination first, source second**. It connects $i$ to $j$. The value on that connection is $x_{ji}$, equal to $x_i$ for an input and $o_i$ for a hidden source.
 
-The slides call the whole procedure BackPropagation with arguments training examples, $\eta$, $n_{in}$, $n_{out}$, $n_{hidden}$. Build a network with $n_{in}$ inputs, $n_{hidden}$ hidden neurons and $n_{out}$ outputs. Initialise weights randomly so hidden neurons can learn different things. Then for **each** training example $(x,t)$ do the four steps below, and cycle through the data until the error is small enough. Updating right after each example is the stochastic style met in the perceptron section.
+The whole procedure is called BackPropagation with arguments training examples, $\eta$, $n_{in}$, $n_{out}$, $n_{hidden}$. Build a network with $n_{in}$ inputs, $n_{hidden}$ hidden neurons and $n_{out}$ outputs. Initialise weights randomly so hidden neurons can learn different things. Then for **each** training example $(x,t)$ do the four steps below, and cycle through the data until the error is small enough. Updating right after each example is the stochastic style met in the perceptron section.
 
 1. **Forward**. Work from inputs to outputs, saving $net_j=\sum_i w_{ji}x_{ji}$ and $o_j=\sigma(net_j)$. Include $i=0$ with $x_{j0}=1$ for a bias.
-2. **Backward at the output**. The slides call $\delta_j=-\partial E/\partial net_j$ the transferred error. For output $k$, only term $k$ of $E$ depends directly on $o_k$. Thus $\partial E/\partial o_k=-(t_k-o_k)$. Multiply by the sigmoid derivative and negate.
+2. **Backward at the output**. Call $\delta_j=-\partial E/\partial net_j$ the transferred error. For output $k$, only term $k$ of $E$ depends directly on $o_k$. Thus $\partial E/\partial o_k=-(t_k-o_k)$. Multiply by the sigmoid derivative and negate.
 
 $$
 \delta_k=(t_k-o_k)\,o_k(1-o_k).
 $$
 
-3. **Backward at a hidden layer**. There is no $t_h$. A small change in $o_h$ changes each $net_k$ in the next layer at a rate $w_{kh}$. Sum over all branches and multiply by the derivative at $h$. The Equations part of the slides writes this sum over the set $\mathrm{Downstream}(j)$, every neuron that takes the output of neuron $j$ as an input.
+3. **Backward at a hidden layer**. There is no $t_h$. A small change in $o_h$ changes each $net_k$ in the next layer at a rate $w_{kh}$. Sum over all branches and multiply by the derivative at $h$. This sum can be written over the set $\mathrm{Downstream}(j)$, every neuron that takes the output of neuron $j$ as an input.
 
 $$
 \frac{\partial E}{\partial o_h}
@@ -262,9 +262,9 @@ For a bias, $\Delta b_j=\eta\delta_j$. Backpropagation computes gradients. The u
 > Every time we pass through an activation we multiply by its own derivative. At a hidden layer replace $o_h(1-o_h)$ by $f'(net_h)$ and keep the same sum over downstream branches. For a squared-error output we get $\delta_k=(t_k-o_k)f'(net_k)$.
 
 > [!warn] Delta sign and choice of loss
-> Some books set $\delta_j=+\partial E/\partial net_j$ and **subtract** $\eta\delta_j x_{ji}$. This lesson and the slides put the minus sign in the definition and **add** at the update. The output formula above assumes sigmoid with squared error. For softmax with cross-entropy and a one-hot target, this sign convention gives $\delta_k=t_k-o_k$ with no extra sigmoid derivative.
+> Some books set $\delta_j=+\partial E/\partial net_j$ and **subtract** $\eta\delta_j x_{ji}$. This lesson puts the minus sign in the definition and **add** at the update. The output formula above assumes sigmoid with squared error. For softmax with cross-entropy and a one-hot target, this sign convention gives $\delta_k=t_k-o_k$ with no extra sigmoid derivative.
 
-## The full 3–2–2 network from the slides by hand
+## The full 3–2–2 network by hand
 
 > [!ex] One training step
 > $x=(10,30,20)$, $t=(1,0)$, $\eta=0.1$. Two hidden neurons $H_1,H_2$ and two outputs $O_1,O_2$, all sigmoid. This example has no biases. Each row below gives the weights **into** one neuron. Keep full precision in the calculator and round only when reporting results.
@@ -332,11 +332,11 @@ $$
 
 Check by doing another forward pass. The two hidden $net$ values become $6.991037$ and $-5.038438$. The final outputs are approximately $(0.751066,0.956924)$. $E$ falls from $0.489220$ to $0.488836$.
 
-> [!warn] Where the slide numbers differ from the table above
-> - **Early rounding.** The slides round $o_{H_1}$ to $0.999$ before taking $1-o$, which gives $\delta_{H_1}\approx-0.0000705$. In fact $\sigma(7)\approx0.999089$ and $\delta_{H_1}\approx-0.0000640$. The other three slide deltas are $0.0469$, $-0.0394$, $-0.000275$, matching the table above to the rounded digits. Same formula, different precision.
-> - **Error 1.** Row $H_1\to O_1$. Even with the slide values, $\Delta w=0.1\cdot0.0469\cdot0.999\approx0.00469$ and the new weight is about $1.10469$. The slide prints $0.000469$ and $1.100469$, one decimal place off.
-> - **Error 2.** Row $I_2\to H_1$. The slide computes $\Delta w=-0.0002115$ correctly, but the new weight should be $-0.1-0.0002115=-0.1002115$. The slide prints $-0.1000705$, which adds $\delta_{H_1}$ instead of $\Delta w$.
-> - **In the exam.** Write the formula first and then substitute, keep at least four significant digits and say where you round. If the exam reuses this exact network, both the slide's rounded route and the full-precision route can be defended. Do not copy the two wrong rows.
+> [!warn] Course lecture: the same example with different numbers
+> - **Early rounding.** The lecture rounds $o_{H_1}$ to $0.999$ before taking $1-o$, which gives $\delta_{H_1}\approx-0.0000705$. In fact $\sigma(7)\approx0.999089$ and $\delta_{H_1}\approx-0.0000640$. The lecture's other three deltas are $0.0469$, $-0.0394$, $-0.000275$, matching the table above to the rounded digits. Same formula, different precision.
+> - **Error 1.** Row $H_1\to O_1$. Even with the lecture's values, $\Delta w=0.1\cdot0.0469\cdot0.999\approx0.00469$ and the new weight is about $1.10469$. The lecture prints $0.000469$ and $1.100469$, one decimal place off.
+> - **Error 2.** Row $I_2\to H_1$. The lecture computes $\Delta w=-0.0002115$ correctly, but the new weight should be $-0.1-0.0002115=-0.1002115$. The lecture prints $-0.1000705$, which adds $\delta_{H_1}$ instead of $\Delta w$.
+> - **In the exam.** Write the formula first and then substitute, keep at least four significant digits and say where you round. If the exam reuses this exact network, both the lecture's rounded route and the full-precision route can be defended. Do not copy the two wrong rows.
 
 ## Momentum (level B)
 
@@ -368,16 +368,16 @@ The indicator $\mathbf{1}$ is 1 when its condition holds and 0 otherwise. **ReLU
 > [!ex] By hand at the same input
 > At $u=2$, step gives 1 with derivative 0. Sigmoid gives $0.8808$ with derivative $0.1050$. Tanh gives $0.9640$ with derivative $0.0707$. ReLU gives 2 with derivative 1. For incoming gradient 1 these four derivatives are exactly the four gradients passed back.
 
-The slides grade each activation on three criteria: does it saturate, is its output zero-centered, is it cheap to compute.
+We grade each activation on three criteria: does it saturate, is its output zero-centered, is it cheap to compute.
 
-- **Saturation**. At large positive or negative $u$, sigmoid and tanh are nearly flat. For example $u=7$ at $H_1$ gives a derivative of just $0.000910$. The slides say saturated neurons "kill" the gradients. Multiplying many small factors across layers can cause a **vanishing gradient**. Sigmoid also needs an exponential.
-- **Zero-centered**. Sigmoid outputs are always positive. When every input $x_{ji}$ into a neuron is positive, its updates $\eta\delta_j x_{ji}$ all share the sign of $\delta_j$. In one step all of its weights can only rise together or fall together, so the path to the solution zigzags. Tanh is symmetric about the origin and produces both signs, which the slides note as zero centered. ReLU outputs are not zero-centered either.
-- **ReLU**. On the positive side ReLU simply copies the input, with derivative 1, no saturation and just one comparison to compute. The slides say it converges much faster than sigmoid and tanh, for example 6 times.
-- **Dying ReLU**. If $net$ is negative for every training example, gradients through this ReLU to the neuron's weights are all zero and the neuron is never corrected again. **Leaky ReLU** uses $\max(au,u)$ with $0<a<1$, and the slides take $a=0.01$. For $u=-2$, the output is $-0.02$ and the derivative is still $0.01$.
+- **Saturation**. At large positive or negative $u$, sigmoid and tanh are nearly flat. For example $u=7$ at $H_1$ gives a derivative of just $0.000910$. Saturated neurons are often said to "kill" the gradients. Multiplying many small factors across layers can cause a **vanishing gradient**. Sigmoid also needs an exponential.
+- **Zero-centered**. Sigmoid outputs are always positive. When every input $x_{ji}$ into a neuron is positive, its updates $\eta\delta_j x_{ji}$ all share the sign of $\delta_j$. In one step all of its weights can only rise together or fall together, so the path to the solution zigzags. Tanh is symmetric about the origin and produces both signs, which is called zero centered. ReLU outputs are not zero-centered either.
+- **ReLU**. On the positive side ReLU simply copies the input, with derivative 1, no saturation and just one comparison to compute. Experiments show it converges much faster than sigmoid and tanh, for example 6 times.
+- **Dying ReLU**. If $net$ is negative for every training example, gradients through this ReLU to the neuron's weights are all zero and the neuron is never corrected again. **Leaky ReLU** uses $\max(au,u)$ with $0<a<1$, typically with $a=0.01$. For $u=-2$, the output is $-0.02$ and the derivative is still $0.01$.
 - **ELU and Maxout (level C)**. ELU leaves positive inputs unchanged, $f(u)=u$ for $u>0$, and uses $f(u)=\alpha(e^u-1)$ for $u\le0$. With $\alpha=1$ it gives about $-0.865$ at $-2$. Maxout takes the maximum of two learned affine functions, $\max(w_1^\top x+b_1,\,w_2^\top x+b_2)$, so each neuron costs twice the parameters. For example $\max(2u+1,-u)$ at $u=-2$ picks 2 over $-3$.
 
-> [!warn] Ranges and speed on the slides
-> The slides write $[0,1]$ and $[-1,1]$. Mathematically, for finite inputs the ranges are $(0,1)$ for sigmoid and $(-1,1)$ for tanh. The sixfold speedup for ReLU refers to reaching 25% training error on CIFAR-10 in one experiment in the AlexNet paper. It is specific to that comparison. Leaky ReLU has a nonzero negative-side slope, though the gradient arriving from later layers can still be zero.
+> [!warn] Course lecture: ranges and speed
+> The lecture writes $[0,1]$ and $[-1,1]$. Mathematically, for finite inputs the ranges are $(0,1)$ for sigmoid and $(-1,1)$ for tanh. The sixfold speedup for ReLU refers to reaching 25% training error on CIFAR-10 in one experiment in the AlexNet paper. It is specific to that comparison. Leaky ReLU has a nonzero negative-side slope, though the gradient arriving from later layers can still be zero.
 
 # Convolutional neural network (CNN)
 
@@ -385,17 +385,17 @@ The slides grade each activation on three criteria: does it saturate, is its out
 
 A $28\times28$ RGB image already has $28\cdot28\cdot3=2352$ numbers. Laying them out in a vector (**flattening**) and connecting to 100 FC neurons takes $2353\cdot100=235300$ parameters. Also, if a neuron learns a curve in the left corner, another neuron looking for that curve on the right still has to learn separate weights.
 
-A CNN uses convolution in at least one layer. In 1989 LeCun and colleagues used local connections with shared weights to read handwritten digits on mail. The slides mention LeNet-5 (1998), a later network in this line of work. AlexNet (2012) applied it to colour images with 1000 classes. Two ideas make it possible to handle large images.
+A CNN uses convolution in at least one layer. In 1989 LeCun and colleagues used local connections with shared weights to read handwritten digits on mail. LeNet-5 (1998) is a later network in this line of work. AlexNet (2012) applied it to colour images with 1000 classes. Two ideas make it possible to handle large images.
 
 1. **Local connectivity**. One neuron reads a small patch, say $3\times3$. Flatten the patch into $x$ and the filter into $w$, then compute $net=w^\top x+b$ as before.
 2. **Weight sharing**. Slide the same filter with the same bias to every position. The grid of responses by position is a **feature map**. On grayscale input one $3\times3$ filter learns just 9 weights and 1 bias, however many positions it visits.
 
-> [!ex] The slide question: how many parameters
+> [!ex] How many parameters
 > A $6\times6$ grayscale image, a $3\times3$ kernel, stride 1. The feature map has $4\times4=16$ cells, each one a $w^\top x$ on a different patch. All 16 cells share 9 weights. With 1 bias, if used, that is 10 parameters. An FC layer connecting 36 pixels to 16 neurons would need $36\cdot16+16=592$ parameters.
 
 ## Which layers make up a CNN (level B)
 
-Karpathy's figure on the slides shows a typical CNN as a chain of layers. A few CONV layers, each followed by ReLU, then one POOL. Repeat a few such blocks. At the end an FC layer gives class scores, in the figure car, truck, airplane, ship, horse. CONV finds local patterns. ReLU adds nonlinearity. POOL shrinks the feature map. FC gathers everything into a decision. The following sections go through each type in turn.
+A typical CNN is a chain of layers. A few CONV layers, each followed by ReLU, then one POOL. Repeat a few such blocks. At the end an FC layer gives class scores, for example for the classes car, truck, airplane, ship, horse. CONV finds local patterns. ReLU adds nonlinearity. POOL shrinks the feature map. FC gathers everything into a decision. The following sections go through each type in turn.
 
 ![Feature maps shrink in width and height while the channel count grows. At the end 4 × 4 × 64 = 1024 numbers enter the FC layer.](figures/cv18n-pipeline-en.svg)
 
@@ -403,8 +403,8 @@ In the figure the input is $32\times32\times3$. Each CONV uses $3\times3$ filter
 
 ## Convolution by hand (level A)
 
-> [!warn] Does the kernel flip
-> The slide puts $w_7,w_8,w_9$ on top and $w_1,w_2,w_3$ below. For $w^\top x$ pair each weight with the corresponding pixel. Here the kernel is printed as applied to the image. The operation commonly called convolution in CNNs is **cross-correlation**. Mathematical convolution in lesson 0.5 rotates the kernel by 180° before multiplication. A fixed asymmetric kernel gives different results under the two conventions.
+> [!warn] Course lecture: does the kernel flip
+> The lecture puts $w_7,w_8,w_9$ on top and $w_1,w_2,w_3$ below. For $w^\top x$ pair each weight with the corresponding pixel. Here the kernel is printed as applied to the image. The operation commonly called convolution in CNNs is **cross-correlation**. Mathematical convolution in lesson 0.5 rotates the kernel by 180° before multiplication. A fixed asymmetric kernel gives different results under the two conventions.
 
 To measure how much brighter the right side of a patch is, try the following filter with $b=0$. On each row subtract the left value from the right and sum over the three rows.
 
@@ -423,7 +423,7 @@ $$
 
 ## Stride, padding and output size (level A)
 
-The **stride** $S$ is the number of pixels moved per step. **Zero padding** $P$ adds that many zeros on **each** side. Consider a row of width $W$ and a filter of width $F$ (also written $N,K$ in the slides). After padding there are $W+2P$ cells indexed from 0. To fit the filter, its left edge can start at most at $W+2P-F$.
+The **stride** $S$ is the number of pixels moved per step. **Zero padding** $P$ adds that many zeros on **each** side. Consider a row of width $W$ and a filter of width $F$ (also written $N,K$). After padding there are $W+2P$ cells indexed from 0. To fit the filter, its left edge can start at most at $W+2P-F$.
 
 Valid starts are $0,S,2S,\ldots$ up to that limit. Divide by $S$ and take the floor to count **complete moves**. Add 1 for the initial placement. For an ordinary filter with no gaps between entries and $W+2P\ge F$, this gives
 
@@ -436,16 +436,16 @@ $$
 ![A row of 6 pixels and a width 3 filter. At stride 2 and padding 1 the three starts in the padded row are 0, 2 and 4.](figures/cv18g-stride-en.svg)
 
 > [!ex] By hand with F = 3
-> - The two slide examples use $S=1,P=0$. For $W_1=6$ we get $6-3+1=4$. For $W_1=8$ we get 6.
-> - To preserve 6 cells at $S=1$, set $2P=F-1$, so $P=(F-1)/2=1$ as the slides write. A $6\times6$ square becomes $8\times8$ after padding and returns to $6\times6$ after convolution. Equal padding on both sides here requires odd $F$.
+> - Two examples without padding, $S=1,P=0$. For $W_1=6$ we get $6-3+1=4$. For $W_1=8$ we get 6.
+> - To preserve 6 cells at $S=1$, set $2P=F-1$, so $P=(F-1)/2=1$. A $6\times6$ square becomes $8\times8$ after padding and returns to $6\times6$ after convolution. Equal padding on both sides here requires odd $F$.
 > - Keep $P=1$ and increase $S$ to 2. We get $\lfloor5/2\rfloor+1=3$. A fourth placement would start at 6 and need cell 8, but the last cell is 7.
 
-> [!warn] Short formula on the slides
+> [!warn] Course lecture: the short formula
 > $(N-K)/S+1$ assumes no padding and exact division. Here we discard any incomplete window. Modes that add padding automatically at the end can give a different count.
 
 ## Channels and parameters (level A)
 
-The slides write volumes in the order $W_1\times H_1\times D_1$. **Depth** $D_1$ here is the channel count. An RGB image has three grids stacked together. An ordinary filter has three slices, each multiplied against the corresponding channel. Sum **all three** and then add one bias to get **one** cell.
+We write volumes in the order $W_1\times H_1\times D_1$. **Depth** $D_1$ here is the channel count. An RGB image has three grids stacked together. An ordinary filter has three slices, each multiplied against the corresponding channel. Sum **all three** and then add one bias to get **one** cell.
 
 ![A 1 × 1 filter reads all three entries of an RGB pixel and gives one number. Two different filters produce two channels at that position.](figures/cv18h-channels-en.svg)
 
@@ -457,10 +457,10 @@ $$
 D_2=M,\qquad \#\mathrm{parameters}=(F^2D_1+1)M.
 $$
 
-> [!warn] The line “Depths will be equal”
+> [!warn] Course lecture: the line “Depths will be equal”
 > In ordinary convolution the depth of **each filter** equals the input depth. The **output** depth equals the number of filters. Pooling separately within each channel automatically preserves the channel count.
 
-> [!ex] The slide's 28 × 28 × 3 example by hand
+> [!ex] The 28 × 28 × 3 example by hand
 > 100 filters of size $3\times3$, $S=1$. Choose $P=1$ to preserve size. The $28\times28\times100$ output has 78400 numbers, but there are only $(3\cdot3\cdot3+1)100=2800$ parameters. Each weight is reused at $28^2=784$ positions. This is why we distinguish **activations** produced for an image from **parameters** retained after training.
 
 # Pooling and receptive field
@@ -481,7 +481,7 @@ Moving the bicycle one pixel can shift a response peak to the next cell. If we o
 
 The size formula still applies. For example $4\times4\times3$ becomes $2\times2\times3$ with **0 parameters**. A peak shifting within its window may leave the max unchanged. Crossing a window boundary can change the result. Pooling does not guarantee translation invariance for every shift.
 
-The slides also mention **L2 pooling** (take the norm, giving $\sqrt{1+9+16+4}=\sqrt{30}$ in the first region), **random pooling** (sample an entry from a chosen distribution) and **cross-channel pooling** (combine channels, possibly changing depth). For instance the max over the three channels of $(2,3,4)$ leaves just 4.
+There is also **L2 pooling** (take the norm, giving $\sqrt{1+9+16+4}=\sqrt{30}$ in the first region), **random pooling** (sample an entry from a chosen distribution) and **cross-channel pooling** (combine channels, possibly changing depth). For instance the max over the three channels of $(2,3,4)$ leaves just 4.
 
 ## Receptive field (level A)
 
@@ -509,9 +509,9 @@ $$
 
 ## Reading the layers (level A)
 
-AlexNet by Krizhevsky, Sutskever and Hinton (2012) has five convolutional layers and three FC layers with weights. We follow the **simplified** slide table in order. Each CONV and FC6 and FC7 include ReLU. NORM is **local response normalization**, rescaling a response using nearby channels at the same position. ReLU and this NORM preserve shape and add no learned parameters. The slides note that NORM layers of this kind are no longer common.
+AlexNet by Krizhevsky, Sutskever and Hinton (2012) has five convolutional layers and three FC layers with weights. We follow, in order, the **simplified** table used in the course lecture. Each CONV and FC6 and FC7 include ReLU. NORM is **local response normalization**, rescaling a response using nearby channels at the same position. ReLU and this NORM preserve shape and add no learned parameters. NORM layers of this kind are no longer common.
 
-> [!ex] The first two slide calculations
+> [!ex] The first two rows of the table
 > CONV1 gives $W_2=(227-11)/4+1=55$. Its 96 filters give $55\times55\times96$. Each filter has $11^2\cdot3=363$ weights and 1 bias, giving $364\cdot96=34944$ in total. POOL1 gives $(55-3)/2+1=27$, keeps 96 channels and adds no weights.
 
 The $F/S/P$ column lists filter size, stride and padding. The last column includes biases and lets each filter read all input channels.
@@ -548,18 +548,18 @@ Check the figure with $(r,j)$. CONV1 gives $(11,4)$, POOL1 $(19,8)$, CONV2 $(51,
 
 ## Why two AlexNet tables can differ
 
-> [!warn] Input, bias and NORM order
-> - The paper describes a 224 crop and shows 55 after CONV1. With our floor rule, $224,F=11,S=4,P=0$ gives only 54. One way to get 55 is $224,P=2$. We use the slide's $227,P=0$. Matching shapes can still involve different border pixels.
-> - The slide's “35K” counts $11\cdot11\cdot3\cdot96=34848$ weights. Add 96 biases to get 34944. Both round to about 35 thousand. The slides are not consistent here: the $28\times28\times3$ example counts biases, $3\cdot3\cdot3+1=28$ per filter, while AlexNet CONV1 does not. In the exam, state whether you count biases. Without biases the whole table has 62 367 776 weights. Adding 10 568 biases gives 62 378 344.
-> - The slides put NORM after POOL. Section 3.5 of the paper puts normalization before pooling in the first two blocks. Swapping them preserves shapes and counts but can change values.
+> [!warn] Course lecture: input, bias and NORM order
+> - The paper describes a 224 crop and shows 55 after CONV1. With our floor rule, $224,F=11,S=4,P=0$ gives only 54. One way to get 55 is $224,P=2$. We follow the lecture's $227,P=0$. Matching shapes can still involve different border pixels.
+> - The “35K” in the lecture's table counts $11\cdot11\cdot3\cdot96=34848$ weights. Add 96 biases to get 34944. Both round to about 35 thousand. The lecture is not consistent here: the $28\times28\times3$ example counts biases, $3\cdot3\cdot3+1=28$ per filter, while AlexNet CONV1 does not. In the exam, state whether you count biases. Without biases the whole table has 62 367 776 weights. Adding 10 568 biases gives 62 378 344.
+> - The lecture puts NORM after POOL. Section 3.5 of the paper puts normalization before pooling in the first two blocks. Swapping them preserves shapes and counts but can change values.
 
-> [!warn] Grouped convolution in the original
+> [!warn] Course lecture: grouped convolution in the original
 > The simplified table leaves out the two-GPU split. In the paper CONV2, CONV4 and CONV5 split inputs and filters into two **groups**. Each filter reads half the channels and still has one bias. CONV3 reads both groups. Keep the outputs and replace just these three counts to obtain **60 965 224** parameters.
 > - CONV2. $(25\cdot48+1)256=307456$.
 > - CONV4. $(9\cdot192+1)384=663936$.
 > - CONV5. $(9\cdot192+1)256=442624$.
 >
-> The figure of about 60 million parameters in the paper corresponds to this grouped version. The slide table is the simplified version without groups, so the exam most likely expects the count in the large table above. If a question mentions two GPUs or groups, use these three lines.
+> The figure of about 60 million parameters in the paper corresponds to this grouped version. The lecture's table is the simplified version without groups, so the exam most likely expects the count in the large table above. If a question mentions two GPUs or groups, use these three lines.
 
 ## Training and results (level B)
 
@@ -567,8 +567,8 @@ Check the figure with $(r,j)$. CONV1 gives $(11,4)$, POOL1 $(19,8)$, CONV2 $(51,
 - **Mini-batch SGD** uses the mean gradient over 128 images for one step. Momentum was $0.9$. The learning rate started at $0.01$ and was divided by 10 when validation performance stalled, first to $0.001$. **L2 weight decay** with coefficient $0.0005$ adds $0.0005w$ to the weight gradient, nudging the weight towards zero at the update.
 - **Top-5 error** is the fraction of images whose true class is outside the five highest scores. A true class ranked fourth is a top-1 miss and a top-5 hit. The **ensemble** here averages predictions from several CNNs before ranking them.
 
-> [!warn] Reading 15.4% and “first”
-> Table 2 of the paper reports ILSVRC 2012 **validation** top-5 error of 18.2% for one CNN and 15.4% for the seven-CNN ensemble. The ensemble's **test** error was 15.3%. The slide also says “first use of ReLU”. AlexNet helped popularise ReLU in CNNs, and section 3.1 of the paper itself cites earlier use of ReLU.
+> [!warn] Course lecture: reading 15.4% and “first”
+> Table 2 of the paper reports ILSVRC 2012 **validation** top-5 error of 18.2% for one CNN and 15.4% for the seven-CNN ensemble. The ensemble's **test** error was 15.3%. The lecture also says “first use of ReLU”. AlexNet helped popularise ReLU in CNNs, and section 3.1 of the paper itself cites earlier use of ReLU.
 
 # An exam-style worked example
 
@@ -613,7 +613,7 @@ Check with the same $h$. We have $net'=0.625\cdot5-2.475=0.65$, so $o'\approx0.6
 **(d)** $\partial E/\partial net=-\delta$ and $\partial net/\partial h=w$. Thus $\partial E/\partial h=-0.125\cdot0.5=-0.0625$. Max sends all of it to row 3, column 3 (counting from 1). At 5 the ReLU derivative is 1, so this cell receives $-0.0625$. The other eight receive 0.
 
 > [!warn] Common mistakes
-> - Giving $o=1$ when $net=0$. On the slides only $net>0$ gives 1.
+> - Giving $o=1$ when $net=0$. In our convention only $net>0$ gives 1.
 > - Using the perceptron's $t-o$ directly as the sigmoid $\delta$ for squared error.
 > - Reading $w_{ji}$ backwards or using an updated weight for a hidden delta.
 > - Subtracting again after defining $\delta=-\partial E/\partial net$.
@@ -625,7 +625,7 @@ Check with the same $h$. We have $net'=0.625\cdot5-2.475=0.65$, so $o'\approx0.6
 
 Work these out on paper before opening the solutions.
 
-1. A perceptron outputs $o=\operatorname{sgn}(net)$ as on the slides: $+1$ if $net>0$ and $-1$ otherwise. Start at $(w_1,w_2,b)=(0,0,0)$ with $\eta=0.5$. Process $(2,-1)$ with target $+1$ and then $(1,1)$ with target $-1$. Give both updates and check both predictions afterwards.
+1. A perceptron outputs $o=\operatorname{sgn}(net)$: $+1$ if $net>0$ and $-1$ otherwise. Start at $(w_1,w_2,b)=(0,0,0)$ with $\eta=0.5$. Process $(2,-1)$ with target $+1$ and then $(1,1)$ with target $-1$. Give both updates and check both predictions afterwards.
 2. A hidden neuron has $net=0$ and sends its output to two neurons with weights $2,-1$ and deltas $0.0625,0.25$ respectively. Find its delta for sigmoid and for tanh. What would happen with ReLU if $net=-2$ and the downstream deltas stayed the same?
 3. All neurons in a 2–2–1 network are sigmoid, with no biases. Take $x=(2,1)$, hidden weight rows $(0.5,-1)$ and $(-0.25,0.5)$, output weights $(1,-1)$, target 1, half squared error and $\eta=1$. Compute all outputs, deltas and new weights.
 4. A $32\times29\times4$ input goes through 12 ordinary $5\times5$ filters with stride 2, padding 1 and biases, then $3\times3$ max pooling with stride 2 and no padding. Give both shapes, the total parameter count, final receptive field and jump. Use floor throughout.
@@ -657,7 +657,7 @@ Work these out on paper before opening the solutions.
 | Concept | Remember |
 |---|---|
 | Generic features | Test reuse on another task |
-| Perceptron | $o=1$ when $w^\top x+b>0$ (slides use $\pm1$), correction $\eta(t-o)x_i$ |
+| Perceptron | $o=1$ when $w^\top x+b>0$ (the course lecture uses $\pm1$), correction $\eta(t-o)x_i$ |
 | Delta rule, batch | $\Delta w_i=\eta\sum_d(t_d-o_d)x_{id}$ with $o_d=w\cdot x_d$ |
 | Gates | add copies the gradient, mul swaps, max routes to the larger input |
 | MLP | Hidden nonlinearity allows nonlinear decisions |
@@ -776,7 +776,7 @@ For a scalar, backward gives $\frac{dE}{dx}=\frac{dE}{dy}(1+F'(x))$. The 1 comes
 - Y. LeCun, L. Bottou, Y. Bengio, P. Haffner. [Gradient-Based Learning Applied to Document Recognition](https://proceedingsoftheieee.ieee.org/gradient-based-learning-applied-to-document-recognition/). Proceedings of the IEEE, 1998. LeNet-5.
 - A. Krizhevsky, I. Sutskever, G. E. Hinton. [ImageNet Classification with Deep Convolutional Neural Networks](https://papers.nips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf). 2012. See Figure 1, section 3.5 and Table 2.
 - K. He, X. Zhang, S. Ren, J. Sun. [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385). CVPR 2016.
-- T. Mitchell. Machine Learning. McGraw-Hill, 1997. Chapter 4, Artificial Neural Networks: the perceptron rule, the delta rule, the backpropagation algorithm and momentum in the notation of the slides.
+- T. Mitchell. Machine Learning. McGraw-Hill, 1997. Chapter 4, Artificial Neural Networks: the perceptron rule, the delta rule, the backpropagation algorithm and momentum in the notation of the course lecture.
 - M. Nielsen. [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/). 2015. Chapter 2 on backpropagation, chapter 5 on vanishing gradients.
 - I. Goodfellow, Y. Bengio, A. Courville. [Deep Learning](https://www.deeplearningbook.org/). MIT Press, 2016. Chapter 6 (deep feedforward networks) and chapter 9 (convolutional networks).
 - K. Simonyan, A. Zisserman. [Very Deep Convolutional Networks for Large-Scale Image Recognition](https://arxiv.org/abs/1409.1556). ICLR 2015. VGG.

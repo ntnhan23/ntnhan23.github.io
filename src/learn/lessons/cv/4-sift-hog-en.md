@@ -9,7 +9,7 @@ translation: "cv/4-sift-hog"
 twin: "yes"
 ---
 
-Part 3 found the points worth picking in an image: corners, blobs, and even their size $\sigma$. But knowing "there is a point here" does not yet match two images. We still have to answer: **which point in image B is this point of image A?** The slides call this the **correspondence** problem. Solving it lets us find the same object in several images, or follow an object through the frames of a video and infer its motion. To do that, every point needs an "identity card": a vector describing the region around it, such that the same spot on the object gives nearly the same vector even when the image is rotated, zoomed or lit differently. That vector is called a **descriptor**. This lesson covers the two most famous descriptors from before deep learning: **SIFT** (Lowe, full version in 2004) for matching points, and **HOG** (Dalal and Triggs, 2005) for describing a whole window when detecting people.
+Part 3 found the points worth picking in an image: corners, blobs, and even their size $\sigma$. But knowing "there is a point here" does not yet match two images. We still have to answer: **which point in image B is this point of image A?** This is the **correspondence** problem. Solving it lets us find the same object in several images, or follow an object through the frames of a video and infer its motion. To do that, every point needs an "identity card": a vector describing the region around it, such that the same spot on the object gives nearly the same vector even when the image is rotated, zoomed or lit differently. That vector is called a **descriptor**. This lesson covers the two most famous descriptors from before deep learning: **SIFT** (Lowe, full version in 2004) for matching points, and **HOG** (Dalal and Triggs, 2005) for describing a whole window when detecting people.
 
 > [!key] What you need
 > Part [3](/learn/cv/3-corners-blobs) (scale space, LoG, DoG, the Harris matrix $M$), lesson [0.2](/learn/cv/0-2-derivative-gradient) (gradient, Taylor), lesson [0.5](/learn/cv/0-5-digital-images-convolution) (Gaussian blur), Part [5](/learn/cv/5-similarity-measures) (distances between two vectors, $L_1$, $L_2$). Level A means you must be able to compute it by hand, B means understand and remember, C means read once.
@@ -32,16 +32,16 @@ The idea shared by SIFT and HOG is: **do not store brightness, store the directi
 
 ## What SIFT promises (level B)
 
-According to the slides, SIFT (Scale Invariant Feature Transform) chooses features that are:
+SIFT (Scale Invariant Feature Transform) chooses features that are:
 
 - **invariant** to image scaling and rotation,
 - **partially invariant** to changes in illumination and 3D camera viewpoint,
 - well localized in both the spatial and the frequency domain, hence resistant to noise, clutter and occlusion,
 - **highly distinctive**: one feature matched against a large database of features still finds its correct partner with high probability.
 
-The slides compare this with earlier methods. Harris (Part 3) finds locations with large gradients in all directions, but it is sensitive to scale: enlarge the image and a corner becomes a gentle curve that Harris no longer recognizes. No method was fully affine invariant. SIFT is not either, but it tolerates considerable affine change and changes in 3D viewpoint.
+Compare this with earlier methods. Harris (Part 3) finds locations with large gradients in all directions, but it is sensitive to scale: enlarge the image and a corner becomes a gentle curve that Harris no longer recognizes. No method was fully affine invariant. SIFT is not either, but it tolerates considerable affine change and changes in 3D viewpoint.
 
-The slides split SIFT into five steps, and this lesson follows exactly that order:
+SIFT has five steps, and this lesson follows exactly that order:
 
 1. Constructing the scale space: build the image at many levels of blur.
 2. Laplacian of Gaussian approximation: use DoG in place of LoG, then find extrema.
@@ -71,7 +71,7 @@ Blurring more and more at the same image size is expensive: a large $\sigma$ nee
 
 - To divide each octave into $s$ equal steps (equal as ratios), multiply $\sigma$ by $k = 2^{1/s}$ at each step.
 - Each octave needs $s + 3$ Gaussian images, which give $s + 2$ DoG images. Extrema are searched only in the $s$ middle DoG levels, because each level needs one level above and one below to compare with.
-- Lowe uses $s = 3$, $\sigma_0 = 1.6$, and **doubles the size of the original image** to make the first image of the first octave (so the finest details are not lost). The slides state this step twice: "we double the size of original image to generate the seed of the first octave" and "supersample original image".
+- Lowe uses $s = 3$, $\sigma_0 = 1.6$, and **doubles the size of the original image** to make the first image of the first octave (so the finest details are not lost). In English this step is described as "we double the size of original image to generate the seed of the first octave" or, more briefly, "supersample original image".
 
 > [!ex] The σ values of one octave by hand
 > $s = 3$: $k = 2^{1/3} \approx 1.26$. The six Gaussian images have
@@ -80,7 +80,7 @@ Blurring more and more at the same image size is expensive: a large $\sigma$ nee
 
 ![Scale space with s = 3 and σ₀ = 1.6: octave 1 has 6 Gaussian images, subtracted into 5 DoG images. The image with σ = 3.2 is sampled at every second pixel to seed octave 2, at half the size.](figures/cv14-octaves-en.svg)
 
-The slide "Keypoint Selection" merges the first two steps into one procedure. It is worth knowing by heart, because it is the compact answer to "how does SIFT find keypoints":
+The first two steps merge into one keypoint selection procedure. It is worth knowing by heart, because it is the compact answer to "how does SIFT find keypoints":
 
 1. Supersample the original image (double its size).
 2. Compute the smoothed images with different $\sigma$ for the entire octave.
@@ -88,12 +88,12 @@ The slide "Keypoint Selection" merges the first two steps into one procedure. It
 4. Take the image with $2\sigma$ of the current octave, subsample it, and repeat steps 2 and 3 for the next octave.
 5. In each octave, find the extrema of DoG compared with neighbouring pixels.
 
-> [!warn] How the slides phrase it
-> The slides say "scale-space is generated by a scale of σ for G(x, y, kσ) in one octave" and step 4 is "subsample image 2σ of current octave". The meaning is: within one octave, $\sigma$ is multiplied by $k$ step by step. The image that is subsampled to start the new octave is the one whose $\sigma$ is twice the first $\sigma$ of the octave, not "sample with a step of $2\sigma$".
-> The slides also write the formula as $L(x, y, k\sigma) = G(x, y, k\sigma) * I(x, y)$, with $k\sigma$ already substituted for $\sigma$. It is the same definition.
+> [!warn] Course lecture: how scale space is phrased
+> The lecture says "scale-space is generated by a scale of σ for G(x, y, kσ) in one octave" and step 4 is "subsample image 2σ of current octave". The meaning is: within one octave, $\sigma$ is multiplied by $k$ step by step. The image that is subsampled to start the new octave is the one whose $\sigma$ is twice the first $\sigma$ of the octave, not "sample with a step of $2\sigma$".
+> The lecture also writes the formula as $L(x, y, k\sigma) = G(x, y, k\sigma) * I(x, y)$, with $k\sigma$ already substituted for $\sigma$. It is the same definition.
 
-> [!warn] The figure on the slides uses k = √2
-> The figure "Images of process" on the slides labels the levels $\sigma,\ \sqrt{2}\sigma,\ 2\sigma,\ 2\sqrt{2}\sigma,\ 4\sigma$ for the first octave: 5 Gaussian images and 4 DoG images. That is the case $s = 2$, $k = \sqrt{2}$ (it fits $s + 3 = 5$ and $s + 2 = 4$). Lowe's paper chooses $s = 3$ after experiments. The two do not contradict each other. Whatever $s$ the exam gives, plug it into $k = 2^{1/s}$, $s + 3$ and $s + 2$. Question 1 of the self-check does exactly the $s = 2$ case of this figure.
+> [!warn] Course lecture: the process figure uses k = √2
+> The figure "Images of process" in the lecture labels the levels $\sigma,\ \sqrt{2}\sigma,\ 2\sigma,\ 2\sqrt{2}\sigma,\ 4\sigma$ for the first octave: 5 Gaussian images and 4 DoG images. That is the case $s = 2$, $k = \sqrt{2}$ (it fits $s + 3 = 5$ and $s + 2 = 4$). Lowe's paper chooses $s = 3$ after experiments. The two do not contradict each other. Whatever $s$ the exam gives, plug it into $k = 2^{1/s}$, $s + 3$ and $s + 2$. Question 1 of the self-check does exactly the $s = 2$ case of this figure.
 
 # Step 2: DoG and extrema
 
@@ -111,7 +111,7 @@ $$
 
 The second line holds because convolution distributes over subtraction: blurring with a difference of two Gaussians is the difference of the two blurred images.
 
-The slides give two reasons for using DoG:
+There are two reasons for using DoG:
 
 1. **Cheap**: the images $L$ are needed for the later steps anyway, so $D$ is just one image subtraction.
 2. **A close approximation of the scale-normalized LoG** $\sigma^2 \nabla^2 G$, which is what true scale invariance requires (Part 3).
@@ -140,7 +140,7 @@ The constant $(k - 1)$ is the same at every scale, so it does not move the extre
 
 ## Finding the extrema (level A)
 
-A sample $X$ in a DoG image is a **candidate keypoint** if it is the **greatest or the least** of all its **26 neighbours**: the 8 pixels around it in the same level, 9 pixels in the level with the smaller $\sigma$ and 9 pixels in the level with the larger $\sigma$ (see the 26-neighbour figure in Part 3). Both maxima and minima are taken, because a bright blob gives a negative DoG and a dark blob gives a positive one. The slides say "in each octave": the comparison happens only between DoG levels of the same octave, because another octave has a different image size.
+A sample $X$ in a DoG image is a **candidate keypoint** if it is the **greatest or the least** of all its **26 neighbours**: the 8 pixels around it in the same level, 9 pixels in the level with the smaller $\sigma$ and 9 pixels in the level with the larger $\sigma$ (see the 26-neighbour figure in Part 3). Both maxima and minima are taken, because a bright blob gives a negative DoG and a dark blob gives a positive one. The comparison happens only between DoG levels of the same octave ("in each octave"), because another octave has a different image size.
 
 This check is cheap: most samples are eliminated after the first few comparisons.
 
@@ -148,7 +148,7 @@ This check is cheap: most samples are eliminated after the first few comparisons
 
 ## The problem
 
-An extremum found on the grid is located only to within one pixel and one scale level, and in the higher octaves one pixel corresponds to 2, 4, 8 pixels of the original image. Moreover, as the slides say, if these extrema were used directly, the number of keypoints in one image would be very large, and many of them are weak (low contrast) or lie on edges. This step does two things: **refine the position** and **filter out unstable points**.
+An extremum found on the grid is located only to within one pixel and one scale level, and in the higher octaves one pixel corresponds to 2, 4, 8 pixels of the original image. Moreover, if these extrema were used directly, the number of keypoints in one image would be very large, and many of them are weak (low contrast) or lie on edges. This step does two things: **refine the position** and **filter out unstable points**.
 
 ## Refinement with a Taylor expansion (level A)
 
@@ -166,8 +166,8 @@ $$
 
 The first and second derivatives are computed with differences of neighbouring samples. In 1D the formula reduces to $\hat{x} = -D' / D''$. This is the familiar Newton step: approximate the function by a parabola and jump to the peak of the parabola.
 
-> [!warn] Notation on the slides
-> The slides write the peak as $\bar{x}$ (a bar), Lowe's paper writes $\hat{\mathbf{x}}$ (a hat). They are the same thing. In the formula, $D$ and its derivatives are all taken **at the sample**, and $\mathbf{x}$ is the offset measured from the sample, not a coordinate in the image.
+> [!warn] Course lecture: notation for the peak
+> The lecture writes the peak as $\bar{x}$ (a bar), Lowe's paper writes $\hat{\mathbf{x}}$ (a hat). They are the same thing. In the formula, $D$ and its derivatives are all taken **at the sample**, and $\mathbf{x}$ is the offset measured from the sample, not a coordinate in the image.
 
 > [!ex] By hand in 1D
 > Three neighbouring DoG samples along $x$: $D(-1) = 0.20$, $D(0) = 0.30$, $D(+1) = 0.26$.
@@ -187,7 +187,7 @@ $$
 D(\hat{\mathbf{x}}) = D + \frac{1}{2} \frac{\partial D}{\partial \mathbf{x}}^T \hat{\mathbf{x}}
 $$
 
-If $|D(\hat{\mathbf{x}})| < 0.03$ the point is too faint and easily corrupted by noise: **reject** it. Lowe's threshold 0.03 assumes that image brightness has been scaled to the range 0 to 1. For an image in 0 to 255 the equivalent threshold is $0.03 \times 255 \approx 7.65$. The slides only say "the absolute value of D is less than 0.03" without mentioning this.
+If $|D(\hat{\mathbf{x}})| < 0.03$ the point is too faint and easily corrupted by noise: **reject** it. Lowe's threshold 0.03 assumes that image brightness has been scaled to the range 0 to 1. For an image in 0 to 255 the equivalent threshold is $0.03 \times 255 \approx 7.65$. So whenever you meet the threshold 0.03, check which scale the image is on.
 
 In the example above: $D(\hat{x}) = 0.30 + \frac{1}{2}(0.03)(0.214) \approx 0.3032 > 0.03$: kept.
 
@@ -195,8 +195,8 @@ In the example above: $D(\hat{x}) = 0.30 + \frac{1}{2}(0.03)(0.214) \approx 0.30
 
 DoG responds strongly along edges, even though the position along an edge is poorly determined: sliding along the edge barely changes $D$, so a small amount of noise moves the keypoint somewhere else. We recognize these points by their **principal curvatures**: across the edge $D$ curves strongly, along the edge it is nearly flat. A real blob curves strongly in both directions.
 
-> [!warn] The slides say "perpendicular to the edge"
-> The slides write: "a large principal curvature across the edge but a small principal of curvature perpendicular to the edge". Read literally this makes no sense, because "across the edge" and "perpendicular to the edge" are the same direction. Lowe's original sentence is "a large principal curvature across the edge but a small one in the perpendicular direction": the curvature is **large across** the edge and **small along** the edge.
+> [!warn] Course lecture: the phrase "perpendicular to the edge"
+> The lecture writes: "a large principal curvature across the edge but a small principal of curvature perpendicular to the edge". Read literally this makes no sense, because "across the edge" and "perpendicular to the edge" are the same direction. Lowe's original sentence is "a large principal curvature across the edge but a small one in the perpendicular direction": the curvature is **large across** the edge and **small along** the edge.
 
 The curvature of $D$ at a point is measured by the 2 by 2 **Hessian** (the second derivatives, computed with differences of neighbours):
 
@@ -204,7 +204,7 @@ $$
 H = \begin{bmatrix} D_{xx} & D_{xy} \\ D_{xy} & D_{yy} \end{bmatrix}
 $$
 
-The two eigenvalues of $H$ are proportional to the two principal curvatures. Call $\alpha$ the larger eigenvalue and $\beta$ the smaller one. As with Harris, we do not need the eigenvalues, only their **ratio** $r = \alpha / \beta$ (the slides write $\alpha = r\beta$):
+The two eigenvalues of $H$ are proportional to the two principal curvatures. Call $\alpha$ the larger eigenvalue and $\beta$ the smaller one. As with Harris, we do not need the eigenvalues, only their **ratio** $r = \alpha / \beta$ (that is, $\alpha = r\beta$):
 
 $$
 \text{Tr}(H) = D_{xx} + D_{yy} = \alpha + \beta
@@ -230,18 +230,18 @@ and reject it otherwise. If $\text{Det}(H) < 0$ the two curvatures have opposite
 
 ![Tr(H) squared over Det(H) as a function of the ratio r: minimum 4 at r = 1, threshold 12.1 at r = 10. Above the threshold the point is edge-like and rejected.](figures/cv14-edge-en.svg)
 
-> [!warn] The slides reverse the inequality
-> The slides write "In practice, we utilize r = 10 to **reject** keypoints if" followed by the inequality
+> [!warn] Course lecture: the inequality is reversed
+> The lecture writes "In practice, we utilize r = 10 to **reject** keypoints if" followed by the inequality
 > $$
 > \frac{\text{Tr}(H)^2}{\text{Det}(H)} \le \frac{(r+1)^2}{r}
 > $$
-> This inequality is in fact the condition to **keep** a point. Lowe's paper (section 4.1) says: check whether the ratio is **below** the threshold; below means keep, above means reject. You can verify it yourself: the ratio is smallest (equal to 4) when the two curvatures are equal, which is the best possible point. With "reject if smaller" we would throw away exactly the best points. In the exam write "keep if below 12.1, reject if above", and you may add that the slide states it the other way round.
+> This inequality is in fact the condition to **keep** a point. Lowe's paper (section 4.1) says: check whether the ratio is **below** the threshold; below means keep, above means reject. You can verify it yourself: the ratio is smallest (equal to 4) when the two curvatures are equal, which is the best possible point. With "reject if smaller" we would throw away exactly the best points. In the exam write "keep if below 12.1, reject if above", and you may add that the lecture states it the other way round.
 
 > [!ex] The edge test by hand
 > $H = \begin{bmatrix} 1 & 0.1 \\ 0.1 & 0.8 \end{bmatrix}$: $\text{Tr} = 1.8$, $\text{Det} = 0.8 - 0.01 = 0.79$, ratio $= 3.24 / 0.79 \approx 4.10 < 12.1$. Kept.
 > $H = \begin{bmatrix} 1.2 & 0.1 \\ 0.1 & 0.05 \end{bmatrix}$: $\text{Tr} = 1.25$, $\text{Det} = 0.06 - 0.01 = 0.05$, ratio $= 1.5625 / 0.05 = 31.25 > 12.1$. Rejected, this is an edge.
 
-The slide "Example" (the Einstein photo) shows three stages: all DoG extrema, after removing low-contrast points, and after removing edge points. Each filter visibly reduces the number of points. In Lowe's own example on a $233 \times 189$ pixel image: 832 initial extrema, 729 left after the contrast test, 536 left after the edge test.
+Drawing the keypoints on a portrait (for example the Einstein photo) shows three stages: all DoG extrema, after removing low-contrast points, and after removing edge points. Each filter visibly reduces the number of points. In Lowe's own example on a $233 \times 189$ pixel image: 832 initial extrema, 729 left after the contrast test, 536 left after the edge test.
 
 > [!tip] Same as Harris, and different
 > The same idea of "both directions must change strongly", and the same trick of using trace and determinant instead of eigenvalues. The matrix differs: Harris uses $M$, made of **products of first derivatives** summed over a window; SIFT uses the Hessian, made of **second derivatives** of $D$ at one point.
@@ -250,7 +250,7 @@ The slide "Example" (the Einstein photo) shows three stages: all DoG extrema, af
 
 ## Why an orientation is needed (level A)
 
-At this stage each keypoint has a position $(x, y)$ and a scale $\sigma$. If we also give it an **orientation** $\theta$, and then measure everything in the next step **relative to that orientation**, then rotating the image rotates both the orientation and the measured region with it, and the descriptor stays the same. That is how SIFT gets rotation invariance. The slides list two uses of the orientation: making the matching invariant to rotation, and helping to decide whether a training image is actually present in a test image.
+At this stage each keypoint has a position $(x, y)$ and a scale $\sigma$. If we also give it an **orientation** $\theta$, and then measure everything in the next step **relative to that orientation**, then rotating the image rotates both the orientation and the measured region with it, and the descriptor stays the same. That is how SIFT gets rotation invariance. The orientation has two uses: making the matching invariant to rotation, and helping to decide whether a training image is actually present in a test image.
 
 The orientation must be something **measured from the image itself**, so that it rotates with the image. The natural choice is the dominant gradient direction around the keypoint.
 
@@ -281,7 +281,7 @@ $$
 3. The **highest peak** gives the orientation of the keypoint.
 4. Every other peak that reaches **at least 80% of the highest peak** creates one more keypoint at the same position and scale but with that orientation. Lowe reports that only about 15% of points get multiple orientations, but they contribute a lot to the stability of matching.
 
-A "peak" here is a **local peak**: a bin higher than both of its neighbours. The bin right next to the main peak is often above 80% too, but it is only the shoulder of the main peak and creates no new keypoint. Step 4 comes from Lowe's paper; the slides do not mention it.
+A "peak" here is a **local peak**: a bin higher than both of its neighbours. The bin right next to the main peak is often above 80% too, but it is only the shoulder of the main peak and creates no new keypoint. Step 4 comes from Lowe's paper; the course lecture does not mention it.
 
 Lowe also fits a parabola through the peak and the two bins beside it to get an orientation more precise than $10°$, the same idea as the Taylor refinement of step 3.
 
@@ -297,7 +297,7 @@ Those four numbers say where the keypoint is, how big it is and which way it fac
 
 1. Take a window of **16 by 16** samples around the keypoint, on the image $L$ at the keypoint's scale.
 2. **Rotate** the coordinates of the window and every gradient orientation **relative to the keypoint orientation** (subtract the keypoint's $\theta$ from the direction of each gradient). This is where rotation invariance is actually carried out.
-3. Multiply the magnitude of each sample by a Gaussian whose $\sigma$ is **one half the width of the window**. The slides give two reasons: a small shift of the window does not cause a sudden change in the descriptor, and gradients far from the keypoint (which may belong to another object) get less weight.
+3. Multiply the magnitude of each sample by a Gaussian whose $\sigma$ is **one half the width of the window**. There are two reasons: a small shift of the window does not cause a sudden change in the descriptor, and gradients far from the keypoint (which may belong to another object) get less weight.
 4. Divide the window into **4 by 4 subregions**, each of 4 by 4 samples.
 5. Each subregion counts a histogram of **8 orientations** (each bin $45°$), weighted by magnitude.
 6. Concatenate: $4 \times 4 \times 8 = 128$ numbers.
@@ -317,16 +317,16 @@ Why histograms over small cells: a gradient that moves by 1 to 2 pixels still fa
 > If the image has twice the contrast, $v = (6, 8, 0, 0)$ gives exactly the same result.
 > In a real 128-number vector the components are usually much smaller, so the clipping only touches a few exceptionally large components.
 
-> [!warn] The slides do not state the normalization step
-> The slide "Keypoint Descriptor" says the descriptor should "provide invariance to changes in illumination and 3D camera viewpoint" but does not say how. Illumination invariance comes from the normalization above. Tolerance to 3D viewpoint comes from the histograms over small cells absorbing small deformations; it is not true invariance.
+> [!warn] Course lecture: the normalization step is not stated
+> The part "Keypoint Descriptor" of the lecture says the descriptor should "provide invariance to changes in illumination and 3D camera viewpoint" but does not say how. Illumination invariance comes from the normalization above. Tolerance to 3D viewpoint comes from the histograms over small cells absorbing small deformations; it is not true invariance.
 
-The slides sum up on the page "We now have features". Up to this point we have: found rough locations of features with DoG, localized the keypoints more accurately, thresholded poor keypoints, determined the orientation, and computed a 128-number vector for each keypoint. What remains is to use those vectors.
+To sum up, at this point we have: found rough locations of features with DoG, localized the keypoints more accurately, thresholded poor keypoints, determined the orientation, and computed a 128-number vector for each keypoint. What remains is to use those vectors.
 
 # Matching keypoints between two images
 
 ## Nearest neighbour (level A)
 
-One image is the sample containing the object we look for (the slides call it the training sample). The other is a scene that might contain that object (the slides call it the world picture). Both images already have keypoints and descriptors across many octaves. For each keypoint of the sample image, find the keypoint of the scene image whose descriptor is **nearest** in Euclidean distance ($L_2$, Part 5) between the two 128-number vectors. Keypoints from **all octaves** are compared with each other, because the same spot may land in a different octave in the two images.
+One image is the sample containing the object we look for (the training sample). The other is a scene that might contain that object (the world picture). Both images already have keypoints and descriptors across many octaves. For each keypoint of the sample image, find the keypoint of the scene image whose descriptor is **nearest** in Euclidean distance ($L_2$, Part 5) between the two 128-number vectors. Keypoints from **all octaves** are compared with each other, because the same spot may land in a different octave in the two images.
 
 The problem: many keypoints of the sample image have **no correct match** in the scene image (they belong to the background, or are occluded). Nearest neighbour still returns some point, and it is completely wrong. An absolute threshold on the distance does not work well either, because some descriptors are more distinctive than others.
 
@@ -338,13 +338,13 @@ $$
 \frac{d_1}{d_2} < 0.8
 $$
 
-the match is accepted, otherwise it is rejected. The slides only state the idea "ratio of the distance of the closest neighbour to that of the second closest" and give no threshold. The number 0.8 is Lowe's.
+the match is accepted, otherwise it is rejected. The key idea is the ratio of the distance of the closest neighbour to that of the second closest; the threshold 0.8 is Lowe's choice.
 
 The idea: a correct match stands out clearly from every other candidate. If the second candidate is almost as close as the first, the match is ambiguous and likely wrong. In the paper, the threshold 0.8 removes about 90% of the false matches while losing less than 5% of the correct ones.
 
 ![Top: d₁ = 0.30, d₂ = 0.45, ratio 0.67 below 0.8, accepted. Bottom: 0.40 and 0.44, ratio 0.91, rejected.](figures/cv14-ratio-en.svg)
 
-The slide "Example" draws the result: lines joining keypoints of the sample image to the corresponding keypoints in the scene, although the object is rotated, resized and partly occluded.
+The result is usually drawn as lines joining keypoints of the sample image to the corresponding keypoints in the scene: the matches stay correct although the object is rotated, resized and partly occluded.
 
 With thousands of keypoints, comparing every pair is slow. Lowe uses an approximate variant of the k-d tree called Best-Bin-First (level C). After matching, the remaining pairs are verified geometrically, for example with RANSAC and a homography in Part 7.
 
@@ -365,12 +365,12 @@ With thousands of keypoints, comparing every pair is slow. Lowe uses an approxim
 
 SIFT describes a small region around **each keypoint** in order to match points. Dalal and Triggs (2005) wanted to answer a different question: **does this window contain a person?** They detect no keypoints. Instead they lay a **dense grid** over the whole window, count a histogram of gradient orientations in every cell, and join everything into one long vector that goes into a classifier. People are usually upright, so HOG does **not** need rotation invariance. The shape of a person shows in the distribution of edge directions: shoulders, head, the two legs.
 
-The slides redraw the diagram from the paper, with an arrow pointing at each block in turn: normalize gamma and colour, compute gradients, weighted vote into spatial and orientation cells, contrast normalize over overlapping spatial blocks, collect HOGs over detection window, linear SVM, and finally person or non-person.
+The diagram from the paper is a chain of blocks: normalize gamma and colour, compute gradients, weighted vote into spatial and orientation cells, contrast normalize over overlapping spatial blocks, collect HOGs over detection window, linear SVM, and finally person or non-person.
 
 ![The HOG chain: gamma and colour normalization, gradients with [−1, 0, 1], votes into 8 × 8 pixel cells with 9 bins, normalization over blocks of 2 × 2 cells, the whole 64 × 128 window collected into 3780 numbers, linear SVM.](figures/cv14-hogpipe-en.svg)
 
-> [!warn] The HOG slides are almost only pictures
-> The HOG pages of the slides contain only the diagram, the gradient masks, the R-HOG and C-HOG drawing, and the four normalization formulas. Numbers such as $8 \times 8$ cells, 9 bins, blocks of $2 \times 2$ cells and the $64 \times 128$ window all come from the Dalal and Triggs paper that the slides cite on the last page.
+> [!warn] Course lecture: the HOG part is almost only pictures
+> The HOG part of the lecture contains only the diagram, the gradient masks, the R-HOG and C-HOG drawing, and the four normalization formulas. Numbers such as $8 \times 8$ cells, 9 bins, blocks of $2 \times 2$ cells and the $64 \times 128$ window all come from the Dalal and Triggs paper that the lecture cites as its source.
 
 ## Step 1: Gamma and colour normalization (level B)
 
@@ -378,7 +378,7 @@ The input image may be gamma-compressed (taking the square root of the brightnes
 
 ## Step 2: Gradients (level A)
 
-The slides list the masks that were tried:
+The Dalal and Triggs paper tried the following masks:
 
 | Name | Mask |
 |---|---|
@@ -390,7 +390,7 @@ The slides list the masks that were tried:
 
 The surprising result of the paper: the **simplest** mask $[-1, 0, 1]$, with **no smoothing beforehand**, works best. Smoothing or larger masks blur exactly the thin edges we need. The mask is applied horizontally to get $G_x$ and vertically to get $G_y$.
 
-Between the masks, the slide shows a blurry picture with the outline of a person. It is the **average gradient image** of the person images in the training set: strong gradients concentrate on the contour of the head, the shoulders and the sides of the body.
+The paper also shows a blurry picture with the outline of a person. It is the **average gradient image** of the person images in the training set: strong gradients concentrate on the contour of the head, the shoulders and the sides of the body.
 
 > [!ex] The gradient for HOG by hand
 > A pixel has left neighbour 50, right 80, top 60, bottom 20 (the $y$ axis points down).
@@ -413,8 +413,8 @@ A common convention: put the 9 bins at $0°, 20°, \dots, 160°$. An angle $\the
 > $\theta = 126.87°$, $m = 50$, between the bins $120°$ and $140°$, at 6.87 from bin 120.
 > Bin 120 gets $50 \cdot \frac{140 - 126.87}{20} \approx 32.83$, bin 140 gets $50 - 32.83 = 17.17$.
 
-> [!warn] The figure on the slides draws 8 signed directions
-> The figure "Histogram of gradient orientations" on the slides draws a circle from $0°$ to $315°$ (8 signed directions, $45°$ apart), next to a grid of cells for "position", and says "weighted by magnitude". The figure only illustrates the idea "count by orientation and by position". The paper tried both kinds of orientation: for people, 9 unsigned bins over $0°$ to $180°$ work best; signed orientation helps more for some other objects such as cars. If asked for the standard Dalal and Triggs setting, answer 9 unsigned bins.
+> [!warn] Course lecture: the figure draws 8 signed directions
+> The figure "Histogram of gradient orientations" in the lecture draws a circle from $0°$ to $315°$ (8 signed directions, $45°$ apart), next to a grid of cells for "position", and says "weighted by magnitude". The figure only illustrates the idea "count by orientation and by position". The paper tried both kinds of orientation: for people, 9 unsigned bins over $0°$ to $180°$ work best; signed orientation helps more for some other objects such as cars. If asked for the standard Dalal and Triggs setting, answer 9 unsigned bins.
 
 ## Step 4: Block normalization (level A)
 
@@ -422,7 +422,7 @@ A cell histogram is proportional to gradient magnitude, and magnitude is proport
 
 - Group $2 \times 2$ cells into a **block** ($16 \times 16$ pixels). The vector of a block has $4 \times 9 = 36$ numbers.
 - The block slides by **one cell** (8 pixels) at a time, so blocks **overlap** by 50%. Each cell appears in up to 4 blocks, each time normalized with a different neighbourhood. It sounds redundant, but the paper shows that this overlap clearly improves the results.
-- Each block vector $v$ is normalized in one of the ways the slides list ($\epsilon$ is a small number that avoids division by 0):
+- Each block vector $v$ is normalized in one of the following ways ($\epsilon$ is a small number that avoids division by 0):
 
 | Name | Formula |
 |---|---|
@@ -440,7 +440,7 @@ L2-Hys is exactly how SIFT normalizes its descriptor. In the paper, L2-Hys, L2-n
 > L1-sqrt: take the square root of each L1 value, giving $(0.667, 0.471, 0.333, 0.471)$.
 > An image with twice the contrast gives $v = (8, 4, 2, 4)$ and all three results stay the same.
 
-The slides also compare two block shapes: **R-HOG** (square blocks made of square cells, the main scheme above) and **C-HOG** (circular blocks divided by radius and angle, like shape context). The two give similar results. R-HOG is more common because it is simpler (level B). For R-HOG the paper also multiplies each pixel's vote by a Gaussian centred on the block, to give less weight to pixels near the block's border (level C), like the Gaussian window of SIFT.
+There are two block shapes: **R-HOG** (square blocks made of square cells, the main scheme above) and **C-HOG** (circular blocks divided by radius and angle, like shape context). The two give similar results. R-HOG is more common because it is simpler (level B). For R-HOG the paper also multiplies each pixel's vote by a Gaussian centred on the block, to give less weight to pixels near the block's border (level C), like the Gaussian window of SIFT.
 
 ## Step 5: The window vector and the SVM (level A)
 
@@ -454,7 +454,7 @@ The standard window for people is $64 \times 128$ pixels:
 
 This vector goes into a **linear SVM** trained on images of people and of non-people: the score is $\mathbf{w}^T \mathbf{x} + b$, and a positive score means "person". To detect people in a large image, slide the window over every position and over many scales of the image (sliding window, continued in Part 9).
 
-Two HOG pages of the slides show a black picture with short white strokes. It is the HOG descriptor of one window drawn out: each cell holds a bundle of strokes in the different directions, and a direction with a larger histogram value is drawn brighter. The outline of a person is visible in it: head, shoulders, the sides of the body and the legs. The paper shows that the SVM puts its largest positive weights on exactly those contour regions: the classifier has learned "the shape of a person" from the directions of edges.
+HOG is usually illustrated by a black picture with short white strokes. It is the HOG descriptor of one window drawn out: each cell holds a bundle of strokes in the different directions, and a direction with a larger histogram value is drawn brighter. The outline of a person is visible in it: head, shoulders, the sides of the body and the legs. The paper shows that the SVM puts its largest positive weights on exactly those contour regions: the classifier has learned "the shape of a person" from the directions of edges.
 
 ## How SIFT and HOG differ
 

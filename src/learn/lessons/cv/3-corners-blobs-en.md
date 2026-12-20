@@ -21,7 +21,7 @@ Take two photos of a row of houses, turning the camera a little between the shot
 
 ## The stitching problem
 
-The lecturer's slides open with panorama stitching, in three steps:
+A good opening example is panorama stitching, in three steps:
 
 1. **Extract features**: in each image, find a set of special points.
 2. **Match features**: pair up points that look alike across the two images. To compare two points we describe the patch around each by a vector, a **descriptor** (Part 4: SIFT, HOG), then measure the distance between the vectors (Part 5: similarity measures).
@@ -109,13 +109,13 @@ $$
 
 $M$ is the **second moment matrix** (other books call it the structure tensor). It depends only on the gradients in the window, not on $(u, v)$. Compute $M$ once and you know $E$ for every small shift.
 
-> [!warn] Notation on the slides
-> - The Taylor page of the slides writes $I_u(x, y)\,u + I_v(x, y)\,v$. Read $I_u$, $I_v$ there as $I_x$, $I_y$: the derivatives of the image along $x$ and along $y$. The next page of the slides writes them correctly as $I_x$, $I_y$ inside $M$.
-> - The slides call this step the "bilinear approximation". Books usually call $[u\ v]\,M\,[u\ v]^T$ a **quadratic form**, and the slide "Interpreting the second moment matrix" uses that word too.
-> - At the bottom of the page the slides also write $M = \sum \nabla I\,(\nabla I)^T$ with $\nabla I = [I_x\ \ I_y]^T$. It is the same matrix (without $w$): the gradient as a column times itself as a row gives exactly the four entries $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
+> [!warn] Course lecture: notation in the Taylor step
+> - In the Taylor expansion step the lecture writes $I_u(x, y)\,u + I_v(x, y)\,v$. Read $I_u$, $I_v$ there as $I_x$, $I_y$: the derivatives of the image along $x$ and along $y$. Right after that the lecture writes them correctly as $I_x$, $I_y$ inside $M$.
+> - The lecture calls this step the "bilinear approximation". Books usually call $[u\ v]\,M\,[u\ v]^T$ a **quadratic form**, and the lecture's own part "Interpreting the second moment matrix" uses that word too.
+> - In the same step the lecture also writes $M = \sum \nabla I\,(\nabla I)^T$ with $\nabla I = [I_x\ \ I_y]^T$. It is the same matrix (without $w$): the gradient as a column times itself as a row gives exactly the four entries $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
 
 > [!tip] Check it on the example above
-> Use forward differences as on the slide: $I_x(x, y) = I(x+1, y) - I(x, y)$, $I_y(x, y) = I(x, y+1) - I(x, y)$.
+> Use forward differences: $I_x(x, y) = I(x+1, y) - I(x, y)$, $I_y(x, y) = I(x, y+1) - I(x, y)$.
 > - Corner window: $I_x = 10$ at 2 pixels of the left column, $I_y = 10$ at 2 pixels of the top row, no pixel has both. So $M = \begin{bmatrix} 200 & 0 \\ 0 & 200 \end{bmatrix}$.
 > - Edge window: $I_x = 0$ everywhere, $I_y = 10$ at 3 pixels of the top row. $M = \begin{bmatrix} 0 & 0 \\ 0 & 300 \end{bmatrix}$.
 > - Flat window: $M = 0$.
@@ -124,16 +124,16 @@ $M$ is the **second moment matrix** (other books call it the structure tensor). 
 
 ## Which filter gives the gradient
 
-> [!warn] The slide writes masks in convolution order
-> The slide writes $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ and the column $[1;\ -1]$ for $\partial f / \partial y$. That is **convolution** order (the kernel is flipped). If you slide the mask as multiply-and-add (correlation, the usual hand method) you need $[-1\ \ 1]$ to get $f(x+1) - f(x)$. In an exam, write out which difference formula you use.
+> [!warn] Course lecture: masks written in convolution order
+> The lecture writes $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ and the column $[1;\ -1]$ for $\partial f / \partial y$. That is **convolution** order (the kernel is flipped). If you slide the mask as multiply-and-add (correlation, the usual hand method) you need $[-1\ \ 1]$ to get $f(x+1) - f(x)$. In an exam, write out which difference formula you use.
 
-In practice the image is smoothed with a Gaussian and Sobel (Part 2) gives $I_x$, $I_y$, because plain differences are very sensitive to noise. The same page recalls three things used in the blob part:
+In practice the image is smoothed with a Gaussian and Sobel (Part 2) gives $I_x$, $I_y$, because plain differences are very sensitive to noise. Three more things will be used in the blob part:
 
 - The second-order filter $[1\ \ {-2}\ \ 1]$, that is $\partial^2 f / \partial x^2 \approx f(x+1, y) - 2f(x, y) + f(x-1, y)$, and its column version for $y$.
 - The Laplacian mask $\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$, the sum of the two filters above.
 - A 5 by 5 Gaussian filter with $\sigma = 1$.
 
-Mind the sign: on this page the Laplacian has $-4$ in the centre, while the Part 2 slides used $4$ in the centre. This lesson follows the $-4$ version (the true definition of $\nabla^2 f$). The sign decides whether a bright blob gives a negative or a positive response.
+Mind the sign: here the Laplacian has $-4$ in the centre, while the edge part of the course lecture (Part 2) uses $4$ in the centre. This lesson follows the $-4$ version (the true definition of $\nabla^2 f$). The sign decides whether a bright blob gives a negative or a positive response.
 
 # Reading the matrix M
 
@@ -145,14 +145,14 @@ $$
 M = \begin{bmatrix} \sum I_x^2 & 0 \\ 0 & \sum I_y^2 \end{bmatrix} = \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix}
 $$
 
-The two eigenvalues are just the diagonal entries. (The slide notes "in a small region we can omit $w$": take $w = 1$ inside the window, as in every hand example of this lesson.)
+The two eigenvalues are just the diagonal entries. (In a small region we can omit $w$: take $w = 1$ inside the window, as in every hand example of this lesson.)
 
 - Both small: little gradient, a **flat** region.
 - One large, one small: gradient in one direction only, an **edge**. The edge window above: $\lambda_1 = 0$, $\lambda_2 = 300$.
 - Both large: gradient in both directions, a **corner**. The corner window: $\lambda_1 = \lambda_2 = 200$.
 
-> [!warn] The slide merges two steps
-> On the "axis-aligned case" page the slide already writes $M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R$. With axis-aligned gradients $R$ is the identity and $M$ is already diagonal. The form with $R$ belongs to the general case just below.
+> [!warn] Course lecture: two steps merged into one
+> In the "axis-aligned case" part the lecture already writes $M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R$. With axis-aligned gradients $R$ is the identity and $M$ is already diagonal. The form with $R$ belongs to the general case just below.
 
 ## General case: rotate to axis-aligned (level B)
 
@@ -182,14 +182,14 @@ that is $\lambda = \frac{\text{tr} \pm \sqrt{\text{tr}^2 - 4 \det}}{2}$, with $\
 
 ## The ellipse of E(u, v) (level B)
 
-The eigenvalues are two numbers. To see them as a picture, the slides draw one level curve of $E$: the set of $(u, v)$ with $[u\ v]\,M\,[u\ v]^T = \text{const}$. Take the constant to be 1. The set of $(u, v)$ with $E(u, v) = 1$ is an **ellipse**. Along the eigenvector of $\lambda$, a shift of length $t$ gives $E = \lambda t^2$, so $E = 1$ at $t = \lambda^{-1/2}$.
+The eigenvalues are two numbers. To see them as a picture, draw one level curve of $E$: the set of $(u, v)$ with $[u\ v]\,M\,[u\ v]^T = \text{const}$. Take the constant to be 1. The set of $(u, v)$ with $E(u, v) = 1$ is an **ellipse**. Along the eigenvector of $\lambda$, a shift of length $t$ gives $E = \lambda t^2$, so $E = 1$ at $t = \lambda^{-1/2}$.
 
 - Along $\lambda_{max}$: the short axis, of length $\lambda_{max}^{-1/2}$. This is the **direction of fastest change**.
 - Along $\lambda_{min}$: the long axis, of length $\lambda_{min}^{-1/2}$. This is the **direction of slowest change**.
 
 ![The level curve E(u, v) = 1 for three matrices M. Flat: both eigenvalues small, a big ellipse. Horizontal edge: a long thin ellipse along the edge. Corner: a small, almost round ellipse.](figures/cv13-ellipse-en.svg)
 
-For an edge the ellipse is very long along the edge: you must shift far along it to see any change. For a corner the ellipse is small on every side. The slides label $(\lambda_{max})^{-1/2}$ and $(\lambda_{min})^{-1/2}$ as "axis lengths"; strictly they are the two **semi-axes** (from the centre out to the ellipse).
+For an edge the ellipse is very long along the edge: you must shift far along it to see any change. For a corner the ellipse is small on every side. The two numbers $(\lambda_{max})^{-1/2}$ and $(\lambda_{min})^{-1/2}$ are often called "axis lengths"; strictly they are the two **semi-axes** (from the centre out to the ellipse).
 
 > [!ex] Eigenvalues by hand
 > $M = \begin{bmatrix} 8 & 4 \\ 4 & 8 \end{bmatrix}$: $\text{tr} = 16$, $\det = 64 - 16 = 48$.
@@ -210,7 +210,7 @@ Classifying by $\lambda_1, \lambda_2$ is clear, but eigenvalues need a square ro
 > $$
 > R = \det(M) - \alpha\,\text{trace}(M)^2 = \lambda_1 \lambda_2 - \alpha(\lambda_1 + \lambda_2)^2
 > $$
-> where $\alpha$ is a constant between $0.04$ and $0.06$. The algorithm slide calls this constant $k$: the same thing.
+> where $\alpha$ is a constant between $0.04$ and $0.06$. Many texts call this constant $k$: the same thing.
 
 ## Reading the sign of R (level A)
 
@@ -222,8 +222,8 @@ The subtracted term $\alpha\,\text{trace}^2$ is what punishes edges: when one ei
 
 ![The plane of the two eigenvalues on log axes. The red band around the diagonal is corner, R positive. The two gold regions near the axes are edges, R negative. The lower left is flat.](figures/cv13-lambda-en.svg)
 
-> [!warn] The slide's picture is a sketch
-> The slide's region picture draws a very wide "edge" band. Computed for real with $\alpha = 0.05$: $R < 0$ only when $\lambda_2 / \lambda_1$ is below about $0.056$, so one eigenvalue is nearly 18 times the other. Solving $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ for the ratio $r = \lambda_2 / \lambda_1$ gives it: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
+> [!warn] Course lecture: the region picture is only a sketch
+> The lecture's region picture draws a very wide "edge" band. Computed for real with $\alpha = 0.05$: $R < 0$ only when $\lambda_2 / \lambda_1$ is below about $0.056$, so one eigenvalue is nearly 18 times the other. Solving $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ for the ratio $r = \lambda_2 / \lambda_1$ gives it: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
 
 > [!ex] R by hand
 > With $\alpha = 0.04$ and the three windows from the first example:
@@ -235,7 +235,7 @@ The subtracted term $\alpha\,\text{trace}^2$ is what punishes edges: when one ei
 
 ## Five steps (level A)
 
-Following the slides:
+The algorithm has five steps:
 
 1. Smooth the image with a Gaussian to reduce noise.
 2. Compute the gradients $I_x$, $I_y$ at each pixel (for example with Sobel).
@@ -243,7 +243,7 @@ Following the slides:
 4. Compute $R = \det M - \alpha (\text{trace}\,M)^2$ at each pixel.
 5. Keep the pixels with $R > T$ (a threshold), then keep only those that are **local maxima** of $R$ (greater than or equal to their 8 neighbours in a 3 by 3 block). This is non-maximum suppression, the same idea as in Canny.
 
-Two lines of the algorithm slide are easy to misread:
+Two lines of the algorithm as written in the course lecture are easy to misread:
 
 - "Compute magnitude of the x and y gradients": it means compute the two images $I_x$ and $I_y$. Not the gradient magnitude $\sqrt{I_x^2 + I_y^2}$ of Canny, because $M$ needs each component separately.
 - "Compute λs of M": the formula for $R$ needs no eigenvalues, that is the whole point of $R$. In a hand computation it is still worth finding both, as a cross-check: $\det = \lambda_1 \lambda_2$ and $\text{tr} = \lambda_1 + \lambda_2$.
@@ -261,7 +261,7 @@ The figure runs the real algorithm on a 14 by 14 image. $I_x^2$ is bright only o
 
 ## Kinds of image change (level B)
 
-We want to photograph the same scene twice, from another angle or under other light, and still have the detector find corresponding points. The slides list:
+We want to photograph the same scene twice, from another angle or under other light, and still have the detector find corresponding points. There are two groups of transformations:
 
 - **Geometric**: rotation, scale, affine (valid when the camera is close to orthographic and the object is locally planar).
 - **Photometric**: an affine intensity change $I \to aI + b$ ($a$ changes contrast, $b$ the overall brightness).
@@ -270,15 +270,15 @@ We want to photograph the same scene twice, from another angle or under other li
 
 Rotating the image rotates the ellipse of $M$, but its shape (the two eigenvalues) stays the same. $R$ depends only on the eigenvalues, so it **does not change under rotation**.
 
-More precisely (going further, in the words of Cornell CS5670 and Szeliski): the **value** $R$ of a corner is invariant, while its **location** rotates with the image, which is called covariant (or equivariant). That is exactly what the slides ask for: features detected in "corresponding locations". In practice the image is a pixel grid and a box window is not round, so after a rotation $R$ is only nearly the same, not exactly. A Gaussian window is circularly symmetric, so it keeps the property better.
+More precisely (going further, in the words of Cornell CS5670 and Szeliski): the **value** $R$ of a corner is invariant, while its **location** rotates with the image, which is called covariant (or equivariant). That is exactly what we need: features detected in "corresponding locations". In practice the image is a pixel grid and a box window is not round, so after a rotation $R$ is only nearly the same, not exactly. A Gaussian window is circularly symmetric, so it keeps the property better.
 
 ## Lighting: partly invariant (level A)
 
 - $I \to I + b$: the gradient is unchanged (adding a constant does not change derivatives), so $M$ and $R$ are unchanged. **Invariant**.
 - $I \to aI$: the gradient is multiplied by $a$, $M$ by $a^2$, both $\det M$ and $(\text{trace}\,M)^2$ by $a^4$, so $R$ by $a^4$. The maxima stay where they are, but with a **fixed threshold** the number of points above it changes. **Only partly invariant**.
 
-> [!warn] The table at the end of the slides says "Illumination: Yes"
-> The comparison table at the end says "Yes" for Harris and illumination. The page before it says clearly "partially invariant to affine intensity change". In the exam, give the full answer: invariant to $I + b$, not to $aI$ when the threshold is fixed.
+> [!warn] Course lecture: the comparison table says "Illumination: Yes"
+> The comparison table at the end of the lecture says "Yes" for Harris and illumination, while the invariance part just before it says clearly "partially invariant to affine intensity change". In the exam, give the full answer: invariant to $I + b$, not to $aI$ when the threshold is fixed.
 
 ## Scale: not invariant
 
@@ -290,7 +290,7 @@ Harris uses a window of fixed size. Zoom in far enough and a rounded corner beco
 
 ## A blob is two nearby edges (level B)
 
-A **blob** is a roughly round region brighter or darker than its surroundings: a spot, a leaf, a distant window. The slides define it briefly: "blob = superposition of nearby edges". Cut across a bright spot along a line and you get a 1D box signal: an edge going up, and right next to it an edge going down.
+A **blob** is a roughly round region brighter or darker than its surroundings: a spot, a leaf, a distant window. A short definition: "blob = superposition of nearby edges". Cut across a bright spot along a line and you get a 1D box signal: an edge going up, and right next to it an edge going down.
 
 In Part 2, filtering one edge with the second derivative of a Gaussian (the 1D version of the LoG) gave a ripple: a positive lobe on the dark side, a negative lobe on the bright side, and the zero crossing exactly at the edge. The box has two edges, so it gives two ripples. The negative lobes of both ripples lie inside the box.
 
@@ -305,7 +305,7 @@ So the same filter is read in two ways. Part 2 used the **zero crossings** of th
 
 From this observation the idea is: convolve the image with the LoG at **many** values of $\sigma$, and for each blob pick the $\sigma$ with the largest response at its centre. That $\sigma$ tells us the blob's size.
 
-The slides try it at once on a 1D box signal of "radius = 8", filtered with $\sigma = 1, 2, 4, 8, 16$. We hope $\sigma = 8$ wins. But the response keeps shrinking with $\sigma$, and at $\sigma = 8$ it is almost flat. The catch: the response of a derivative-of-Gaussian filter **shrinks as $\sigma$ grows**, even when the image does not change. Picking the largest response would always pick a small $\sigma$.
+Try it at once on a 1D box signal of "radius = 8", filtered with $\sigma = 1, 2, 4, 8, 16$. We hope $\sigma = 8$ wins. But the response keeps shrinking with $\sigma$, and at $\sigma = 8$ it is almost flat. The catch: the response of a derivative-of-Gaussian filter **shrinks as $\sigma$ grows**, even when the image does not change. Picking the largest response would always pick a small $\sigma$.
 
 ## Why the response shrinks with σ (level B)
 
@@ -333,7 +333,7 @@ $$
 \nabla^2_{norm}\,g = \sigma^2 \left( \frac{\partial^2 g}{\partial x^2} + \frac{\partial^2 g}{\partial y^2} \right)
 $$
 
-This is the **scale-normalized LoG**. It is circularly symmetric, which suits round blobs in 2D. The slide "Effect of scale normalization" reruns the 1D experiment above: after multiplying by $\sigma^2$, the largest response falls exactly at $\sigma = 8$.
+This is the **scale-normalized LoG**. It is circularly symmetric, which suits round blobs in 2D. Rerun the 1D experiment above: after multiplying by $\sigma^2$, the largest response falls exactly at $\sigma = 8$.
 
 ## Characteristic scale (level A)
 
@@ -348,8 +348,8 @@ $$
 
 For a disk of radius 8 pixels: $\sigma = 8 / \sqrt{2} \approx 5.66$.
 
-> [!warn] 1D and 2D give two different numbers
-> On the slides "Scale selection" and "Effect of scale normalization" the signal is **1D** (a box of radius 8) and the peak falls at $\sigma = 8$, that is $\sigma = r$. The slide "binary circle of radius r" is **2D** and gives $\sigma = r/\sqrt{2}$. The two do not contradict each other. In 1D the second derivative of a Gaussian changes sign at $x = \pm\sigma$. In 2D the LoG changes sign on a circle of radius $\sigma\sqrt{2}$. The response is largest when the sign change sits on the rim of the blob, so 1D gives $\sigma = r$ and 2D gives $\sigma\sqrt{2} = r$. For a circle in an image, use $r/\sqrt{2}$.
+> [!warn] Course lecture: 1D and 2D give two different numbers
+> In the scale selection and scale normalization experiments the signal is **1D** (a box of radius 8) and the peak falls at $\sigma = 8$, that is $\sigma = r$. The "binary circle of radius r" example is **2D** and gives $\sigma = r/\sqrt{2}$. The two do not contradict each other. In 1D the second derivative of a Gaussian changes sign at $x = \pm\sigma$. In 2D the LoG changes sign on a circle of radius $\sigma\sqrt{2}$. The response is largest when the sign change sits on the rim of the blob, so 1D gives $\sigma = r$ and 2D gives $\sigma\sqrt{2} = r$. For a circle in an image, use $r/\sqrt{2}$.
 
 ![Size of the LoG response at the centre of a disk of radius 6 against σ. The plain LoG peaks at σ = 3, too small. The LoG times σ squared peaks at σ ≈ 4.24. The two curves use different vertical scales.](figures/cv13-curve-en.svg)
 
@@ -363,9 +363,9 @@ Sign: for a **bright** blob on a dark background the response at the centre is *
 1. Convolve the image with the scale-normalized LoG at several scales $\sigma_1 < \sigma_2 < \dots$. Stacking the results gives a 3D block $(x, y, \sigma)$ called **scale space**.
 2. Find the maxima of the squared response in scale space: a point must beat all its neighbours, both in the image and along $\sigma$.
 3. Each maximum says **there is a blob** at $(x, y)$,
-4. and gives its **size** (the slides call it the intrinsic scale): the $\sigma$ at the maximum, a blob radius of about $\sigma\sqrt{2}$.
+4. and gives its **size** (also called the intrinsic scale): the $\sigma$ at the maximum, a blob radius of about $\sigma\sqrt{2}$.
 
-The four lines above are from the slides. The count of 26 neighbours in the figure below is Lowe's standard practice: compare with 8 pixels on the same level and 9 on each neighbouring level.
+The count of 26 neighbours in the figure below is Lowe's standard practice: compare with 8 pixels on the same level and 9 on each neighbouring level.
 
 ![Three scale-space levels stacked. The red pixel in the middle level is a blob if it beats all 26 neighbours: 8 on its level, 9 above, 9 below.](figures/cv13-space-en.svg)
 
@@ -377,7 +377,7 @@ $$
 DoG = G(x, y, k\sigma) - G(x, y, \sigma) \approx (k - 1)\,\sigma^2 \nabla^2 G
 $$
 
-Take two images blurred with Gaussians at neighbouring scales, $k\sigma$ and $\sigma$, and **subtract** them. The result approximates the scale-normalized LoG up to the constant $(k - 1)$, and since that constant is the same at every scale it does not move the maxima. The slides write the right-hand side as $L = \sigma^2 (G_{xx} + G_{yy})$, the same thing as $\sigma^2 \nabla^2 G$.
+Take two images blurred with Gaussians at neighbouring scales, $k\sigma$ and $\sigma$, and **subtract** them. The result approximates the scale-normalized LoG up to the constant $(k - 1)$, and since that constant is the same at every scale it does not move the maxima. The right-hand side is often written as $L = \sigma^2 (G_{xx} + G_{yy})$, the same thing as $\sigma^2 \nabla^2 G$.
 
 > [!tip] Where the factor (k − 1) comes from (level C)
 > The Gaussian satisfies an identity: $\partial G / \partial \sigma = \sigma \nabla^2 G$ (its derivative in $\sigma$ equals $\sigma$ times its Laplacian). Approximate the derivative in $\sigma$ by a difference of two nearby scales:
@@ -390,14 +390,14 @@ Take two images blurred with Gaussians at neighbouring scales, $k\sigma$ and $\s
 
 It is cheap because the blurred images at many scales have to be computed anyway to build the pyramid, and the subtraction is nearly free. Lowe's detector outputs the **location, scale** and (Part 4) **orientation** of each keypoint.
 
-## Comparison table (from the slides)
+## Comparison table
 
 | Detector | Illumination | Rotation | Scale | Viewpoint |
 |---|---|---|---|---|
 | Harris corner | Partly | Yes | No | No |
 | Lowe 1999 (DoG) | Yes | Yes | Yes | No |
 
-The slides say "Yes" for Harris under Illumination; the table above corrects it to "Partly", following the slides' own invariance page (see the warning in the previous part). "Lowe '99 (DoG)" is the SIFT detector. Viewpoint is "No" for both: a slanted view turns circles into ellipses, and neither the Harris window nor the round LoG follows that.
+The course lecture says "Yes" for Harris under Illumination; the table above corrects it to "Partly", following the invariance part (see the warning in the previous part). "Lowe '99 (DoG)" is the SIFT detector. Viewpoint is "No" for both: a slanted view turns circles into ellipses, and neither the Harris window nor the round LoG follows that.
 
 # An exam-style worked example
 
@@ -434,7 +434,7 @@ $R = 48 - 0.04 \cdot 256 = 48 - 10.24 = 37.76 > 0$. Eigenvalues of similar size:
 > - Forgetting the $\sigma^2$ when comparing LoG responses across scales.
 > - Writing $\sigma = r\sqrt{2}$ instead of $r/\sqrt{2}$.
 > - Seeing four large entries in $M$ and concluding corner. A slanted edge also gives four large entries; compute $\det$ or the eigenvalues.
-> - Taking $\sigma = 8$ from the slides' 1D picture as the answer for a circle of radius 8. A 2D circle: $8/\sqrt{2} \approx 5.66$.
+> - Taking $\sigma = 8$ from the 1D experiment as the answer for a circle of radius 8. A 2D circle: $8/\sqrt{2} \approx 5.66$.
 
 # Five self-check questions
 
@@ -494,7 +494,7 @@ Work them on paper before opening the solutions.
 | Invariance | Rotation: yes. $I + b$: yes. $aI$: partly ($R \times a^4$). Scale: no |
 | Scale normalization | First derivative times $\sigma$, second (LoG) times $\sigma^2$ |
 | Blob | Two nearby edges. LoG: zero crossings for edges, extrema for blobs. Bright blob: negative response at the centre |
-| Characteristic scale | The $\sigma$ with the largest normalized LoG response. 2D disk of radius $r$: $\sigma = r/\sqrt{2}$. The slides' 1D box: $\sigma = r$ |
+| Characteristic scale | The $\sigma$ with the largest normalized LoG response. 2D disk of radius $r$: $\sigma = r/\sqrt{2}$. 1D box: $\sigma = r$ |
 | Blob detector | Normalized LoG at many scales, maxima of the square in $(x, y, \sigma)$, 26 neighbours |
 | DoG | $G(k\sigma) - G(\sigma) \approx (k - 1)\sigma^2 \nabla^2 G$, cheap, used in SIFT |
 

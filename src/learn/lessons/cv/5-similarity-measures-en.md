@@ -19,7 +19,7 @@ You give a shop's search engine a photo of a shirt and ask for the closest colou
 
 # Similarity, distance and metric
 
-A **feature** is a number chosen to describe an image. Several such numbers make a **feature vector**. Here we group brightness into three **bins** with centres $x_i=0,1,2$ for dark, grey and white. A **histogram** counts pixels in each bin. Divide each count by the total pixel count to get a **normalized histogram**. Now the slides' $f(i;I)$ is the fraction of image $I$ in bin $i$. We call that fraction the bin's **mass**.
+A **feature** is a number chosen to describe an image. Several such numbers make a **feature vector**. Here we group brightness into three **bins** with centres $x_i=0,1,2$ for dark, grey and white. A **histogram** counts pixels in each bin. Divide each count by the total pixel count to get a **normalized histogram**. Now $f(i;I)$ is the fraction of image $I$ in bin $i$. We call that fraction the bin's **mass**.
 
 ![Each image has 10 pixels. From A to B three pixels move one step. From A to C two move two steps.](figures/cv15a-histograms-en.svg)
 
@@ -44,9 +44,9 @@ On a line, going from 0 to 2 via 1 costs $1+1=2$. Square the distances and the d
 
 ## A map of the lesson
 
-The lecturer's slides sort the measures into the groups below. The lesson follows that order.
+The course lecture sorts the measures into the groups below, and this lesson follows that order.
 
-| Group in the slides | Measures | What is compared |
+| Group | Measures | What is compared |
 |---|---|---|
 | Heuristic | Minkowski, WMV | Bin differences, or only the mean and standard deviation |
 | Nonparametric test statistics | $\chi^2$, KS, CvM | Each bin against a shared reference, or the gap between two CDFs |
@@ -76,8 +76,8 @@ This is a metric for $1\le p<\infty$. As $p$ grows, the largest term dominates. 
 >
 > For A and C the difference is $(0.2,0,-0.2)$. The three scores are $0.4$, $\sqrt{0.08}\approx0.2828$ and $0.2$. All three pick C. In $L_1$, mass leaving one bin reappears in another and gets counted twice.
 
-> [!warn] Slide notation
-> The slide writes $D(I,J)$ without the index $p$ and lists only the cases $L_1$ and $L_2$. $L_\infty$ is added by this lesson. Always keep the absolute value, $|a-b|^p$. For odd $p$, $(a-b)^p$ can be negative and terms cancel. The standard spellings are Euclidean, Cramér-von Mises, Kullback-Leibler and Hausdorff. The slides sometimes use Euclidian, Kramer/von Mises, Kullback-Liebler and Hausdoff.
+> [!warn] Course lecture: notation and spelling of names
+> The lecture writes $D(I,J)$ without the index $p$ and lists only the cases $L_1$ and $L_2$. $L_\infty$ is added by this lesson. Always keep the absolute value, $|a-b|^p$. For odd $p$, $(a-b)^p$ can be negative and terms cancel. The standard spellings are Euclidean, Cramér-von Mises, Kullback-Leibler and Hausdorff. The lecture sometimes uses Euclidian, Kramer/von Mises, Kullback-Liebler and Hausdoff.
 
 # Weighted-Mean-Variance (WMV, level A)
 
@@ -96,10 +96,10 @@ D^r(I,J)=
 +\frac{|\sigma_r(I)-\sigma_r(J)|}{\sigma(\sigma_r)}
 $$
 
-The index $r$ numbers the features. With several features, such as three colour channels or many texture channels, compute $D^r$ for each $r$ and add them. The slide notes that WMV "only includes minimal information about the distribution": the whole histogram is compressed to two numbers. In return it is very fast and needs no binning when the pixel values themselves are available.
+The index $r$ numbers the features. With several features, such as three colour channels or many texture channels, compute $D^r$ for each $r$ and add them. The drawback is that WMV "only includes minimal information about the distribution": the whole histogram is compressed to two numbers. In return it is very fast and needs no binning when the pixel values themselves are available.
 
-> [!warn] Variance in the name WMV
-> The slide uses $\sigma_r$, the standard deviation, despite the word variance in the name. The slide puts both denominators inside absolute value bars. A standard deviation is nonnegative, so the bars change nothing. Replacing $\sigma_r$ with $\sigma_r^2$ changes the score. Both denominators are fixed reference scales. If one is zero, omit that constant component or specify a positive scale before comparing.
+> [!warn] Course lecture: variance in the name WMV
+> The lecture uses $\sigma_r$, the standard deviation, despite the word variance in the name. The lecture puts both denominators inside absolute value bars. A standard deviation is nonnegative, so the bars change nothing. Replacing $\sigma_r$ with $\sigma_r^2$ changes the score. Both denominators are fixed reference scales. If one is zero, omit that constant component or specify a positive scale before comparing.
 
 > [!ex] By hand
 > A has $\mu=0.3+2\cdot0.2=0.7$ and $\sigma^2=0.3+4\cdot0.2-0.7^2=0.61$.
@@ -123,7 +123,7 @@ We want to use the whole histogram without assuming a Gaussian or any particular
 
 ## Chi-square
 
-A gap of $0.1$ is more striking in a sparsely occupied bin than a gap of $0.1$ in a bin holding most of the image. Use a shared reference for each bin, square the departure and divide by the reference. The slides take $\hat f(i)=m_i=(p_i+q_i)/2$.
+A gap of $0.1$ is more striking in a sparsely occupied bin than a gap of $0.1$ in a bin holding most of the image. Use a shared reference for each bin, square the departure and divide by the reference. Here the reference is $\hat f(i)=m_i=(p_i+q_i)/2$.
 
 $$
 D_{\chi^2}(P,Q)=\sum_{i:m_i>0}\frac{(p_i-m_i)^2}{m_i}
@@ -140,8 +140,8 @@ Since $p_i-m_i=(p_i-q_i)/2$, the forms agree. The right side makes symmetry visi
 > \approx0.06429+0.05=0.11429.
 > $$
 
-> [!warn] The slide's scale factor
-> Adding both $(p_i-m_i)^2/m_i$ and $(q_i-m_i)^2/m_i$ doubles the slide score. Pearson's form takes $q_i$ in place of $m_i$ as the reference. It gives $\sum_i(p_i-q_i)^2/q_i$ when each $q_i>0$ and generally loses symmetry. The slide version is symmetric but still violates the triangle inequality, as the comparison section will show.
+> [!warn] Course lecture: the chi-square scale factor
+> Adding both $(p_i-m_i)^2/m_i$ and $(q_i-m_i)^2/m_i$ doubles the lecture's score. Pearson's form takes $q_i$ in place of $m_i$ as the reference. It gives $\sum_i(p_i-q_i)^2/q_i$ when each $q_i>0$ and generally loses symmetry. The lecture's version is symmetric but still violates the triangle inequality, as the comparison section will show.
 
 ## Kolmogorov-Smirnov (KS) and Cramér-von Mises (CvM)
 
@@ -163,8 +163,8 @@ $$
 
 KS is $L_\infty$ on CDFs. Consecutive differences recover every bin, so KS is a metric on histograms with a fixed order. This CvM is squared $L_2$ on CDFs and fails to be a metric, while $\sqrt{D_{CvM}}$ is a metric. Avoid imposing an arbitrary order on categories such as red, green and blue.
 
-> [!warn] KS and CvM in the slides
-> The slides write these two formulas in a different notation:
+> [!warn] Course lecture: KS and CvM
+> The lecture writes these two formulas in a different notation:
 >
 > $$
 > D^r(X,Y)=\max_i|F^r(i;X)-F^r(i;Y)|
@@ -176,7 +176,7 @@ KS is $L_\infty$ on CDFs. Consecutive differences recover every bin, so KS is a 
 >
 > $F^r(i;X)$ is the cumulative histogram of feature $r$ in image $X$, the lesson's $F_P(i)$. The index $r$ is a reminder that both measures work on one one-dimensional feature at a time, because a running total needs an order. Both agree with [Rubner et al. (2001)](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) and with the formulas used here.
 >
-> In statistics books the Cramér-von Mises two-sample test uses the integral $\int(F_P-F_Q)^2\,dH$ with pooled CDF $H$ and a sample-size factor. The numbers differ. In the exam use the slide's sum, with unit weight per bin.
+> In statistics books the Cramér-von Mises two-sample test uses the integral $\int(F_P-F_Q)^2\,dH$ with pooled CDF $H$ and a sample-size factor. The numbers differ. In the exam use the lecture's sum, with unit weight per bin.
 
 # Information-theory divergences (level A)
 
@@ -188,7 +188,7 @@ $$
 D_{KL}(P\Vert Q)=\sum_{i:p_i>0}p_i\ln\frac{p_i}{q_i}
 $$
 
-The slide has the same formula, with $f(i;X)$ in the role of $p_i$ and $f(i;Y)$ in the role of $q_i$, and describes it as the "cost of encoding one distribution as another". The slide writes only $\log$ and gives no base. Changing the base multiplies every result by one constant, because $\log_2 t=\ln t/\ln 2$. The ranking of images stays the same. In the exam, state the base you use.
+In histogram notation, $f(i;X)$ plays the role of $p_i$ and $f(i;Y)$ the role of $q_i$. KL is described as the "cost of encoding one distribution as another". The formula is often written with just $\log$ and no base. Changing the base multiplies every result by one constant, because $\log_2 t=\ln t/\ln 2$. The ranking of images stays the same. In the exam, state the base you use.
 
 A bin with $p_i=0$ contributes zero even when $q_i=0$. If $p_i>0$ and $q_i=0$, KL is $+\infty$. The model declared a real event impossible. An individual term can be negative, but the sum is nonnegative. Indeed, $-\ln t\ge1-t$ for $t>0$, so each term with $p_i>0$ is at least $p_i-q_i$. Summing over those bins gives a lower bound of at least zero.
 
@@ -208,13 +208,13 @@ A bin with $p_i=0$ contributes zero even when $q_i=0$. If $p_i>0$ and $q_i=0$, K
 
 ## Jeffrey divergence (JD)
 
-KL has two awkward features: swapping the images changes the number, and a single empty bin in $Q$ makes the result infinite. The fix is to compare both images with a shared model. Reuse $M=(P+Q)/2$ from chi-square. Whenever either image has mass in a bin, $m_i>0$. This keeps every positive numerator away from a zero denominator. That is the slide's "just like KL, but more numerically stable".
+KL has two awkward features: swapping the images changes the number, and a single empty bin in $Q$ makes the result infinite. The fix is to compare both images with a shared model. Reuse $M=(P+Q)/2$ from chi-square. Whenever either image has mass in a bin, $m_i>0$. This keeps every positive numerator away from a zero denominator. That is why JD is described as "just like KL, but more numerically stable".
 
 $$
 JD(P,Q)=D_{KL}(P\Vert M)+D_{KL}(Q\Vert M)
 $$
 
-Written bin by bin as on the slide, with $m_i$ as $\hat f(i)$:
+Written bin by bin, with $m_i$ as $\hat f(i)$:
 
 $$
 JD(P,Q)=\sum_i\left(p_i\ln\frac{p_i}{m_i}+q_i\ln\frac{q_i}{m_i}\right)
@@ -235,7 +235,7 @@ $$
 > Adding before rounding gives $JD\approx0.11738$.
 
 > [!warn] Jeffrey and Jeffreys
-> The formula above is the slide's formula and that of [Rubner et al.](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf). It equals **twice** the equally weighted Jensen-Shannon divergence, $JS=JD/2$.
+> The formula above is that of [Rubner et al.](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf), which is also the form used in this lesson. It equals **twice** the equally weighted Jensen-Shannon divergence, $JS=JD/2$.
 >
 > In information theory, **Jeffreys divergence** usually means $J(P,Q)=D_{KL}(P\Vert Q)+D_{KL}(Q\Vert P)$. For A and B, $J\approx0.48283$. If just one side has positive mass in a bin then $J$ is infinite, while $JD$ stays finite. Both are symmetric and both can violate the triangle inequality. State whether the denominator is $m_i$ or the other image's bin.
 
@@ -254,13 +254,13 @@ $$
 >
 > With raw image counts $H=(4,1,5)$ and template counts $K=(2,1,0)$, the overlap is $2+1+0=3$. Divide by the template total to get $3/3=1$. Reverse their roles and the score is only $3/10=0.3$. This is a partial match. All template colours are available in sufficient amounts, wherever they lie.
 
-The slide writes this measure as a distance, for two histograms $H=(h_i)$ and $K=(k_i)$ that may hold raw counts. This is the form of Swain and Ballard (1991), used to find objects by colour.
+Here this measure is written as a distance, for two histograms $H=(h_i)$ and $K=(k_i)$ that may hold raw counts. This is the form of Swain and Ballard (1991), used to find objects by colour.
 
 $$
 d_\cap(H,K)=1-\frac{\sum_i\min(h_i,k_i)}{\sum_i k_i}
 $$
 
-The denominator is the total of the **second** histogram, the template. For the counts above, $d_\cap(H,K)=1-3/3=0$ because the template fits entirely inside the image. Swap the roles and $d_\cap(K,H)=1-3/10=0.7$. With unequal totals the formula is not symmetric. That is the slide's "good for partial matches". When both are normalized the denominator is 1 and $d_\cap=1-S_\cap$.
+The denominator is the total of the **second** histogram, the template. For the counts above, $d_\cap(H,K)=1-3/3=0$ because the template fits entirely inside the image. Swap the roles and $d_\cap(K,H)=1-3/10=0.7$. With unequal totals the formula is not symmetric. That is why intersection is called "good for partial matches". When both are normalized the denominator is 1 and $d_\cap=1-S_\cap$.
 
 Since $2\min(a,b)=a+b-|a-b|$, for two unit totals we have
 
@@ -270,12 +270,12 @@ $$
 
 This form is a metric. The similarity $S_\cap$ and the template-normalized form are not. For A and B, $1-0.7=0.3$ agrees with $0.6/2$.
 
-> [!warn] Ground distance in the slides
-> The slides group intersection under ground distance. A **ground distance** is the cost of moving one unit of mass between bin centres. Intersection only matches identical bins. For normalized histograms, $1-S_\cap$ corresponds to cost 0 within a bin and 1 between any distinct bins, however far apart. Intersection therefore remains a bin-by-bin measure. The slide formula needs a nonempty template $K$ so that the denominator is positive.
+> [!warn] Course lecture: intersection in the ground distance group
+> The lecture groups intersection under ground distance. A **ground distance** is the cost of moving one unit of mass between bin centres. Intersection only matches identical bins. For normalized histograms, $1-S_\cap$ corresponds to cost 0 within a bin and 1 between any distinct bins, however far apart. Intersection therefore remains a bin-by-bin measure. This formula needs a nonempty template $K$ so that the denominator is positive.
 
 # Quadratic-form distance (QF, level A)
 
-When a bin loses mass and its neighbour gains just as much, the image may simply have brightened a little. We want opposite changes in similar bins to partly cancel. Give each pair of bins a **similarity** $a_{ij}$. The slides collect these in matrix $A$. We call it $K$ here to keep it distinct from image A.
+When a bin loses mass and its neighbour gains just as much, the image may simply have brightened a little. We want opposite changes in similar bins to partly cancel. Give each pair of bins a **similarity** $a_{ij}$. These form a similarity matrix, usually written $A$. We call it $K$ here to keep it distinct from image A.
 
 Let $\delta=f_I-f_J$ be a column vector. Squared Euclidean distance is $\delta^\top\delta$. Insert $K$ to include cross terms $a_{ij}\delta_i\delta_j$. Take a square root to return to the units of the vector.
 
@@ -295,14 +295,14 @@ The choice of $K$ belongs to the designer. A common recipe is $a_{ij}=1-d_{ij}/d
 >
 > The outcome depends on $K$. Replace $0.6$ by $0.5$ and $K\delta=(0.15,-0.15,-0.15)^\top$, so $D_{QF}(A,B)=\sqrt{0.09}=0.3$, which exceeds $0.2828$. Then C wins again.
 
-> [!warn] The “positive matrix” condition and the root
-> The slide calls $A$ a "positive matrix such as the correlation matrix". In the use for colour histograms, $A$ is the matrix of bin similarities as above. Read the slide's $A\ge0$ as symmetric positive semidefinite, meaning $v^\top A v\ge0$ for every $v$. Checking that entries are nonnegative is insufficient. For example, with rows $(1,2)$ and $(2,1)$, the vector $(1,-1)^\top$ gives $-2$ under the root.
+> [!warn] Course lecture: the “positive matrix” condition and the root
+> The lecture calls $A$ a "positive matrix such as the correlation matrix". In the use for colour histograms, $A$ is the matrix of bin similarities as above. Read the lecture's $A\ge0$ as symmetric positive semidefinite, meaning $v^\top A v\ge0$ for every $v$. Checking that entries are nonnegative is insufficient. For example, with rows $(1,2)$ and $(2,1)$, the vector $(1,-1)^\top$ gives $-2$ under the root.
 >
-> Strict positivity for every $v\ne0$ means positive definite. With such a fixed matrix, the rooted form is a metric because it equals $L_2$ after an invertible change of coordinates. The three eigenvalues of this $K$ are approximately $0.1515,1,1.8485$, all positive. A singular matrix may give zero for distinct vectors. The slide formula has the root. Without it, $\delta^\top K\delta$ is the **squared** distance and violates the triangle inequality.
+> Strict positivity for every $v\ne0$ means positive definite. With such a fixed matrix, the rooted form is a metric because it equals $L_2$ after an invertible change of coordinates. The three eigenvalues of this $K$ are approximately $0.1515,1,1.8485$, all positive. A singular matrix may give zero for distinct vectors. The lecture's formula has the root. Without it, $\delta^\top K\delta$ is the **squared** distance and violates the triangle inequality.
 
 # Earth Mover's Distance (EMD, level A)
 
-QF lets bins influence each other but never specifies how much mass goes where. Treat each column of $P$ as a pile of earth and each column of $Q$ as a hole to fill. Moving 3 units by 2 steps costs $3\cdot2=6$ units of **work**. The slides write this as the sum of (distance moved) × (amount moved) over all movements. EMD fills as much as possible at minimum total work, then reports work per unit moved.
+QF lets bins influence each other but never specifies how much mass goes where. Treat each column of $P$ as a pile of earth and each column of $Q$ as a hole to fill. Moving 3 units by 2 steps costs $3\cdot2=6$ units of **work**. In other words, work is the sum of (distance moved) × (amount moved) over all movements. EMD fills as much as possible at minimum total work, then reports work per unit moved.
 
 ## Linear program and four constraints
 
@@ -332,8 +332,8 @@ $$
 =\frac{W(F^*)}{T}
 $$
 
-> [!warn] Two index mismatches in the slides
-> The declaration ends $P$ at $n$ and $Q$ at $m$, while in the diagrams and sums $P$ has $m$ clusters and $Q$ has $n$. We follow the diagrams. The declaration also writes the weights of both sides as $w_1,w_2,\ldots$, while the constraints separate them into $w_{p_i}$ and $w_{q_j}$. Constraint 4 prints the second total as $\sum_j w_{p_j}$. It should be $\sum_j w_{q_j}$. Check by counting the rows and columns of $F$.
+> [!warn] Course lecture: two index mismatches in the EMD formula
+> In the lecture, the declaration ends $P$ at $n$ and $Q$ at $m$, while in the diagrams and sums $P$ has $m$ clusters and $Q$ has $n$. We follow the diagrams. The declaration also writes the weights of both sides as $w_1,w_2,\ldots$, while the constraints separate them into $w_{p_i}$ and $w_{q_j}$. Constraint 4 prints the second total as $\sum_j w_{p_j}$. It should be $\sum_j w_{q_j}$. Check by counting the rows and columns of $F$.
 
 ## Solving a transport problem by hand
 
@@ -369,7 +369,7 @@ Work decreases as $t$ grows. Taking $t=2$ gives the displayed $F$, hence **EMD i
 >
 > All shipments stay put or move right, so work equals the increase in mean, $1-0.7$ and $1.1-0.7$. This is a lower bound since the sum of weighted travel distances is at least the magnitude of the net signed displacement. Both flows are therefore optimal.
 
-With fixed equal positive mass and a metric ground distance, EMD is a metric on distributions. For unequal totals the slide's partial match can give zero to different inputs. For example, $P=\{(0,1)\}$ and $Q=\{(0,1),(2,1)\}$ need only match one unit at 0. The hole at 2 stays empty, but $T=1$ has been met.
+With fixed equal positive mass and a metric ground distance, EMD is a metric on distributions. For unequal totals the partial match formula above can give zero to different inputs. For example, $P=\{(0,1)\}$ and $Q=\{(0,1),(2,1)\}$ need only match one unit at 0. The hole at 2 stays empty, but $T=1$ has been met.
 
 # Mahalanobis distance (level A)
 
@@ -385,7 +385,7 @@ D_M=\sqrt{\frac{(\Delta x)^2}{\sigma_{xx}}+
 $$
 
 > [!ex] Diagonal covariance by hand
-> Take mean $(0,0)$ and $S=\operatorname{diag}(4,1)$. The standard deviations are 2 and 1. Point $(2,0)$ is $2/2=1$ from the mean, while $(0,2)$ is $2/1=2$ away. Both Euclidean distances are 2. The slide sums this up: in Euclidean terms $\Delta x=\Delta y$, but statistically $\Delta x<\Delta y$.
+> Take mean $(0,0)$ and $S=\operatorname{diag}(4,1)$. The standard deviations are 2 and 1. Point $(2,0)$ is $2/2=1$ from the mean, while $(0,2)$ is $2/1=2$ away. Both Euclidean distances are 2. In short: in Euclidean terms $\Delta x=\Delta y$, but statistically $\Delta x<\Delta y$.
 
 ## When features move together
 
@@ -416,12 +416,12 @@ The bins sum to 1, so the first two determine the last. This sum has zero varian
 > [!ex] By hand
 > A minus B reduces to $(0.3,-0.3)$. Dividing by $(0.1,0.2)$ gives $(3,-1.5)$, so $D_M=\sqrt{9+2.25}\approx3.3541$. A minus C reduces to $(0.2,0)$, so $D_M=2$.
 
-> [!warn] Standard deviation and outliers in the slides
-> The slides say to divide by variance, but the formula correctly uses $\Delta x/\sqrt{\sigma_{xx}}$ before squaring. Dropping the off-diagonal entries is exact only when they vanish.
+> [!warn] Course lecture: standard deviation and outliers
+> The lecture says to divide by variance, but the formula correctly uses $\Delta x/\sqrt{\sigma_{xx}}$ before squaring. Dropping the off-diagonal entries is exact only when they vanish.
 >
-> The slides also require the variables to be metric (interval level), meaning that the difference of two values must be meaningful. For instance, assigning codes 1, 2 and 3 to shirt styles does not make style 2 more similar to style 1 than style 3 is.
+> The lecture also requires the variables to be metric (interval level), meaning that the difference of two values must be meaningful. For instance, assigning codes 1, 2 and 3 to shirt styles does not make style 2 more similar to style 1 than style 3 is.
 >
-> For multivariate Gaussian $X$ with known population mean and invertible population covariance $S$, it is **$D_M^2(X,\mu)$** that follows $\chi^2_k$ for $k$ features. Use the upper tail. For example, $k=2$ and $D_M^2=14$ give $P(\chi^2_2\ge14)=e^{-7}\approx0.000912$. The slide's chosen threshold of $0.001$ flags this point. The cutoff is a choice. The same rule does not automatically apply to non-Gaussian data or parameters estimated from the sample being tested.
+> For multivariate Gaussian $X$ with known population mean and invertible population covariance $S$, it is **$D_M^2(X,\mu)$** that follows $\chi^2_k$ for $k$ features. Use the upper tail. For example, $k=2$ and $D_M^2=14$ give $P(\chi^2_2\ge14)=e^{-7}\approx0.000912$. The lecture's chosen threshold of $0.001$ flags this point. The cutoff is a choice. The same rule does not automatically apply to non-Gaussian data or parameters estimated from the sample being tested.
 
 # Hausdorff distance (level A)
 
@@ -467,7 +467,7 @@ This is a metric on **isometry classes** of nonempty compact metric spaces. Two 
 
 ## Distortion and sampling
 
-The definition above has to try every space $Z$, which makes it hard to use. The slides give an equivalent view that needs only two maps going directly between the shapes, $\varphi:X\to Y$ and $\psi:Y\to X$. These maps need not preserve distances. We measure how much they distort them. The last three diagrams of the slides draw the three quantities below. The slides call the shapes $\mathcal S$ and $\mathcal Q$, this lesson writes $X$ and $Y$.
+The definition above has to try every space $Z$, which makes it hard to use. There is an equivalent view that needs only two maps going directly between the shapes, $\varphi:X\to Y$ and $\psi:Y\to X$. These maps need not preserve distances. We measure how much they distort them with the three quantities below. The course lecture calls the shapes $\mathcal S$ and $\mathcal Q$; here we write $X$ and $Y$.
 
 $$
 \operatorname{dis}\varphi=\sup_{x,x'}|d_X(x,x')-d_Y(\varphi(x),\varphi(x'))|
@@ -481,7 +481,7 @@ $$
 \operatorname{dis}(\varphi,\psi)=\sup_{x,y}|d_X(x,\psi(y))-d_Y(y,\varphi(x))|
 $$
 
-Here $\sup$ is the least upper bound, just a maximum for finite sets. $\operatorname{dis}\varphi$ is the largest gap between a distance in $X$ and the distance between the two images in $Y$. The slides describe it as how isometrically $X$ can be embedded into $Y$. $\operatorname{dis}\psi$ does the same in the other direction. The third quantity measures how far the two maps are from being inverses of each other. Put $y=\varphi(x)$ and it becomes $d_X(x,\psi(\varphi(x)))$, the error after a round trip. The equivalent formula is
+Here $\sup$ is the least upper bound, just a maximum for finite sets. $\operatorname{dis}\varphi$ is the largest gap between a distance in $X$ and the distance between the two images in $Y$. It measures how isometrically $X$ can be embedded into $Y$. $\operatorname{dis}\psi$ does the same in the other direction. The third quantity measures how far the two maps are from being inverses of each other. Put $y=\varphi(x)$ and it becomes $d_X(x,\psi(\varphi(x)))$, the error after a round trip. The equivalent formula is
 
 $$
 d_{GH}(X,Y)=\tfrac12\inf_{\varphi,\psi}\max\{\operatorname{dis}\varphi,
@@ -491,14 +491,14 @@ $$
 > [!ex] By hand
 > Take $X=\{0,2\}$ and $Y=\{0,4\}$ again. Match left to left and right to right, so $\varphi(0)=0$, $\varphi(2)=4$, $\psi(0)=0$, $\psi(4)=2$. Then $\operatorname{dis}\varphi=|2-4|=2$ and $\operatorname{dis}\psi=|4-2|=2$. For $x=0,y=4$ the third term is $|d_X(0,2)-d_Y(4,0)|=2$, and no other pair gives more. The maximum is 2 and half of it is 1, matching the value found with embeddings.
 
-> [!warn] The factor 1/2 and the slide remarks
-> The distortion formula on the slide has **no** factor $\tfrac12$. The standard form in the book by Burago, Burago and Ivanov has it. Without it the two definitions differ by a factor of two, as the example just showed: embeddings give 1, the maximum of the three distortions is 2. The slides also reuse the letters $\varphi,\psi$ for the two embeddings into $Z$ in the first definition and for the two maps between the shapes in the second. These are two different pairs of maps.
+> [!warn] Course lecture: the factor 1/2 and remarks on distortion
+> The distortion formula in the lecture has **no** factor $\tfrac12$. The standard form in the book by Burago, Burago and Ivanov has it. Without it the two definitions differ by a factor of two, as the example just showed: embeddings give 1, the maximum of the three distortions is 2. The lecture also reuses the letters $\varphi,\psi$ for the two embeddings into $Z$ in the first definition and for the two maps between the shapes in the second. These are two different pairs of maps.
 >
-> The slides do not explain "satisfies the metric axioms with $c=2$". The reading in the book by Bronstein, Bronstein and Kimmel is this: if $d_{GH}(X,Y)\le\varepsilon$, there is a map from $X$ to $Y$ with distortion at most $2\varepsilon$ whose image covers $Y$ up to an error of $2\varepsilon$. Conversely, such a map with error $\varepsilon$ gives $d_{GH}\le2\varepsilon$. The 2 is the constant $c$.
+> The lecture does not explain "satisfies the metric axioms with $c=2$". The reading in the book by Bronstein, Bronstein and Kimmel is this: if $d_{GH}(X,Y)\le\varepsilon$, there is a map from $X$ to $Y$ with distortion at most $2\varepsilon$ whose image covers $Y$ up to an error of $2\varepsilon$. Conversely, such a map with error $\varepsilon$ gives $d_{GH}\le2\varepsilon$. The 2 is the constant $c$.
 >
 > "Computation: intractable" means the search runs over all pairs of maps. Their number grows very fast with the number of points, so in practice the distance is only approximated.
 
-The slide line "consistent to sampling" is what allows us to replace a surface by a set of sample points. Let $X^r\subset X$ be an **$r$-covering**: every point of $X$ lies within $r$ of $X^r$, and $X^r$ inherits the metric of $X$. Taking $Z=X$ gives $d_{GH}(X,X^r)\le d_H^X(X,X^r)\le r$. The triangle inequality of $d_{GH}$, applied both ways, gives
+The property "consistent to sampling" is what allows us to replace a surface by a set of sample points. Let $X^r\subset X$ be an **$r$-covering**: every point of $X$ lies within $r$ of $X^r$, and $X^r$ inherits the metric of $X$. Taking $Z=X$ gives $d_{GH}(X,X^r)\le d_H^X(X,X^r)\le r$. The triangle inequality of $d_{GH}$, applied both ways, gives
 
 $$
 |d_{GH}(Y,X)-d_{GH}(Y,X^r)|\le r.
@@ -553,7 +553,7 @@ All four fail. CvM makes the reason easiest to see. The CDF gap of $0.3$ splits 
 >
 > (a) Compute $L_1$, $L_2$, $L_\infty$ and histogram intersection. Check the relation between two of the scores.
 >
-> (b) Compute the slide's chi-square score, KS and the unweighted CvM score.
+> (b) Compute this lesson's chi-square score, KS and the unweighted CvM score.
 >
 > (c) Using $d_{ij}=|i-j|$, give an optimal transport matrix from $P$ to $Q$. Compute EMD and justify optimality.
 >
@@ -594,7 +594,7 @@ Entries are nonnegative, row sums are $P$, column sums are $Q$ and total flow is
 > - Feeding individual bar heights into KS before taking cumulative sums.
 > - Reversing KL, skipping a bin with $p_i>0,q_i=0$ or changing log base midway.
 > - Choosing the smallest intersection or dropping the factor $1/2$ in chi-square.
-> - Dividing the overlap by the image total, not the template total $K$, in the slide's $d_\cap$.
+> - Dividing the overlap by the image total, not the template total $K$, in the lesson's $d_\cap$.
 > - Counting only mass that changes bins in the EMD denominator. Stationary mass is still flow.
 > - Multiplying by $S$ in place of $S^{-1}$ or forgetting the root in Mahalanobis.
 > - Taking the farthest pair for Hausdorff. Find nearest neighbours first and check both directions.
@@ -603,7 +603,7 @@ Entries are nonnegative, row sums are $P$, column sums are $Q$ and total flow is
 
 Work on paper before opening the solutions.
 
-1. On bins $0,1,2$, let $P=(0.5,0.5,0)$ and $Q=(0.5,0,0.5)$. Find $L_1$, intersection, the slide's chi-square score, KS and CvM. Compute QF using the matrix $K$ from this lesson.
+1. On bins $0,1,2$, let $P=(0.5,0.5,0)$ and $Q=(0.5,0,0.5)$. Find $L_1$, intersection, this lesson's chi-square score, KS and CvM. Compute QF using the matrix $K$ from this lesson.
 2. On bins $0,1,2,3$, compare $P=(1,0,3,0)/4$ and $Q=(0,3,0,1)/4$. Find both means, variances and WMV for any fixed positive scales. What does this show about WMV?
 3. Let $P=(1,0,0)$ and $Q=(0.5,0.5,0)$. Using natural logs, compute both directions of KL, Jeffreys divergence and Rubner's JD. Why do the last two behave differently?
 4. On a line, $P=\{(0,1),(4,3)\}$ and $Q=\{(1,2),(3,1)\}$ list positions and masses. Use absolute distance. Give an optimal flow, check all four constraints and compute EMD. Where is mass left over?
@@ -653,14 +653,14 @@ Work on paper before opening the solutions.
 | KL | $\sum_i p_i\ln(p_i/q_i)$, directed, possibly infinite |
 | Jeffrey (Rubner) | Sum two KL terms to the midpoint, equals $2JS$, fails triangle inequality |
 | Jeffreys | Add forward and reverse KL, fails triangle inequality |
-| Intersection | Sum minima, larger means closer. Slide: $d_\cap=1-\sum_i\min(h_i,k_i)/\sum_i k_i$. With unit totals $1-S_\cap=L_1/2$ is a metric |
+| Intersection | Sum minima, larger means closer. Distance form: $d_\cap=1-\sum_i\min(h_i,k_i)/\sum_i k_i$. With unit totals $1-S_\cap=L_1/2$ is a metric |
 | Bin-by-bin, cross-bin | Bin-by-bin compares equal bins only. Cross-bin (KS, CvM, QF, EMD) uses relations between bins |
 | QF | $\sqrt{\delta^\top K\delta}$, metric for fixed symmetric positive definite $K$ |
 | EMD | Minimum work over total flow. Metric for equal fixed positive mass with a metric ground distance |
 | Flow | Nonnegative, respect supply and demand, ship the smaller total |
 | Mahalanobis | QF with $S^{-1}$, metric for fixed positive definite $S$. To the mean it gives multivariate z-score magnitude |
 | Hausdorff | Min then max, both directions. Metric on nonempty compact sets |
-| Gromov-Hausdorff | Infimum of Hausdorff over isometric embeddings, metric on isometry classes of nonempty compact spaces. The standard distortion form has a factor $\tfrac12$ that the slide omits |
+| Gromov-Hausdorff | Infimum of Hausdorff over isometric embeddings, metric on isometry classes of nonempty compact spaces. The standard distortion form has a factor $\tfrac12$ that the course lecture omits |
 
 # Going further: computing EMD on a line from CDFs
 
@@ -693,7 +693,7 @@ A deeper result is that $\sqrt{JS}$ satisfies the triangle inequality and is a m
 
 # Further reading
 
-- Rubner et al., [Empirical Evaluation of Dissimilarity Measures for Color and Texture](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) (2001), for WMV, KS, CvM, chi-square, KL, JD and QF. Most histogram formulas on the slides come from this paper.
+- Rubner et al., [Empirical Evaluation of Dissimilarity Measures for Color and Texture](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) (2001), for WMV, KS, CvM, chi-square, KL, JD and QF. Most histogram formulas in this lesson come from this paper.
 - Swain and Ballard, Color Indexing, International Journal of Computer Vision (1991), the origin of histogram intersection.
 - Rubner, Tomasi and Guibas, [The Earth Mover’s Distance as a Metric for Image Retrieval](https://graphics.stanford.edu/courses/cs164-09-spring/Handouts/rubnerIjcv00.pdf) (2000), sections 2 through 4 on histograms, signatures and transport.
 - Chazal et al., [Gromov-Hausdorff Stable Signatures for Shapes using Persistence](https://geometrica.saclay.inria.fr/team/Fred.Chazal/papers/ccgmo-ghsss-09/ccgmo-ghsss-09.pdf) (2009), section 2 on Hausdorff and Gromov-Hausdorff.

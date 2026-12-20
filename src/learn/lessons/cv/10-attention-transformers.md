@@ -14,31 +14,31 @@ Trong ảnh có một con chó ở bên trái và một quả bóng ở tận b�
 > Bài [0.1](/learn/cv/0-1-vectors-matrices) (dot product, matrix multiplication), [0.4](/learn/cv/0-4-machine-learning-basics) (softmax, loss) và [8](/learn/cv/8-neural-networks-cnn) (linear layer, convolution, residual connection). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
 
 > [!tip] Lộ trình
-> Xem thông tin đi được bao xa trong RNN và CNN. Từ một query đọc ba vùng ảnh, ta chuyển sang ba query tính cùng lúc. Sau đó thêm vị trí, nhiều head và mask để ráp encoder và decoder. Cuối cùng theo một ảnh qua ViT. Số slide trong bài chỉ vào bộ slide Transformer của thầy để bạn tìm lại đúng bước đó. Sau thẻ ghi nhớ có hai phần mở rộng về patch embedding bằng convolution và cách đổi độ phân giải khi fine-tune. Hai phần này không thi.
+> Xem thông tin đi được bao xa trong RNN và CNN. Từ một query đọc ba vùng ảnh, ta chuyển sang ba query tính cùng lúc. Sau đó thêm vị trí, nhiều head và mask để ráp encoder và decoder. Cuối cùng theo một ảnh qua ViT. Sau thẻ ghi nhớ có hai phần mở rộng về patch embedding bằng convolution và cách đổi độ phân giải khi fine-tune. Hai phần này không thi.
 
 # Sequence models và context (mức B)
 
 Một **sequence** gồm các phần tử có thứ tự, chẳng hạn các từ trong câu hay các mẫu âm thanh theo thời gian. Ta gọi mỗi đơn vị đưa vào model là một **token**. Một token có thể là một phần của từ, hoặc một mảnh ảnh gọi là **patch**. Model làm việc với một vector số cho mỗi token, gọi là **embedding**. Xếp $N$ vector dài $D$ thành các hàng, ta được $X$ có shape $N\times D$.
 
-Slide 4 và 5 kể các việc có thể giao cho model loại này. Label có thể là một số hay một class cho cả dãy (ECG classification, stock prediction). Label cũng có thể là một dãy khác (machine translation, speech recognition, image captioning). Attention được nghĩ ra cho nhóm sau cùng nên ta đi theo nhóm đó.
+Model loại này được giao nhiều kiểu việc. Label có thể là một số hay một class cho cả dãy (ECG classification, stock prediction). Label cũng có thể là một dãy khác (machine translation, speech recognition, image captioning). Attention được nghĩ ra cho nhóm sau cùng nên ta đi theo nhóm đó.
 
 Muốn hiểu “bank” trong “we rested on the bank of the river”, ta cần chữ “river”. Những thông tin xung quanh giúp hiểu một token là **context**. Thử đặt hai manh mối ở vị trí 1 và 7.
 
 ![RNN truyền qua sáu bước. Một convolution ở giữa đọc ba ô. Một query của full attention đọc được cả bảy ô.](figures/cv20a-context.svg)
 
-- **Recurrent neural network (RNN)** giữ một vector gọi là hidden state. Ở bước $t$, nó tính $h_t=f(x_t,h_{t-1})$. Từ $h_1$ tới $h_7$ có sáu lần cập nhật liên tiếp. RNN có thể giữ thông tin từ xa, nhưng phải chờ bước trước và có thể mất chi tiết qua nhiều bước. RNN chỉ chạy xuôi còn chưa thấy “river” khi tới “bank”. Slide 7 và 8 nêu các biến thể của $f$ như LSTM và GRU, có thêm các gate để quyết định giữ gì và quên gì, và cách xếp chồng nhiều RNN layer. Chuỗi bước nối tiếp thì vẫn còn đó.
-- **1D convolution** tính được nhiều vị trí song song. Với kernel rộng 3, stride 1, không dilation, mỗi layer mở rộng vùng input nhìn thấy (receptive field) thêm một ô mỗi bên. Sau 1, 2, 3 layer, ô giữa thấy 3, 5, 7 ô. CNN dùng kernel $3\times3$ trên ảnh cũng mở rộng dần như vậy. Dilated convolution bỏ cách ô khi lấy mẫu nên có thể đi xa nhanh hơn. Slide 9 minh họa bằng WaveNet, một model cho raw audio.
+- **Recurrent neural network (RNN)** giữ một vector gọi là hidden state. Ở bước $t$, nó tính $h_t=f(x_t,h_{t-1})$. Từ $h_1$ tới $h_7$ có sáu lần cập nhật liên tiếp. RNN có thể giữ thông tin từ xa, nhưng phải chờ bước trước và có thể mất chi tiết qua nhiều bước. RNN chỉ chạy xuôi còn chưa thấy “river” khi tới “bank”. Các biến thể của $f$ như LSTM và GRU có thêm các gate để quyết định giữ gì và quên gì, và có thể xếp chồng nhiều RNN layer. Chuỗi bước nối tiếp thì vẫn còn đó.
+- **1D convolution** tính được nhiều vị trí song song. Với kernel rộng 3, stride 1, không dilation, mỗi layer mở rộng vùng input nhìn thấy (receptive field) thêm một ô mỗi bên. Sau 1, 2, 3 layer, ô giữa thấy 3, 5, 7 ô. CNN dùng kernel $3\times3$ trên ảnh cũng mở rộng dần như vậy. Dilated convolution bỏ cách ô khi lấy mẫu nên có thể đi xa nhanh hơn. WaveNet, một model cho raw audio, dùng đúng cách này.
 - **Full self-attention** cho mỗi token đọc trực tiếp cả dãy trong một layer. Đường đi giữa vị trí 1 và 7 chỉ dài một bước. Việc còn lại là quyết định nên lấy bao nhiêu từ mỗi vị trí, và cả phần sau của bài nói về quyết định đó.
 
 # Attention từ một query
 
 ## Seq2Seq và bottleneck
 
-Trong **sequence-to-sequence (Seq2Seq)**, chẳng hạn dịch một câu, **encoder** đọc dãy nguồn, **decoder** sinh dãy đích. Ở bản RNN đơn giản, encoder chỉ chuyển một **context vector** cố định sang decoder. Dù dịch câu 5 từ hay 50 từ, nếu vector dài 256 thì vẫn chỉ có 256 số cho cả câu. Đó là bottleneck ở slide 15.
+Trong **sequence-to-sequence (Seq2Seq)**, chẳng hạn dịch một câu, **encoder** đọc dãy nguồn, **decoder** sinh dãy đích. Ở bản RNN đơn giản, encoder chỉ chuyển một **context vector** cố định sang decoder. Dù dịch câu 5 từ hay 50 từ, nếu vector dài 256 thì vẫn chỉ có 256 số cho cả câu. Đó là bottleneck của Seq2Seq.
 
-Slide nêu hai hệ quả. Chất lượng giảm nhanh khi câu nguồn dài ra. Và decoder nhìn cùng một bản tóm tắt ở mọi bước, dù mỗi bước cần một phần khác nhau của câu nguồn.
+Bottleneck này có hai hệ quả. Chất lượng giảm nhanh khi câu nguồn dài ra. Và decoder nhìn cùng một bản tóm tắt ở mọi bước, dù mỗi bước cần một phần khác nhau của câu nguồn.
 
-Bahdanau và cộng sự (2014) gỡ bottleneck bằng một thay đổi đơn giản: đừng bỏ các state của encoder đi. Giữ lại cả $N$ state thành các hàng $X_j$ và cho decoder nhìn lại chúng ở mỗi bước. Decoder dùng trạng thái hiện tại làm **query** $q$. Ta cần một số đo độ phù hợp của từng hàng với điều query đang tìm. Slide 35 gọi hàm cho số đó là $f_{\rm att}$. Slide 18 liệt kê ba bước dưới đây.
+Bahdanau và cộng sự (2014) gỡ bottleneck bằng một thay đổi đơn giản: đừng bỏ các state của encoder đi. Giữ lại cả $N$ state thành các hàng $X_j$ và cho decoder nhìn lại chúng ở mỗi bước. Decoder dùng trạng thái hiện tại làm **query** $q$. Ta cần một số đo độ phù hợp của từng hàng với điều query đang tìm. Gọi hàm cho số đó là $f_{\rm att}$. Attention gồm ba bước.
 
 1. Tính **attention score** $e_j=f_{\rm att}(q,X_j)$. Có thể dùng một neural network nhỏ (additive attention) hoặc dot product khi hai vector dài bằng nhau.
 2. Đổi score thành **attention weight** $a_j$ bằng softmax. Hàng khớp hơn được phần lớn hơn.
@@ -51,7 +51,7 @@ $$
 
 Các weight đều dương và có tổng bằng 1, nên $c$ là weighted average của các hàng. Nó luôn dài bằng một hàng, dù câu nguồn dài bao nhiêu. Bottleneck biến mất vì $c$ được tính lại ở mỗi bước với bộ weight mới.
 
-**Chọn hàm score nào? (mức C)** Slide 21 dẫn hai paper. Các hàm score của hai paper chỉ khác nhau ở cách so $q$ với $X_j$. Viết $[q,X_j]$ cho hai hàng đặt cạnh nhau.
+**Chọn hàm score nào? (mức C)** Paper của Luong và paper của Bahdanau dùng các hàm score chỉ khác nhau ở cách so $q$ với $X_j$. Viết $[q,X_j]$ cho hai hàng đặt cạnh nhau.
 
 | Score | Công thức | Phần phải học |
 |---|---|---|
@@ -70,15 +70,15 @@ Xếp các dãy weight qua từng bước sẽ thấy **alignment**, tức bư�
 
 ## Self-attention và cross-attention
 
-Ở ví dụ trên, câu đang viết hỏi ảnh. Đó là **cross-attention**, trường hợp slide 32 gọi là “General Attention”. Nếu chính chữ “bank” hỏi các từ trong cùng câu, ta có **self-attention**, slide 31 còn gọi là **intra-attention**. Nó nắm các quan hệ bên trong một dãy. Có thể làm tương tự với một ảnh bằng cách dùng mỗi ô của feature map làm một token. Slide 46 cho ví dụ đặt nó trong một CNN (Self-Attention GAN, Zhang và cộng sự, ICML 2019), nơi một ô đọc được các ô nằm xa ngoài kernel của convolution.
+Ở ví dụ trên, câu đang viết hỏi ảnh. Đó là **cross-attention**, trường hợp bài giảng trên lớp gọi là “General Attention”. Nếu chính chữ “bank” hỏi các từ trong cùng câu, ta có **self-attention**, còn gọi là **intra-attention**. Nó nắm các quan hệ bên trong một dãy. Có thể làm tương tự với một ảnh bằng cách dùng mỗi ô của feature map làm một token. Một ví dụ là đặt nó trong một CNN (Self-Attention GAN, Zhang và cộng sự, ICML 2019), nơi một ô đọc được các ô nằm xa ngoài kernel của convolution.
 
-| Slide 32 | From (ai hỏi) | At (đọc ai) |
+| Kiểu | From (ai hỏi) | At (đọc ai) |
 |---|---|---|
 | General attention | Một decoder state hiện tại | Tất cả encoder state |
 | Self-attention | Từng state trong một tập | Các state của chính tập đó |
 
-> [!warn] “All other states” (slide 32)
-> Với full self-attention, một token được đọc **cả chính nó**. Chẳng hạn hàng 2 có thể cho ô $(2,2)$ weight lớn nhất. Chỉ loại ô nào bị mask chặn.
+> [!warn] Bài giảng trên lớp: “All other states”
+> Bảng so sánh general attention với self-attention ghi rằng self-attention đọc “all other states”. Với full self-attention, một token được đọc **cả chính nó**. Chẳng hạn hàng 2 có thể cho ô $(2,2)$ weight lớn nhất. Chỉ loại ô nào bị mask chặn.
 
 # Scaled dot-product attention (mức A)
 
@@ -104,7 +104,7 @@ Với self-attention, $U=X$. Vẫn có ba bộ weight riêng nên thường $Q,K
 
 ## Từ một hàng tới cả matrix
 
-Để so mọi cặp, nhân $Q$ với $K^\top$. Cột $j$ của $K^\top$ chính là key thứ $j$ dựng đứng. Dot product cần hai vector dài bằng nhau, gọi độ dài đó là $d_k$ (slide ghi $D_q=D_k$). Ta chia score cho $\sqrt{d_k}$ để tránh chênh lệch quá lớn trước softmax. Sẽ tính thử ngay bên dưới.
+Để so mọi cặp, nhân $Q$ với $K^\top$. Cột $j$ của $K^\top$ chính là key thứ $j$ dựng đứng. Dot product cần hai vector dài bằng nhau, gọi độ dài đó là $d_k$ (còn viết là $D_q=D_k$). Ta chia score cho $\sqrt{d_k}$ để tránh chênh lệch quá lớn trước softmax. Sẽ tính thử ngay bên dưới.
 
 $$
 E_{ij}=\frac{q_i k_j^\top}{\sqrt{d_k}},
@@ -122,7 +122,7 @@ $$
 > \operatorname{Attention}(Q,K,V)=
 > \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
 > $$
-> Softmax chạy **ngang từng hàng**, qua các key của cùng một query. Slide ghi dim=1 cho matrix hai chiều, đếm trục từ 0.
+> Softmax chạy **ngang từng hàng**, qua các key của cùng một query. Trong code, đó là dim=1 cho matrix hai chiều, đếm trục từ 0.
 
 Tạm xét một mẫu. Batch là nhóm mẫu xử lý cùng lúc. Đặt $D_u,D_x$ là độ dài mỗi hàng của $U,X$ và $d_v$ là độ dài một value.
 
@@ -134,22 +134,22 @@ Tạm xét một mẫu. Batch là nhóm mẫu xử lý cùng lúc. Đặt $D_u,D
 | $QK^\top$ | $(M\times d_k)(d_k\times N)$ | $M\times N$ |
 | $AV$ | $(M\times N)(N\times d_v)$ | $M\times d_v$ |
 
-Slide 35 tới 45 dựng công thức này qua từng thay đổi nhỏ. Khi đọc slide trong phòng thi, đây là thứ mỗi bước thêm vào.
+Bài giảng trên lớp dựng công thức này qua bảy thay đổi nhỏ. Bảng dưới cho biết mỗi bước thêm gì.
 
-| Slide | Thay đổi | Trên slide |
+| Bước | Thay đổi | Công thức |
 |---|---|---|
-| 35 | Một query, hàm score bất kỳ | $e_i=f_{\rm att}(q,X_i)$ và $c=\sum_i a_i X_i$ |
-| 36 | Score là dot product | $e_i=q\cdot X_i$ |
-| 37 | Score được scale | $e_i=q\cdot X_i/\sqrt D$ |
-| 38 | $M$ query cùng lúc, viết dạng matrix | $E=QX^\top$ và $Y=AX$ |
-| 39, 40 | Key và value có projection riêng | $K=XW_k$, $V=XW_v$, $Y=AV$ |
-| 41 tới 43 | Query cũng được tạo từ input | $Q=XW_q$ |
-| 44, 45 | Không còn query từ ngoài: self-attention | Cần $D_q=D_k$ |
+| 1 | Một query, hàm score bất kỳ | $e_i=f_{\rm att}(q,X_i)$ và $c=\sum_i a_i X_i$ |
+| 2 | Score là dot product | $e_i=q\cdot X_i$ |
+| 3 | Score được scale | $e_i=q\cdot X_i/\sqrt D$ |
+| 4 | $M$ query cùng lúc, viết dạng matrix | $E=QX^\top$ và $Y=AX$ |
+| 5 | Key và value có projection riêng | $K=XW_k$, $V=XW_v$, $Y=AV$ |
+| 6 | Query cũng được tạo từ input | $Q=XW_q$ |
+| 7 | Không còn query từ ngoài: self-attention | Cần $D_q=D_k$ |
 
-> [!warn] Đọc slide 38 tới 45
-> - Dòng matrix viết $E=QX^\top$ rồi $E=QK^\top$. Đó là dot product thô. Dòng từng ô có chia. Để khớp với dòng đó, dùng $E=QX^\top/\sqrt D$ khi chưa tách key, rồi $E=QK^\top/\sqrt{D_q}$ khi đã tách.
-> - Slide ghi chiều đầu của các $W$ là $N$. Với $X$ cỡ $N\times D_x$, phải dùng **$D_x$** cho chiều đầu của $W_k,W_v$ và cả $W_q$ trong self-attention. Ví dụ $(3\times2)(2\times2)$ nhân được, $(3\times2)(3\times2)$ thì không.
-> - Slide còn giữ $M$ trong shape của $A,Y$ ở self-attention. Khi mỗi input sinh một query thì $M=N$, nên $A$ là $N\times N$ và $Y$ là $N\times d_v$.
+> [!warn] Bài giảng trên lớp: dạng matrix và shape của các W
+> - Từ bước 4 của bảng trên, dòng matrix viết $E=QX^\top$ rồi $E=QK^\top$. Đó là dot product thô. Dòng từng ô có chia. Để khớp với dòng đó, dùng $E=QX^\top/\sqrt D$ khi chưa tách key, rồi $E=QK^\top/\sqrt{D_q}$ khi đã tách.
+> - Bài giảng ghi chiều đầu của các $W$ là $N$. Với $X$ cỡ $N\times D_x$, phải dùng **$D_x$** cho chiều đầu của $W_k,W_v$ và cả $W_q$ trong self-attention. Ví dụ $(3\times2)(2\times2)$ nhân được, $(3\times2)(3\times2)$ thì không.
+> - Các bước self-attention còn giữ $M$ trong shape của $A,Y$ ở self-attention. Khi mỗi input sinh một query thì $M=N$, nên $A$ là $N\times N$ và $Y$ là $N\times d_v$.
 
 ## Softmax và scale
 
@@ -239,21 +239,21 @@ Transformer gốc của Vaswani và cộng sự xếp nhiều **encoder block** 
 
 “Dog chases cat” và “cat chases dog” có cùng ba từ. Nếu chỉ dùng full self-attention trên embedding của từng từ, query của “chases” vẫn so với đúng ba key cũ. Hai weight đổi chỗ cùng hai value, tổng vẫn y hệt. Không có gì cho nó biết con nào đứng trước.
 
-> [!warn] Thứ tự ở slide 45 và 58
-> Slide gọi self-attention là “permutation invariant”. Với full self-attention $F$ không có thông tin vị trí hay mask, đổi thứ tự các hàng bằng permutation matrix $P$ thì $F(PX)=PF(X)$. Tên chính xác là **permutation equivariant**. Đổi token 1 và 3 ở ví dụ trên thì hai output tương ứng cũng đổi chỗ. **Invariant** sẽ là $F(PX)=F(X)$, chẳng hạn khi lấy thêm mean của tất cả các hàng output.
+> [!warn] Bài giảng trên lớp: invariant hay equivariant
+> Bài giảng gọi self-attention là “permutation invariant”. Với full self-attention $F$ không có thông tin vị trí hay mask, đổi thứ tự các hàng bằng permutation matrix $P$ thì $F(PX)=PF(X)$. Tên chính xác là **permutation equivariant**. Đổi token 1 và 3 ở ví dụ trên thì hai output tương ứng cũng đổi chỗ. **Invariant** sẽ là $F(PX)=F(X)$, chẳng hạn khi lấy thêm mean của tất cả các hàng output.
 
 ## Sinusoidal positional encoding (mức A)
 
-Cách sửa là gắn cho mỗi hàng một mã vị trí trước khi vào block đầu tiên. Slide 58 liệt kê các yêu cầu cho một mã tốt.
+Cách sửa là gắn cho mỗi hàng một mã vị trí trước khi vào block đầu tiên. Một mã tốt nên thỏa các yêu cầu sau.
 
 - Mỗi vị trí có một mã riêng.
 - Khoảng cách giữa hai vị trí giống nhau ở câu ngắn và câu dài.
 - Dùng được cho câu dài hơn lúc train, và các giá trị bị chặn.
 - Deterministic: cùng một vị trí luôn nhận cùng một mã.
 
-Slide 59 và 60 thử ba cách theo danh sách này.
+Ta thử ba cách theo danh sách này.
 
-1. **Naive.** Gắn chính số thứ tự $p$ làm một số thêm vào. Số đó tăng không giới hạn. Chia cho chỉ số cuối thì chặn được giá trị nhưng vi phạm yêu cầu thứ hai: vị trí 3 thành $3/4=0.75$ trong câu 5 token và $3/10=0.3$ trong câu 11 token. Slide còn ghi rằng vị trí tuyệt đối vốn là tín hiệu yếu, vì vị trí tương đối quan trọng hơn.
+1. **Naive.** Gắn chính số thứ tự $p$ làm một số thêm vào. Số đó tăng không giới hạn. Chia cho chỉ số cuối thì chặn được giá trị nhưng vi phạm yêu cầu thứ hai: vị trí 3 thành $3/4=0.75$ trong câu 5 token và $3/10=0.3$ trong câu 11 token. Thêm nữa, vị trí tuyệt đối vốn là tín hiệu yếu, vì vị trí tương đối quan trọng hơn.
 2. **Learned lookup table.** Học một vector cho mỗi vị trí, giống cách học embedding của token. Cách này chạy tốt (ViT ở dưới dùng nó) nhưng bảng không có hàng cho vị trí vượt quá kích thước bảng.
 3. **Fixed function.** Transformer gốc tạo **positional encoding** từ sin và cos. Một cặp cột thay đổi nhanh để phân biệt hai vị trí gần nhau, cặp khác thay đổi chậm để phân biệt hai vị trí xa nhau. Mọi số đều nằm trong $[-1,1]$ và vị trí nào cũng tính được mã.
 
@@ -266,7 +266,7 @@ PE(p,2i+1)&=\cos\left(p/10000^{2i/d}\right).
 \end{aligned}
 $$
 
-Cộng $PE(p)$ vào embedding tại vị trí $p$. Slide 58 cũng nêu cách concatenate. Với hai vector dài 4, cộng vẫn dài 4, concatenate dài 8.
+Cộng $PE(p)$ vào embedding tại vị trí $p$. Cũng có thể concatenate thay vì cộng. Với hai vector dài 4, cộng vẫn dài 4, concatenate dài 8.
 
 > [!ex] Tính tay với bốn cột
 > Với $d=4$, $i=0$ cho mẫu số $1$, $i=1$ cho $10000^{2/4}=100$. Vậy $PE(p)$ gồm $\sin p,\cos p,\sin(p/100),\cos(p/100)$.
@@ -277,11 +277,11 @@ Cộng $PE(p)$ vào embedding tại vị trí $p$. Slide 58 cũng nêu cách con
 Dịch vị trí thêm một bước thì góc của mỗi cặp tăng một lượng cố định, bất kể câu dài bao nhiêu. Công thức tính được cho vị trí mới, còn model có dùng tốt ở câu dài hơn lúc train hay không vẫn phải kiểm tra.
 
 > [!tip] Mở rộng: vì sao sin và cos đi thành cặp
-> Ghi chú này không có trong slide và không thi. Viết một cặp là $(\sin\theta,\cos\theta)$ với $\theta=p\omega$. Dịch $k$ vị trí thì góc tăng thêm $k\omega$, và $\sin(\theta+k\omega)=\sin\theta\cos k\omega+\cos\theta\sin k\omega$. Vậy cặp ở vị trí $p+k$ là cặp ở vị trí $p$ quay đi một góc chỉ phụ thuộc $k$. Vaswani và cộng sự nêu đây là lý do họ chọn hàm này: model có thể đọc khoảng cách tương đối bằng một linear map.
+> Ghi chú này là phần mở rộng và không thi. Viết một cặp là $(\sin\theta,\cos\theta)$ với $\theta=p\omega$. Dịch $k$ vị trí thì góc tăng thêm $k\omega$, và $\sin(\theta+k\omega)=\sin\theta\cos k\omega+\cos\theta\sin k\omega$. Vậy cặp ở vị trí $p+k$ là cặp ở vị trí $p$ quay đi một góc chỉ phụ thuộc $k$. Vaswani và cộng sự nêu đây là lý do họ chọn hàm này: model có thể đọc khoảng cách tương đối bằng một linear map.
 
 # Multi-head attention (mức A)
 
-Slide 63 nêu mục tiêu: cho mỗi token liên hệ với các token khác theo nhiều cách. Trong một head, cùng một hàng weight dùng cho mọi cột của $V$. Nếu cần lấy màu từ một vùng và hình dạng từ vùng khác thì một bộ weight có thể bất tiện. **Multi-head attention (MHA)** chạy $h$ phép attention song song. Mỗi head có các projection riêng, do đó có thể học một cách so khớp riêng.
+Mục tiêu là cho mỗi token liên hệ với các token khác theo nhiều cách. Trong một head, cùng một hàng weight dùng cho mọi cột của $V$. Nếu cần lấy màu từ một vùng và hình dạng từ vùng khác thì một bộ weight có thể bất tiện. **Multi-head attention (MHA)** chạy $h$ phép attention song song. Mỗi head có các projection riêng, do đó có thể học một cách so khớp riêng.
 
 Với self-attention trên $X$ cỡ $N\times d$, head $r$ đọc toàn bộ $X$. Sau đó ghép các output cạnh nhau theo chiều feature và dùng output projection $W_O$ để trộn các cột.
 
@@ -342,14 +342,14 @@ $$
 > [!ex] Tính tay
 > Với $x=(2,1)$, chọn layer đầu cho $(x_1,x_2,x_2-x_1)=(2,1,-1)$. Qua ReLU được $u=(2,1,0)$. Layer sau cho $(u_1+u_3,u_2)=(2,1)$. Vẫn là một hàng, chiều rộng đi từ 2 lên 3 rồi về 2.
 
-> [!warn] Con số 2/3 ở slide 68
+> [!warn] Bài giảng trên lớp: con số 2/3 của FFN
 > Khi $d_{\rm ff}=4d$, hai matrix FFN có $8d^2$ weight. MHA với $h d_k=h d_v=d$ có $4d^2$ weight cho bốn projection. Tỉ lệ $8/(8+4)=2/3$ đúng khi chỉ đếm các matrix này trong một encoder block. Cả model còn có embedding, bias và có thể có cross-attention.
 
 ## Add and Norm
 
 **Add** là cộng input vào output của một phần trong block, $z=x+F(x)$. Nhánh đi thẳng này gọi là residual connection, cùng ý tưởng với ResNet.
 
-Slide 69 bắt đầu từ **batch normalization**, phép chuẩn hóa từng feature bằng mean và variance tính qua các mẫu trong một batch. Cách đó khó dùng cho sequence. Các câu trong một batch dài ngắn khác nhau, và các thống kê phụ thuộc vào việc câu nào nằm chung batch. **Layer normalization (LN)** chỉ dùng các số của một token. Nó đưa các feature của từng hàng về cùng thang đo, rồi nhân và cộng với hai vector học được $\gamma,\beta$. Gọi $\mu$ là mean của $d$ số trên hàng, $\sigma^2$ là mean của các bình phương độ lệch so với $\mu$. Thêm $\epsilon>0$ nhỏ để tránh chia cho 0.
+Hãy bắt đầu từ **batch normalization**, phép chuẩn hóa từng feature bằng mean và variance tính qua các mẫu trong một batch. Cách đó khó dùng cho sequence. Các câu trong một batch dài ngắn khác nhau, và các thống kê phụ thuộc vào việc câu nào nằm chung batch. **Layer normalization (LN)** chỉ dùng các số của một token. Nó đưa các feature của từng hàng về cùng thang đo, rồi nhân và cộng với hai vector học được $\gamma,\beta$. Gọi $\mu$ là mean của $d$ số trên hàng, $\sigma^2$ là mean của các bình phương độ lệch so với $\mu$. Thêm $\epsilon>0$ nhỏ để tránh chia cho 0.
 
 $$
 \operatorname{LN}(z)_j=\gamma_j\frac{z_j-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta_j.
@@ -358,8 +358,8 @@ $$
 > [!ex] Tính tay
 > $x=(1,2)$, $F(x)=(1,2)$ cho $z=(2,4)$. Khi đó $\mu=3$, $\sigma^2=(1+1)/2=1$. Với $\gamma=(1,1)$, $\beta=(0,0)$ và $\epsilon$ rất nhỏ, kết quả xấp xỉ $(-1,1)$.
 
-> [!warn] Trục của LN (slide 69)
-> Slide nói “channels and spatial dims” trong mô tả chung. Với Transformer ở đây, input có shape $(B,N,d)$ thì chỉ tính theo **$d$**, riêng cho từng token trong từng mẫu. Với $(2,3,8)$ ta có sáu mean, mỗi mean tính từ tám số.
+> [!warn] Bài giảng trên lớp: trục của LN
+> Phần layer normalization trong bài giảng nói “channels and spatial dims” trong mô tả chung. Với Transformer ở đây, input có shape $(B,N,d)$ thì chỉ tính theo **$d$**, riêng cho từng token trong từng mẫu. Với $(2,3,8)$ ta có sáu mean, mỗi mean tính từ tám số.
 
 ## Ghép một block
 
@@ -381,7 +381,7 @@ $X,S,Z$ đều có shape $N\times d$. Nhờ vậy ta có thể xếp $N_e$ encod
 Để sinh caption, cho decoder đọc các token đã biết và output cuối của encoder. Transformer gốc xếp $N_d$ decoder block. Mỗi block có ba phần, mỗi phần kèm Add and Norm.
 
 1. **Masked self-attention** đọc các token đích tới vị trí hiện tại.
-2. **Cross-attention** lấy query từ phần vừa tính, key và value từ output của **encoder block cuối**. Mọi decoder block đều đọc nguồn này (slide 87). Có thể đọc toàn bộ ảnh.
+2. **Cross-attention** lấy query từ phần vừa tính, key và value từ output của **encoder block cuối**. Mọi decoder block đều đọc nguồn này. Có thể đọc toàn bộ ảnh.
 3. **FFN** xử lý từng hàng. Sau block cuối, một linear layer cho một logit mỗi từ trong vocabulary. Softmax lần này chạy qua các từ có thể sinh.
 
 ![Một decoder block của Transformer gốc. Masked self-attention đọc các token đích. Cross-attention lấy Q từ decoder, K và V từ encoder block cuối. Sau đó là FFN. Mỗi phần kết thúc bằng Add and Norm.](figures/cv20m-decoder.svg)
@@ -391,16 +391,16 @@ $X,S,Z$ đều có shape $N\times d$. Nhờ vậy ta có thể xếp $N_e$ encod
 
 ## Mỗi phần để làm gì
 
-Slide 57 và 89 ghi bốn chú thích ngắn lên sơ đồ đầy đủ. Nên thuộc bốn dòng này.
+Sơ đồ đầy đủ của Transformer thường được tóm bằng bốn chú thích ngắn bằng tiếng Anh. Nên thuộc bốn dòng này.
 
-| Thành phần | Chú thích trên slide | Đã gặp ở đâu trong bài |
+| Thành phần | Chú thích | Đã gặp ở đâu trong bài |
 |---|---|---|
 | Positional encoding | Addresses lack of sequence information | Riêng self-attention không biết thứ tự token |
 | Multi-head attention | Allows querying multiple positions at each layer | Mỗi head có bảng weight $A$ riêng |
 | Feed-forward network | Adding nonlinearities | ReLU hoặc GELU giữa hai linear layer, tính trên từng hàng |
 | Masked multi-head attention | Prevents attention lookups into the future | $-\infty$ phía trên đường chéo, trước softmax |
 
-Slide 88 nêu ba hyperparameter. Cột cuối cho giá trị của base model trong paper gốc để tham khảo.
+Transformer có ba hyperparameter chính. Cột cuối cho giá trị của base model trong paper gốc để tham khảo.
 
 | Hyperparameter | Ý nghĩa | Vaswani và cộng sự, base model |
 |---|---|---|
@@ -410,7 +410,7 @@ Slide 88 nêu ba hyperparameter. Cột cuối cho giá trị của base model tr
 
 ## RNN, CNN hay Transformer
 
-Slide 90 và 91 khép phần sequence bằng bảng so sánh sau. Nó trả lời câu hỏi ở hình đầu bài.
+Bảng so sánh sau khép phần sequence. Nó trả lời câu hỏi ở hình đầu bài.
 
 | Model | Điểm mạnh | Điểm yếu |
 |---|---|---|
@@ -418,9 +418,9 @@ Slide 90 và 91 khép phần sequence bằng bảng so sánh sau. Nó trả lờ
 | 1D convolution | Highly parallel: mỗi output tính độc lập được | Bad at long sequences: phải xếp nhiều layer thì một output mới thấy cả input |
 | Transformer | Good at long sequences: mỗi phép attention đọc mọi input. Chạy trên tập không thứ tự, hoặc trên dãy có thứ tự khi thêm positional encoding. Highly parallel | Memory intensive: attention tốn $O(n^2)$ theo độ dài dãy $n$ |
 
-> [!warn] Đọc slide 90 và 91
-> - “RNN: good at long sequences” nói rằng có đường đi từ input đầu tới state cuối. Slide 15 lại nói RNN encoder mất thông tin khi câu dài. Cả hai đều đúng. Đường đi có tồn tại nhưng dài: sáu lần cập nhật giữa vị trí 1 và 7 ở hình đầu bài, so với một bước của attention.
-> - Slide kết luận Transformer là cách tốt nhất nói chung. Nhớ cái giá phải trả. Full self-attention có $N^2$ cặp mỗi head. Tăng từ 100 lên 200 token làm số score tăng từ 10 000 lên 40 000, và bộ nhớ để lưu bảng cũng gấp bốn. Convolution với kernel nhỏ cố định chỉ tăng số vị trí gấp đôi.
+> [!warn] Bài giảng trên lớp: bảng so sánh RNN, CNN và Transformer
+> - “RNN: good at long sequences” nói rằng có đường đi từ input đầu tới state cuối. Phần bottleneck của Seq2Seq lại nói RNN encoder mất thông tin khi câu dài. Cả hai đều đúng. Đường đi có tồn tại nhưng dài: sáu lần cập nhật giữa vị trí 1 và 7 ở hình đầu bài, so với một bước của attention.
+> - Bài giảng kết luận Transformer là cách tốt nhất nói chung. Nhớ cái giá phải trả. Full self-attention có $N^2$ cặp mỗi head. Tăng từ 100 lên 200 token làm số score tăng từ 10 000 lên 40 000, và bộ nhớ để lưu bảng cũng gấp bốn. Convolution với kernel nhỏ cố định chỉ tăng số vị trí gấp đôi.
 
 # Vision Transformer (ViT, mức A)
 
@@ -507,30 +507,30 @@ Bảng 1 của paper định nghĩa ba cỡ. Tên như ViT-L/16 nghĩa là model
 > - Hai LN trong một block: $2\cdot(768+768)=3072$. Một block có $7\,087\,872$, mười hai block có $85\,054\,464$.
 > - LN cuối: $1536$. Linear head: $768\cdot1000+1000=769\,000$.
 >
-> Tổng là $86\,567\,656$. Riêng các FFN giữ $12\cdot4\,722\,432=56\,669\,184$, khoảng $65\%$. Đây chính là con số 2/3 của slide 68 trên một model thật.
+> Tổng là $86\,567\,656$. Riêng các FFN giữ $12\cdot4\,722\,432=56\,669\,184$, khoảng $65\%$. Đây chính là con số 2/3 của FFN ở phần encoder block, kiểm tra trên một model thật.
 
 # Transformer trong computer vision (mức C)
 
-**ViT và ResNet (slide 95 tới 97).** Có hai khác biệt nên nhớ.
+**ViT và ResNet.** Có hai khác biệt nên nhớ.
 
 - **Shape qua các layer.** ResNet có dạng hierarchical. Mỗi stage giảm độ phân giải một nửa và tăng số channel. Với input $224\times224$, ResNet-18 đi qua $56\times56\times64$, $28\times28\times128$, $14\times14\times256$ và $7\times7\times512$. ViT giữ một shape ở mọi block, với ViT-B/16 là $197\times768$.
 - **Thứ có sẵn trong kiến trúc.** Convolution ưu tiên vùng lân cận và xử lý mọi vị trí như nhau ngay từ cách xây dựng. ViT cắt patch cục bộ, nhưng ngay ở block đầu hai patch ở hai góc ảnh đã có thể trao đổi thông tin, và model phải học phần lớn quan hệ không gian từ dữ liệu. Trong thí nghiệm của paper ViT, ViT chỉ train trên ImageNet (khoảng 1.3 triệu ảnh) thấp hơn ResNet cùng cỡ vài điểm. Khi pre-train trên tập lớn hơn (ImageNet-21k với 14 triệu ảnh, JFT với 300 triệu ảnh), nó đuổi kịp rồi vượt lên. Các bài sau như DeiT, có trong danh sách đọc của thầy, train tốt ViT chỉ với ImageNet nhờ augmentation mạnh hơn và distillation. Kết quả so sánh phụ thuộc vào dữ liệu và cách train.
 
-**Swin Transformer (slide 98 và 99).** Slide đặt tên là “Hierarchical ViT”. Swin đưa các stage của CNN trở lại và làm attention rẻ hơn. Để giảm số cặp, chia lưới thành các window, chỉ tính attention trong từng window. Dịch cách chia ở block sau để các ô trước đó khác nhóm có thể gặp nhau. Giữa các stage, patch merging gom mỗi nhóm $2\times2$ token thành một, nên mỗi cạnh của lưới giảm một nửa và độ rộng tăng gấp đôi. Paper bắt đầu từ patch $4\times4$ và dùng window $7\times7$.
+**Swin Transformer.** Swin là một “Hierarchical ViT”, đúng như tên paper. Swin đưa các stage của CNN trở lại và làm attention rẻ hơn. Để giảm số cặp, chia lưới thành các window, chỉ tính attention trong từng window. Dịch cách chia ở block sau để các ô trước đó khác nhóm có thể gặp nhau. Giữa các stage, patch merging gom mỗi nhóm $2\times2$ token thành một, nên mỗi cạnh của lưới giảm một nửa và độ rộng tăng gấp đôi. Paper bắt đầu từ patch $4\times4$ và dùng window $7\times7$.
 
 ![Lưới 8 × 8 có bốn window 4 × 4. Dịch ranh giới hai ô theo cả hai chiều đưa hai ô A và B vào cùng một window.](figures/cv20k-windows.svg)
 
 > [!ex] Tính tay
 > Ở lưới bên trái, full attention cần $64^2=4096$ score mỗi head. Bốn window, mỗi window 16 token, cần $4\cdot16^2=1024$. Hai ô sát nhau nhưng khác window chưa đọc nhau được cho tới khi dịch. Khi cỡ window cố định, số token gấp đôi thì số score cũng chỉ gấp đôi. Full attention sẽ làm nó gấp bốn.
 
-Các slide cuối còn cho vài cách chọn token và query.
+Còn vài cách khác để chọn token và query.
 
 - **[CrossViT](https://arxiv.org/abs/2103.14899)** dùng hai nhánh có patch size khác nhau, trao đổi qua cross-attention. **[CCT](https://arxiv.org/abs/2104.05704)** dùng convolution để tạo token.
 - **DETR** (cũng có ở bài [9](/learn/cv/9-object-detection)) đưa feature của CNN qua một Transformer encoder. Decoder nhận một tập cố định các **object query** học được, 100 query trong paper. Mỗi query đọc ảnh bằng cross-attention rồi cho một bounding box và một class. Một query có thể cho kết quả “no object”.
 - Trong **[Taming Transformers](https://arxiv.org/abs/2012.09841)**, VQGAN biểu diễn ảnh bằng một lưới mã rời rạc. Transformer học sinh dãy mã rồi decoder của VQGAN dựng lại ảnh.
 
-> [!warn] Slide 101
-> Slide ghi “DERT”. Tên trong paper của Carion và cộng sự là **DETR** (DEtection TRansformer).
+> [!warn] Bài giảng trên lớp: “DERT”
+> Phần giới thiệu DETR trong bài giảng ghi “DERT”. Tên trong paper của Carion và cộng sự là **DETR** (DEtection TRansformer).
 
 # Ví dụ tính tay kiểu đề thi
 
@@ -610,7 +610,7 @@ $$
 | Output | $(M\times N)(N\times d_v)=M\times d_v$ |
 | Self / cross | Self lấy cả ba từ $X$. Cross lấy $Q$ từ $U$, còn $K,V$ từ $X$ |
 | Position | Với sinusoidal encoding, cột chẵn sin, cột lẻ cos, cùng góc trong một cặp |
-| Vì sao cần vị trí | Self-attention thiếu nó cho $F(PX)=PF(X)$. Slide gọi là permutation invariant |
+| Vì sao cần vị trí | Self-attention thiếu nó cho $F(PX)=PF(X)$. Bài giảng trên lớp gọi là permutation invariant |
 | Multi-head | Ghép cột rồi nhân $W_O$, thường $d_k=d_v=d/h$ |
 | Causal mask | $j>i$ nhận $-\infty$ trước softmax |
 | Encoder | MHA trộn token, FFN xử lý từng token, LN theo feature |
@@ -655,7 +655,7 @@ Theo mục 3.2 của paper ViT, ta dùng **2D interpolation** cho phần ứng v
 
 # Đọc thêm
 
-- Lena Voita, [NLP Course: Sequence to Sequence and Attention](https://lena-voita.github.io/nlp_course/seq2seq_and_attention.html). Nguồn của nhiều hình trong slide của thầy, có animation.
+- Lena Voita, [NLP Course: Sequence to Sequence and Attention](https://lena-voita.github.io/nlp_course/seq2seq_and_attention.html). Nhiều hình minh họa, có animation.
 - Bahdanau, Cho và Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473), bản thảo 2014, ICLR 2015. Xem cách tính context riêng ở mỗi bước dịch.
 - Luong, Pham và Manning, [Effective Approaches to Attention-based Neural Machine Translation](https://arxiv.org/abs/1508.04025), EMNLP 2015. Hàm score dot product và general.
 - Xu và cộng sự, [Show, Attend and Tell: Neural Image Caption Generation with Visual Attention](https://proceedings.mlr.press/v37/xuc15.html), ICML 2015. Attention trên các vùng ảnh khi sinh caption.

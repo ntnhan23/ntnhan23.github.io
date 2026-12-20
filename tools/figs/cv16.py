@@ -330,7 +330,7 @@ def hue():
 
 def slide_examples():
     # The two worked LBP examples of the lecture, read with each bit convention.
-    o = [label(360, 28, 'Hai ví dụ LBP trong slide', 'The two LBP examples of the slides', 19)]
+    o = [label(360, 28, 'Hai ví dụ LBP của bài giảng trên lớp', 'The two LBP examples of the course lecture', 19)]
     ex1 = [[5, 9, 1], [4, 4, 6], [7, 2, 3]]
     names = [['g3', 'g2', 'g1'], ['g4', 'gc', 'g0'], ['g5', 'g6', 'g7']]
     bits2 = [[1, 0, 0], [1, None, 0], [1, 1, 1]]
@@ -368,11 +368,11 @@ def slide_examples():
           number(520, top+80, '2^p: 1 + 16 + 32 + 64 + 128 = 241', 17, OK),
           number(520, top+106, 'g0 … g7: 8 + 16 + 32 + 64 + 128 = 248', 17, RED)]
     o += [path('M24 190H696', 'stroke:var(--hair)'),
-          label(360, 360, 'Slide in 211 cho ví dụ trên và 241 cho ví dụ dưới.',
-                'The slides print 211 for the top example and 241 for the bottom one.', 16, muted=True)]
+          label(360, 360, 'Bài giảng in 211 cho ví dụ trên và 241 cho ví dụ dưới.',
+                'The lecture prints 211 for the top example and 241 for the bottom one.', 16, muted=True)]
     finish('m-slide-lbp', 380, o,
-           'Hai ví dụ LBP của slide. Cùng dãy bit, cách gán weight khác nhau cho số khác nhau.',
-           'The two slide LBP examples. The same bits give different numbers under different weightings.')
+           'Hai ví dụ LBP, ra 211 và 241. Cùng dãy bit, cách gán weight khác nhau cho số khác nhau.',
+           'Two LBP examples, giving 211 and 241. The same bits give different numbers under different weightings.')
 
 
 def ring(cx, cy, code, r=56):

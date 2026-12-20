@@ -26,7 +26,7 @@ A **frame** is one image in a video. Object detection gives us a set of bounding
 - **Single-object tracking (SOT)** typically starts with a box in the first frame, say around the person with the backpack. Follow that particular person.
 - **Multi-object tracking (MOT)** follows several objects at once. A third person walking in needs a new ID. Someone walking out may disappear. The number of tracks can change.
 
-Slide 6 puts detection and tracking side by side.
+Detection and tracking differ in the following ways.
 
 | | Object detection | Object tracking |
 |---|---|---|
@@ -38,13 +38,13 @@ A **track** stores successive estimates associated with one ID. The path through
 
 The hard part comes when one person hides the other (**occlusion**). A detector may miss the person behind (**missed detection**) or mistake a reflection for a person (**false positive**). Similar clothing, abrupt turns, light variation and camera movement all complicate matching.
 
-Slide 7 groups the consequences into three kinds of error. A trajectory broken into several pieces is a **fragment**. A change in the ID of one object is an **ID switch**. An object that is not reported is **missing**. The MOT metrics at the end of the lesson count exactly these three.
+The consequences are three kinds of error. A trajectory broken into several pieces is a **fragment**. A change in the ID of one object is an **ID switch**. An object that is not reported is **missing**. The MOT metrics at the end of the lesson count exactly these three.
 
-Slide 8 summarises the history of tracking (level C). Before 2010 the tools were optical flow, feature trackers and probabilistic models such as the Kalman filter and particle filter of lesson [7](/learn/cv/7-homography-ransac-tracking). In the 2010s deep learning entered SOT through Siamese networks, then tracking-by-detection came to dominate MOT with SORT, DeepSORT and the JDE models. From about 2020 there are end-to-end Transformer models such as TrackFormer and MOTR, followed by work that combines tracking with vision-language models such as Grounding DINO.
+The history of tracking can be summarised as follows (level C). Before 2010 the tools were optical flow, feature trackers and probabilistic models such as the Kalman filter and particle filter of lesson [7](/learn/cv/7-homography-ransac-tracking). In the 2010s deep learning entered SOT through Siamese networks, then tracking-by-detection came to dominate MOT with SORT, DeepSORT and the JDE models. From about 2020 there are end-to-end Transformer models such as TrackFormer and MOTR, followed by work that combines tracking with vision-language models such as Grounding DINO.
 
 ## Three ways to classify a tracker (level B)
 
-| Criterion | Two options in the slides |
+| Criterion | Two options |
 |---|---|
 | Initialization | Detection-based tracking takes boxes from a detector. Detection-free tracking can start from a box drawn by the user. |
 | Processing | Online tracking at frame 5 uses data up to frame 5. Offline tracking can look at frame 6 to revise frame 5. |
@@ -52,38 +52,38 @@ Slide 8 summarises the history of tracking (level C). Before 2010 the tools were
 
 The three criteria are independent. SORT is detection-based, online and deterministic. The Kalman filter inside SORT does model uncertainty with a Gaussian, but none of its computations is random, so the output is still deterministic.
 
-Slide 9 only names the three criteria. The explanations above follow the survey “Multiple object tracking: A literature review” by Luo et al., which is on the reading list of slide 57. Slide 10 states that the lecture focuses on detection-based tracking.
+The explanations above follow the survey “Multiple object tracking: A literature review” by Luo et al., listed under Further reading. The course lecture focuses on detection-based tracking, and so does this lesson.
 
 # Tracking-by-detection
 
 Split the job in two. A **detector** locates objects in each image. **Data association** links new detections to existing tracks. Suppose the detector returns the left box first in both images. Once the people cross, the first detection must go to track 2.
 
-> [!warn] Detection and tracklet on slide 12
-> The slide says “detections (tracklets)”. We call a single observation in one frame a **detection**. A short stretch of track formed by linking observations over time is a **tracklet**.
+> [!warn] Course lecture: detection and tracklet
+> The introduction to tracking-by-detection in the lecture says “detections (tracklets)”, but the two words mean different things. We call a single observation in one frame a **detection**. A short stretch of track formed by linking observations over time is a **tracklet**.
 
 ## Four stages of the pipeline
 
 ![The four stages of tracking-by-detection. The first two read information from the image, the last two link detections to tracks.](figures/cv22n-pipeline-en.svg)
 
-1. **Detection**. Run a detector such as YOLO or SSD (one-stage), or Faster R-CNN (two-stage, with region proposals, slower but according to the slides better on small objects). If a person never produces a box, association has nothing to link for that person. Slide 15 calls this garbage in, garbage out: a tracker is only as good as its detector.
+1. **Detection**. Run a detector such as YOLO or SSD (one-stage), or Faster R-CNN (two-stage, with region proposals, slower but usually better on small objects). If a person never produces a box, association has nothing to link for that person. This is called garbage in, garbage out: a tracker is only as good as its detector.
 2. **Feature extraction**. Read the box centre and size, possibly also a visual feature from the image inside. On the track side a **motion model** predicts the current location from past ones.
 3. **Affinity**. Compare each track with each detection. Larger **similarity** means a closer match. Smaller **cost** or distance means a better fit. An IoU of $0.8$ gives cost $1-0.8=0.2$. A similarity need not be a probability.
 4. **Association**. Choose pairs using each track and detection at most once in the frame. Then correct matched states and handle the leftovers.
 
-Slide 16 gives two reasons for a motion model. First, it reduces the search space: each track only needs to be compared with detections near its predicted position. Second, it smooths the noisy boxes of the detector. The most common motion model is the Kalman filter with its two phases. **Predict** estimates the new position from the velocity. **Update** (also called correction) corrects that estimate with the actual detection.
+There are two reasons for a motion model. First, it reduces the search space: each track only needs to be compared with detections near its predicted position. Second, it smooths the noisy boxes of the detector. The most common motion model is the Kalman filter with its two phases. **Predict** estimates the new position from the velocity. **Update** (also called correction) corrects that estimate with the actual detection.
 
 ## How to choose the pairs
 
 **Nearest neighbour** takes the closest detection for a track. If two tracks want the same box, the order of decisions can matter. The **Hungarian algorithm** considers the cost of the entire assignment in the frame. Global optimality here covers the pairs in the current problem. The tracker can still run online.
 
-Two other approaches in the slides (level C) can handle ambiguity. Suppose two assignments have probabilities $0.6$ and $0.4$. **Joint Probabilistic Data Association (JPDA)** sums the probabilities of feasible assignments containing each pair and uses those weights for updates. **Multiple Hypothesis Tracking (MHT)** can keep both histories until a later frame gives stronger evidence for one.
+Two other approaches (level C) can handle ambiguity. Suppose two assignments have probabilities $0.6$ and $0.4$. **Joint Probabilistic Data Association (JPDA)** sums the probabilities of feasible assignments containing each pair and uses those weights for updates. **Multiple Hypothesis Tracking (MHT)** can keep both histories until a later frame gives stronger evidence for one.
 
 # SORT
 
-**Simple Online and Realtime Tracking** (Bewley et al., 2016) needs only boxes from the detector. The tracker itself runs no extra CNN, only a Kalman filter and the Hungarian algorithm. Slide 24 splits the work on each frame into four steps: detection, prediction, association, correction. We walk through each step with the two people from the opening.
+**Simple Online and Realtime Tracking** (Bewley et al., 2016) needs only boxes from the detector. The tracker itself runs no extra CNN, only a Kalman filter and the Hungarian algorithm. Each frame is processed in four steps: detection, prediction, association, correction. We walk through each step with the two people from the opening.
 
-> [!warn] 260 FPS on slide 23
-> The slide says SORT runs at 260 FPS. The paper says the tracker updates at 260 Hz. That number measures tracking only, meaning the Kalman filter and the assignment. The time to run the detector is counted separately.
+> [!warn] Course lecture: 260 FPS
+> The introduction to SORT in the lecture says SORT runs at 260 FPS. The paper says the tracker updates at 260 Hz. That number measures tracking only, meaning the Kalman filter and the assignment. The time to run the detector is counted separately.
 
 ## Kalman prediction on a box (level A)
 
@@ -196,7 +196,7 @@ $$
 Two people at opposite ends of the image may carry similar backpacks. Before accepting a pair, check if the person could plausibly have reached the new location in the time available. A **gate** rules out implausible pairs.
 
 > [!warn] DeepSORT changes the SORT state
-> Slide 28 describes the workflow as inherited from SORT. In the DeepSORT paper the measurement is $(u,v,\gamma,h)$ with $\gamma=w/h$. The state adds velocities for **all four** quantities, giving eight dimensions. SORT uses $(u,v,s,r)$ and three velocities, giving seven.
+> DeepSORT keeps the workflow of SORT. However, in the DeepSORT paper the measurement is $(u,v,\gamma,h)$ with $\gamma=w/h$. The state adds velocities for **all four** quantities, giving eight dimensions. SORT uses $(u,v,s,r)$ and three velocities, giving seven.
 
 A horizontal error of 4 pixels might be ordinary when the horizontal prediction is uncertain. A vertical error of 4 pixels might be very unusual if the vertical prediction is precise. Divide each error by the corresponding standard deviation, square and sum. For correlated errors use the full covariance matrix.
 
@@ -224,8 +224,8 @@ $$
 
 With $\lambda=0$ as in the paper's experiments, the passing pair above costs $0.2$ if we use the gallery just computed. Motion can still veto a pair.
 
-> [!warn] Two metrics and the matching cascade on slide 29
-> The slide describes a motion gate followed by appearance comparison. This tests **one pair**. The paper's matching cascade also decides **which tracks match first**. Passing a gate does not assign an ID.
+> [!warn] Course lecture: two metrics and the matching cascade
+> The DeepSORT part of the lecture describes a motion gate followed by appearance comparison. This tests **one pair**. The paper's matching cascade also decides **which tracks match first**. Passing a gate does not assign an ID.
 
 A track unseen for a while has greater uncertainty. For a 4-pixel error, variance 1 contributes $16$ while variance 4 contributes only $4$. A stale track may pass the gate too easily. DeepSORT gives priority to recently seen tracks.
 
@@ -238,7 +238,7 @@ A track unseen for a while has greater uncertainty. For a 4-pixel error, varianc
 > [!ex] Two rounds by hand
 > Track A in group 1 costs $(0.10,0.20)$ against $(D_1,D_2)$. Track B in group 3 costs $(0.05,0.18)$. All pairs pass. A takes $D_1$ first and B takes $D_2$, totalling $0.28$. A joint assignment would take A2 and B1 for $0.25$. The cascade accepts that difference to prioritise A.
 
-The last piece is the life cycle of a track. DeepSORT uses three states. A newly created track is **tentative**, meaning on probation. In the paper, a track that is not successfully matched in its first three frames is deleted. A track that passes this period becomes **confirmed**. A confirmed track is deleted when the number of frames since its last match exceeds $A_{\max}=30$. Slide 31 draws the three corresponding arrows: tentative to confirmed after appearing 3 times, tentative to **deleted** on disappearing, confirmed to deleted after disappearing 30 times.
+The last piece is the life cycle of a track. DeepSORT uses three states. A newly created track is **tentative**, meaning on probation. In the paper, a track that is not successfully matched in its first three frames is deleted. A track that passes this period becomes **confirmed**. A confirmed track is deleted when the number of frames since its last match exceeds $A_{\max}=30$. There are three corresponding transitions: tentative to confirmed after appearing 3 times, tentative to **deleted** on disappearing, confirmed to deleted after disappearing 30 times.
 
 ![The three states of a DeepSORT track and the conditions for moving between them.](figures/cv22m-lifecycle-en.svg)
 
@@ -247,11 +247,11 @@ The last piece is the life cycle of a track. DeepSORT uses three states. A newly
 
 # Joint Detection and Embedding with FairMOT (level B)
 
-If a frame contains 20 people, a separate pipeline such as DeepSORT must run the detector and then run a Re-ID network on 20 crops. Slide 32 lists the limitations of this design. The same image is processed twice. The Re-ID network is trained separately, so its features are not optimised for the detection context. The more crowded the scene, the harder it is to stay real-time.
+If a frame contains 20 people, a separate pipeline such as DeepSORT must run the detector and then run a Re-ID network on 20 crops. This design has several limitations. The same image is processed twice. The Re-ID network is trained separately, so its features are not optimised for the detection context. The more crowded the scene, the harder it is to stay real-time.
 
-**Joint Detection and Embedding (JDE)** uses one network that outputs both bounding boxes and appearance embeddings from a shared feature map. According to the slides this is about 1.5 to 2 times faster, the embeddings come from the detection features themselves, both tasks are trained end-to-end and the pipeline is simpler. The name comes from the JDE model of Wang et al. (2020), built on a detector that uses anchor boxes.
+**Joint Detection and Embedding (JDE)** uses one network that outputs both bounding boxes and appearance embeddings from a shared feature map. According to the course lecture this is about 1.5 to 2 times faster, the embeddings come from the detection features themselves, both tasks are trained end-to-end and the pipeline is simpler. The name comes from the JDE model of Wang et al. (2020), built on a detector that uses anchor boxes.
 
-The two tasks are trained together but have different needs. The detector wants every person to produce the same answer, “person”. Re-ID needs a different feature for each person. Slide 33 says that earlier joint models treated Re-ID as secondary, which hurt identity accuracy. The word “fair” in **FairMOT** (Zhang et al., 2021) refers to treating the two tasks fairly.
+The two tasks are trained together but have different needs. The detector wants every person to produce the same answer, “person”. Re-ID needs a different feature for each person. According to the FairMOT paper, earlier joint models treated Re-ID as secondary, which hurt identity accuracy. The word “fair” in **FairMOT** (Zhang et al., 2021) refers to treating the two tasks fairly.
 
 FairMOT gives two equal branches access to the same stride-4 feature map, meaning each cell of the feature map corresponds to $4\times4$ image pixels. The detection branch finds peaks on a **heatmap** (how likely each cell is to contain a centre) and predicts the fractional centre offset and box size. The Re-ID branch gives an embedding at each cell. Read it at the centre cell. This direct centre prediction is **anchor-free**. A centre cell belongs to one person only, so the embedding read there is not mixed across several overlapping anchor boxes. The paper reports a speed of about 30 FPS. The network only gives boxes and embeddings in each frame. Association across time is still needed, with a Kalman filter and the Hungarian algorithm as in the earlier sections.
 
@@ -260,14 +260,14 @@ FairMOT gives two equal branches access to the same stride-4 feature map, meanin
 > [!ex] Locate the feature by hand
 > The object centre in the image is $(43,26)$ pixels. Dividing by 4 gives $(10.75,6.5)$. Rounding down gives zero-based cell $(10,6)$ and offset $(0.75,0.5)$. Check that $4(10+0.75,6+0.5)=(43,26)$.
 
-> [!warn] Box size on slide 33
-> The slide says “3D box size”. In the FairMOT paper the detection branch has three heads: heatmap, box offset and box size. The box size is the **width and height of a 2D box**. The offset corrects centre rounding and supplies no depth.
+> [!warn] Course lecture: box size
+> The FairMOT part of the lecture says “3D box size”. In the FairMOT paper the detection branch has three heads: heatmap, box offset and box size. The box size is the **width and height of a 2D box**. The offset corrects centre rounding and supplies no depth.
 
 # ByteTrack (level A)
 
 The person with the backpack walks behind a pillar. The detector still sees a shoulder but the score falls from $0.92$ to $0.34$. Dropping every box below $0.6$ loses that clue. Starting a track for every weak box might give even a reflection an ID.
 
-**ByteTrack** (Zhang et al., 2022) uses a YOLOX detector and the **BYTE** association algorithm. A weak box may supply enough evidence to **continue** a known track. Starting a **new** track requires stronger evidence. BYTE is only an association method. It needs no extra trained model and can be attached to many detectors and trackers (slide 35).
+**ByteTrack** (Zhang et al., 2022) uses a YOLOX detector and the **BYTE** association algorithm. A weak box may supply enough evidence to **continue** a known track. Starting a **new** track requires stronger evidence. BYTE is only an association method. It needs no extra trained model and can be attached to many detectors and trackers.
 
 1. Predict tracks with a Kalman filter. Split detections by confidence score. Associate the high group first using IoU, optionally with Re-ID depending on the configuration.
 2. Use IoU to match still-eligible tracks left over from the first pass with the low group. Occluded crops often give unreliable appearance features.
@@ -280,10 +280,10 @@ The person with the backpack walks behind a pillar. The detector still sees a sh
 >
 > H scores $0.92$ with IoUs $0.80,0.10$ against A and B. A takes H. B now considers L (score $0.34$) and X (score $0.22$). Their IoUs are $0.70,0.05$. B takes L and X is discarded. Keeping only the high group would have missed B.
 
-> [!warn] Thresholds on slide 38 and in the paper
-> Slide 38 splits detections into three bands: high, low and background. The background band lies below the low threshold and is discarded at once. Algorithm 1 in the paper has a single threshold $\tau$: scores above $\tau$ are high and all the others are low. The paper uses $\tau=0.6$ by default and keeps lost tracks for 30 frames. The lower limit of $0.1$ for the low group comes from the official code.
+> [!warn] Course lecture: BYTE thresholds compared with the paper
+> The lecture splits detections into three bands: high, low and background. The background band lies below the low threshold and is discarded at once. Algorithm 1 in the paper has a single threshold $\tau$: scores above $\tau$ are high and all the others are low. The paper uses $\tau=0.6$ by default and keeps lost tracks for 30 frames. The lower limit of $0.1$ for the low group comes from the official code.
 >
-> Slide 35 writes “fragmented tracks (ID switches)”. These are two different errors. Fragmentation is a track broken into pieces, an ID switch is a change of ID. See the MOT metrics section.
+> The introduction to ByteTrack in the lecture also writes “fragmented tracks (ID switches)”. These are two different errors. Fragmentation is a track broken into pieces, an ID switch is a change of ID. See the MOT metrics section.
 
 > [!key] Two ways to organise matching
 > DeepSORT groups **tracks** by time since last observation. BYTE groups **detections** by score. If the person is completely hidden and the detector returns no box, even the second pass has nothing to match.
@@ -295,12 +295,12 @@ The person with the backpack walks behind a pillar. The detector still sees a sh
 > [!ex] Combining IoU and appearance
 > The simplest way to combine two similarities is to add them. With one track and two candidates, the sums of IoU and appearance similarity are $0.70+0.10=0.80$ and $0.45+0.80=1.25$. The second wins despite lower IoU. The sum can exceed 1, so it is not a probability.
 
-> [!warn] GATE on slide 39
-> Slide 39 describes GATE as requiring agreement between motion and appearance. The SMC figure taken from the paper (slide 42) shows instead that both association passes are labelled “IoU + ReID matching”, so the two similarities are combined inside the matching step. The GATE block sits after the first pass, receives what is still unmatched and leads into track creation. If a question follows the slides, answer as the slides do. For details read the [SMILEtrack paper](https://arxiv.org/abs/2211.08824).
+> [!warn] Course lecture: GATE in SMILEtrack
+> The lecture describes GATE as requiring agreement between motion and appearance. The SMC figure taken from the paper, also shown in the lecture, shows instead that both association passes are labelled “IoU + ReID matching”, so the two similarities are combined inside the matching step. The GATE block sits after the first pass, receives what is still unmatched and leads into track creation. If a question follows the lecture, answer as the lecture does. For details read the [SMILEtrack paper](https://arxiv.org/abs/2211.08824).
 
-Slide 22 sorts tracking-by-detection trackers into families (level C). The joint-detection-embedding family has JDE and FairMOT. The heuristic-based family has ByteTrack and BoT-SORT. The motion-based family has OC-SORT. The affinity learning family has SMILEtrack and StrongSORT. The offline family has SUSHI. It is enough to know which family each model of this lesson belongs to.
+Tracking-by-detection trackers can be sorted into families (level C). The joint-detection-embedding family has JDE and FairMOT. The heuristic-based family has ByteTrack and BoT-SORT. The motion-based family has OC-SORT. The affinity learning family has SMILEtrack and StrongSORT. The offline family has SUSHI. It is enough to know which family each model of this lesson belongs to.
 
-Slides 43 to 48 explore different ways to retain or specify the target. A **query** here is a vector a Transformer uses to retrieve relevant image information.
+Newer Transformer-based approaches explore different ways to retain or specify the target. A **query** here is a vector a Transformer uses to retrieve relevant image information.
 
 | Model | Main idea |
 |---|---|
@@ -313,14 +313,14 @@ Slides 43 to 48 explore different ways to retain or specify the target. A **quer
 
 For SOT, **GOT-10k** has more than 10,000 videos covering more than 560 classes of moving objects. **LaSOT** has long videos, about 2,500 frames on average, to test recovery after the object disappears. **VOT** is a yearly series of challenges whose datasets and protocols change with each edition. For MOT, **MOTChallenge** (MOT17, MOT20) focuses on pedestrians, **BDD100K** covers driving scenes with multiple classes and **DanceTrack** has dancers who frequently change places.
 
-> [!warn] DanceTrack on slide 51
-> The slide suggests relying more on appearance. [DanceTrack](https://arxiv.org/abs/2111.14690) deliberately combines **uniform appearance** with **diverse motion**. Clothing alone and constant-velocity predictions can both fail.
+> [!warn] Course lecture: DanceTrack
+> The dataset part of the lecture suggests relying more on appearance for DanceTrack. [DanceTrack](https://arxiv.org/abs/2111.14690) deliberately combines **uniform appearance** with **diverse motion**. Clothing alone and constant-velocity predictions can both fail.
 
 ## Precision plot and success plot (level A)
 
 **Ground truth (GT)** is the reference supplied by annotators. For one always-visible target compare the reported box with its GT box in every frame. **Centre location error** is the Euclidean distance between centres, $\sqrt{(\Delta u)^2+(\Delta v)^2}$. Boxes with the same centre but very different sizes still give zero error, so we measure IoU too.
 
-- A **precision plot** shows the fraction of frames with error at most $d$ pixels as $d$ varies. When a single number is reported, it is usually the value at $d=20$ pixels (slide 53).
+- A **precision plot** shows the fraction of frames with error at most $d$ pixels as $d$ varies. When a single number is reported, it is usually the value at $d=20$ pixels.
 - A **success plot** shows the fraction of frames with IoU greater than $t$ as $t$ runs from 0 to 1. **AUC** is the area under that curve.
 
 ![Horizontal shifts of 0, 2 and 6 pixels give a rising precision plot and a falling success plot.](figures/cv22h-sot-en.svg)
@@ -330,7 +330,7 @@ For SOT, **GOT-10k** has more than 10,000 videos covering more than 560 classes 
 >
 > Each frame contributes height $1/3$ from zero to its IoU. Summing three rectangle areas gives continuous AUC $(1+2/3+1/4)/3=23/36\approx0.639$. Sampling a finite grid of thresholds can give a slightly different value.
 >
-> The value $23/36$ is exactly the mean of the three IoUs. This always holds: the area under the success plot equals the mean IoU over the frames. This is why the slide says AUC averages over all thresholds.
+> The value $23/36$ is exactly the mean of the three IoUs. This always holds: the area under the success plot equals the mean IoU over the frames. This is why one can say that AUC averages over all thresholds.
 
 # MOT metrics (level A)
 
@@ -356,8 +356,8 @@ In the table $1\ (0.90)$ means ID 1 matches the GT in that column with IoU $0.90
 
 B returns with ID 2, so there is no switch for B. A receives 3 in frame 3 and keeps it in frame 4. That makes one switch in the video. Losing and recovering B gives one **fragmentation** (an interruption from matched to unmatched and back to matched), possible even without an ID change.
 
-> [!warn] GT on slide 52 and gtDet on slide 55
-> “Total number of ground truth objects” in the denominator counts **appearances**. Two people in four frames give $\mathrm{gtDet}=2\cdot4=8$, rather than 2. Check with $TP+FN=7+1=8$. The tracker also reports $TP+FP=8$ boxes by coincidence.
+> [!warn] Course lecture: GT and gtDet
+> The MOTA formula in the lecture names the denominator “Total number of ground truth objects”. It counts **appearances**. Two people in four frames give $\mathrm{gtDet}=2\cdot4=8$, rather than 2. Check with $TP+FN=7+1=8$. The tracker also reports $TP+FP=8$ boxes by coincidence.
 
 ## MOTA and MOTP
 
@@ -367,7 +367,7 @@ $$
 \mathrm{MOTA}=1-\frac{FN+FP+IDSW}{\mathrm{gtDet}}
 $$
 
-For the boxes that matched, we also want to know how tightly they fit the GT. **Multi-Object Tracking Precision (MOTP)** in the slides averages similarity $S_m$ over matches. Use IoU for boxes.
+For the boxes that matched, we also want to know how tightly they fit the GT. **Multi-Object Tracking Precision (MOTP)** as written in TrackEval averages similarity $S_m$ over matches. Use IoU for boxes.
 
 $$
 \mathrm{MOTP}=\frac{\sum_{m=1}^{TP} S_m}{TP}
@@ -378,8 +378,8 @@ $$
 >
 > Summing IoUs by frame gives $1.70,0.70,1.70,1.50$. Divide by the match count for $\mathrm{MOTP}=5.60/7=0.80$. Frame 2 contributes only one pair.
 
-> [!warn] Similarity or distance for MOTP
-> Slide 55 and TrackEval use similarity, so larger is better. The original CLEAR MOT uses distance, so smaller is better. With distance $1-\mathrm{IoU}$ the corresponding result is $1-0.80=0.20$. With no TPs the mean is mathematically undefined.
+> [!warn] Course lecture: similarity or distance for MOTP
+> The lecture and TrackEval use similarity, so larger is better. The original CLEAR MOT uses distance, so smaller is better. With distance $1-\mathrm{IoU}$ the corresponding result is $1-0.80=0.20$. With no TPs the mean is mathematically undefined.
 
 ## IDF1, one assignment for the video
 
@@ -395,7 +395,7 @@ $$
 \mathrm{IDF1}=\frac{2\,IDTP}{2\,IDTP+IDFP+IDFN}
 $$
 
-Slide 56 writes the same formula after dividing numerator and denominator by 2.
+The same formula can also be written after dividing numerator and denominator by 2.
 
 $$
 \mathrm{IDF1}=\frac{IDTP}{IDTP+0.5\,IDFN+0.5\,IDFP}
@@ -406,7 +406,7 @@ IDF1 is the harmonic mean of ID precision and ID recall, with $IDP=IDTP/(IDTP+ID
 > [!ex] IDF1 by hand
 > A gets two matches with 1 and two with 3. Choose A with 1 and B with 2. No assignment beats $2+3=5$ since that already sums both row maxima.
 >
-> $IDTP=5$. The two appearances of A under ID 3 and one missed B give $IDFN=8-5=3$. The two ID 3 boxes and box 9 give $IDFP=8-5=3$. Thus $\mathrm{IDF1}=10/(10+3+3)=0.625$. In the slide form, $5/(5+1.5+1.5)=0.625$.
+> $IDTP=5$. The two appearances of A under ID 3 and one missed B give $IDFN=8-5=3$. The two ID 3 boxes and box 9 give $IDFP=8-5=3$. Thus $\mathrm{IDF1}=10/(10+3+3)=0.625$. In the halved form, $5/(5+1.5+1.5)=0.625$.
 
 IDF1 happens to equal MOTA here. If A keeps ID 1 for three frames and changes to 3 only in the last frame, leaving IoUs unchanged, MOTA stays $5/8$ but $IDTP=3+3=6$ and IDF1 rises to $12/16=0.75$.
 
@@ -420,7 +420,7 @@ $$
 
 Next pick one TP, say B with 2 in frame 1. Across the video, count how often **these two IDs match each other** relative to all appearances involving either one. This resembles IoU applied to trajectories.
 
-Slide 56 calls the TP under consideration $c$. Suppose $c$ matches GT $g$ with tracker ID $p$. Count three kinds of appearance over the whole video.
+Call the TP under consideration $c$. Suppose $c$ matches GT $g$ with tracker ID $p$. Count three kinds of appearance over the whole video.
 
 - **TPA** (true positive associations): the TPs where $g$ is matched to this same $p$, including $c$.
 - **FNA** (false negative associations): the boxes of $g$ not matched to $p$. These are the misses of $g$ and its matches to other IDs.
@@ -438,7 +438,7 @@ $$
 
 ![A and 1 give two TPAs and two FNAs. B and 2 give three TPAs and one FNA. Each TP contributes once.](figures/cv22k-assa-en.svg)
 
-Average $A(c)$ over **individual TPs** to get **Association Accuracy**. This is the formula on the slide. An ID pair matched three times has three TPs and so counts three times, which is why the second form multiplies $A(g,p)$ by $m_{gp}$.
+Average $A(c)$ over **individual TPs** to get **Association Accuracy**. This is the first form in the formula below. An ID pair matched three times has three TPs and so counts three times, which is why the second form multiplies $A(g,p)$ by $m_{gp}$.
 
 $$
 \mathrm{AssA}_\alpha=\frac{1}{|TP|}\sum_{c\in TP}A(c)
@@ -475,10 +475,10 @@ Now compare the three metrics under one change. Suppose A keeps ID 1 for the fir
 | A changes ID in frame 3 | 0.625 | 0.625 | 0.687 |
 | A changes ID in frame 4 | 0.625 | 0.750 | 0.726 |
 
-MOTA only counts the number of switches, so it cannot tell the two cases apart. IDF1 and HOTA both reward keeping the correct ID for longer. Slide 56 summarises that DetA is close to MOTA, AssA is close to IDF1, and HOTA balances the two.
+MOTA only counts the number of switches, so it cannot tell the two cases apart. IDF1 and HOTA both reward keeping the correct ID for longer. In short, DetA is close to MOTA, AssA is close to IDF1, and HOTA balances the two.
 
-> [!warn] The short formula on slide 56
-> The square root gives the score at **one** $\alpha$. Standard HOTA averages 19 scores from $0.05$ to $0.95$ in increments of $0.05$. When pairs compete, HOTA uses sequence-wide ID alignment to help assign boxes within a frame. It does not impose IDF1's fixed mapping. The extension computes all 19 levels.
+> [!warn] Course lecture: the short HOTA formula
+> The lecture writes HOTA as the square root of DetA times AssA. That square root gives the score at **one** $\alpha$. Standard HOTA averages 19 scores from $0.05$ to $0.95$ in increments of $0.05$. When pairs compete, HOTA uses sequence-wide ID alignment to help assign boxes within a frame. It does not impose IDF1's fixed mapping. The extension computes all 19 levels.
 
 # An exam-style worked example
 
@@ -563,7 +563,7 @@ Try these on paper before opening the solutions.
 | SMILEtrack | SLM learns similarity, SMC combines it with IoU |
 | SOT | Precision by centre error (usually reported at 20 pixels), success by IoU, AUC equals mean IoU |
 | MOTA | $1-(FN+FP+IDSW)/\mathrm{gtDet}$ |
-| MOTP | Mean IoU over TPs in the slides |
+| MOTP | Mean IoU over TPs (similarity form) |
 | IDF1 | One mapping per video, $IDTP/(IDTP+0.5\,IDFN+0.5\,IDFP)$ |
 | DetA | $TP/(TP+FP+FN)$ |
 | AssA | Mean of $A(c)=TPA/(TPA+FNA+FPA)$ over individual TPs |
@@ -572,7 +572,7 @@ Try these on paper before opening the solutions.
 # Going further: when to apply a threshold
 
 > [!tip] Beyond the lecturer's syllabus
-> This section goes beyond the slides and is not examined.
+> This section is an extension and is not examined.
 
 Suppose the largest acceptable cost is $0.5$. Consider two tracks and two detections with these costs.
 
@@ -587,7 +587,7 @@ If the aim is to maximise the number of valid matches first and minimise cost se
 # Going further: HOTA over all 19 thresholds
 
 > [!tip] Beyond the lecturer's syllabus
-> This section goes beyond the slides and is not examined. We follow the HOTA paper and TrackEval.
+> This section is an extension and is not examined. We follow the HOTA paper and TrackEval.
 
 Return to the four-frame video. Raising $\alpha$ from $0.60$ to $0.65$ loses the match between A and 3 in frame 4. Both the GT and prediction remain in the video, adding one error on each side. $TP=6$, $FN=FP=2$. ID 3 still lasts two frames but matches only once, so $A(A,3)=1/(4+2-1)=1/5$.
 

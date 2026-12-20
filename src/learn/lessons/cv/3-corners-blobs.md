@@ -20,7 +20,7 @@ Chụp hai tấm ảnh một dãy nhà, máy hơi xoay giữa hai lần bấm, r
 
 ## Bài toán ghép ảnh
 
-Slide của thầy mở đầu bằng panorama stitching, gồm ba bước:
+Một ví dụ mở đầu tốt là panorama stitching (ghép ảnh toàn cảnh), gồm ba bước:
 
 1. **Extract features**: trên mỗi ảnh, tìm một tập điểm đặc biệt.
 2. **Match features**: ghép cặp các điểm giống nhau giữa hai ảnh. Muốn so hai điểm thì phải mô tả vùng quanh nó bằng một vector, gọi là **descriptor** (Phần 4: SIFT, HOG), rồi đo khoảng cách giữa hai vector (Phần 5: similarity measures).
@@ -108,13 +108,13 @@ $$
 
 $M$ gọi là **second moment matrix** (sách khác gọi là structure tensor). Nó chỉ phụ thuộc vào gradient trong cửa sổ, không phụ thuộc $(u, v)$. Tính $M$ một lần là biết $E$ cho mọi hướng dịch nhỏ.
 
-> [!warn] Ký hiệu trên slide
-> - Trang Taylor của slide viết $I_u(x, y)\,u + I_v(x, y)\,v$. Hiểu $I_u$, $I_v$ ở đó là $I_x$, $I_y$: đạo hàm của ảnh theo $x$ và theo $y$. Trang kế tiếp của slide viết lại đúng là $I_x$, $I_y$ trong $M$.
-> - Slide gọi bước này là "bilinear approximation". Sách thường gọi $[u\ v]\,M\,[u\ v]^T$ là **quadratic form** (dạng toàn phương), và chính slide ở trang "Interpreting the second moment matrix" cũng dùng từ này.
-> - Cuối trang, slide viết thêm $M = \sum \nabla I\,(\nabla I)^T$ với $\nabla I = [I_x\ \ I_y]^T$. Vẫn là ma trận trên (bỏ $w$): nhân vector gradient dạng cột với chính nó dạng hàng thì ra đúng bốn ô $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
+> [!warn] Bài giảng trên lớp: ký hiệu ở bước Taylor
+> - Ở bước khai triển Taylor, bài giảng viết $I_u(x, y)\,u + I_v(x, y)\,v$. Hiểu $I_u$, $I_v$ ở đó là $I_x$, $I_y$: đạo hàm của ảnh theo $x$ và theo $y$. Ngay sau đó bài giảng viết lại đúng là $I_x$, $I_y$ trong $M$.
+> - Bài giảng gọi bước này là "bilinear approximation". Sách thường gọi $[u\ v]\,M\,[u\ v]^T$ là **quadratic form** (dạng toàn phương), và chính phần "Interpreting the second moment matrix" của bài giảng cũng dùng từ này.
+> - Cũng ở bước này, bài giảng viết thêm $M = \sum \nabla I\,(\nabla I)^T$ với $\nabla I = [I_x\ \ I_y]^T$. Vẫn là ma trận trên (bỏ $w$): nhân vector gradient dạng cột với chính nó dạng hàng thì ra đúng bốn ô $I_x^2$, $I_x I_y$, $I_x I_y$, $I_y^2$.
 
 > [!tip] Kiểm tra lại bằng ví dụ trên
-> Dùng hiệu tiến như slide: $I_x(x, y) = I(x+1, y) - I(x, y)$, $I_y(x, y) = I(x, y+1) - I(x, y)$.
+> Dùng hiệu tiến: $I_x(x, y) = I(x+1, y) - I(x, y)$, $I_y(x, y) = I(x, y+1) - I(x, y)$.
 > - Cửa sổ góc: $I_x = 10$ ở 2 pixel cột trái, $I_y = 10$ ở 2 pixel hàng trên, không pixel nào có cả hai. Vậy $M = \begin{bmatrix} 200 & 0 \\ 0 & 200 \end{bmatrix}$.
 > - Cửa sổ edge: $I_x = 0$ hết, $I_y = 10$ ở 3 pixel hàng trên. $M = \begin{bmatrix} 0 & 0 \\ 0 & 300 \end{bmatrix}$.
 > - Cửa sổ phẳng: $M = 0$.
@@ -123,16 +123,16 @@ $M$ gọi là **second moment matrix** (sách khác gọi là structure tensor).
 
 ## Tính gradient bằng filter nào
 
-> [!warn] Slide ghi mask theo kiểu convolution
-> Slide viết $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ và cột $[1;\ -1]$ cho $\partial f / \partial y$. Đó là thứ tự của **convolution** (kernel bị lật). Nếu trượt mask như một phép nhân từng ô rồi cộng (correlation, cách tính tay thường làm) thì phải dùng $[-1\ \ 1]$ để được $f(x+1) - f(x)$. Khi làm bài, cứ viết rõ công thức hiệu bạn dùng.
+> [!warn] Bài giảng trên lớp: mask ghi theo kiểu convolution
+> Bài giảng viết $[1\ \ {-1}] \to \partial f / \partial x \approx f(x+1, y) - f(x, y)$ và cột $[1;\ -1]$ cho $\partial f / \partial y$. Đó là thứ tự của **convolution** (kernel bị lật). Nếu trượt mask như một phép nhân từng ô rồi cộng (correlation, cách tính tay thường làm) thì phải dùng $[-1\ \ 1]$ để được $f(x+1) - f(x)$. Khi làm bài, cứ viết rõ công thức hiệu bạn dùng.
 
-Trong thực tế người ta làm mượt bằng Gaussian rồi dùng Sobel (Phần 2) để lấy $I_x$, $I_y$, vì hiệu đơn giản rất nhạy với noise. Cùng trang đó, slide nhắc lại ba thứ sẽ dùng ở phần blob:
+Trong thực tế người ta làm mượt bằng Gaussian rồi dùng Sobel (Phần 2) để lấy $I_x$, $I_y$, vì hiệu đơn giản rất nhạy với noise. Ba thứ sau cũng sẽ dùng ở phần blob:
 
 - Second-order filter $[1\ \ {-2}\ \ 1]$, tức $\partial^2 f / \partial x^2 \approx f(x+1, y) - 2f(x, y) + f(x-1, y)$, và bản cột cho $y$.
 - Mask Laplacian $\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$, là tổng của hai filter trên.
 - Một Gaussian filter 5 nhân 5 với $\sigma = 1$.
 
-Để ý dấu: ở trang này Laplacian có $-4$ ở giữa, trong khi slide Phần 2 dùng $4$ ở giữa. Bài này theo bản $-4$ (đúng định nghĩa $\nabla^2 f$). Dấu sẽ quyết định blob sáng cho đáp ứng âm hay dương.
+Để ý dấu: ở đây Laplacian có $-4$ ở giữa, còn phần edge của bài giảng trên lớp (Phần 2) dùng $4$ ở giữa. Bài này theo bản $-4$ (đúng định nghĩa $\nabla^2 f$). Dấu sẽ quyết định blob sáng cho đáp ứng âm hay dương.
 
 # Đọc ma trận M
 
@@ -144,14 +144,14 @@ $$
 M = \begin{bmatrix} \sum I_x^2 & 0 \\ 0 & \sum I_y^2 \end{bmatrix} = \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix}
 $$
 
-Hai eigenvalue chính là hai số trên đường chéo. (Slide ghi "in a small region we can omit $w$": coi $w = 1$ trong cửa sổ, như mọi ví dụ tính tay của bài này.)
+Hai eigenvalue chính là hai số trên đường chéo. (Trong một vùng nhỏ có thể bỏ qua $w$: coi $w = 1$ trong cửa sổ, như mọi ví dụ tính tay của bài này.)
 
 - Cả hai nhỏ: ít gradient, vùng **phẳng**.
 - Một lớn một nhỏ: gradient chỉ theo một hướng, **edge**. Ví dụ cửa sổ edge ở trên: $\lambda_1 = 0$, $\lambda_2 = 300$.
 - Cả hai lớn: gradient theo cả hai hướng, **corner**. Ví dụ cửa sổ góc: $\lambda_1 = \lambda_2 = 200$.
 
-> [!warn] Slide ghi gộp hai bước
-> Ở trang "axis-aligned case", slide viết luôn $M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R$. Khi gradient thẳng trục thì $R$ là ma trận đơn vị và $M$ đã chéo sẵn. Dạng có $R$ là của trường hợp tổng quát ngay dưới.
+> [!warn] Bài giảng trên lớp: ghi gộp hai bước
+> Ở phần "axis-aligned case", bài giảng viết luôn $M = R^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} R$. Khi gradient thẳng trục thì $R$ là ma trận đơn vị và $M$ đã chéo sẵn. Dạng có $R$ là của trường hợp tổng quát ngay dưới.
 
 ## Trường hợp tổng quát: xoay về thẳng trục (mức B)
 
@@ -181,14 +181,14 @@ tức $\lambda = \frac{\text{tr} \pm \sqrt{\text{tr}^2 - 4 \det}}{2}$, với $\t
 
 ## Ellipse của E(u, v) (mức B)
 
-Eigenvalue là hai con số. Muốn nhìn chúng bằng hình, slide vẽ một đường mức của $E$: tập các $(u, v)$ có $[u\ v]\,M\,[u\ v]^T = \text{const}$. Lấy hằng số bằng 1 cho gọn. Tập các $(u, v)$ có $E(u, v) = 1$ là một **ellipse**. Theo hướng eigenvector của $\lambda$, nếu dịch một đoạn $t$ thì $E = \lambda t^2$, nên $E = 1$ khi $t = \lambda^{-1/2}$.
+Eigenvalue là hai con số. Muốn nhìn chúng bằng hình, ta vẽ một đường mức của $E$: tập các $(u, v)$ có $[u\ v]\,M\,[u\ v]^T = \text{const}$. Lấy hằng số bằng 1 cho gọn. Tập các $(u, v)$ có $E(u, v) = 1$ là một **ellipse**. Theo hướng eigenvector của $\lambda$, nếu dịch một đoạn $t$ thì $E = \lambda t^2$, nên $E = 1$ khi $t = \lambda^{-1/2}$.
 
 - Theo hướng của $\lambda_{max}$: trục ngắn, dài $\lambda_{max}^{-1/2}$. Đây là **hướng thay đổi nhanh nhất**.
 - Theo hướng của $\lambda_{min}$: trục dài, dài $\lambda_{min}^{-1/2}$. Đây là **hướng thay đổi chậm nhất**.
 
 ![Đường mức E(u, v) = 1 của ba ma trận M. Phẳng: hai eigenvalue nhỏ, ellipse to. Edge ngang: ellipse dẹt, dài dọc theo edge. Corner: ellipse nhỏ và gần tròn.](figures/cv13-ellipse.svg)
 
-Với edge, ellipse rất dài theo hướng của edge: dịch dọc edge phải đi rất xa mới thấy đổi. Với corner, ellipse nhỏ ở mọi phía. Slide ghi $(\lambda_{max})^{-1/2}$ và $(\lambda_{min})^{-1/2}$ là "axis lengths"; nói chính xác thì đó là hai **bán trục** (từ tâm ra tới ellipse).
+Với edge, ellipse rất dài theo hướng của edge: dịch dọc edge phải đi rất xa mới thấy đổi. Với corner, ellipse nhỏ ở mọi phía. Hai số $(\lambda_{max})^{-1/2}$ và $(\lambda_{min})^{-1/2}$ hay được gọi là "axis lengths"; nói chính xác thì đó là hai **bán trục** (từ tâm ra tới ellipse).
 
 > [!ex] Tính tay eigenvalue
 > $M = \begin{bmatrix} 8 & 4 \\ 4 & 8 \end{bmatrix}$: $\text{tr} = 16$, $\det = 64 - 16 = 48$.
@@ -209,7 +209,7 @@ Phân loại theo $\lambda_1, \lambda_2$ thì rõ, nhưng tính eigenvalue cần
 > $$
 > R = \det(M) - \alpha\,\text{trace}(M)^2 = \lambda_1 \lambda_2 - \alpha(\lambda_1 + \lambda_2)^2
 > $$
-> với $\alpha$ là hằng số trong khoảng $0.04$ tới $0.06$. Slide trang thuật toán viết hằng số này là $k$: cùng một thứ.
+> với $\alpha$ là hằng số trong khoảng $0.04$ tới $0.06$. Nhiều tài liệu viết hằng số này là $k$: cùng một thứ.
 
 ## Đọc dấu của R (mức A)
 
@@ -221,8 +221,8 @@ Số hạng trừ $\alpha\,\text{trace}^2$ là cái phạt edge: khi một eigen
 
 ![Mặt phẳng hai eigenvalue, trục log. Dải đỏ quanh đường chéo là corner, R dương. Hai vùng vàng sát hai trục là edge, R âm. Góc dưới trái là vùng phẳng.](figures/cv13-lambda.svg)
 
-> [!warn] Hình trong slide là hình minh họa
-> Hình phân vùng trong slide vẽ dải "edge" rất rộng. Tính thật với $\alpha = 0.05$: $R < 0$ chỉ khi $\lambda_2 / \lambda_1$ nhỏ hơn khoảng $0.056$, tức một eigenvalue lớn gấp gần 18 lần cái kia. Giải $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ theo tỷ số $r = \lambda_2 / \lambda_1$ là ra: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
+> [!warn] Bài giảng trên lớp: hình phân vùng chỉ là hình minh họa
+> Hình phân vùng trong bài giảng vẽ dải "edge" rất rộng. Tính thật với $\alpha = 0.05$: $R < 0$ chỉ khi $\lambda_2 / \lambda_1$ nhỏ hơn khoảng $0.056$, tức một eigenvalue lớn gấp gần 18 lần cái kia. Giải $\lambda_1 \lambda_2 = \alpha(\lambda_1 + \lambda_2)^2$ theo tỷ số $r = \lambda_2 / \lambda_1$ là ra: $\alpha r^2 + (2\alpha - 1) r + \alpha = 0$.
 
 > [!ex] Tính tay R
 > Với $\alpha = 0.04$ và ba cửa sổ của ví dụ đầu bài:
@@ -234,7 +234,7 @@ Số hạng trừ $\alpha\,\text{trace}^2$ là cái phạt edge: khi một eigen
 
 ## Năm bước (mức A)
 
-Theo slide:
+Thuật toán gồm năm bước:
 
 1. Làm mượt ảnh bằng Gaussian để giảm noise.
 2. Tính gradient $I_x$, $I_y$ tại mỗi pixel (ví dụ bằng Sobel).
@@ -242,7 +242,7 @@ Theo slide:
 4. Tính $R = \det M - \alpha (\text{trace}\,M)^2$ tại mỗi pixel.
 5. Giữ các pixel có $R > T$ (ngưỡng), rồi chỉ giữ những pixel là **cực đại địa phương** của $R$ (lớn hơn hoặc bằng 8 hàng xóm trong ô 3 nhân 3). Đây là non-maximum suppression, giống ý tưởng ở Canny.
 
-Hai chỗ trong trang thuật toán của slide dễ gây hiểu nhầm:
+Cách viết thuật toán trong bài giảng trên lớp có hai câu dễ gây hiểu nhầm:
 
 - "Compute magnitude of the x and y gradients": ý là tính hai ảnh $I_x$ và $I_y$. Không phải gradient magnitude $\sqrt{I_x^2 + I_y^2}$ như ở Canny, vì $M$ cần riêng từng thành phần.
 - "Compute λs of M": công thức $R$ không cần eigenvalue, đó chính là lý do người ta dùng $R$. Khi tính tay thì tính cả hai vẫn tốt, để kiểm tra chéo: $\det = \lambda_1 \lambda_2$ và $\text{tr} = \lambda_1 + \lambda_2$.
@@ -260,7 +260,7 @@ Hình trên chạy thật thuật toán trên một ảnh 14 nhân 14. $I_x^2$ c
 
 ## Các kiểu biến đổi ảnh (mức B)
 
-Ta muốn chụp cùng một cảnh hai lần, đổi góc chụp hay ánh sáng, mà detector vẫn tìm ra đúng những điểm tương ứng. Slide liệt kê:
+Ta muốn chụp cùng một cảnh hai lần, đổi góc chụp hay ánh sáng, mà detector vẫn tìm ra đúng những điểm tương ứng. Có hai nhóm biến đổi:
 
 - **Geometric**: rotation (xoay), scale (phóng to thu nhỏ), affine (đúng khi camera gần orthographic và vật gần phẳng trong vùng nhỏ).
 - **Photometric**: đổi sáng kiểu affine $I \to aI + b$ ($a$ đổi độ tương phản, $b$ đổi độ sáng chung).
@@ -269,15 +269,15 @@ Ta muốn chụp cùng một cảnh hai lần, đổi góc chụp hay ánh sáng
 
 Xoay ảnh thì ellipse của $M$ xoay theo, nhưng hình dạng của nó (hai eigenvalue) giữ nguyên. $R$ chỉ phụ thuộc eigenvalue nên **không đổi khi xoay ảnh**.
 
-Nói kỹ hơn (mở rộng, theo cách nói của Cornell CS5670 và Szeliski): **giá trị** $R$ của một corner là invariant, còn **vị trí** của nó thì xoay theo ảnh, gọi là covariant (hay equivariant). Đó đúng là điều slide đòi hỏi: feature được tìm thấy ở "corresponding locations". Trong thực tế, ảnh là lưới pixel và cửa sổ vuông không tròn đều, nên sau khi xoay $R$ chỉ gần bằng chứ không bằng tuyệt đối. Cửa sổ Gaussian đối xứng tròn nên giữ tính chất này tốt hơn.
+Nói kỹ hơn (mở rộng, theo cách nói của Cornell CS5670 và Szeliski): **giá trị** $R$ của một corner là invariant, còn **vị trí** của nó thì xoay theo ảnh, gọi là covariant (hay equivariant). Đó đúng là điều cần có: feature được tìm thấy ở "corresponding locations". Trong thực tế, ảnh là lưới pixel và cửa sổ vuông không tròn đều, nên sau khi xoay $R$ chỉ gần bằng chứ không bằng tuyệt đối. Cửa sổ Gaussian đối xứng tròn nên giữ tính chất này tốt hơn.
 
 ## Đổi sáng: bất biến một phần (mức A)
 
 - $I \to I + b$: gradient không đổi (cộng hằng số thì đạo hàm vẫn vậy), nên $M$ và $R$ không đổi. **Bất biến**.
 - $I \to aI$: gradient nhân $a$, $M$ nhân $a^2$, $\det M$ và $(\text{trace}\,M)^2$ đều nhân $a^4$, nên $R$ nhân $a^4$. Vị trí các cực đại không đổi, nhưng với **ngưỡng cố định** thì số điểm vượt ngưỡng thay đổi. **Chỉ bất biến một phần**.
 
-> [!warn] Bảng cuối slide ghi "Illumination: Yes"
-> Bảng so sánh cuối bài ghi Harris "Yes" với illumination. Trang trước đó ghi rõ là "partially invariant to affine intensity change". Đi thi nên trả lời đầy đủ: bất biến với $I + b$, không bất biến với $aI$ khi giữ ngưỡng cố định.
+> [!warn] Bài giảng trên lớp: bảng so sánh ghi "Illumination: Yes"
+> Bảng so sánh ở cuối bài giảng ghi Harris "Yes" với illumination, trong khi phần invariance ngay trước đó ghi rõ là "partially invariant to affine intensity change". Đi thi nên trả lời đầy đủ: bất biến với $I + b$, không bất biến với $aI$ khi giữ ngưỡng cố định.
 
 ## Scale: không bất biến
 
@@ -289,7 +289,7 @@ Cửa sổ của Harris có kích thước cố định. Phóng ảnh lên đủ
 
 ## Blob là hai edge đứng gần nhau (mức B)
 
-**Blob** là một vùng gần tròn sáng hơn hoặc tối hơn xung quanh: một đốm, một chiếc lá, một cửa sổ nhìn xa. Slide định nghĩa gọn: "blob = superposition of nearby edges". Cắt ngang một đốm sáng theo một đường thẳng, ta được một tín hiệu 1D hình hộp: một edge đi lên, rồi ngay cạnh là một edge đi xuống.
+**Blob** là một vùng gần tròn sáng hơn hoặc tối hơn xung quanh: một đốm, một chiếc lá, một cửa sổ nhìn xa. Một định nghĩa gọn: "blob = superposition of nearby edges". Cắt ngang một đốm sáng theo một đường thẳng, ta được một tín hiệu 1D hình hộp: một edge đi lên, rồi ngay cạnh là một edge đi xuống.
 
 Ở Phần 2, lọc một edge bằng second derivative của Gaussian (bản 1D của LoG) cho ra một gợn sóng: một bướu dương ở phía tối, một bướu âm ở phía sáng, và zero-crossing nằm đúng edge. Tín hiệu hình hộp có hai edge nên cho hai gợn. Hai bướu âm của hai gợn đều nằm phía trong hộp.
 
@@ -304,7 +304,7 @@ Vậy cùng một bộ lọc nhưng đọc theo hai cách. Phần 2 dùng **zero
 
 Từ nhận xét trên, ý tưởng là: convolve ảnh với LoG ở **nhiều** $\sigma$, và với mỗi blob, chọn $\sigma$ cho đáp ứng lớn nhất tại tâm. $\sigma$ đó cho biết kích thước blob.
 
-Slide thử ngay trên một tín hiệu 1D hình hộp "radius = 8", lọc với $\sigma = 1, 2, 4, 8, 16$. Ta mong $\sigma = 8$ thắng. Nhưng đáp ứng cứ bé dần theo $\sigma$, tới $\sigma = 8$ thì gần như phẳng. Trục trặc nằm ở chỗ: đáp ứng của bộ lọc đạo hàm Gaussian **tự giảm dần khi $\sigma$ tăng**, kể cả khi ảnh không đổi gì. Nếu cứ chọn đáp ứng lớn nhất thì sẽ luôn chọn $\sigma$ nhỏ.
+Thử ngay trên một tín hiệu 1D hình hộp "radius = 8", lọc với $\sigma = 1, 2, 4, 8, 16$. Ta mong $\sigma = 8$ thắng. Nhưng đáp ứng cứ bé dần theo $\sigma$, tới $\sigma = 8$ thì gần như phẳng. Trục trặc nằm ở chỗ: đáp ứng của bộ lọc đạo hàm Gaussian **tự giảm dần khi $\sigma$ tăng**, kể cả khi ảnh không đổi gì. Nếu cứ chọn đáp ứng lớn nhất thì sẽ luôn chọn $\sigma$ nhỏ.
 
 ## Vì sao đáp ứng giảm theo σ (mức B)
 
@@ -332,7 +332,7 @@ $$
 \nabla^2_{norm}\,g = \sigma^2 \left( \frac{\partial^2 g}{\partial x^2} + \frac{\partial^2 g}{\partial y^2} \right)
 $$
 
-Đây là **scale-normalized LoG**. Nó đối xứng tròn, nên hợp để dò blob tròn trong 2D. Trang "Effect of scale normalization" của slide chạy lại thí nghiệm 1D ở trên: sau khi nhân $\sigma^2$, đáp ứng lớn nhất rơi đúng vào $\sigma = 8$.
+Đây là **scale-normalized LoG**. Nó đối xứng tròn, nên hợp để dò blob tròn trong 2D. Chạy lại thí nghiệm 1D ở trên: sau khi nhân $\sigma^2$, đáp ứng lớn nhất rơi đúng vào $\sigma = 8$.
 
 ## Characteristic scale (mức A)
 
@@ -347,8 +347,8 @@ $$
 
 Ví dụ đĩa bán kính 8 pixel: $\sigma = 8 / \sqrt{2} \approx 5.66$.
 
-> [!warn] 1D và 2D cho hai con số khác nhau
-> Ở hai trang "Scale selection" và "Effect of scale normalization", tín hiệu là **1D** (hình hộp, radius 8) và đỉnh rơi vào $\sigma = 8$, tức $\sigma = r$. Trang "binary circle of radius r" là **2D** và cho $\sigma = r/\sqrt{2}$. Hai trang không mâu thuẫn nhau. Trong 1D, second derivative của Gaussian đổi dấu tại $x = \pm\sigma$. Trong 2D, LoG đổi dấu trên vòng tròn bán kính $\sigma\sqrt{2}$. Đáp ứng lớn nhất khi chỗ đổi dấu trùng với mép blob, nên 1D ra $\sigma = r$ và 2D ra $\sigma\sqrt{2} = r$. Đề hỏi về hình tròn trong ảnh thì dùng $r/\sqrt{2}$.
+> [!warn] Bài giảng trên lớp: 1D và 2D cho hai con số khác nhau
+> Ở thí nghiệm scale selection và scale normalization, tín hiệu là **1D** (hình hộp, radius 8) và đỉnh rơi vào $\sigma = 8$, tức $\sigma = r$. Ví dụ "binary circle of radius r" là **2D** và cho $\sigma = r/\sqrt{2}$. Hai kết quả không mâu thuẫn nhau. Trong 1D, second derivative của Gaussian đổi dấu tại $x = \pm\sigma$. Trong 2D, LoG đổi dấu trên vòng tròn bán kính $\sigma\sqrt{2}$. Đáp ứng lớn nhất khi chỗ đổi dấu trùng với mép blob, nên 1D ra $\sigma = r$ và 2D ra $\sigma\sqrt{2} = r$. Đề hỏi về hình tròn trong ảnh thì dùng $r/\sqrt{2}$.
 
 ![Độ lớn đáp ứng LoG tại tâm đĩa bán kính 6 theo σ. LoG thường đỉnh ở σ = 3, quá nhỏ. LoG nhân σ bình phương đỉnh ở σ ≈ 4.24. Hai đường vẽ theo hai thang khác nhau.](figures/cv13-curve.svg)
 
@@ -362,9 +362,9 @@ Dấu: với blob **sáng** trên nền tối, đáp ứng tại tâm **âm** (h
 1. Convolve ảnh với scale-normalized LoG ở nhiều scale $\sigma_1 < \sigma_2 < \dots$. Xếp các kết quả chồng lên nhau thành một khối ba chiều $(x, y, \sigma)$, gọi là **scale space**.
 2. Tìm các cực đại của bình phương đáp ứng trong scale space: một điểm phải lớn hơn mọi hàng xóm của nó, cả trong ảnh lẫn theo trục $\sigma$.
 3. Mỗi cực đại cho biết **có một blob** ở $(x, y)$,
-4. và **kích thước** của nó (slide gọi là intrinsic scale): $\sigma$ tại cực đại, bán kính blob khoảng $\sigma\sqrt{2}$.
+4. và **kích thước** của nó (còn gọi là intrinsic scale): $\sigma$ tại cực đại, bán kính blob khoảng $\sigma\sqrt{2}$.
 
-Bốn dòng trên là của slide. Con số 26 hàng xóm trong hình dưới là cách làm chuẩn của Lowe: so với 8 pixel cùng tầng và 9 pixel ở mỗi tầng kề.
+Con số 26 hàng xóm trong hình dưới là cách làm chuẩn của Lowe: so với 8 pixel cùng tầng và 9 pixel ở mỗi tầng kề.
 
 ![Ba tầng scale space chồng lên nhau. Pixel đỏ ở tầng giữa là blob nếu lớn hơn cả 26 hàng xóm: 8 cùng tầng, 9 tầng trên, 9 tầng dưới.](figures/cv13-space.svg)
 
@@ -376,7 +376,7 @@ $$
 DoG = G(x, y, k\sigma) - G(x, y, \sigma) \approx (k - 1)\,\sigma^2 \nabla^2 G
 $$
 
-Tức là lấy hai ảnh đã blur bằng Gaussian ở hai scale liền nhau, $k\sigma$ và $\sigma$, rồi **trừ** nhau. Kết quả xấp xỉ đúng scale-normalized LoG, chỉ nhân thêm hằng số $(k - 1)$, mà hằng số này giống nhau ở mọi scale nên không ảnh hưởng chỗ cực đại. Slide viết vế phải là $L = \sigma^2 (G_{xx} + G_{yy})$, cùng một thứ với $\sigma^2 \nabla^2 G$.
+Tức là lấy hai ảnh đã blur bằng Gaussian ở hai scale liền nhau, $k\sigma$ và $\sigma$, rồi **trừ** nhau. Kết quả xấp xỉ đúng scale-normalized LoG, chỉ nhân thêm hằng số $(k - 1)$, mà hằng số này giống nhau ở mọi scale nên không ảnh hưởng chỗ cực đại. Vế phải hay được viết là $L = \sigma^2 (G_{xx} + G_{yy})$, cùng một thứ với $\sigma^2 \nabla^2 G$.
 
 > [!tip] Thừa số (k − 1) ở đâu ra (mức C)
 > Gaussian thỏa một đẳng thức: $\partial G / \partial \sigma = \sigma \nabla^2 G$ (đạo hàm theo $\sigma$ bằng $\sigma$ nhân Laplacian). Xấp xỉ đạo hàm theo $\sigma$ bằng hiệu của hai scale gần nhau:
@@ -389,14 +389,14 @@ Tức là lấy hai ảnh đã blur bằng Gaussian ở hai scale liền nhau, $
 
 Rẻ vì các ảnh blur ở nhiều scale đằng nào cũng phải tính để dựng pyramid, phép trừ thì gần như miễn phí. Detector của Lowe cho ra **vị trí, scale** và (Phần 4) **hướng** của mỗi keypoint.
 
-## Bảng so sánh (theo slide)
+## Bảng so sánh
 
 | Detector | Illumination | Rotation | Scale | Viewpoint |
 |---|---|---|---|---|
 | Harris corner | Một phần | Có | Không | Không |
 | Lowe 1999 (DoG) | Có | Có | Có | Không |
 
-Slide ghi "Yes" cho Harris ở cột Illumination; bảng trên đã sửa thành "Một phần" theo đúng trang invariance của chính slide (xem cảnh báo ở phần trước). "Lowe '99 (DoG)" là detector của SIFT. Cột Viewpoint là "Không" cho cả hai: nhìn nghiêng làm hình tròn thành ellipse, cả cửa sổ Harris lẫn LoG tròn đều không theo kịp.
+Bài giảng trên lớp ghi "Yes" cho Harris ở cột Illumination; bảng trên sửa thành "Một phần" theo đúng phần invariance (xem cảnh báo ở phần trước). "Lowe '99 (DoG)" là detector của SIFT. Cột Viewpoint là "Không" cho cả hai: nhìn nghiêng làm hình tròn thành ellipse, cả cửa sổ Harris lẫn LoG tròn đều không theo kịp.
 
 # Ví dụ tính tay kiểu đề thi
 
@@ -433,7 +433,7 @@ $R = 48 - 0.04 \cdot 256 = 48 - 10.24 = 37.76 > 0$. Hai eigenvalue cùng cỡ: c
 > - Quên nhân $\sigma^2$ khi so đáp ứng LoG giữa các scale.
 > - Viết $\sigma = r\sqrt{2}$ thay vì $r/\sqrt{2}$.
 > - Nhìn bốn ô của $M$ đều lớn rồi kết luận corner. Edge xiên cũng cho bốn ô lớn, phải tính $\det$ hoặc eigenvalue.
-> - Lấy $\sigma = 8$ từ hình 1D của slide để trả lời cho hình tròn bán kính 8. Hình tròn 2D: $8/\sqrt{2} \approx 5.66$.
+> - Lấy $\sigma = 8$ từ thí nghiệm 1D để trả lời cho hình tròn bán kính 8. Hình tròn 2D: $8/\sqrt{2} \approx 5.66$.
 
 # Năm câu tự kiểm tra
 
@@ -493,7 +493,7 @@ $R = 48 - 0.04 \cdot 256 = 48 - 10.24 = 37.76 > 0$. Hai eigenvalue cùng cỡ: c
 | Bất biến | Xoay: có. $I + b$: có. $aI$: một phần ($R \times a^4$). Scale: không |
 | Scale normalization | Đạo hàm bậc 1 nhân $\sigma$, bậc 2 (LoG) nhân $\sigma^2$ |
 | Blob | Hai edge gần nhau. LoG: zero-crossing cho edge, cực trị cho blob. Blob sáng: đáp ứng âm ở tâm |
-| Characteristic scale | $\sigma$ cho đáp ứng LoG chuẩn hóa lớn nhất. Đĩa 2D bán kính $r$: $\sigma = r/\sqrt{2}$. Hình hộp 1D của slide: $\sigma = r$ |
+| Characteristic scale | $\sigma$ cho đáp ứng LoG chuẩn hóa lớn nhất. Đĩa 2D bán kính $r$: $\sigma = r/\sqrt{2}$. Hình hộp 1D: $\sigma = r$ |
 | Blob detector | LoG chuẩn hóa nhiều scale, cực đại của bình phương trong $(x, y, \sigma)$, 26 hàng xóm |
 | DoG | $G(k\sigma) - G(\sigma) \approx (k - 1)\sigma^2 \nabla^2 G$, rẻ, dùng trong SIFT |
 

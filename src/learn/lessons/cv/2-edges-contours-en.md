@@ -29,7 +29,7 @@ Before looking for edges we should know what we are holding. To a computer an im
 | Grayscale | One number, usually 0 to 255 | A black and white photo |
 | Color (RGB) | Three numbers R, G, B | A colour photo |
 
-Colour to gray as in the slides (weights follow the eye's sensitivity, which is highest for green):
+Colour to gray with the formula below (weights follow the eye's sensitivity, which is highest for green):
 
 $$
 I'(x, y) = 0.3R + 0.59G + 0.11B
@@ -54,7 +54,7 @@ $$
 | **Gaussian noise** (white noise) | Fine grain everywhere | $n(i, j)$ Gaussian, mean 0, standard deviation $\sigma$ |
 | **Salt and pepper** | A few pixels pure white or pure black | Each pixel, with small probability, is replaced outright by another value, most often pure black or pure white |
 
-The slides write both models as formulas. Gaussian noise: each $n(i, j)$ is drawn at random from a distribution whose density is proportional to $e^{-x^2 / 2\sigma^2}$, so small noise is common and large noise is rare. Salt and pepper: for each pixel draw two random numbers $t$ and $r$, uniform in $[0, 1]$, and compare $t$ with a threshold $l$:
+Both models can be written as formulas. Gaussian noise: each $n(i, j)$ is drawn at random from a distribution whose density is proportional to $e^{-x^2 / 2\sigma^2}$, so small noise is common and large noise is rare. Salt and pepper: for each pixel draw two random numbers $t$ and $r$, uniform in $[0, 1]$, and compare $t$ with a threshold $l$:
 
 $$
 \hat{I}(i, j) =
@@ -64,18 +64,18 @@ s_{min} + r\,(s_{max} - s_{min}) & t \ge l
 \end{cases}
 $$
 
-For example $l = 0.95$: about 95% of the pixels are untouched and the other 5% are replaced by a random value between $s_{min}$ and $s_{max}$. The slide's caption calls the two random variables $p, q$, which does not match the $t, r$ of the formula. They are the same thing.
+For example $l = 0.95$: about 95% of the pixels are untouched and the other 5% are replaced by a random value between $s_{min}$ and $s_{max}$. Some texts call the two random variables $p, q$ instead of $t, r$. They are the same thing.
 
 ![Gaussian noise moves every pixel a little. Salt and pepper noise makes a few pixels completely wrong, black or white.](figures/cv12-noise-en.svg)
 
 > [!tip] Which filter for which noise
-> Gaussian noise: Gaussian blur. Salt and pepper: a **median filter** (the median of a $3 \times 3$ window), because one stray 255 cannot drag the median the way it drags the mean. For example the window $10, 12, 11, 255, 10, 13, 12, 11, 10$: the mean is $344 / 9 \approx 38$, pulled far off. Sort the values and the middle one is $11$, in line with the surroundings. The median filter is not in the slides, but almost every textbook covers it.
+> Gaussian noise: Gaussian blur. Salt and pepper: a **median filter** (the median of a $3 \times 3$ window), because one stray 255 cannot drag the median the way it drags the mean. For example the window $10, 12, 11, 255, 10, 13, 12, 11, 10$: the mean is $344 / 9 \approx 38$, pulled far off. Sort the values and the middle one is $11$, in line with the surroundings. The median filter is outside the course, but almost every textbook covers it.
 
 Noise matters for edges because derivatives **amplify** noise. You will see this below.
 
 # What an edge is
 
-Hand a machine a grid of numbers and ask where the outline of the cup is. The machine does not know what a cup is. The only thing it can measure is how much the number changes from one pixel to the next. Where it changes a lot is an edge. The slides separate three words that are often mixed up:
+Hand a machine a grid of numbers and ask where the outline of the cup is. The machine does not know what a cup is. The only thing it can measure is how much the number changes from one pixel to the next. Where it changes a lot is an edge. Three words are often mixed up and are worth keeping apart:
 
 > [!def] Edge, contour, boundary
 > - **Edge**: a significant local change in brightness, usually on the border between two different regions.
@@ -118,7 +118,7 @@ The row $f = [20, 28, 16, 26, 18, 60, 64, 58, 62]$ (positions 0 to 8). The real 
 
 The threshold $|\cdot| \ge 10$ gives three edges, and $-12$ and $10$ are **false**, caused by noise.
 
-The cure: before taking differences, replace each pixel by a weighted average of itself and its two neighbours, so that the noise of three pixels partly cancels. This is the 1-D discrete convolution of the slides, $y[t] = \sum_k x[k]\,h[t - k]$: slide the kernel $h$ along the signal $x$, and at each position multiply pair by pair and add (lesson 0.5). Use the kernel $\frac{1}{4}[1, 2, 1]$, for example $s[1] = \frac{20 + 2 \cdot 28 + 16}{4} = 23$:
+The cure: before taking differences, replace each pixel by a weighted average of itself and its two neighbours, so that the noise of three pixels partly cancels. This is the 1-D discrete convolution, $y[t] = \sum_k x[k]\,h[t - k]$: slide the kernel $h$ along the signal $x$, and at each position multiply pair by pair and add (lesson 0.5). Use the kernel $\frac{1}{4}[1, 2, 1]$, for example $s[1] = \frac{20 + 2 \cdot 28 + 16}{4} = 23$:
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -127,7 +127,7 @@ The cure: before taking differences, replace each pixel by a weighted average of
 
 No more false edges. But the real edge is now **spread** over two positions (20 and 11), so we need a "keep only the peak" step (Canny's non-maximum suppression).
 
-> [!key] The 1D recipe in the slides
+> [!key] The 1D recipe
 > 1. Convolve with a Gaussian: $s = f * g_\sigma$.
 > 2. Differentiate: $s'$.
 > 3. Find the maxima and minima of $s'$.
@@ -141,7 +141,7 @@ $$
 \frac{d}{dx}(f * g) = f * \frac{dg}{dx}
 $$
 
-Instead of smoothing and then differentiating (two convolutions), differentiate the Gaussian **once** to get a kernel, then convolve the image **once** with it. That kernel is the **derivative of Gaussian**. The slides say: "this saves us one operation".
+Instead of smoothing and then differentiating (two convolutions), differentiate the Gaussian **once** to get a kernel, then convolve the image **once** with it. That kernel is the **derivative of Gaussian**. It saves one convolution ("this saves us one operation").
 
 Try it on the example above. Merging the smoothing $\frac{1}{4}[1, 2, 1]$ with the difference gives a single set of weights $\frac{1}{4}[-1, -1, 1, 1]$. Apply it to the four pixels around the edge, $26, 18, 60, 64$: $\frac{-26 - 18 + 60 + 64}{4} = 20$. That is the 20 in the table, from one pass.
 
@@ -161,7 +161,7 @@ The Gaussian has one knob, $\sigma$. How far should it be turned? Small $\sigma$
 
 # Point and line detection
 
-Edges are not the only kind of sudden change. A speck of dust on the sensor is a stray **point**. A scratch or a power cable is a thin **line**. The slides put points, lines and edges in one group called detection of discontinuities.
+Edges are not the only kind of sudden change. A speck of dust on the sensor is a stray **point**. A scratch or a power cable is a thin **line**. Points, lines and edges form one group called detection of discontinuities.
 
 All three work the same way. Slide a $3 \times 3$ mask whose entries sum to 0 over the image, compute the response $R$ at each pixel (multiply each mask cell by the pixel under it and add), then keep places where $|R| \ge T$. Such a mask is a high-pass filter: flat regions give 0 and fast changes give large numbers.
 
@@ -198,7 +198,7 @@ $R_1$ horizontal, $R_2$ diagonal $+45°$, $R_3$ vertical, $R_4$ diagonal $-45°$
 
 Books often name the two diagonal masks the opposite way round because their axis conventions differ. The safe way is to look at the 2s: the line they lie along is the line the mask likes.
 
-The slides add: of the three, edge detection is by far the most common, because isolated points and thin lines are rare in practical applications. The idea behind most edge detectors is to compute a local derivative operator. That comes next.
+Of the three, edge detection is by far the most common, because isolated points and thin lines are rare in practical applications. The idea behind most edge detectors is to compute a local derivative operator. That comes next.
 
 # Image gradient and Sobel
 
@@ -208,13 +208,13 @@ $$
 \nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right) = (G_x, G_y)
 $$
 
-- **Edge strength** = gradient magnitude: $\|\nabla f\| = \sqrt{G_x^2 + G_y^2}$; the Canny slides use the approximation $|G_x| + |G_y|$.
+- **Edge strength** = gradient magnitude: $\|\nabla f\| = \sqrt{G_x^2 + G_y^2}$; Canny is often run with the approximation $|G_x| + |G_y|$.
 - **Gradient direction**: $\theta = \tan^{-1}(G_y / G_x)$. The gradient points towards the **brighter** side.
 - **The edge runs perpendicular** to the gradient.
 
 ## Prewitt and Sobel
 
-A digital image is a discrete grid of numbers, so it cannot be differentiated the calculus way. The slides name two routes: reconstruct a continuous image and take its gradient, or take differences of neighbouring pixels (finite differences). In practice everyone uses the second. The simplest difference is the central difference $[-1, 0, 1]$, but it looks at one row only and so is sensitive to noise. Two popular $3 \times 3$ masks differentiate along one axis and **smooth along the other**:
+A digital image is a discrete grid of numbers, so it cannot be differentiated the calculus way. There are two routes: reconstruct a continuous image and take its gradient, or take differences of neighbouring pixels (finite differences). In practice everyone uses the second. The simplest difference is the central difference $[-1, 0, 1]$, but it looks at one row only and so is sensitive to noise. Two popular $3 \times 3$ masks differentiate along one axis and **smooth along the other**:
 
 $$
 \text{Prewitt: } G_x = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
@@ -233,7 +233,7 @@ Prewitt averages three rows ("averaging provides noise suppression"). Sobel give
 
 ![A 3 by 3 patch with a diagonal edge, bright at the bottom right. The gradient points down and right at 45 degrees, the edge runs perpendicular to it.](figures/cv12-sobel-en.svg)
 
-Patch $P = \begin{bmatrix} 20 & 20 & 60 \\ 20 & 60 & 100 \\ 60 & 100 & 100 \end{bmatrix}$. Multiply cell by cell with the mask and add (correlation, as in the slides):
+Patch $P = \begin{bmatrix} 20 & 20 & 60 \\ 20 & 60 & 100 \\ 60 & 100 & 100 \end{bmatrix}$. Multiply cell by cell with the mask and add (correlation, the usual hand method):
 
 $$
 G_x = (60 + 2 \cdot 100 + 100) - (20 + 2 \cdot 20 + 60) = 360 - 120 = 240
@@ -269,7 +269,7 @@ $$
 
 Edges are where $\nabla^2 f$ **changes sign** (zero-crossings). The Laplacian has **no direction** (it is isotropic): one mask for every edge direction.
 
-Two things to know about signs. The 8-neighbour mask above is the point detection mask with its sign flipped. And **the lecturer's slides use the opposite sign**: $4$ in the middle and $-1$ on the four neighbours (and $8$ in the middle, $-1$ all around, for the 8-neighbour version), as many other books do. The two versions differ only in sign, and the zero-crossings are in the same place.
+Two things to know about signs. The 8-neighbour mask above is the point detection mask with its sign flipped. And **the course lecture uses the opposite sign**: $4$ in the middle and $-1$ on the four neighbours (and $8$ in the middle, $-1$ all around, for the 8-neighbour version), as many other books do. The two versions differ only in sign, and the zero-crossings are in the same place.
 
 > [!ex] By hand
 > The middle row of an image with a step edge, rows above and below identical: $\ldots, 10, 10, 50, 50, \ldots$. With the 4-neighbour mask:
@@ -289,7 +289,7 @@ g_\sigma(x, y) = \frac{1}{2\pi\sigma^2}\, e^{-\frac{x^2 + y^2}{2\sigma^2}},
 \nabla^2 g_\sigma = \frac{x^2 + y^2 - 2\sigma^2}{\sigma^4}\, g_\sigma
 $$
 
-At the centre ($x = y = 0$) the kernel is negative. Beyond the radius $\sqrt{2}\,\sigma$ it is positive, then fades to 0. That shape is the upside-down "Mexican hat". The slides draw three 2D filters side by side: the Gaussian (smoothing), the derivative of Gaussian (edges in one direction) and the Laplacian of Gaussian (edges in every direction). The $5 \times 5$ version in the slides:
+At the centre ($x = y = 0$) the kernel is negative. Beyond the radius $\sqrt{2}\,\sigma$ it is positive, then fades to 0. That shape is the upside-down "Mexican hat". Three 2D filters are worth comparing side by side: the Gaussian (smoothing), the derivative of Gaussian (edges in one direction) and the Laplacian of Gaussian (edges in every direction). A common $5 \times 5$ version:
 
 $$
 \begin{bmatrix}
@@ -303,7 +303,7 @@ $$
 
 The entries sum to 0, so flat regions give 0. The centre is negative ($-16$) and the ring around it positive, the shape just described.
 
-**A simple way to find zero-crossings** (slides): paint every positive value white, every negative value black, and the edges are the black/white borders.
+**A simple way to find zero-crossings**: paint every positive value white, every negative value black, and the edges are the black/white borders.
 
 | | Gradient (Sobel) | Zero-crossing (LoG) |
 |---|---|---|
@@ -314,11 +314,11 @@ The entries sum to 0, so flat regions give 0. The centre is negative ($-16$) and
 | Noise | Moderate | More sensitive |
 
 > [!tip] DoG
-> The difference of two Gaussian blurs with different $\sigma$ (Difference of Gaussians) approximates the LoG more cheaply. The slides' "edge detection by subtraction" (smoothed image minus original) is the same idea: what the smoothing removes is the high-frequency part, which is edges and detail. As a filter: smoothed minus original is the image convolved with the kernel "Gaussian minus delta function" (the Gaussian kernel with 1 subtracted at its centre cell). That kernel is strongly negative in the middle and slightly positive around it, much like the LoG. The slides draw exactly this comparison.
+> The difference of two Gaussian blurs with different $\sigma$ (Difference of Gaussians) approximates the LoG more cheaply. The "edge detection by subtraction" trick (smoothed image minus original) is the same idea: what the smoothing removes is the high-frequency part, which is edges and detail. As a filter: smoothed minus original is the image convolved with the kernel "Gaussian minus delta function" (the Gaussian kernel with 1 subtracted at its centre cell). That kernel is strongly negative in the middle and slightly positive around it, much like the LoG.
 
 # The Canny edge detector
 
-All the tools are now in hand: the Gaussian against noise, Sobel for strength and direction. But thresholding the gradient magnitude directly still gives poor results in two ways. Edges are several pixels thick. And a high threshold breaks edges where contrast is weak, while a low one lets in specks of noise. The slides show exactly that sequence of images: norm of the gradient, thresholding, then thinning.
+All the tools are now in hand: the Gaussian against noise, Sobel for strength and direction. But thresholding the gradient magnitude directly still gives poor results in two ways. Edges are several pixels thick. And a high threshold breaks edges where contrast is weak, while a low one lets in specks of noise.
 
 Canny (1986) fixes both. He set three criteria for a good edge detector and designed the algorithm around them:
 
@@ -336,7 +336,7 @@ Canny (1986) fixes both. He set three criteria for a good edge detector and desi
 | 4. Non-maximum suppression | Keep a pixel only if it beats **both** neighbours **along the gradient** | Edges 1 pixel thin (single response) |
 | 5. Hysteresis | Two thresholds high and low; keep weak edges connected to strong ones | Unbroken edges, no isolated specks |
 
-The $5 \times 5$ Gaussian in the slides ($\sigma = 1.4$):
+The familiar $5 \times 5$ Gaussian ($\sigma = 1.4$):
 
 $$
 \frac{1}{159}
@@ -351,9 +351,9 @@ $$
 
 159 is the sum of the entries ($17 + 38 + 49 + 38 + 17$); dividing by it keeps the average brightness.
 
-> [!warn] Two places the slides are easy to misread
-> - The slides write $\Theta = \tan^{-1}(x / y)$ and call it the edge direction. The standard formula is $\theta = \tan^{-1}(G_y / G_x)$ (or atan2), and this angle is the direction of the **gradient**, measured from the $x$ axis. The edge runs perpendicular to it. In the exam write the standard one and say which angle you mean.
-> - Non-maximum suppression compares the two neighbours **along the gradient**, that is, **perpendicular to the edge**. "Perpendicular neighbors" in the slides means perpendicular to the edge, not to the gradient.
+> [!warn] Course lecture: two places that are easy to misread
+> - The lecture writes $\Theta = \tan^{-1}(x / y)$ and call it the edge direction. The standard formula is $\theta = \tan^{-1}(G_y / G_x)$ (or atan2), and this angle is the direction of the **gradient**, measured from the $x$ axis. The edge runs perpendicular to it. In the exam write the standard one and say which angle you mean.
+> - Non-maximum suppression compares the two neighbours **along the gradient**, that is, **perpendicular to the edge**. "Perpendicular neighbors" in the lecture means perpendicular to the edge, not to the gradient.
 
 ## Rounding the direction
 
@@ -399,7 +399,7 @@ The magnitude after step 2. The gradient is horizontal everywhere (a vertical ed
 
 Result: one thin edge $85 \to 90 \to 55 \to 45$, unbroken, with no isolated specks.
 
-The slides describe exactly this growth: whenever a pixel is added to the edge, scan its neighbours, add those that fall between low and high, and scan again from each newly added pixel (recursively).
+In detail: whenever a pixel is added to the edge, scan its neighbours, add those that fall between low and high, and scan again from each newly added pixel (recursively).
 
 > [!key] Why two thresholds
 > One high threshold breaks edges where contrast is weak. One low threshold picks up noise. Hysteresis uses strong edges as "seeds" and lets them grow along connected weak pixels. Canny suggests high about 2 to 3 times low.
@@ -411,7 +411,7 @@ An edge detector gives a pile of separate pixels. The next step is to link them 
 ## What makes a good contour representation
 
 - **Efficiency**: compact, few numbers.
-- **Accuracy**: follows the real edges. The slides name three things that decide accuracy: the form of the curve used as a model, the performance of the fitting algorithm, and the accuracy of the edge locations that go in.
+- **Accuracy**: follows the real edges. Three things decide accuracy: the form of the curve used as a model, the performance of the fitting algorithm, and the accuracy of the edge locations that go in.
 - **Effectiveness**: convenient for later steps (recognition, measurement).
 
 The simplest representation is an **ordered list of edge pixels**: as accurate as the edges, but the least compact and hard to use. A stronger one is to **fit a curve** with a formula (line segments, circular arcs): edge errors average out, and it is more compact and more useful.
@@ -421,15 +421,15 @@ The simplest representation is an **ordered list of edge pixels**: as accurate a
 - **Edge list**: an ordered set of edge points (or edge fragments). A contour is an edge list, or the curve used to represent that edge list.
 - A contour is a sequence of **8-connected** pixels (each pixel has 8 neighbours: 4 sides and 4 diagonals) in which every pixel can be reached from every other.
 - **Open contour**: two end pixels with one neighbour each. **Closed contour**: no ends, every pixel has exactly two neighbours.
-- **Contour length**: horizontally or vertically adjacent pixels are 1 apart, diagonal ones $\sqrt{2}$ apart (in the slide file the root sign may not show, so it reads "2 pixels"; the right value is $\sqrt{2}$, the diagonal of a unit square).
+- **Contour length**: horizontally or vertically adjacent pixels are 1 apart, diagonal ones $\sqrt{2}$ apart (easily misread as 2 when the root sign is lost in print; the right value is $\sqrt{2}$, the diagonal of a unit square).
 - **Interpolation**: the curve passes **through** the points. **Approximation**: it passes **near** them, not necessarily through.
 
 ## Geometry of curves (level C)
 
-To say how long a contour is, how much it bends and how winding it is, we need a few measures. The slides list them; reading once is enough.
+To say how long a contour is, how much it bends and how winding it is, we need a few measures. Reading through the list once is enough.
 
 - Three forms: explicit $y = f(x)$, implicit $f(x, y) = 0$, parametric $(x(u), y(u))$.
-- Arc length: $\int_{u_1}^{u_2} \sqrt{x'(u)^2 + y'(u)^2}\, du$. Unit tangent $t(u) = p'(u) / \|p'(u)\|$. The slides give the normal as the derivative of the tangent, $n(u) = p''(u)$. That holds when the parameter $u$ is arc length.
+- Arc length: $\int_{u_1}^{u_2} \sqrt{x'(u)^2 + y'(u)^2}\, du$. Unit tangent $t(u) = p'(u) / \|p'(u)\|$. The normal is given as the derivative of the tangent, $n(u) = p''(u)$. That holds when the parameter $u$ is arc length.
 - On a digital contour: the **left k-slope** is the direction from $p_{i-k}$ to $p_i$, the **right k-slope** from $p_i$ to $p_{i+k}$, and the **k-curvature** is their difference. Using $k > 1$ reduces staircase noise. For example $k = 2$ with $p_{i-2} = (0, 0)$, $p_i = (2, 0)$, $p_{i+2} = (4, 2)$: the left slope is $0°$, the right slope is $45°$, the k-curvature is $45°$.
 - Length $S = \sum_{i=2}^{n} \sqrt{(x_i - x_{i-1})^2 + (y_i - y_{i-1})^2}$, end-to-end distance $D$. The ratio $S/D$ measures how winding the curve is: a straight line has $S/D = 1$. For example the path $(0, 0)$, $(3, 0)$, $(3, 4)$: $S = 3 + 4 = 7$, $D = 5$, $S/D = 1.4$.
 
@@ -459,7 +459,7 @@ A closed contour starting at $(0, 0)$, going clockwise: right to $(1, 0)$, diago
 - **Depends on rotation**: use the **first difference**, the number of counter-clockwise steps between consecutive codes, $(c_i - c_{i-1}) \bmod 8$, treating the sequence as a circle. For 0 7 6 4 3 2: $(0 - 2) \bmod 8 = 6$, then $7, 7, 6, 7, 7$. Rotating the shape by $90°$ adds 2 to every code and leaves the first difference unchanged. Check: adding 2 (mod 8) to 0 7 6 4 3 2 gives 2 1 0 6 5 4, whose first difference is still $6, 7, 7, 6, 7, 7$.
 - Both at once: rotate the first difference cyclically to its smallest number to get the **shape number**. Here it is 677677.
 
-> [!key] Weaknesses of chain codes (slides)
+> [!key] Weaknesses of chain codes
 > They depend on the start point, allow only 8 directions, and are sensitive to noise (one misplaced pixel changes the codes).
 
 # Slope representation (Ψ-s plot)
@@ -488,7 +488,7 @@ A "continuous" chain code: walk along the contour, record the **tangent angle** 
 
 Chain codes and the Ψ-s plot still keep information about every pixel. But a straight table edge 300 pixels long is fully described by its two end points. Curve fitting replaces the whole run of edge points by a few curves with formulas.
 
-Four models, from simple to complex: **line segments**, **circular arcs**, **conic sections** (ellipse, parabola, hyperbola, degree 2), **cubic splines** (degree 3, for smooth curves). The more complex the model, the fewer pieces it needs for the same contour. The slides say when to use which: line segments suit images made of straight lines and are the starting point for fitting the other models, circular arcs are handy for estimating curvature, cubic splines suit smooth curves.
+Four models, from simple to complex: **line segments**, **circular arcs**, **conic sections** (ellipse, parabola, hyperbola, degree 2), **cubic splines** (degree 3, for smooth curves). The more complex the model, the fewer pieces it needs for the same contour. When to use which: line segments suit images made of straight lines and are the starting point for fitting the other models, circular arcs are handy for estimating curvature, cubic splines suit smooth curves.
 
 ## Goodness of fit
 
@@ -516,7 +516,7 @@ $$
 
 ## Polyline splitting (top-down)
 
-A **polyline** is a sequence of line segments joined end to end. The ends of each segment are edge points from the original edge list, and the points where segments join are **vertices**. A polyline is far more economical than storing every edge point, and splitting into smaller segments makes the error as small as you like. The question is where to put the vertices. The slides give four ways: splitting, merging, split and merge, hop-along.
+A **polyline** is a sequence of line segments joined end to end. The ends of each segment are edge points from the original edge list, and the points where segments join are **vertices**. A polyline is far more economical than storing every edge point, and splitting into smaller segments makes the error as small as you like. The question is where to put the vertices. There are four ways: splitting, merging, split and merge, hop-along.
 
 The first works top-down: start with one very coarse segment and keep cutting where it is worst. It is also known as the Ramer-Douglas-Peucker algorithm.
 
@@ -540,10 +540,10 @@ The first works top-down: start with one very coarse segment and keep cutting wh
 >
 > Result: the polyline $P_0 P_2 P_3 P_5$, 6 points down to 4 vertices.
 
-The slides use the **normalized** maximum error (divided by segment length) as the criterion. The procedure is identical; only the number compared with the threshold changes. With the example above and a normalized threshold of $0.1$: $P_0P_5$ has $3 / 6 = 0.5$, split. $P_0P_2$ has $0.28 / 3.61 \approx 0.08$, keep. $P_2P_5$ has $0.8 / 5 = 0.16$, split. $P_3P_5$ has $0.16 / 3.20 \approx 0.05$, keep. The result is still $P_0 P_2 P_3 P_5$.
+The course lecture uses the **normalized** maximum error (divided by segment length) as the criterion. The procedure is identical; only the number compared with the threshold changes. With the example above and a normalized threshold of $0.1$: $P_0P_5$ has $3 / 6 = 0.5$, split. $P_0P_2$ has $0.28 / 3.61 \approx 0.08$, keep. $P_2P_5$ has $0.8 / 5 = 0.16$, split. $P_3P_5$ has $0.16 / 3.20 \approx 0.05$, keep. The result is still $P_0 P_2 P_3 P_5$.
 
-> [!warn] The slides have one word the wrong way round
-> Step 1 in the slides reads: "if the contour is **not** closed, consider the line segment connecting the two farthest points". An open contour already has two ends to join. It is the **closed** contour that has no ends, so it is the one that needs the two farthest points.
+> [!warn] Course lecture: one word the wrong way round
+> Step 1 of the splitting algorithm in the lecture reads: "if the contour is **not** closed, consider the line segment connecting the two farthest points". An open contour already has two ends to join. It is the **closed** contour that has no ends, so it is the one that needs the two farthest points.
 
 ## Other methods
 
@@ -642,7 +642,7 @@ Work them on paper before opening the solutions.
 # Going further: why the Gaussian
 
 > [!tip] Beyond the lecturer's syllabus
-> The slides use the Gaussian everywhere without saying why. This section follows CMU 16-385, Stanford CS131 and Szeliski's book. It is not examined, but after it the masks in this lesson will no longer look as if they fell from the sky.
+> This lesson uses the Gaussian everywhere without saying why. This section follows CMU 16-385, Stanford CS131 and Szeliski's book. It is not examined, but after it the masks in this lesson will no longer look as if they fell from the sky.
 
 Averaging three pixels equally, the box filter $\frac{1}{3}[1, 1, 1]$, also reduces noise. Why insist on the Gaussian? Four reasons, from easy to hard.
 
@@ -678,7 +678,7 @@ $$
 
 The column $[1, 2, 1]$ smooths vertically and the row $[-1, 0, 1]$ differentiates horizontally. Sobel is a miniature derivative of Gaussian.
 
-**3. A Gaussian after a Gaussian is a Gaussian.** Smoothing with $[1, 2, 1]$ twice in a row equals smoothing once with $[1, 4, 6, 4, 1]$ (divided by 16), again a bell-shaped kernel, only wider. In general, a blur with $\sigma_1$ followed by a blur with $\sigma_2$ equals one blur with $\sqrt{\sigma_1^2 + \sigma_2^2}$. Apply the slides' $\sigma = 1.4$ mask twice and you get $\sigma \approx 1.98$. So to view an image at several scales you only blur a little more each time instead of starting over. Image pyramids and SIFT rely on this.
+**3. A Gaussian after a Gaussian is a Gaussian.** Smoothing with $[1, 2, 1]$ twice in a row equals smoothing once with $[1, 4, 6, 4, 1]$ (divided by 16), again a bell-shaped kernel, only wider. In general, a blur with $\sigma_1$ followed by a blur with $\sigma_2$ equals one blur with $\sqrt{\sigma_1^2 + \sigma_2^2}$. Apply the $\sigma = 1.4$ mask above twice and you get $\sigma \approx 1.98$. So to view an image at several scales you only blur a little more each time instead of starting over. Image pyramids and SIFT rely on this.
 
 **4. Raising $\sigma$ creates no new edges.** The multi-scale section said: the larger $\sigma$, the fewer edges survive. That quietly needs one thing: stronger smoothing may only **remove** edges, never produce edges that were not there. For 1D signals it has been proved that the Gaussian is the only kernel that guarantees this (scale-space theory, Witkin 1983 and Babaud and colleagues 1986).
 
@@ -687,7 +687,7 @@ One more point from Canny himself: for a step edge in Gaussian noise, the filter
 # Going further: the Hough transform, from edge pixels to lines
 
 > [!tip] Beyond the lecturer's syllabus
-> The Hough transform is not in the slides. It is the lecture right after edge detection in CMU 16-385 and Stanford CS131, and it is in Gonzalez and Woods chapter 10 and Szeliski section 7.4. Not examined.
+> The Hough transform is outside the course. It is the lecture right after edge detection in CMU 16-385 and Stanford CS131, and it is in Gonzalez and Woods chapter 10 and Szeliski section 7.4. Not examined.
 
 The contour part of this lesson links edge pixels in order and then fits a polyline. That needs unbroken edges. A lane marking partly hidden by a car, or a dashed one, breaks into separate pieces with no order left to follow. How can we tell that the pieces belong to one straight line?
 
@@ -745,8 +745,8 @@ Canny has not been retired: it needs no training, runs very fast, behaves predic
 
 # Further reading
 
-- Gonzalez and Woods, *Digital Image Processing* (4th ed.), chapter 10 (point, line and edge detection, Canny, LoG) and chapter 11 (chain codes, polygonal approximation). The point and line masks in the slides come from here.
-- Jain, Kasturi and Schunck, *Machine Vision* (1995), chapter 5 (edge detection) and chapter 6 (contours). The contour part of the slides follows chapter 6 closely.
+- Gonzalez and Woods, *Digital Image Processing* (4th ed.), chapter 10 (point, line and edge detection, Canny, LoG) and chapter 11 (chain codes, polygonal approximation). The point and line masks in this lesson come from here.
+- Jain, Kasturi and Schunck, *Machine Vision* (1995), chapter 5 (edge detection) and chapter 6 (contours). The contour part of this lesson follows chapter 6 closely.
 - Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed.), section 7.2 (edges and contour tracking).
 - John Canny, *A Computational Approach to Edge Detection*, IEEE TPAMI 1986.
 - Marr and Hildreth, *Theory of Edge Detection*, 1980: the origin of LoG and zero-crossings.
@@ -755,4 +755,4 @@ Canny has not been retired: it needs no training, runs very fast, behaves predic
 - Forsyth and Ponce, *Computer Vision: A Modern Approach*, the chapters on linear filters and edge detection.
 - Duda and Hart, *Use of the Hough Transformation to Detect Lines and Curves in Pictures*, 1972.
 - Xie and Tu, *Holistically-Nested Edge Detection*, ICCV 2015.
-- Rob Fergus's slides (NYU), a reference used by the lecturer.
+- Rob Fergus's lecture slides (NYU), a reference used by the course.

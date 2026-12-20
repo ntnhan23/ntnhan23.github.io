@@ -201,9 +201,9 @@ Intuition: nudge $x$ by 1 and $u$ moves by $\frac{du}{dx}$; nudge $u$ by 1 and $
 > [!ex] One variable
 > $y = (3x + 1)^2$. Let $u = 3x + 1$, so $y = u^2$, $\frac{dy}{du} = 2u$, $\frac{du}{dx} = 3$, and $\frac{dy}{dx} = 6(3x + 1)$. At $x = 1$ that is 24. Expanding, $y = 9x^2 + 6x + 1$ and $y' = 18x + 6$, also 24.
 
-## The slide example: f = (x + y) · z
+## Example: f = (x + y) × z
 
-The Generic Features slides use $x = -2$, $y = 5$, $z = -4$. Let $q = x + y$, so $f = q z$.
+Take $x = -2$, $y = 5$, $z = -4$. Let $q = x + y$, so $f = q z$.
 
 | Pass | Computation | Value |
 |---|---|---|
@@ -269,11 +269,11 @@ A negative derivative means increasing $w$ lowers $E$, so $w$ goes up. The close
 | 1 | 0, 6, 0, 6, ... | Bounces forever, never arrives |
 | 1.5 | 0, 9, −9, 27, ... | Moves further away each time, diverges |
 
-Too small a learning rate wastes time; too large and it does not converge. The backpropagation example in the slides uses $\eta = 0.1$.
+Too small a learning rate wastes time; too large and it does not converge. The backpropagation examples in the course lecture use $\eta = 0.1$.
 
 # Backpropagation on one neuron
 
-Backpropagation joins the two previous parts: the chain rule computes $\frac{\partial E}{\partial w}$ for every weight, and gradient descent updates them. Notation from the Generic Features slides: $net$ is the weighted sum, $o$ the output, $t$ the target, $E$ the error.
+Backpropagation joins the two previous parts: the chain rule computes $\frac{\partial E}{\partial w}$ for every weight, and gradient descent updates them. Notation: $net$ is the weighted sum, $o$ the output, $t$ the target, $E$ the error.
 
 $$
 net = w_1 x_1 + w_2 x_2, \qquad o = \sigma(net), \qquad E = \tfrac{1}{2}(t - o)^2
@@ -298,7 +298,7 @@ Let $x = (2, 1)$, $w = (0.5, -1)$, $t = 1$, $\eta = 1$.
 
 Check with one more forward pass using the new weights: $net = 0.625$, $o \approx 0.651$, $E \approx 0.061$. The error fell from 0.125 to 0.061 and the output moved towards the target 1.
 
-## The short form in the slides
+## The short form with δ
 
 $$
 \delta = (t - o)\, o\,(1 - o), \qquad \Delta w_i = \eta \, \delta \, x_i, \qquad w_i \leftarrow w_i + \Delta w_i
@@ -306,7 +306,7 @@ $$
 
 For the example: $\delta = 0.125$, $\Delta w_1 = 0.25$, $\Delta w_2 = 0.125$, the same result. The minus sign of gradient descent is already inside $(t - o)$, which is why the update uses a plus.
 
-For a neuron in a hidden layer, its $\delta$ comes from the $\delta$ of the neurons after it, times the weights connecting to them. That part comes in the Generic Features lesson.
+For a neuron in a hidden layer, its $\delta$ comes from the $\delta$ of the neurons after it, times the weights connecting to them. That part comes in Part 8 (neural networks and CNNs).
 
 # A full worked example
 

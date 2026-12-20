@@ -74,7 +74,7 @@ After 4 more epochs no point is wrong and the perceptron stops at $w = (1, 0.5)$
 
 ![AND can be split, XOR cannot](figures/cv04-xor.svg)
 
-For XOR no straight line separates the two blue points on the diagonal. This is the limit of a single-layer perceptron and the reason we need a **multilayer network**: the slides call the perceptron a linear classifier and the multilayer network a nonlinear classifier.
+For XOR no straight line separates the two blue points on the diagonal. This is the limit of a single-layer perceptron and the reason we need a **multilayer network**: the perceptron is a linear classifier and the multilayer network a nonlinear classifier.
 
 # Activation functions
 
@@ -98,7 +98,7 @@ The sigmoid derivative is worth remembering because it appears in every hand-com
 
 A **multilayer network** (MLP) stacks layers of neurons: input, one or more **hidden layers**, then output. Each neuron takes the outputs of every neuron in the previous layer (**fully connected**).
 
-The **forward pass** computes left to right. **Backpropagation** computes gradients right to left with the chain rule (lesson 0.2). With sigmoid and the loss $E = \frac{1}{2}\sum (t - o)^2$, the slides write it compactly with a quantity $\delta$:
+The **forward pass** computes left to right. **Backpropagation** computes gradients right to left with the chain rule (lesson 0.2). With sigmoid and the loss $E = \frac{1}{2}\sum (t - o)^2$, we write it compactly with a quantity $\delta$:
 
 $$
 \delta_k = o_k(1 - o_k)(t_k - o_k) \quad \text{(output neuron } k\text{)}
@@ -153,7 +153,7 @@ By hand with scores $s = (2, 1, 0)$:
 2. $p = (0.665, 0.245, 0.090)$.
 3. If the first class is correct: $L = -\ln 0.665 \approx 0.408$. If the last class is correct: $L = -\ln 0.090 \approx 2.408$.
 
-A confident correct guess has a loss near 0; a confident wrong guess has a large loss. With two classes softmax reduces to the sigmoid and the loss is the **binary cross-entropy** $-[t\ln o + (1 - t)\ln(1 - o)]$: with $o = 0.8$, answer 1 gives $0.223$ and answer 0 gives $1.609$. The "softmax loss" in the R-CNN slides is softmax plus cross-entropy.
+A confident correct guess has a loss near 0; a confident wrong guess has a large loss. With two classes softmax reduces to the sigmoid and the loss is the **binary cross-entropy** $-[t\ln o + (1 - t)\ln(1 - o)]$: with $o = 0.8$, answer 1 gives $0.223$ and answer 0 gives $1.609$. The "softmax loss" of R-CNN (Part 9) is softmax plus cross-entropy.
 
 > [!warn] Scores are not probabilities
 > Scores can be negative or arbitrarily large. Only after softmax (or sigmoid) do they read as probabilities. Adding the same constant to every score leaves the softmax unchanged.

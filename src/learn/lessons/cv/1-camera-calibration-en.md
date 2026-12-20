@@ -23,7 +23,7 @@ Try the simplest way to take a picture: stand a bare sheet of film in front of a
 
 The fix: put a barrier between the tree and the film and leave only a tiny hole. That hole is the **aperture**. Now light from each point of the tree gets through along exactly one ray and lands on exactly one spot of the film. No more blur, and an image appears. This is the pinhole camera, the first camera, already known to Aristotle.
 
-The surface that catches the image is the image plane, the hole is the camera centre (or optical centre; the slides call it the centre of projection, COP), and the distance from the hole to the image plane is the focal length $f$.
+The surface that catches the image is the image plane, the hole is the camera centre (also called the optical centre or the centre of projection, COP), and the distance from the hole to the image plane is the focal length $f$.
 
 ![Pinhole camera: the ray from the top of the tree passes the pinhole and lands low on the image plane, so the image is upside down.](figures/cv11-pinhole-en.svg)
 
@@ -34,7 +34,7 @@ Three things the picture shows right away:
 - Every point on the same ray through the hole lands on the same pixel. The image **loses depth** $Z$.
 
 > [!def] Virtual image plane
-> To avoid the flip, textbooks put a virtual image plane **in front** of the hole, at distance $f$. The image there is upright, the formulas are cleaner, and the geometry is identical. From here on we use the virtual plane. The slides call it the projection plane (PP) and also put it in front of the COP.
+> To avoid the flip, textbooks put a virtual image plane **in front** of the hole, at distance $f$. The image there is upright, the formulas are cleaner, and the geometry is identical. From here on we use the virtual plane. This virtual plane is also called the projection plane (PP), in front of the COP.
 
 > [!tip] The eye is a camera too
 > The pupil is the aperture, the eye's lens is the lens, and the **retina** plays the film. The retina has two kinds of cells: **rods** are light sensitive (they work in the dark), **cones** are responsible for colour perception. Chemical film records the image through the reaction of silver-halide crystals to light.
@@ -68,7 +68,7 @@ A lens gathers **a whole bundle of rays** from one point of the object back to a
 
 ![Thin lens: two rays from the top of the object, one parallel then through the focal point, one through the lens centre, meet at the sharp image. A sensor placed elsewhere turns the point into a disc called the circle of confusion.](figures/cv11-lens-en.svg)
 
-A few more points the slides make about lenses:
+A few more points worth knowing about lenses:
 
 - $f$ depends on the **shape** of the lens and the **index of refraction** of its material. Changing the shape of the lens changes the focal length.
 - An aperture of diameter $D$ restricts the bundle of rays that gets through. It may sit on either side of the lens.
@@ -93,7 +93,7 @@ The example shows that each object distance $z_o$ asks for its own $z_i$. But th
 > [!def] Depth of field
 > The range of depths over which objects still look sharp (circle of confusion small enough). A **small** aperture means a narrow bundle of rays and small discs, so a **wide** depth of field.
 
-The f-number is $N = f / D$ ($D$ is the aperture diameter). In the slides, f/5.6 is a large hole: only the focused person is sharp, the background is blurred. f/32 is a very small hole: almost the whole scene is sharp, but it needs much more light.
+The f-number is $N = f / D$ ($D$ is the aperture diameter). For example, f/5.6 is a large hole: only the focused person is sharp, the background is blurred. f/32 is a very small hole: almost the whole scene is sharp, but it needs much more light.
 
 Try it with a 50 mm lens. At f/5.6 the hole is $50 / 5.6 \approx 8.9$ mm wide. At f/32 it is only $50 / 32 \approx 1.6$ mm. The light that gets in is proportional to the area of the hole, that is to $D^2$, so f/32 receives about $(32 / 5.6)^2 \approx 33$ times less than f/5.6. To keep the image as bright, the shutter must stay open 33 times longer.
 
@@ -147,7 +147,7 @@ Railway tracks are the classic example: the rails are parallel, but in a photo t
 
 # Homogeneous coordinates for projection
 
-The slides ask it directly: is the projection $x = fX/Z$ a linear transformation? No, because of the division by $Z$. And what is not linear cannot be written as a matrix product, so several steps in a row cannot be merged into one matrix. Homogeneous coordinates fix that: add one coordinate and **leave the division until the very end**.
+The obvious question: is the projection $x = fX/Z$ a linear transformation? No, because of the division by $Z$. And what is not linear cannot be written as a matrix product, so several steps in a row cannot be merged into one matrix. Homogeneous coordinates fix that: add one coordinate and **leave the division until the very end**.
 
 - The image point $(x, y)$ becomes $(x, y, 1)$. Conversely $(x, y, w)$ means $(x/w,$ $y/w)$.
 - The 3D point $(X, Y, Z)$ becomes $(X, Y, Z, 1)$.
@@ -188,7 +188,7 @@ $$
 
 ![Left, perspective: rays meet at the camera centre and the near block looks bigger than the far one. Right, orthographic: parallel rays, both blocks look the same size.](figures/cv11-ortho-en.svg)
 
-The slides treat orthographic projection as the special case of perspective where the distance from the COP to the PP is infinite. Another name is **parallel projection**: $(x, y, z) \to (x, y)$. It is a good approximation for **telephoto optics** (a long lens looking at something far away). A **telecentric** lens is built to give a true orthographic projection.
+Orthographic projection can be seen as the special case of perspective where the distance from the COP to the PP is infinite. Another name is **parallel projection**: $(x, y, z) \to (x, y)$. It is a good approximation for **telephoto optics** (a long lens looking at something far away). A **telecentric** lens is built to give a true orthographic projection.
 
 | | Perspective | Orthographic |
 |---|---|---|
@@ -211,15 +211,15 @@ $x = fX/Z$ gives coordinates on the image plane, in mm, with the origin at the *
 
 Go step by step; each step fixes one mismatch between the ideal image plane and the digital image. Take a concrete camera: $f = 4$ mm, each pixel $0.005$ mm wide, a $640 \times 480$ image.
 
-1. **Principal point offset**. The principal point is where the optical axis (the slides say principal axis) meets the image plane. The frame with its origin at the camera centre and the principal axis as its $Z$ axis is what the slides call the normalized (camera) coordinate system. The coordinate $x = fX/Z$ uses it as the origin, while the image uses its **corner**. Call the position of the principal point measured from the image corner $(p_x, p_y)$, in mm like $f$. Moving the origin means adding it:
+1. **Principal point offset**. The principal point is where the optical axis (also called the principal axis) meets the image plane. The frame with its origin at the camera centre and the principal axis as its $Z$ axis is called the normalized (camera) coordinate system. The coordinate $x = fX/Z$ uses it as the origin, while the image uses its **corner**. Call the position of the principal point measured from the image corner $(p_x, p_y)$, in mm like $f$. Moving the origin means adding it:
 $$
 x = f\frac{X}{Z} + p_x, \quad y = f\frac{Y}{Z} + p_y
 $$
 Our camera: the sensor is $640 \cdot 0.005 = 3.2$ mm wide and $2.4$ mm high, with the principal point in the middle, so $(p_x, p_y) = (1.6, 1.2)$ mm.
-2. **Pixel magnification** $m_x, m_y$: pixels per mm along each axis (the slides say pixels per metre, only the unit differs). One pixel measures $\frac{1}{m_x} \times \frac{1}{m_y}$. Multiply to go from mm to pixels: $u = m_x x$, $v = m_y y$. Collecting terms gives $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$ (the focal length in pixels) and $x_0 = m_x p_x$, $y_0 = m_y p_y$ (the principal point in pixels). Our camera: $m_x = m_y = 1/0.005 = 200$ pixels/mm, so $\alpha_x = 4 \cdot 200 = 800$, $x_0 = 200 \cdot 1.6 = 320$, $y_0 = 200 \cdot 1.2 = 240$. Non-square pixels mean $m_x \ne m_y$, hence $\alpha_x \ne \alpha_y$.
+2. **Pixel magnification** $m_x, m_y$: pixels per mm along each axis (it can also be given in pixels per metre, only the unit differs). One pixel measures $\frac{1}{m_x} \times \frac{1}{m_y}$. Multiply to go from mm to pixels: $u = m_x x$, $v = m_y y$. Collecting terms gives $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$ (the focal length in pixels) and $x_0 = m_x p_x$, $y_0 = m_y p_y$ (the principal point in pixels). Our camera: $m_x = m_y = 1/0.005 = 200$ pixels/mm, so $\alpha_x = 4 \cdot 200 = 800$, $x_0 = 200 \cdot 1.6 = 320$, $y_0 = 200 \cdot 1.2 = 240$. Non-square pixels mean $m_x \ne m_y$, hence $\alpha_x \ne \alpha_y$.
 3. **Skew** $s$: because of a manufacturing error the two sensor axes are not perpendicular and pixels become parallelograms. Modern cameras almost always have $s = 0$.
 
-The slides write the first two steps as a product of two matrices:
+The first two steps can be written as a product of two matrices:
 
 $$
 K =
@@ -229,7 +229,7 @@ K =
 \begin{bmatrix} \alpha_x & 0 & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
 $$
 
-The slides write $x_0, y_0$ as $\beta_x, \beta_y$. Units: $m$ is pixels/mm, $f$ and $p$ are mm, so every entry of $K$ is in pixels. Put the skew into the empty slot of the first row and you have the full **intrinsic matrix** (camera calibration matrix):
+The course lecture writes $x_0, y_0$ as $\beta_x, \beta_y$. Units: $m$ is pixels/mm, $f$ and $p$ are mm, so every entry of $K$ is in pixels. Put the skew into the empty slot of the first row and you have the full **intrinsic matrix** (camera calibration matrix):
 
 $$
 K =
@@ -239,10 +239,10 @@ $$
 > [!key] 5 intrinsic parameters
 > $\alpha_x, \alpha_y, s, x_0, y_0$. An ideal camera (square pixels, no skew) has only 3: $f, x_0, y_0$, with $K = \begin{bmatrix} f & 0 & x_0 \\ 0 & f & y_0 \\ 0 & 0 & 1 \end{bmatrix}$.
 
-> [!warn] Three places where the slides can confuse you
-> - The principal point offset page writes the second row of the result as $fY + Zp_x$. That is a typo; it should be $fY + Zp_y$.
-> - In the intrinsics part the slides use $P$ for the **3D point** and $p$ for the image point, writing $p = \frac{1}{z}(K \;\; 0)\,P$. The $\frac{1}{z}$ is the divide-by-the-last-number step. This lesson keeps $P$ for the projection matrix.
-> - The slides follow Forsyth and Ponce and measure skew by the **angle** $\theta$ between the two pixel axes instead of $s$. Then the first row of $K$ is $(\alpha,\; -\alpha\cot\theta,\; u_0)$ and the second is $(0,\; \beta / \sin\theta,\; v_0)$. Perpendicular axes mean $\theta = 90°$, $\cot\theta = 0$, $\sin\theta = 1$, and we are back to $K$ without skew. That is what "skew angle is 90" means in the calibration part. The five parameters in this notation are $\alpha, \beta, \theta, u_0, v_0$.
+> [!warn] Course lecture: three places that can confuse you
+> - The principal point offset part writes the second row of the result as $fY + Zp_x$. That is a typo; it should be $fY + Zp_y$.
+> - In the intrinsics part the lecture uses $P$ for the **3D point** and $p$ for the image point, writing $p = \frac{1}{z}(K \;\; 0)\,P$. The $\frac{1}{z}$ is the divide-by-the-last-number step. This lesson keeps $P$ for the projection matrix.
+> - The lecture follows Forsyth and Ponce and measures skew by the **angle** $\theta$ between the two pixel axes instead of $s$. Then the first row of $K$ is $(\alpha,\; -\alpha\cot\theta,\; u_0)$ and the second is $(0,\; \beta / \sin\theta,\; v_0)$. Perpendicular axes mean $\theta = 90°$, $\cot\theta = 0$, $\sin\theta = 1$, and we are back to $K$ without skew. That is what "skew angle is 90" means in the calibration part. The five parameters in this notation are $\alpha, \beta, \theta, u_0, v_0$.
 
 For camera coordinates $(X, Y, Z)$ the pixel is:
 
@@ -285,8 +285,8 @@ $$
 
 $k_1 < 0$ gives barrel, $k_1 > 0$ gives pincushion. Distortion is **nonlinear**, so it is **not part of $K$**. It is estimated separately during calibration and used to straighten (undistort) the image before applying the pinhole model.
 
-> [!warn] The slides list radial distortion among the intrinsic parameters
-> That is right in the sense that it belongs to the camera itself and does not change when the camera moves. But the "five intrinsic parameters" of the slides are the 5 numbers of $K$, without distortion.
+> [!warn] Course lecture: radial distortion is listed among the intrinsic parameters
+> That is right in the sense that it belongs to the camera itself and does not change when the camera moves. But the "five intrinsic parameters" of the lecture are the 5 numbers of $K$, without distortion.
 
 # Extrinsic parameters
 
@@ -311,7 +311,7 @@ $$
 X_{cam} = \begin{bmatrix} R & t \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
 $$
 
-The slides also write a $4 \times 4$ version, with the extra row $(0, 0, 0, 1)$ so the output is homogeneous too:
+There is also a $4 \times 4$ version, with the extra row $(0, 0, 0, 1)$ so the output is homogeneous too:
 
 $$
 X_{cam} = \begin{bmatrix} R & -R\tilde{C} \\ 0 & 1 \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
@@ -378,7 +378,7 @@ The target is usually a checkerboard, or two checkerboards joined at a right ang
 
 ![Calibration rig: two checkerboards at a right angle. Each checker corner has a known 3D position (X, Y, Z) and a measured pixel (u, v), giving 2 equations.](figures/cv11-rig-en.svg)
 
-On notation: the slides call the whole $3 \times 4$ matrix $M$ with entries $m_{ij}$. This lesson calls it $P$ with entries $p_{ij}$ and keeps $M$ for the left $3 \times 3$ block (after Hartley and Zisserman).
+On notation: the course lecture calls the whole $3 \times 4$ matrix $M$ with entries $m_{ij}$. This lesson calls it $P$ with entries $p_{ij}$ and keeps $M$ for the left $3 \times 3$ block (after Hartley and Zisserman).
 
 ## Each point gives 2 equations
 
@@ -390,7 +390,7 @@ $$
 u_i = \frac{p_1^{\top} X_i}{p_3^{\top} X_i}, \qquad v_i = \frac{p_2^{\top} X_i}{p_3^{\top} X_i}
 $$
 
-Cross-multiply to clear the denominator, and we get two equations that are **linear** in the 12 entries of $P$ (the slides call this step "scale and subtract last row from first and second rows"):
+Cross-multiply to clear the denominator, and we get two equations that are **linear** in the 12 entries of $P$ (this step is often described as "scale and subtract last row from first and second rows"):
 
 $$
 p_1^{\top} X_i - u_i\, p_3^{\top} X_i = 0, \qquad p_2^{\top} X_i - v_i\, p_3^{\top} X_i = 0
@@ -425,7 +425,7 @@ $$
 
 Stacking $n$ points gives $2n$ equations with zeros on the right. One solution always works and is useless: $p = 0$. Also, if $p$ is a solution then so is $2p$, because $P$ is only defined up to scale. So the scale must be pinned down before solving. There are two ways to pin it, and both lead to the least squares of lesson 0.1:
 
-1. **The slides' way**: fix $p_{34} = 1$ (the slides write $m_{34} = 1$; allowed because $P$ is only defined up to scale). That leaves 11 unknowns. The last column of $A$ now multiplies the number 1, so move it to the right-hand side to get $A' p' = b$ with $A'$ of size $2n \times 11$. For the example point above, row 1 becomes $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ times $p'$ equals $150$, and row 2 has right-hand side $200$. Solve by least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
+1. **The course lecture's way**: fix $p_{34} = 1$ (the lecture writes $m_{34} = 1$; allowed because $P$ is only defined up to scale). That leaves 11 unknowns. The last column of $A$ now multiplies the number 1, so move it to the right-hand side to get $A' p' = b$ with $A'$ of size $2n \times 11$. For the example point above, row 1 becomes $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ times $p'$ equals $150$, and row 2 has right-hand side $200$. Solve by least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
 2. **The textbook way**: find $p$ with $\|p\| = 1$ that makes $\|Ap\|$ smallest. The answer is the **eigenvector of $A^{\top}A$ with the smallest eigenvalue** (equivalently the last singular vector from the SVD). This does not break when the true $p_{34}$ is close to 0.
 
 ## Splitting P into K, R, t
@@ -438,8 +438,8 @@ The first three columns of $P$ are $M = KR$, the last column is $p_4 = Kt$.
 - Camera centre: $\tilde{C} = -M^{-1}p_4$.
 - Then $t = -R\tilde{C}$.
 
-> [!tip] Hand formulas when there is no skew (slides, after Forsyth and Ponce)
-> The slides say "skew angle is 90", meaning the pixel axes are perpendicular, $s = 0$. Let $a_1, a_2, a_3$ be the rows of the left $3 \times 3$ block of the matrix **you just solved for** (with $p_{34} = 1$) and $b$ its last column. This matrix differs from the true $K[R \mid t]$ by a factor $\rho$: row $i$ of $KR$ is $\rho\,a_i$, and $Kt = \rho b$. The last row of $KR$ is $r_3$, of length exactly 1, so $\rho = \pm 1/\|a_3\|$. Then:
+> [!tip] Hand formulas when there is no skew (after Forsyth and Ponce)
+> Assume "skew angle is 90", meaning the pixel axes are perpendicular, $s = 0$. Let $a_1, a_2, a_3$ be the rows of the left $3 \times 3$ block of the matrix **you just solved for** (with $p_{34} = 1$) and $b$ its last column. This matrix differs from the true $K[R \mid t]$ by a factor $\rho$: row $i$ of $KR$ is $\rho\,a_i$, and $Kt = \rho b$. The last row of $KR$ is $r_3$, of length exactly 1, so $\rho = \pm 1/\|a_3\|$. Then:
 >
 > $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$
 >
@@ -449,9 +449,9 @@ The first three columns of $P$ are $M = KR$, the last column is $p_4 = Kt$.
 >
 > $t = \rho K^{-1} b$. Pick the sign of $\rho$ so that $t_z > 0$, that is, the target is in front of the camera.
 
-Why this works: when $s = 0$ the three rows of $KR$ are $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ and $r_3$. The rows $r_i$ of a rotation matrix are perpendicular to each other and have length 1. So the dot product of row 1 with row 3 leaves only $x_0$, and their cross product has length $\alpha_x$. This is the "since R is a rotation matrix" line of the slides.
+Why this works: when $s = 0$ the three rows of $KR$ are $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ and $r_3$. The rows $r_i$ of a rotation matrix are perpendicular to each other and have length 1. So the dot product of row 1 with row 3 leaves only $x_0$, and their cross product has length $\alpha_x$. The phrase "since R is a rotation matrix", often seen in this derivation, means exactly this.
 
-Check with the $P$ of the full worked example above. Divide all of $P$ by $p_{34} = 5$ to get what the slides' method returns: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. So $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, so $\alpha_x = 25 \cdot 32 = 800$. Likewise $a_2 \times a_3 = (32, 0, 0)$, so $\alpha_y = 800$. We recover the original $K$. The last column is $b = (320, 240, 1)$, so $K^{-1}b = (0, 0, 1)$ and $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, the original $t$ as well. This is what the slides mean by "since we set m34 = 1, we need to take that into account at the end": forget $\rho$ and every number has the wrong scale.
+Check with the $P$ of the full worked example above. Divide all of $P$ by $p_{34} = 5$ to get what the first way above returns: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. So $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, so $\alpha_x = 25 \cdot 32 = 800$. Likewise $a_2 \times a_3 = (32, 0, 0)$, so $\alpha_y = 800$. We recover the original $K$. The last column is $b = (320, 240, 1)$, so $K^{-1}b = (0, 0, 1)$ and $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, the original $t$ as well. That is why the reminder "since we set m34 = 1, we need to take that into account at the end" matters: forget $\rho$ and every number has the wrong scale.
 
 ## Refinement
 
@@ -543,7 +543,7 @@ Work them on paper before opening the solutions.
 # Going further: field of view and vanishing points
 
 > [!tip] Beyond the lecturer's syllabus
-> These two topics are not in the slides, so they are not examined. They are taught in CMU 16-385 and Stanford CS231A and are in the books by Szeliski and by Hartley and Zisserman. Read them to see what $K$ is good for.
+> These two topics are outside the course, so they are not examined. They are taught in CMU 16-385 and Stanford CS231A and are in the books by Szeliski and by Hartley and Zisserman. Read them to see what $K$ is good for.
 
 ## Focal length and field of view
 
@@ -637,7 +637,7 @@ Try the directions $(1, 0, 1)$ and $(-1, 0, 1)$, perpendicular because their dot
 # Going further: calibration from one flat checkerboard (Zhang)
 
 > [!tip] Beyond the lecturer's syllabus
-> The slides stop at DLT with a 3D target. This section explains the idea behind `cv2.calibrateCamera`, following Zhang's paper (2000) and CMU 16-385. Not examined.
+> The course stops at DLT with a 3D target. This section explains the idea behind `cv2.calibrateCamera`, following Zhang's paper (2000) and CMU 16-385. Not examined.
 
 The calibration section carried a warning: DLT breaks if all points lie on one plane. Yet in practice everyone calibrates with a printed checkerboard, which is clearly flat. How?
 
@@ -679,7 +679,7 @@ Look back at the vanishing point formula of the previous section. Written in ful
 
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), section 2.1 (geometric primitives and cameras) and chapter 11.1 (calibration). Free on the author's site.
 - Hartley and Zisserman, *Multiple View Geometry in Computer Vision*, chapter 6 (camera models) and chapter 7 (computing the camera matrix, DLT). The notation $P = K[R \mid t]$ and $\tilde{C}$ comes from here.
-- Forsyth and Ponce, *Computer Vision: A Modern Approach*, chapter 1, the source of the intrinsic recovery formulas in the slides.
+- Forsyth and Ponce, *Computer Vision: A Modern Approach*, chapter 1, the source of the intrinsic recovery formulas above.
 - CMU 16-385 Computer Vision, lectures on camera models and camera calibration.
 - Stanford CS231A, course notes 1: Camera models, and course notes 2: Single view metrology (vanishing points, calibration from one image).
 - Torralba, Isola and Freeman, *Foundations of Computer Vision* (MIT Press, 2024), the textbook of MIT 6.8300, the chapters on imaging and camera models.

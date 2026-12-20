@@ -67,7 +67,7 @@ Tám pixel có độ sáng $2, 4, 4, 4, 5, 5, 7, 9$.
 Với histogram 4×4 ở trên: $\mu = 0 \cdot 0.125 + 1 \cdot 0.375 + 2 \cdot 0.375 + 3 \cdot 0.125 = 1.5$, $E[X^2] = 0 + 0.375 + 1.5 + 1.125 = 3$, nên $\sigma^2 = 3 - 1.5^2 = 0.75$.
 
 > [!warn] Chia cho N hay N − 1
-> Chia cho $N$ là variance của chính đống dữ liệu đang có (**population variance**). Chia cho $N - 1$ là **sample variance**, dùng khi muốn đoán variance của cả tổng thể từ một mẫu nhỏ. Với tám pixel trên, sample variance là $32 / 7 \approx 4.571$. Một số slide color moment viết $N - 1$. Khi làm bài, theo đúng công thức đề cho; nếu đề không nói thì dùng $N$ và ghi rõ.
+> Chia cho $N$ là variance của chính đống dữ liệu đang có (**population variance**). Chia cho $N - 1$ là **sample variance**, dùng khi muốn đoán variance của cả tổng thể từ một mẫu nhỏ. Với tám pixel trên, sample variance là $32 / 7 \approx 4.571$. Một số tài liệu viết công thức color moment với $N - 1$. Khi làm bài, theo đúng công thức đề cho; nếu đề không nói thì dùng $N$ và ghi rõ.
 
 ## Skewness
 
