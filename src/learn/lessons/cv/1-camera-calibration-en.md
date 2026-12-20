@@ -12,10 +12,10 @@ twin: "yes"
 Every photo is the 3D world squashed into 2D. This lesson answers one question: a point $(X, Y, Z)$ in the world lands on which pixel $(u, v)$? The answer packs into one $3 \times 4$ matrix called $P$. Once you know $P$ you can measure real sizes from images, reconstruct 3D, and place virtual objects into a photo (AR). Finding $P$ from a photo of an object of known size is called calibration.
 
 > [!key] What you need
-> Lesson [0.1](/learn/cv/0-1-vectors-matrices-en) (matrix products, homogeneous coordinates, least squares, eigenvectors) is enough. Level A means you must be able to compute it by hand, B means understand it and know the formula, C means read it once.
+> Lesson [0.1](/learn/cv/0-1-vectors-matrices-en) (matrix products, homogeneous coordinates, least squares, eigenvectors) is enough. At level A, you should be able to work through the calculation by hand. At level B, understand and remember the formula. At level C, read for the main idea.
 
-> [!tip] Route
-> The pinhole camera, then lenses, then perspective projection written as a matrix. Then one piece at a time: pixels and the principal point (intrinsics $K$), where the camera sits and where it looks (extrinsics $[R \mid t]$). Together they give $P = K[R \mid t]$. At the end we go backwards: from known 3D points and pixels, find $P$. After the memory card come two sections beyond the lecturer's syllabus: field of view and vanishing points, then calibration from one flat checkerboard.
+> [!tip] Roadmap
+> We start with the pinhole camera and the lens, then write perspective projection as a matrix. The intrinsic matrix $K$ converts to pixels, and the extrinsic parameters $[R \mid t]$ describe where the camera sits and which way it looks. Together they give $P = K[R \mid t]$. We then work backwards from known 3D points and their pixels to find $P$. After the memory card, two sections go deeper. First we use $K$ to compute the field of view and locate the vanishing point of two rails. Then we recover $K$ from several views of one flat checkerboard.
 
 # Pinhole camera
 
@@ -143,7 +143,7 @@ Stand in the middle of a straight road and take a photo. In the image the road e
 | A point on a line stays on that line | Angles between lines |
 | | Parallelism: parallel lines in the world meet at a **vanishing point** in the image |
 
-Railway tracks are the classic example: the rails are parallel, but in a photo they converge to one point on the horizon. Exactly which pixel they converge to can be computed from $K$. The going-further section at the end does that calculation.
+The rails of a railway track are parallel, yet in a photo they converge to a point on the horizon. Given the direction of the track relative to the camera and the matrix $K$, we can predict the pixel where they meet. The section on vanishing points after the memory card works it out two ways.
 
 # Homogeneous coordinates for projection
 
@@ -169,7 +169,7 @@ This $3 \times 4$ matrix is written $\text{diag}(f, f, 1)\,[I \mid 0]$: the $[I 
 Check against the table above: $f = 2$, point $(4, 6, 4)$. The matrix product gives $(2 \cdot 4,\; 2 \cdot 6,\; 4) = (8, 12, 4)$. Divide the first two by the last to get $(2, 3)$. It matches the table.
 
 > [!key]
-> The recipe is always: **multiply** to get three numbers $(a, b, c)$, then **divide the first two by the last**: $(a/c,$ $b/c)$. Forgetting the division is the number one exam mistake.
+> **Multiply by the matrix** to get three numbers $(a, b, c)$. When $c$ is nonzero, **divide the first two by the last** to get $(a/c,$ $b/c)$. Stopping at $(a, b)$ would give $(8, 12)$ as the image coordinates in the example above. Dividing by 4 gives the correct point $(2, 3)$.
 
 # Orthographic projection
 
@@ -229,7 +229,7 @@ K =
 \begin{bmatrix} \alpha_x & 0 & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
 $$
 
-The course lecture writes $x_0, y_0$ as $\beta_x, \beta_y$. Units: $m$ is pixels/mm, $f$ and $p$ are mm, so every entry of $K$ is in pixels. Put the skew into the empty slot of the first row and you have the full **intrinsic matrix** (camera calibration matrix):
+Read the product one row at a time to see which offset goes with each axis. Before conversion from mm to pixels, the first row gives $fX + Zp_x$ and the second gives $fY + Zp_y$. Dividing both by $Z$ adds the correct offset to each coordinate. Since $m_x, m_y$ are in pixels/mm and $f, p_x, p_y$ are in mm, the four entries $\alpha_x, \alpha_y, x_0, y_0$ are in pixels. The last row preserves $Z$ for the final division. Adding the skew $s$ in the first row, second column gives the full **intrinsic matrix** (camera calibration matrix).
 
 $$
 K =
@@ -239,10 +239,10 @@ $$
 > [!key] 5 intrinsic parameters
 > $\alpha_x, \alpha_y, s, x_0, y_0$. An ideal camera (square pixels, no skew) has only 3: $f, x_0, y_0$, with $K = \begin{bmatrix} f & 0 & x_0 \\ 0 & f & y_0 \\ 0 & 0 & 1 \end{bmatrix}$.
 
-> [!warn] Course lecture: three places that can confuse you
-> - The principal point offset part writes the second row of the result as $fY + Zp_x$. That is a typo; it should be $fY + Zp_y$.
-> - In the intrinsics part the lecture uses $P$ for the **3D point** and $p$ for the image point, writing $p = \frac{1}{z}(K \;\; 0)\,P$. The $\frac{1}{z}$ is the divide-by-the-last-number step. This lesson keeps $P$ for the projection matrix.
-> - The lecture follows Forsyth and Ponce and measures skew by the **angle** $\theta$ between the two pixel axes instead of $s$. Then the first row of $K$ is $(\alpha,\; -\alpha\cot\theta,\; u_0)$ and the second is $(0,\; \beta / \sin\theta,\; v_0)$. Perpendicular axes mean $\theta = 90°$, $\cot\theta = 0$, $\sin\theta = 1$, and we are back to $K$ without skew. That is what "skew angle is 90" means in the calibration part. The five parameters in this notation are $\alpha, \beta, \theta, u_0, v_0$.
+> [!warn] Different conventions
+> - In *Multiple View Geometry in Computer Vision*, Hartley and Zisserman use $s$ for the entry in the first row and second column of $K$, as we do here. When the pixel axes are perpendicular, $s = 0$.
+> - In *Computer Vision: A Modern Approach*, Forsyth and Ponce use the **angle** $\theta$ between the pixel axes. The five parameters are $\alpha, \beta, \theta, u_0, v_0$. The first row of $K$ is $(\alpha,\; -\alpha\cot\theta,\; u_0)$ and the second is $(0,\; \beta / \sin\theta,\; v_0)$.
+> - Matching entries gives $s = -\alpha\cot\theta$, and $(u_0, v_0)$ is the same principal point as $(x_0, y_0)$. Perpendicular axes give $\theta = 90°$, so $\cot\theta = 0$ and $\sin\theta = 1$. Both conventions give the same $K$ with zero skew.
 
 For camera coordinates $(X, Y, Z)$ the pixel is:
 
@@ -251,7 +251,7 @@ $$
 \qquad (u, v) = \left(\frac{a}{c}, \frac{b}{c}\right)
 $$
 
-With 4-vector points this is $P = K[I \mid 0]$.
+The last row of $K$ is $(0, 0, 1)$, so $c$ is precisely the depth $Z$. For a 3D point written as $(X, Y, Z, 1)$ in the camera frame, the projection matrix is $P = K[I \mid 0]$. The block $[I \mid 0]$ keeps the first three coordinates, so we still divide by $Z$ at the end.
 
 ## Worked example with K
 
@@ -285,8 +285,8 @@ $$
 
 $k_1 < 0$ gives barrel, $k_1 > 0$ gives pincushion. Distortion is **nonlinear**, so it is **not part of $K$**. It is estimated separately during calibration and used to straighten (undistort) the image before applying the pinhole model.
 
-> [!warn] Course lecture: radial distortion is listed among the intrinsic parameters
-> That is right in the sense that it belongs to the camera itself and does not change when the camera moves. But the "five intrinsic parameters" of the lecture are the 5 numbers of $K$, without distortion.
+> [!warn] Radial distortion and the 5 parameters of K
+> Move the camera while keeping the same lens, zoom and focus. The radial distortion coefficients stay the same, so they count as intrinsic properties of the camera. When counting the **5 parameters of $K$**, we count only $\alpha_x, \alpha_y, s, x_0, y_0$. The coefficients $k_1, k_2$ belong in the separate formula involving $r$ because the distortion varies with distance from the principal point.
 
 # Extrinsic parameters
 
@@ -378,7 +378,7 @@ The target is usually a checkerboard, or two checkerboards joined at a right ang
 
 ![Calibration rig: two checkerboards at a right angle. Each checker corner has a known 3D position (X, Y, Z) and a measured pixel (u, v), giving 2 equations.](figures/cv11-rig-en.svg)
 
-On notation: the course lecture calls the whole $3 \times 4$ matrix $M$ with entries $m_{ij}$. This lesson calls it $P$ with entries $p_{ij}$ and keeps $M$ for the left $3 \times 3$ block (after Hartley and Zisserman).
+We use Hartley and Zisserman's notation. The projection matrix $P$ has size $3 \times 4$, with entry $p_{ij}$ in row $i$, column $j$. Its first three columns form a $3 \times 3$ block called $M$. We need all four columns to project a point. Later we will use $M$ on its own to recover $K$ and $R$.
 
 ## Each point gives 2 equations
 
@@ -390,7 +390,7 @@ $$
 u_i = \frac{p_1^{\top} X_i}{p_3^{\top} X_i}, \qquad v_i = \frac{p_2^{\top} X_i}{p_3^{\top} X_i}
 $$
 
-Cross-multiply to clear the denominator, and we get two equations that are **linear** in the 12 entries of $P$ (this step is often described as "scale and subtract last row from first and second rows"):
+Both fractions have the same denominator, the product of the third row and $X_i$. Cross-multiply and bring the terms to one side. From the first row's result subtract $u_i$ times the third row's result. From the second row's result subtract $v_i$ times the third row's result. Since $X_i$, $u_i$ and $v_i$ are known, both equations are **linear** in the 12 entries of $P$.
 
 $$
 p_1^{\top} X_i - u_i\, p_3^{\top} X_i = 0, \qquad p_2^{\top} X_i - v_i\, p_3^{\top} X_i = 0
@@ -425,8 +425,8 @@ $$
 
 Stacking $n$ points gives $2n$ equations with zeros on the right. One solution always works and is useless: $p = 0$. Also, if $p$ is a solution then so is $2p$, because $P$ is only defined up to scale. So the scale must be pinned down before solving. There are two ways to pin it, and both lead to the least squares of lesson 0.1:
 
-1. **The course lecture's way**: fix $p_{34} = 1$ (the lecture writes $m_{34} = 1$; allowed because $P$ is only defined up to scale). That leaves 11 unknowns. The last column of $A$ now multiplies the number 1, so move it to the right-hand side to get $A' p' = b$ with $A'$ of size $2n \times 11$. For the example point above, row 1 becomes $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ times $p'$ equals $150$, and row 2 has right-hand side $200$. Solve by least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
-2. **The textbook way**: find $p$ with $\|p\| = 1$ that makes $\|Ap\|$ smallest. The answer is the **eigenvector of $A^{\top}A$ with the smallest eigenvalue** (equivalently the last singular vector from the SVD). This does not break when the true $p_{34}$ is close to 0.
+1. **Fix the last entry**. If $p_{34}$ is nonzero, divide all of $P$ by that entry to get $p_{34} = 1$. This preserves every pixel and leaves 11 unknowns. The last column of $A$ now multiplies 1. Moving that column to the right changes the sign of each entry. This gives $A' p' = b$ with $A'$ of size $2n \times 11$. The first row ends in $-150$, so $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ times $p'$ equals $150$. The second row ends in $-200$, so its right-hand side is $200$. When the columns of $A'$ are independent, the least squares solution is $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
+2. **Fix the length of the vector**. Find $p$ with $\|p\| = 1$ that makes $\|Ap\|$ smallest. The answer is the **eigenvector of $A^{\top}A$ with the smallest eigenvalue** (equivalently the last right singular vector in the SVD of $A$). This avoids dividing by $p_{34}$, so it also works when $p_{34}$ is zero or close to 0.
 
 ## Splitting P into K, R, t
 
@@ -439,7 +439,7 @@ The first three columns of $P$ are $M = KR$, the last column is $p_4 = Kt$.
 - Then $t = -R\tilde{C}$.
 
 > [!tip] Hand formulas when there is no skew (after Forsyth and Ponce)
-> Assume "skew angle is 90", meaning the pixel axes are perpendicular, $s = 0$. Let $a_1, a_2, a_3$ be the rows of the left $3 \times 3$ block of the matrix **you just solved for** (with $p_{34} = 1$) and $b$ its last column. This matrix differs from the true $K[R \mid t]$ by a factor $\rho$: row $i$ of $KR$ is $\rho\,a_i$, and $Kt = \rho b$. The last row of $KR$ is $r_3$, of length exactly 1, so $\rho = \pm 1/\|a_3\|$. Then:
+> Assume the pixel axes are perpendicular. Then $\theta = 90°$ and $s = 0$. Let $a_1, a_2, a_3$ be the rows of the left $3 \times 3$ block of the matrix **you just solved for** (with $p_{34} = 1$) and $b$ its last column. This matrix differs from the true $K[R \mid t]$ by a factor $\rho$: row $i$ of $KR$ is $\rho\,a_i$, and $Kt = \rho b$. The last row of $KR$ is $r_3$, of length exactly 1, so $\rho = \pm 1/\|a_3\|$. Then:
 >
 > $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$
 >
@@ -449,9 +449,9 @@ The first three columns of $P$ are $M = KR$, the last column is $p_4 = Kt$.
 >
 > $t = \rho K^{-1} b$. Pick the sign of $\rho$ so that $t_z > 0$, that is, the target is in front of the camera.
 
-Why this works: when $s = 0$ the three rows of $KR$ are $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ and $r_3$. The rows $r_i$ of a rotation matrix are perpendicular to each other and have length 1. So the dot product of row 1 with row 3 leaves only $x_0$, and their cross product has length $\alpha_x$. The phrase "since R is a rotation matrix", often seen in this derivation, means exactly this.
+Why this works: when $s = 0$ the three rows of $KR$ are $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ and $r_3$. The rows $r_i$ of a rotation matrix are perpendicular to each other and have length 1. So the dot product of row 1 with row 3 leaves only $x_0$, and their cross product has length $\alpha_x$. Repeating the calculation with rows 2 and 3 gives $y_0$ and $\alpha_y$. Each recovered row carries a factor of $\rho$, so both the dot product and the cross product of two rows carry a factor of $\rho^2$.
 
-Check with the $P$ of the full worked example above. Divide all of $P$ by $p_{34} = 5$ to get what the first way above returns: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. So $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, so $\alpha_x = 25 \cdot 32 = 800$. Likewise $a_2 \times a_3 = (32, 0, 0)$, so $\alpha_y = 800$. We recover the original $K$. The last column is $b = (320, 240, 1)$, so $K^{-1}b = (0, 0, 1)$ and $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, the original $t$ as well. That is why the reminder "since we set m34 = 1, we need to take that into account at the end" matters: forget $\rho$ and every number has the wrong scale.
+Check with the $P$ of the full worked example above. Divide all of $P$ by $p_{34} = 5$ to get what the first way above returns: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. So $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, so $\alpha_x = 25 \cdot 32 = 800$. Likewise $a_2 \times a_3 = (32, 0, 0)$, so $\alpha_y = 800$. We recover the original $K$. The last column is $b = (320, 240, 1)$, so $K^{-1}b = (0, 0, 1)$ and $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, the original $t$ as well. Without the factor $\rho$ we would read $(0, 0, 1)$ as $t$. Dividing all of $P$ by 5 leaves the pixels unchanged because projection ends with a division by the last coordinate. Recovering $t$ has no such final division.
 
 ## Refinement
 
@@ -460,7 +460,7 @@ The linear solution is only a starting point. The last step is nonlinear optimis
 > [!tip] How it is done in practice
 > Print a checkerboard, take 10 to 20 photos from different angles, call `cv2.findChessboardCorners` then `cv2.calibrateCamera` in OpenCV (or Bouguet's Camera Calibration Toolbox in MATLAB). You get $K$, the distortion coefficients, and $R$, $t$ for each photo.
 
-# Exam-style worked example
+# A full worked problem
 
 > [!ex] Problem
 > A camera has $K = \begin{bmatrix} 100 & 0 & 50 \\ 0 & 100 & 50 \\ 0 & 0 & 1 \end{bmatrix}$, no rotation, camera centre at $\tilde{C} = (2, 0, 0)$ in the world frame.
@@ -480,7 +480,7 @@ Step-by-step check: camera coordinates $= (3 - 2, 1, 4) = (1, 1, 4)$, $u = 100 \
 
 (c) $P\,(2, 0, 0, 1)^{\top} = (200 - 200, \; 0, \; 0) = (0, 0, 0)$.
 
-(d) 11: 5 intrinsic, 3 rotation, 3 translation. Here $K$ has square pixels and zero skew, so only 3 intrinsics are really free, 9 in total.
+(d) 11: 5 intrinsic, 3 rotation, 3 translation. With square pixels and zero skew as in this problem, $K$ has only 3 independent intrinsic parameters. That leaves 9 degrees of freedom in total.
 
 > [!warn] Common mistakes
 > - Forgetting to divide by the last number and writing $(300, 300)$.
@@ -540,10 +540,9 @@ Work them on paper before opening the solutions.
 | Splitting $P$ | RQ decomposition of $M = KR$, $\tilde{C} = -M^{-1}p_4$ |
 | Reprojection error | Distance between measured and re-projected pixels, minimised at the end |
 
-# Going further: field of view and vanishing points
+# Going deeper: field of view and vanishing points
 
-> [!tip] Beyond the lecturer's syllabus
-> These two topics are outside the course, so they are not examined. They are taught in CMU 16-385 and Stanford CS231A and are in the books by Szeliski and by Hartley and Zisserman. Read them to see what $K$ is good for.
+The matrix $K$ of our camera gives us the focal length and the position of the principal point. Together with the image width, these tell us how wide a view fits in the frame. If we also know the direction of a pair of parallel lines, we can predict where they meet in the image.
 
 ## Focal length and field of view
 
@@ -559,7 +558,7 @@ $W$ and $f$ only need the same unit, both mm or both pixels.
 
 ![Same image width W = 640: the larger the focal length f, the narrower the field of view, like zooming in.](figures/cv11-fov-en.svg)
 
-The lesson's example camera has $W = 640$ pixels. Try three values of $f$:
+Our camera has $W = 640$ pixels. Try three values of $f$. The table shows both the half-angle and the full FOV to one decimal place. To compute the FOV, double the half-angle before rounding.
 
 | $f$ (pixels) | $W / 2f$ | FOV | Kind of lens |
 |---|---|---|---|
@@ -632,14 +631,13 @@ $$
 (v_1 - c) \cdot (v_2 - c) = -f^2
 $$
 
-Try the directions $(1, 0, 1)$ and $(-1, 0, 1)$, perpendicular because their dot product is 0. Their vanishing points are $(1120, 240)$ and $(-480, 240)$. Subtracting $c = (320, 240)$ gives $(800, 0)$ and $(-800, 0)$. The dot product is $-640000$, so $f = 800$. That is the camera's focal length. Stanford CS231A calls this line of work single view metrology.
+Try the directions $(1, 0, 1)$ and $(-1, 0, 1)$, perpendicular because their dot product is 0. Their vanishing points are $(1120, 240)$ and $(-480, 240)$. Subtracting $c = (320, 240)$ gives $(800, 0)$ and $(-800, 0)$. The dot product is $-640000$, so $f = 800$. That is the camera's focal length. This is an application of **single view metrology**. From a single image, we used a known right angle in the scene to recover the focal length in pixels.
 
-# Going further: calibration from one flat checkerboard (Zhang)
+# Going deeper: calibration from one flat checkerboard (Zhang)
 
-> [!tip] Beyond the lecturer's syllabus
-> The course stops at DLT with a 3D target. This section explains the idea behind `cv2.calibrateCamera`, following Zhang's paper (2000) and CMU 16-385. Not examined.
+Print a checkerboard on paper and photograph it several times, tilting the sheet in a different direction each time. In every photo all the corners still lie on one plane. We know that DLT cannot recover a unique $P$ from one such image. What can each image tell us?
 
-The calibration section carried a warning: DLT breaks if all points lie on one plane. Yet in practice everyone calibrates with a printed checkerboard, which is clearly flat. How?
+In Zhang's method (2000), we keep the lens, zoom and focus fixed so all the images share one $K$. Each tilt can change $R$ and $t$. The corners in each image give us conditions that $K$ must satisfy. Combining those conditions across images lets us solve for $K$. This is how OpenCV's `cv2.calibrateCamera` can work with a single flat checkerboard.
 
 **Step 1: a plane turns $P$ into a smaller matrix.** Put the world frame on the board so that every checker corner has $Z = 0$. Then the third column of $[R \mid t]$ always multiplies 0 and drops out. Let $r_1, r_2, r_3$ be the three **columns** of $R$:
 
@@ -673,15 +671,15 @@ Both equations are **linear** in the entries of $\omega$. Collect them from 3 or
 
 **Step 4: refine.** As in the Refinement section: nonlinear optimisation of the reprojection error over all photos at once, together with the distortion coefficients.
 
-Look back at the vanishing point formula of the previous section. Written in full it is $v_1^{\top}\,\omega\,v_2 = 0$, the same form as Zhang's first condition. That is no coincidence: $h_1$ and $h_2$ are the vanishing points of the two board edges, which are perpendicular.
+Look back at the vanishing point formula for two perpendicular directions. Written in full it is $v_1^{\top}\,\omega\,v_2 = 0$, the same form as Zhang's first condition. That is no coincidence: $h_1$ and $h_2$ are the vanishing points of the two board edges, which are perpendicular.
 
 # Further reading
 
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), section 2.1 (geometric primitives and cameras) and chapter 11.1 (calibration). Free on the author's site.
 - Hartley and Zisserman, *Multiple View Geometry in Computer Vision*, chapter 6 (camera models) and chapter 7 (computing the camera matrix, DLT). The notation $P = K[R \mid t]$ and $\tilde{C}$ comes from here.
 - Forsyth and Ponce, *Computer Vision: A Modern Approach*, chapter 1, the source of the intrinsic recovery formulas above.
-- CMU 16-385 Computer Vision, lectures on camera models and camera calibration.
-- Stanford CS231A, course notes 1: Camera models, and course notes 2: Single view metrology (vanishing points, calibration from one image).
+- CMU 16-385 Computer Vision, *Camera models* and *Camera calibration*.
+- Stanford CS231A, *Camera models* (1) and *Single view metrology* (2) on vanishing points and calibration from a single image.
 - Torralba, Isola and Freeman, *Foundations of Computer Vision* (MIT Press, 2024), the textbook of MIT 6.8300, the chapters on imaging and camera models.
 - Zhengyou Zhang, *A Flexible New Technique for Camera Calibration*, 2000: calibration from one flat checkerboard.
 - The OpenCV tutorial *Camera Calibration*, to try it with a webcam.
