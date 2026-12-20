@@ -11,7 +11,7 @@ const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLa
 
 function useSite() {
   const navigate = useNavigate();
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, state } = useLocation();
   const kind = useNavigationType();
   const last = useRef(null);
 
@@ -27,6 +27,9 @@ function useSite() {
     last.current = { pathname, here };
     if (!prev) return; // first paint: the browser already placed the page
     const samePage = prev.pathname === pathname;
+    // A post switching to its translation keeps its place (BlogPost restores it).
+    const keep = !!(state && state.langSwitch);
+    if (keep) return pageChanged(false);
     if (kind !== 'POP') { // back / forward: the browser restores the old position itself
       const behavior = samePage ? 'smooth' : 'instant';
       const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -34,7 +37,7 @@ function useSite() {
       else window.scrollTo({ top: 0, behavior });
     }
     pageChanged(!samePage);
-  }, [pathname, hash, kind]);
+  }, [pathname, hash, kind, state]);
 }
 
 export default function App() {

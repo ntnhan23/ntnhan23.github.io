@@ -1,5 +1,5 @@
-import { createElement, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { createElement, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -36,13 +36,33 @@ const textOf = (node) => (node.type === 'text' ? node.value : (node.children || 
 
 // A post written in both languages names its twin with `translation:` in the front matter.
 // The switch is a two-segment pill; the thumb slides to the language picked before the page swaps.
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const calmMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// VI | EN pill on a post that has a translation. Switching is not a page change:
+// the thumb slides, the text fades out, the twin post replaces it at the same
+// reading position and fades back in (no page transition, no jump to the top).
 function LangSwitch({ lang, here, other }) {
   const [on, setOn] = useState(lang);
+  const navigate = useNavigate();
+  const go = (e, code) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (code === lang) return;
+    setOn(code);
+    const art = document.querySelector('.art');
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const state = { langSwitch: true, at: max > 0 ? scrollY / max : 0 };
+    if (calmMotion()) return navigate(`/blog/${other}`, { state });
+    art && art.classList.add('lsw-out');
+    document.documentElement.classList.add('lsw-out-nav');
+    setTimeout(() => navigate(`/blog/${other}`, { state }), 260);
+  };
   const seg = (code) => {
     const mine = code === lang;
     return (
-      <a href={`/blog/${mine ? here : other}`} lang={code} aria-current={mine ? 'page' : undefined}
-        className={on === code ? 'on' : undefined} onClick={() => setOn(code)}>
+      <a href={`/blog/${mine ? here : other}`} lang={code} hrefLang={code} aria-current={mine ? 'page' : undefined}
+        className={on === code ? 'on' : undefined} onClick={(e) => go(e, code)}>
         {code.toUpperCase()}
       </a>
     );
@@ -61,6 +81,22 @@ export default function BlogPost() {
   const [active, setActive] = useState('');
   // When the title flies in from the list, it must not also play its own entrance.
   const [flownIn] = useState(titleIsMorphing);
+
+  const { state } = useLocation();
+  useBrowserLayoutEffect(() => {
+    if (!state || !state.langSwitch) return;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    window.scrollTo({ top: Math.round(state.at * max), behavior: 'instant' });
+    const art = document.querySelector('.art');
+    if (!art) return;
+    if (calmMotion()) { art.classList.remove('lsw-out'); document.documentElement.classList.remove('lsw-out-nav'); return; }
+    // The twin is drawn still faded out; two frames later the fade is lifted, so the
+    // text eases back in. (A CSS animation here would restart the title's entrance.)
+    const root = document.documentElement.classList;
+    let f2 = 0;
+    const f1 = requestAnimationFrame(() => { f2 = requestAnimationFrame(() => { art.classList.remove('lsw-out'); root.remove('lsw-out-nav'); }); });
+    return () => { cancelAnimationFrame(f1); cancelAnimationFrame(f2); art.classList.remove('lsw-out'); root.remove('lsw-out-nav'); };
+  }, [slug, state]);
 
   // The table of contents lists the two shallowest heading levels of the post.
   const top = headings.length ? Math.min(...headings.map((h) => h.level)) : 1;
@@ -168,7 +204,7 @@ export default function BlogPost() {
           <header className="arthead">
             <div className="artmeta">
               <div className="mono" style={{ color: 'var(--mute)' }}><Spaced parts={[formatDate(date), author]} /></div>
-              {twin && <LangSwitch lang={lang} here={post.slug} other={twin.slug} />}
+              {twin && <LangSwitch key={post.slug} lang={lang} here={post.slug} other={twin.slug} />}
             </div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
             {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className={`chip c-${tagColor(t)}`} key={t}>{t}</span>)}</div>}
