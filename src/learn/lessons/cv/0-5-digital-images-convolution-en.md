@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Pixels, sampling, quantization, colour spaces, point operations, histogram equalization, then convolution: kernels, padding, stride, the usual filters, and the median filter, with hand-worked examples."
 lang: "en"
-translation: "2026-12-20-cv-0-5-digital-images-convolution"
+translation: "cv/0-5-digital-images-convolution"
 twin: "yes"
 ---
 
@@ -260,5 +260,3 @@ If you miss one, reread the matching part: question 1 Coordinates and Colour spa
 - Rafael Gonzalez and Richard Woods, *Digital Image Processing* (4th ed., 2018), chapters 2 and 3: sampling, quantization, histogram equalization, spatial filtering.
 - Vincent Dumoulin and Francesco Visin, *A guide to convolution arithmetic for deep learning* (2016): every padding and stride case drawn cell by cell.
 - Simon Prince, *Understanding Deep Learning* (2023), chapter 10: convolutional networks.
-
-That completes the foundations. From here on come the parts of the course, starting with cameras and calibration.

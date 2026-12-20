@@ -5,21 +5,25 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Camera"
 summary: "Pinhole camera, thin lens, perspective projection with homogeneous coordinates, the intrinsic matrix K, extrinsics [R | t], the projection matrix P, and calibrating a camera with DLT, with worked examples."
 lang: "en"
-translation: "2026-12-20-cv-1-camera-calibration"
+translation: "cv/1-camera-calibration"
 twin: "yes"
 ---
 
 Every photo is the 3D world squashed into 2D. This lesson answers one question: a point $(X, Y, Z)$ in the world lands on which pixel $(u, v)$? The answer packs into one $3 \times 4$ matrix called $P$. Once you know $P$ you can measure real sizes from images, reconstruct 3D, and place virtual objects into a photo (AR). Finding $P$ from a photo of an object of known size is called calibration.
 
 > [!key] What you need
-> Lesson [0.1](/blog/2026-12-20-cv-0-1-vectors-matrices-en) (matrix products, homogeneous coordinates, least squares, eigenvectors) is enough. Level A means you must be able to compute it by hand, B means understand it and know the formula, C means read it once.
+> Lesson [0.1](/learn/cv/0-1-vectors-matrices-en) (matrix products, homogeneous coordinates, least squares, eigenvectors) is enough. Level A means you must be able to compute it by hand, B means understand it and know the formula, C means read it once.
 
 > [!tip] Route
 > The pinhole camera, then lenses, then perspective projection written as a matrix. Then one piece at a time: pixels and the principal point (intrinsics $K$), where the camera sits and where it looks (extrinsics $[R \mid t]$). Together they give $P = K[R \mid t]$. At the end we go backwards: from known 3D points and pixels, find $P$.
 
 # Pinhole camera
 
-Take a closed box and pierce a tiny hole in one side. Light from each point of an object can only get through the hole along one ray, and it lands on the opposite side. That side is the image plane, the hole is the camera centre (or optical centre), and the distance from the hole to the image plane is the focal length $f$.
+Try the simplest way to take a picture: stand a bare sheet of film in front of a tree. Do you get an image? No. Every point of the film receives light from **every** point of the tree at once, so the whole sheet is one blur.
+
+The fix: put a barrier between the tree and the film and leave only a tiny hole. That hole is the **aperture**. Now light from each point of the tree gets through along exactly one ray and lands on exactly one spot of the film. No more blur, and an image appears. This is the pinhole camera, the first camera, already known to Aristotle.
+
+The surface that catches the image is the image plane, the hole is the camera centre (or optical centre; the slides call it the centre of projection, COP), and the distance from the hole to the image plane is the focal length $f$.
 
 ![Pinhole camera: the ray from the top of the tree passes the pinhole and lands low on the image plane, so the image is upside down.](figures/cv11-pinhole-en.svg)
 
@@ -30,11 +34,14 @@ Three things the picture shows right away:
 - Every point on the same ray through the hole lands on the same pixel. The image **loses depth** $Z$.
 
 > [!def] Virtual image plane
-> To avoid the flip, textbooks put a virtual image plane **in front** of the hole, at distance $f$. The image there is upright, the formulas are cleaner, and the geometry is identical. From here on we use the virtual plane.
+> To avoid the flip, textbooks put a virtual image plane **in front** of the hole, at distance $f$. The image there is upright, the formulas are cleaner, and the geometry is identical. From here on we use the virtual plane. The slides call it the projection plane (PP) and also put it in front of the COP.
+
+> [!tip] The eye is a camera too
+> The pupil is the aperture, the eye's lens is the lens, and the **retina** plays the film. The retina has two kinds of cells: **rods** are light sensitive (they work in the dark), **cones** are responsible for colour perception. Chemical film records the image through the reaction of silver-halide crystals to light.
 
 ## Aperture: big hole or small hole
 
-The aperture is the width of the hole.
+The aperture is the width of the hole. How small should it be? Try three sizes:
 
 | Aperture | What happens |
 |---|---|
@@ -59,9 +66,16 @@ A lens gathers **a whole bundle of rays** from one point of the object back to a
 
 ![Thin lens: two rays from the top of the object, one parallel then through the focal point, one through the lens centre, meet at the sharp image. A sensor placed elsewhere turns the point into a disc called the circle of confusion.](figures/cv11-lens-en.svg)
 
+A few more points the slides make about lenses:
+
+- $f$ depends on the **shape** of the lens and the **index of refraction** of its material. Changing the shape of the lens changes the focal length.
+- An aperture of diameter $D$ restricts the bundle of rays that gets through. It may sit on either side of the lens.
+- Lenses are usually spherical because that is easier to produce.
+- **Shutter speed** is how long the shutter stays open. Longer means a brighter image, but moving objects smear.
+
 ## Worked example: where is the sharp image
 
-Lens $f = 50$ mm, object at $z_o = 2000$ mm (2 m).
+A 50 mm lens must take a sharp picture of a person standing 2 m away. How far from the lens must the sensor be? Put $f = 50$ mm, $z_o = 2000$ mm into the thin lens equation:
 
 $$
 \frac{1}{z_i} = \frac{1}{50} - \frac{1}{2000} = 0.02 - 0.0005 = 0.0195
@@ -72,7 +86,7 @@ For a very distant object ($z_o \to \infty$), $\frac{1}{z_o} \to 0$, so $z_i = f
 
 ## Circle of confusion and depth of field
 
-The sensor can only sit at one distance $z_i$. Objects at other distances focus in front of or behind the sensor, so on the sensor they become a **disc** instead of a point. That disc is the **circle of confusion**. If it is smaller than a pixel, the point still looks sharp.
+The example shows that each object distance $z_o$ asks for its own $z_i$. But the sensor can only sit at one distance $z_i$. Objects at other distances focus in front of or behind the sensor, so on the sensor they become a **disc** instead of a point. That disc is the **circle of confusion**. If it is smaller than a pixel, the point still looks sharp.
 
 > [!def] Depth of field
 > The range of depths over which objects still look sharp (circle of confusion small enough). A **small** aperture means a narrow bundle of rays and small discs, so a **wide** depth of field.
@@ -83,6 +97,8 @@ The f-number is $N = f / D$ ($D$ is the aperture diameter). In the slides, f/5.6
 > A **large** f-number (f/32) means a **small** hole, because $N = f/D$. Small hole, wide depth of field, darker image.
 
 # Perspective projection
+
+A tree 3 m tall stands 10 m from a camera with $f = 50$ mm. How tall is it on the image plane? Answering this gives us the projection formula.
 
 Back to the pinhole with the virtual image plane. Put the camera centre at the origin, the $Z$ axis pointing straight ahead (the optical axis), and the image plane at $Z = f$. The point $(X, Y, Z)$ projects to $(x, y)$ on the image plane.
 
@@ -95,6 +111,8 @@ $$
 \qquad\Rightarrow\qquad
 x = f\frac{X}{Z}, \quad y = f\frac{Y}{Z}
 $$
+
+For the tree: $f = 0.05$ m, $Y = 3$ m, $Z = 10$ m, so $y = 0.05 \cdot 3 / 10 = 0.015$ m, that is 15 mm. Step back to 20 m and it shrinks to 7.5 mm.
 
 > [!key]
 > Perspective projection **divides by the depth $Z$**. The farther the object, the larger $Z$, the smaller the image. This division makes the projection **nonlinear** in $(X, Y, Z)$.
@@ -147,7 +165,9 @@ This $3 \times 4$ matrix is written $\text{diag}(f, f, 1)\,[I \mid 0]$: the $[I 
 
 # Orthographic projection
 
-When the object is far away and all its points have nearly the same depth, the projecting rays are almost **parallel**. Then drop the division altogether:
+Photograph a building from a satellite 500 km away. The ground floor and the roof differ by 50 m of depth, nothing next to 500 km. Dividing by $Z$ is now almost dividing every point by the same number.
+
+When the object is far away and all its points have nearly the same depth, the projecting rays are almost **parallel**. Then drop the division altogether and simply throw $Z$ away:
 
 $$
 x = X, \quad y = Y
@@ -160,13 +180,15 @@ $$
 
 ![Left, perspective: rays meet at the camera centre and the near block looks bigger than the far one. Right, orthographic: parallel rays, both blocks look the same size.](figures/cv11-ortho-en.svg)
 
+The slides treat orthographic projection as the special case of perspective where the distance from the COP to the PP is infinite. Another name is **parallel projection**: $(x, y, z) \to (x, y)$. It is a good approximation for **telephoto optics** (a long lens looking at something far away). A **telecentric** lens is built to give a true orthographic projection.
+
 | | Perspective | Orthographic |
 |---|---|---|
 | Rays | Meet at the camera centre | Parallel |
 | Far objects | Smaller | Same size |
 | Parallel lines | Meet at a vanishing point | Stay parallel |
 | Linear | No (divide by $Z$) | Yes |
-| Used for | Ordinary cameras | Distant objects, satellite images, **telecentric lenses** in industrial measurement |
+| Used for | Ordinary cameras | Distant objects, telephoto, satellite images, **telecentric lenses** in industrial measurement |
 
 > [!tip] Weak perspective
 > A hybrid: the whole object shares one average depth $Z_0$, so $x = \frac{f}{Z_0}X$, $y = \frac{f}{Z_0}Y$. That is orthographic followed by a scale factor. It works when the depth range of the object is much smaller than its distance to the camera (a common rule of thumb is under about 1/10).
@@ -179,14 +201,27 @@ $x = fX/Z$ gives coordinates on the image plane, in mm, with the origin at the *
 
 ## One piece at a time
 
-1. **Principal point** $(x_0, y_0)$: where the optical axis meets the sensor, in pixels. Adding it moves the origin from the centre to the corner:
-$$
-u = f\frac{X}{Z} + x_0, \quad v = f\frac{Y}{Z} + y_0
-$$
-2. **Pixel magnification** $m_x, m_y$: pixels per mm along each axis. They turn $f$ from mm into pixels: $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$. Non-square pixels give $\alpha_x \ne \alpha_y$.
-3. **Skew** $s$: the sensor axes are not perpendicular. Modern cameras almost always have $s = 0$.
+Go step by step; each step fixes one mismatch between the ideal image plane and the digital image. Take a concrete camera: $f = 4$ mm, each pixel $0.005$ mm wide, a $640 \times 480$ image.
 
-Together they form the **intrinsic matrix** (camera calibration matrix):
+1. **Principal point offset**. The principal point is where the optical axis (the slides say principal axis) meets the image plane. The coordinate $x = fX/Z$ uses it as the origin, while the image uses its **corner**. Call the position of the principal point measured from the image corner $(p_x, p_y)$, in mm like $f$. Moving the origin means adding it:
+$$
+x = f\frac{X}{Z} + p_x, \quad y = f\frac{Y}{Z} + p_y
+$$
+Our camera: the sensor is $640 \cdot 0.005 = 3.2$ mm wide and $2.4$ mm high, with the principal point in the middle, so $(p_x, p_y) = (1.6, 1.2)$ mm.
+2. **Pixel magnification** $m_x, m_y$: pixels per mm along each axis (the slides say pixels per metre, only the unit differs). One pixel measures $\frac{1}{m_x} \times \frac{1}{m_y}$. Multiply to go from mm to pixels: $u = m_x x$, $v = m_y y$. Collecting terms gives $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$ (the focal length in pixels) and $x_0 = m_x p_x$, $y_0 = m_y p_y$ (the principal point in pixels). Our camera: $m_x = m_y = 1/0.005 = 200$ pixels/mm, so $\alpha_x = 4 \cdot 200 = 800$, $x_0 = 200 \cdot 1.6 = 320$, $y_0 = 200 \cdot 1.2 = 240$. Non-square pixels mean $m_x \ne m_y$, hence $\alpha_x \ne \alpha_y$.
+3. **Skew** $s$: because of a manufacturing error the two sensor axes are not perpendicular and pixels become parallelograms. Modern cameras almost always have $s = 0$.
+
+The slides write the first two steps as a product of two matrices:
+
+$$
+K =
+\begin{bmatrix} m_x & 0 & 0 \\ 0 & m_y & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\begin{bmatrix} f & 0 & p_x \\ 0 & f & p_y \\ 0 & 0 & 1 \end{bmatrix}
+=
+\begin{bmatrix} \alpha_x & 0 & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
+$$
+
+The slides write $x_0, y_0$ as $\beta_x, \beta_y$. Units: $m$ is pixels/mm, $f$ and $p$ are mm, so every entry of $K$ is in pixels. Put the skew into the empty slot of the first row and you have the full **intrinsic matrix** (camera calibration matrix):
 
 $$
 K =
@@ -207,7 +242,7 @@ With 4-vector points this is $P = K[I \mid 0]$.
 
 ## Worked example with K
 
-$K = \begin{bmatrix} 800 & 0 & 320 \\ 0 & 800 & 240 \\ 0 & 0 & 1 \end{bmatrix}$ (a $640 \times 480$ image, principal point in the middle). The camera-frame point $(1, 0.5, 10)$:
+$K = \begin{bmatrix} 800 & 0 & 320 \\ 0 & 800 & 240 \\ 0 & 0 & 1 \end{bmatrix}$ (the concrete camera above: a $640 \times 480$ image, principal point in the middle). The camera-frame point $(1, 0.5, 10)$, that is 1 to the right, 0.5 down, 10 units ahead:
 
 $$
 K \begin{bmatrix} 1 \\ 0.5 \\ 10 \end{bmatrix}
@@ -222,7 +257,7 @@ Check with the separate formula: $u = 800 \cdot \frac{1}{10} + 320 = 400$, $v = 
 
 ## Lens distortion
 
-Real lenses do not bend rays perfectly. Straight lines in the world become **curved** in the image, more so towards the edges. The most common kind is **radial distortion**:
+$K$ assumes straight lines in the world stay straight in the image. Photograph a door with a dashcam and the frame is visibly curved. Real lenses do not bend rays perfectly. Straight lines in the world become **curved** in the image, more so towards the edges. The most common kind is **radial distortion**:
 
 - **Barrel**: the image bulges like a barrel. Typical of wide-angle lenses, dashcams, GoPros.
 - **Pincushion**: the middle of each side is pinched in. Typical of telephoto lenses.
@@ -237,11 +272,16 @@ $$
 
 $k_1 < 0$ gives barrel, $k_1 > 0$ gives pincushion. Distortion is **nonlinear**, so it is **not part of $K$**. It is estimated separately during calibration and used to straighten (undistort) the image before applying the pinhole model.
 
+> [!warn] The slides list radial distortion among the intrinsic parameters
+> That is right in the sense that it belongs to the camera itself and does not change when the camera moves. But the "five intrinsic parameters" of the slides are the 5 numbers of $K$, without distortion.
+
 # Extrinsic parameters
 
 So far the point was already in camera coordinates. In practice points are given in a shared **world coordinate frame** (a room corner, the corner of a calibration checkerboard). Extrinsic parameters say **where** the camera is and **which way** it faces in the world frame.
 
 ![Two frames: the world frame at the corner of the checkerboard, the camera frame at the camera centre C. A point X has different coordinates in each frame, linked by R and t.](figures/cv11-extrinsic-en.svg)
+
+Try the easy case first. The camera stands at $(2, 0, 0)$ in the world frame, not rotated. The camera sees the world point $(3, 1, 4)$ at $(3 - 2, 1, 4) = (1, 1, 4)$: just **subtract** the camera position. If the camera is also rotated, multiply by a rotation matrix as well. In general:
 
 - $\tilde{C}$: the camera centre in the world frame (3 numbers).
 - $R$: the $3 \times 3$ rotation from world to camera (3 angles).
@@ -256,6 +296,12 @@ In homogeneous coordinates:
 
 $$
 X_{cam} = \begin{bmatrix} R & t \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
+$$
+
+The slides also write a $4 \times 4$ version, with the extra row $(0, 0, 0, 1)$ so the output is homogeneous too:
+
+$$
+X_{cam} = \begin{bmatrix} R & -R\tilde{C} \\ 0 & 1 \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
 $$
 
 > [!warn] t is not the camera position
@@ -311,9 +357,13 @@ The last column $1600 = 320 \cdot 5$, $1200 = 240 \cdot 5$ is $K t$. Null space 
 
 # Camera calibration
 
+Every example above handed us $K$, $R$, $t$. For a real camera, where do those numbers come from? Nobody opens the camera to measure $f$ with a ruler. We let the camera tell us: it photographs an object whose dimensions we know exactly.
+
 Calibration is the inverse problem: we **know** many 3D points $X_i$ (on a target with measured dimensions) and their pixels $(u_i, v_i)$ in the image, and we **want** $P$, then $K$, $R$, $t$ from $P$.
 
-The target is usually a checkerboard, or two checkerboards joined at a right angle to form a 3D corner. Checker corners are easy to locate precisely in the image and their real coordinates are known.
+The target is usually a checkerboard, or two checkerboards joined at a right angle to form a 3D corner. Checker corners are easy to locate precisely in the image and their real coordinates are known. The world frame is placed at a corner of the target.
+
+On notation: the slides call the whole $3 \times 4$ matrix $M$ with entries $m_{ij}$. This lesson calls it $P$ with entries $p_{ij}$ and keeps $M$ for the left $3 \times 3$ block (after Hartley and Zisserman).
 
 ## Each point gives 2 equations
 
@@ -356,7 +406,7 @@ $$
 
 Two ways, both are the least squares of lesson 0.1:
 
-1. **The slides' way**: fix $p_{34} = 1$ (allowed because $P$ is only defined up to scale). That leaves 11 unknowns. Move the last column to the right-hand side and solve $A' p' = b$ by least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
+1. **The slides' way**: fix $p_{34} = 1$ (the slides write $m_{34} = 1$; allowed because $P$ is only defined up to scale). That leaves 11 unknowns. The last column of $A$ now multiplies the number 1, so move it to the right-hand side to get $A' p' = b$ with $A'$ of size $2n \times 11$. For the example point above, row 1 becomes $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ times $p'$ equals $150$, and row 2 has right-hand side $200$. Solve by least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
 2. **The textbook way**: find $p$ with $\|p\| = 1$ that makes $\|Ap\|$ smallest. The answer is the **eigenvector of $A^{\top}A$ with the smallest eigenvalue** (equivalently the last singular vector from the SVD). This does not break when the true $p_{34}$ is close to 0.
 
 ## Splitting P into K, R, t
@@ -368,10 +418,19 @@ The first three columns of $P$ are $M = KR$, the last column is $p_4 = Kt$.
 - Then $t = -R\tilde{C}$.
 
 > [!tip] Hand formulas when there is no skew (slides, after Forsyth and Ponce)
-> Write $M = \rho\begin{bmatrix} a_1^{\top} \\ a_2^{\top} \\ a_3^{\top} \end{bmatrix}$ with $\rho = \pm 1/\|a_3\|$. Then:
-> $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$, $\alpha_x = \rho^2 \|a_1 \times a_3\|$, $\alpha_y = \rho^2 \|a_2 \times a_3\|$, $r_3 = \rho\, a_3$, $r_1 = \frac{a_2 \times a_3}{\|a_2 \times a_3\|}$, $r_2 = r_3 \times r_1$.
+> The slides say "skew angle is 90", meaning the pixel axes are perpendicular, $s = 0$. Let $a_1, a_2, a_3$ be the rows of the left $3 \times 3$ block of the matrix **you just solved for** (with $p_{34} = 1$) and $b$ its last column. This matrix differs from the true $K[R \mid t]$ by a factor $\rho$: $KR = \rho A$, $Kt = \rho b$. The last row of $KR$ is $r_3$, of length exactly 1, so $\rho = \pm 1/\|a_3\|$. Then:
+>
+> $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$
+>
+> $\alpha_x = \rho^2 \|a_1 \times a_3\|$, $\alpha_y = \rho^2 \|a_2 \times a_3\|$
+>
+> $r_3 = \rho\, a_3$, $r_1 = \frac{a_2 \times a_3}{\|a_2 \times a_3\|}$, $r_2 = r_3 \times r_1$
+>
+> $t = \rho K^{-1} b$. Pick the sign of $\rho$ so that $t_z > 0$, that is, the target is in front of the camera.
 
-Check with the example above ($M = K$ because $R = I$): $a_1 = (800, 0, 320)$, $a_3 = (0, 0, 1)$, $\rho = 1$. $x_0 = a_1 \cdot a_3 = 320$. $a_1 \times a_3 = (0, -800, 0)$, length 800 $= \alpha_x$. Correct.
+Why this works: when $s = 0$ the three rows of $KR$ are $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ and $r_3$. The rows $r_i$ of a rotation matrix are perpendicular to each other and have length 1. So the dot product of row 1 with row 3 leaves only $x_0$, and their cross product has length $\alpha_x$. This is the "since R is a rotation matrix" line of the slides.
+
+Check with the $P$ of the full worked example above. Divide all of $P$ by $p_{34} = 5$ to get what the slides' method returns: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. So $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, so $\alpha_x = 25 \cdot 32 = 800$. We recover the original $K$. This is what the slides mean by "since we set m34 = 1, we need to take that into account at the end": forget $\rho$ and every number has the wrong scale.
 
 ## Refinement
 
@@ -443,14 +502,15 @@ Work them on paper before opening the solutions.
 | Concept | Remember |
 |---|---|
 | Pinhole | Image upside down, depth lost, big hole blurry, small hole dark |
+| The eye | The retina is the film. Rods sense light, cones sense colour |
 | Thin lens equation | $\frac{1}{f} = \frac{1}{z_o} + \frac{1}{z_i}$ |
 | Depth of field | Wider with a small aperture (large f-number) |
 | Perspective | $x = fX/Z$, $y = fY/Z$, divide by depth |
 | Vanishing point | Where parallel world lines meet in the image |
-| Orthographic | $x = X$, $y = Y$, parallel rays, linear |
+| Orthographic | $x = X$, $y = Y$, parallel rays (parallel projection), linear |
 | Weak perspective | $x = (f/Z_0) X$, object depth small compared with distance |
 | Homogeneous | Multiply first, then divide by the last number |
-| $K$ | $\alpha_x, \alpha_y, s, x_0, y_0$: 5 intrinsics |
+| $K$ | $\alpha_x, \alpha_y, s, x_0, y_0$: 5 intrinsics. $\alpha_x = f m_x$, $x_0 = m_x p_x$ |
 | Extrinsics | $\tilde{X}_{cam} = R(\tilde{X} - \tilde{C})$, $t = -R\tilde{C}$ |
 | $P$ | $K[R \mid t]$, $3 \times 4$, 11 degrees of freedom, $PC = 0$ |
 | Radial distortion | Barrel ($k_1 < 0$), pincushion ($k_1 > 0$), not in $K$ |
@@ -468,5 +528,3 @@ Work them on paper before opening the solutions.
 - Stanford CS231A, course notes 1: Camera models.
 - Zhengyou Zhang, *A Flexible New Technique for Camera Calibration*, 2000: calibration from one flat checkerboard.
 - The OpenCV tutorial *Camera Calibration*, to try it with a webcam.
-
-Next is part 2: edges and contours.

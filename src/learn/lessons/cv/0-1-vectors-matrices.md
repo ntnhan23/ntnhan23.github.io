@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Vector, dot product, matrix, determinant, eigenvalue, homogeneous coordinates và least squares, mỗi thứ một ví dụ tính tay nhỏ."
 lang: "vi"
-translation: "2026-12-20-cv-0-1-vectors-matrices-en"
+translation: "cv/0-1-vectors-matrices-en"
 ---
 
 Ảnh là một bảng số, nên gần như mọi thuật toán trong Computer Vision đều là phép tính trên vector và matrix. Bài này dạy 6 công cụ mà cả khoá học dùng đi dùng lại, mỗi công cụ có một ví dụ số nhỏ để tự tính lại bằng tay.
@@ -339,5 +339,3 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Vector và Dot prod
 - Gilbert Strang, MIT 18.06 Linear Algebra (MIT OpenCourseWare): bài giảng gốc nếu muốn học kỹ eigenvalue và least squares.
 - 3Blue1Brown, *Essence of linear algebra*: video trực quan về matrix là transformation, determinant là diện tích.
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), chương 2 (homogeneous coordinates, camera) và Appendix A (linear algebra, least squares).
-
-Bài tiếp theo là 0.2: derivative, gradient và chain rule.

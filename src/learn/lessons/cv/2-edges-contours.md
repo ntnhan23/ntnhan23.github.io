@@ -5,13 +5,13 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Edges"
 summary: "Noise, edge là gì, làm mượt rồi lấy derivative, point và line detection, Sobel, Laplacian và LoG, Canny từng bước, rồi biểu diễn contour bằng chain code và polyline, kèm ví dụ tính tay."
 lang: "vi"
-translation: "2026-12-20-cv-2-edges-contours-en"
+translation: "cv/2-edges-contours-en"
 ---
 
 Nhìn một bức tranh vẽ chì chỉ có vài nét viền, ta vẫn nhận ra ngay đó là con mèo hay cái ghế. Phần lớn thông tin hình dạng nằm ở **edge**: chỗ độ sáng đổi đột ngột. Bài này đi từ một pixel bị nhiễu tới thuật toán Canny, rồi tới cách lưu các edge nối thành **contour** cho gọn.
 
 > [!key] Bài này cần gì
-> Bài [0.2](/blog/2026-12-20-cv-0-2-derivative-gradient) (derivative, gradient, central difference) và bài [0.5](/blog/2026-12-20-cv-0-5-digital-images-convolution) (ảnh số, convolution, Gaussian blur). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
+> Bài [0.2](/learn/cv/0-2-derivative-gradient) (derivative, gradient, central difference) và bài [0.5](/learn/cv/0-5-digital-images-convolution) (ảnh số, convolution, Gaussian blur). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
 
 > [!tip] Lộ trình
 > Ảnh và noise. Edge là gì, sinh ra từ đâu. Edge 1D: làm mượt rồi lấy derivative. Point và line detection bằng mask. Gradient 2D với Sobel. Second derivative: Laplacian, LoG, zero-crossing. Canny năm bước. Cuối cùng là contour: chain code, Ψ-s plot, polyline.
@@ -558,5 +558,3 @@ Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 
 - Marr và Hildreth, *Theory of Edge Detection*, 1980: nguồn gốc của LoG và zero-crossing.
 - CMU 16-385 bài Image gradients and edges, Stanford CS131 bài Edge detection.
 - Slide của Rob Fergus (NYU), nguồn tham khảo của thầy.
-
-Bài tiếp theo là phần 3: corner và blob.

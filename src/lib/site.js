@@ -1,3 +1,4 @@
+import { isNotebook } from '../learn/notebooks';
 // Small behaviours shared by every page: theme switch, clickable windows in the
 // street scene, cursor glow, tilt on the medal cards, client-side links with
 // page-to-page transitions, and blocks that rise into place while scrolling.
@@ -408,7 +409,7 @@ export function initSite(navigate) {
     const a = e.target.closest('a[href]');
     if (!a || a.target || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const href = a.getAttribute('href');
-    if (!href.startsWith('/') || href.startsWith('//') || a.hasAttribute('data-full') || href.startsWith('/learn/cv/')) return;
+    if (!href.startsWith('/') || href.startsWith('//') || a.hasAttribute('data-full') || isNotebook(href)) return;
     e.preventDefault();
     const url = new URL(href, location.href);
     if (url.pathname === location.pathname && url.hash === location.hash) {

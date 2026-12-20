@@ -1,6 +1,6 @@
 // Names, descriptions and titles that search engines and link previews read.
 // Used by entry-server.jsx (the <head> of every pre-rendered page) and by the app (tab title).
-import { getPostBySlug } from '../utils/markdownParser'
+import { getPostBySlug, getLessonBySlug } from '../utils/markdownParser'
 
 export const SITE = {
   url: 'https://ntnhan23.github.io',
@@ -35,6 +35,9 @@ export function pageTitle(pathname) {
   const m = /^\/blog\/([^/]+)$/.exec(path)
   const post = m && getPostBySlug(decodeURIComponent(m[1]))
   if (post) return `${post.metadata.title} | ${SITE.brand}`
+  const l = /^\/learn\/([^/]+\/[^/]+)$/.exec(path)
+  const lesson = l && getLessonBySlug(decodeURIComponent(l[1]))
+  if (lesson) return `${lesson.metadata.title} | Learn | ${SITE.brand}`
   if (path === '/blog') return `Blog | ${SITE.brand}`
   if (path === '/learn') return `Learn | ${SITE.brand}`
   return SITE.title

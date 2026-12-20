@@ -7,7 +7,7 @@ const toAbsolute = (p) => path.resolve(__dirname, p)
 
 // Wait for both builds to finish before running this
 const template = fs.readFileSync(toAbsolute('dist/index.html'), 'utf-8')
-const { render, getRoutes, getMeta, getFeed, getSite } = await import(new URL('./dist/server/entry-server.js', import.meta.url))
+const { render, getRoutes, getMeta, getFeed, getSite, getRedirects } = await import(new URL('./dist/server/entry-server.js', import.meta.url))
 const SITE = getSite()
 
 const routesToPrerender = getRoutes()
@@ -70,6 +70,14 @@ for (const url of routesToPrerender) {
   }
   fs.writeFileSync(absoluteFilePath, finalHtml)
   console.log('Pre-rendered:', filePath)
+}
+
+// Pages that moved: a tiny page at the old address that forwards to the new one
+for (const [from, to] of Object.entries(getRedirects())) {
+  const file = toAbsolute(`dist${from}/index.html`)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${domain}${to}/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}/"><script>location.replace(${JSON.stringify(to + '/')} + location.hash)</script></head><body><a href="${to}/">${to}</a></body></html>`)
+  console.log('Redirect:', from, '->', to)
 }
 
 // Generate sitemap.xml

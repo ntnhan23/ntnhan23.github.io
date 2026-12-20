@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Histograms as distributions, mean, variance, the Gaussian, covariance, Mahalanobis distance, Bayes rule and combining two noisy measurements, with hand-worked examples."
 lang: "en"
-translation: "2026-12-20-cv-0-3-probability-statistics"
+translation: "cv/0-3-probability-statistics"
 twin: "yes"
 ---
 
@@ -286,5 +286,3 @@ If you miss one, reread the matching part: question 1 Mean and variance, 2 Bayes
 - Simon Prince, *Computer Vision: Models, Learning, and Inference* (2012, free PDF on the author's site), chapters 2 to 5: probability, distributions and the Gaussian, written for vision students.
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), Appendix B on Bayesian modelling.
 - Sebastian Thrun, Wolfram Burgard and Dieter Fox, *Probabilistic Robotics* (2005), chapter 3: combining noisy measurements over time.
-
-Next is lesson 0.4: machine learning basics, from classification and loss to overfitting and how to score a detector.

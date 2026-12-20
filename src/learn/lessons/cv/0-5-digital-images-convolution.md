@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Pixel, sampling, quantization, không gian màu, phép biến đổi điểm, histogram equalization, rồi convolution: kernel, padding, stride, các filter quen thuộc và median filter, kèm ví dụ tính tay."
 lang: "vi"
-translation: "2026-12-20-cv-0-5-digital-images-convolution-en"
+translation: "cv/0-5-digital-images-convolution-en"
 ---
 
 Máy không nhìn thấy "con mèo", nó chỉ thấy một bảng số. Bài này nói bảng số đó từ đâu ra, và phép tính quan trọng nhất làm trên nó: convolution. Làm mờ, làm nét, tìm chỗ độ sáng đổi, và về sau cả những mạng neural nhìn ảnh, tất cả đều là "đặt một kernel nhỏ lên ảnh, nhân rồi cộng".
@@ -260,5 +260,3 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Toạ độ và Kh�
 - Rafael Gonzalez và Richard Woods, *Digital Image Processing* (bản 4, 2018), chương 2 và 3: sampling, quantization, histogram equalization, spatial filtering.
 - Vincent Dumoulin và Francesco Visin, *A guide to convolution arithmetic for deep learning* (2016): mọi trường hợp padding và stride vẽ ra từng ô.
 - Simon Prince, *Understanding Deep Learning* (2023), chương 10: convolutional network.
-
-Hết phần nền tảng. Từ đây là các phần của môn, bắt đầu với camera và calibration.

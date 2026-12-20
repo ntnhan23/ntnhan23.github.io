@@ -1,5 +1,5 @@
 import { createElement, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -10,7 +10,9 @@ import { Spaced } from '../lib/undot';
 import CodeBlock from '../components/CodeBlock';
 import remarkNotebook, { tagColor } from '../utils/remarkNotebook';
 import Raw from '../components/Raw';
-import { getPostBySlug } from '../utils/markdownParser';
+import { getPostBySlug, getLessonBySlug } from '../utils/markdownParser';
+import { placeOf } from '../learn/sequence';
+import REDIRECTS from '../learn/redirects.json';
 import { formatDate, outline } from '../utils/text';
 import { titleIsMorphing } from '../lib/site';
 import { langOf } from '../lib/seo';
@@ -42,7 +44,7 @@ const calmMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefe
 // VI | EN pill on a post that has a translation. Switching is not a page change:
 // the thumb slides, the text fades out, the twin post replaces it at the same
 // reading position and fades back in (no page transition, no jump to the top).
-function LangSwitch({ lang, here, other }) {
+function LangSwitch({ lang, here, other, base }) {
   const [on, setOn] = useState(lang);
   const navigate = useNavigate();
   const go = (e, code) => {
@@ -53,15 +55,15 @@ function LangSwitch({ lang, here, other }) {
     const art = document.querySelector('.art');
     const max = document.documentElement.scrollHeight - innerHeight;
     const state = { langSwitch: true, at: max > 0 ? scrollY / max : 0 };
-    if (calmMotion()) return navigate(`/blog/${other}`, { state });
+    if (calmMotion()) return navigate(`${base}/${other}`, { state });
     art && art.classList.add('lsw-out');
     document.documentElement.classList.add('lsw-out-nav');
-    setTimeout(() => navigate(`/blog/${other}`, { state }), 260);
+    setTimeout(() => navigate(`${base}/${other}`, { state }), 260);
   };
   const seg = (code) => {
     const mine = code === lang;
     return (
-      <a href={`/blog/${mine ? here : other}`} lang={code} hrefLang={code} aria-current={mine ? 'page' : undefined}
+      <a href={`${base}/${mine ? here : other}`} lang={code} hrefLang={code} aria-current={mine ? 'page' : undefined}
         className={on === code ? 'on' : undefined} onClick={(e) => go(e, code)}>
         {code.toUpperCase()}
       </a>
@@ -74,9 +76,32 @@ function LangSwitch({ lang, here, other }) {
   );
 }
 
-export default function BlogPost() {
-  const { slug } = useParams();
-  const post = getPostBySlug(slug);
+// The end of a lesson: the lessons before and after it, and the way back to the shelf.
+function LessonNav({ place, lang }) {
+  const vi = lang === 'vi';
+  const card = (l, dir) => l && (
+    <a className={'lnav-c ' + dir} href={`/learn/${l.slug}`}>
+      <span className="mono">{dir === 'prev' ? (vi ? '← Bài trước' : '← Previous') : (vi ? 'Bài tiếp →' : 'Next →')}</span>
+      <span className="lnav-t"><b>{l.no}</b> {l.title}</span>
+    </a>
+  );
+  return (
+    <nav className="lnav" aria-label={vi ? 'Chuyển bài' : 'Lessons'}>
+      <div className="lnav-row">
+        {card(place.prev, 'prev') || <span />}
+        {card(place.next, 'next') || <span className="lnav-c next none"><span className="mono">{vi ? 'Bài tiếp' : 'Next'}</span><span className="lnav-t">{vi ? 'đang viết' : 'being written'}</span></span>}
+      </div>
+      <a className="lnav-back hand" href="/learn">{vi ? `về kệ Learn, cuốn ${place.subject.title}` : `back to the Learn shelf, ${place.subject.title}`}</a>
+    </nav>
+  );
+}
+
+export default function BlogPost({ learn = false }) {
+  const params = useParams();
+  const slug = learn ? `${params.subject}/${params.lesson}` : params.slug;
+  const post = learn ? getLessonBySlug(slug) : getPostBySlug(slug);
+  const base = learn ? '/learn' : '/blog';
+  const place = learn && post ? placeOf(slug) : null;
   const headings = useMemo(() => (post ? outline(post.content) : []), [post]);
   const [active, setActive] = useState('');
   // When the title flies in from the list, it must not also play its own entrance.
@@ -172,6 +197,7 @@ export default function BlogPost() {
     );
   }, [post, headings]);
 
+  if (!post && !learn && REDIRECTS[`/blog/${slug}`]) return <Navigate to={REDIRECTS[`/blog/${slug}`]} replace />;
   if (!post) {
     return (
       <>
@@ -188,15 +214,17 @@ export default function BlogPost() {
 
   const { title, date, author, tags = [], translation } = post.metadata;
   const lang = langOf(post);
-  const twin = translation && getPostBySlug(translation);
+  const twin = translation && (learn ? getLessonBySlug(translation) : getPostBySlug(translation));
 
   return (
     <>
       <BlogTop />
       <main className="wrap post-main">
         <nav aria-label="Table of contents" className="tocnav">
-          <a href="/blog" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Blog</a>
-          {toc.length > 0 && <div className="mono" style={{ color: 'var(--mute)', padding: '18px 0 8px' }}>In this post</div>}
+          {learn
+            ? <a href="/learn" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Learn</a>
+            : <a href="/blog" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Blog</a>}
+          {toc.length > 0 && <div className="mono" style={{ color: 'var(--mute)', padding: '18px 0 8px' }}>{learn ? (lang === 'vi' ? 'Trong bài' : 'In this lesson') : 'In this post'}</div>}
           {toc.map((h) => (
             <a key={h.id} href={`#${h.id}`} className={'toc' + (h.level > top ? ' sub' : '') + (h.id === active ? ' on' : '')}>{h.text}</a>
           ))}
@@ -205,8 +233,12 @@ export default function BlogPost() {
         <article className="art f0" lang={lang}>
           <header className="arthead">
             <div className="artmeta">
-              <div className="mono" style={{ color: 'var(--mute)' }}><Spaced parts={[formatDate(date), author]} /></div>
-              {twin && <LangSwitch key={post.slug} lang={lang} here={post.slug} other={twin.slug} />}
+              <div className="mono" style={{ color: 'var(--mute)' }}>
+                {place
+                  ? <Spaced parts={[place.subject.title, (lang === 'vi' ? (place.no.includes('.') ? 'Bài ' : 'Phần ') : (place.no.includes('.') ? 'Lesson ' : 'Part ')) + place.no]} />
+                  : <Spaced parts={[formatDate(date), author]} />}
+              </div>
+              {twin && <LangSwitch key={post.slug} lang={lang} here={post.slug} other={twin.slug} base={base} />}
             </div>
             <h1 className={flownIn ? 'h' : 'h up'} style={{ fontSize: 'clamp(30px, 3.8vw, 44px)' }}>{title}</h1>
             {tags.length > 0 && <div className="arttags">{tags.map((t) => <span className={`chip c-${tagColor(t)}`} key={t}>{t}</span>)}</div>}
@@ -220,6 +252,7 @@ export default function BlogPost() {
           <div className="md">
             {body}
           </div>
+          {place && <LessonNav place={place} lang={lang} />}
         </article>
       </main>
       <BlogFoot />

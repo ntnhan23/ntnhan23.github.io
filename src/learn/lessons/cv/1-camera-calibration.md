@@ -5,20 +5,24 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Camera"
 summary: "Pinhole camera, thin lens, perspective projection bằng homogeneous coordinates, intrinsic matrix K, extrinsic [R | t], projection matrix P và cách calibrate camera bằng DLT, có ví dụ tính tay."
 lang: "vi"
-translation: "2026-12-20-cv-1-camera-calibration-en"
+translation: "cv/1-camera-calibration-en"
 ---
 
 Mỗi bức ảnh là thế giới 3D bị ép xuống 2D. Bài này trả lời đúng một câu: một điểm $(X, Y, Z)$ ngoài đời rơi vào pixel $(u, v)$ nào trên ảnh? Câu trả lời gọn lại thành một ma trận $3 \times 4$ tên là $P$. Biết $P$ thì ta đo được kích thước thật từ ảnh, dựng lại 3D, đặt vật ảo vào ảnh (AR). Tìm $P$ từ ảnh chụp một vật đã biết kích thước gọi là calibration.
 
 > [!key] Bài này cần gì
-> Bài [0.1](/blog/2026-12-20-cv-0-1-vectors-matrices) (nhân ma trận, homogeneous coordinates, least squares, eigenvector) là đủ. Mức A là phải tính tay được, B là hiểu và nhớ công thức, C là đọc qua.
+> Bài [0.1](/learn/cv/0-1-vectors-matrices) (nhân ma trận, homogeneous coordinates, least squares, eigenvector) là đủ. Mức A là phải tính tay được, B là hiểu và nhớ công thức, C là đọc qua.
 
 > [!tip] Lộ trình
 > Pinhole camera, rồi lens, rồi phép chiếu perspective viết thành ma trận. Sau đó thêm từng mảnh: pixel và principal point (intrinsic $K$), vị trí và hướng camera (extrinsic $[R \mid t]$). Ghép lại được $P = K[R \mid t]$. Cuối bài làm ngược lại: biết điểm 3D và pixel, tìm $P$.
 
 # Pinhole camera
 
-Lấy một hộp kín, đục một lỗ rất nhỏ ở một mặt. Ánh sáng từ mỗi điểm của vật chỉ lọt qua lỗ theo đúng một tia, rơi lên mặt đối diện. Mặt đó là image plane, lỗ là camera centre (còn gọi optical centre), khoảng cách từ lỗ tới image plane là focal length $f$.
+Thử cách đơn giản nhất để chụp ảnh: dựng một tấm film trần trước cái cây. Có ra ảnh không? Không. Mỗi điểm trên film nhận ánh sáng từ **mọi** điểm của cây cùng lúc, nên cả tấm film chỉ là một màu nhòe.
+
+Cách sửa: chắn một tấm bìa (barrier) giữa cây và film, chỉ chừa một lỗ rất nhỏ. Lỗ đó gọi là **aperture**. Giờ ánh sáng từ mỗi điểm của cây chỉ lọt qua lỗ theo đúng một tia và rơi vào đúng một chỗ trên film. Hết nhòe, có ảnh. Đó là pinhole camera, chiếc camera đầu tiên, Aristotle đã biết tới.
+
+Mặt hứng ảnh là image plane, lỗ là camera centre (còn gọi optical centre, slide gọi là centre of projection, viết tắt COP), khoảng cách từ lỗ tới image plane là focal length $f$.
 
 ![Pinhole camera: tia sáng từ đỉnh cây đi qua lỗ kim, rơi xuống dưới image plane, nên ảnh bị lộn ngược.](figures/cv11-pinhole.svg)
 
@@ -29,11 +33,14 @@ Ba điều thấy ngay từ hình:
 - Mọi điểm nằm trên cùng một tia qua lỗ đều rơi vào cùng một pixel. Ảnh làm **mất độ sâu** $Z$.
 
 > [!def] Virtual image plane
-> Để khỏi phải lo chuyện lộn ngược, sách vở đặt một image plane ảo ở **phía trước** lỗ, cách lỗ đúng $f$. Ảnh trên đó cùng chiều với vật, công thức gọn hơn mà kết quả hình học y hệt. Từ đây trở đi ta dùng image plane ảo.
+> Để khỏi phải lo chuyện lộn ngược, sách vở đặt một image plane ảo ở **phía trước** lỗ, cách lỗ đúng $f$. Ảnh trên đó cùng chiều với vật, công thức gọn hơn mà kết quả hình học y hệt. Từ đây trở đi ta dùng image plane ảo. Slide gọi nó là projection plane (PP) và cũng đặt nó trước COP.
+
+> [!tip] Mắt người cũng là một camera
+> Con ngươi là aperture, thủy tinh thể là lens, **retina** (võng mạc) đóng vai film. Retina gồm hai loại tế bào: **rods** nhạy với ánh sáng (nhìn được lúc tối), **cones** lo cảm nhận màu. Film hóa học ghi ảnh bằng phản ứng của tinh thể silver-halide khi gặp ánh sáng.
 
 ## Aperture: lỗ to hay lỗ nhỏ
 
-Aperture là độ rộng của lỗ.
+Aperture là độ rộng của lỗ. Lỗ nhỏ cỡ nào thì vừa? Thử ba mức:
 
 | Aperture | Điều xảy ra |
 |---|---|
@@ -58,9 +65,16 @@ Lens gom **cả một chùm tia** từ một điểm của vật về lại đú
 
 ![Thin lens: hai tia từ đỉnh vật, một tia song song đi qua focal point, một tia qua tâm lens, gặp nhau tại ảnh nét. Sensor đặt lệch thì điểm thành đốm tròn, gọi là circle of confusion.](figures/cv11-lens.svg)
 
+Vài ý slide nhắc thêm về lens:
+
+- $f$ phụ thuộc **hình dạng** lens và **index of refraction** (chiết suất) của vật liệu. Đổi hình dạng lens là đổi focal length.
+- Aperture đường kính $D$ giới hạn chùm tia được đi qua. Nó nằm trước hay sau lens đều được.
+- Lens thường có mặt cầu (spherical) vì dễ chế tạo.
+- **Shutter speed** là thời gian màn trập mở. Mở lâu thì ảnh sáng hơn, nhưng vật đang chuyển động sẽ bị nhòe.
+
 ## Tính tay: ảnh nét nằm ở đâu
 
-Lens $f = 50$ mm, vật cách $z_o = 2000$ mm (2 m).
+Lens 50 mm muốn chụp nét một người đứng cách 2 m thì sensor phải đặt cách lens bao xa? Thay $f = 50$ mm, $z_o = 2000$ mm vào thin lens equation:
 
 $$
 \frac{1}{z_i} = \frac{1}{50} - \frac{1}{2000} = 0.02 - 0.0005 = 0.0195
@@ -71,7 +85,7 @@ Vật ở rất xa ($z_o \to \infty$) thì $\frac{1}{z_o} \to 0$, nên $z_i = f$
 
 ## Circle of confusion và depth of field
 
-Sensor chỉ đặt được ở một khoảng $z_i$. Vật ở khoảng cách khác sẽ hội tụ trước hoặc sau sensor, nên trên sensor nó thành một **đốm tròn** thay vì một điểm. Đốm đó là **circle of confusion**. Nếu đốm nhỏ hơn một pixel thì mắt vẫn thấy nét.
+Ví dụ trên cho thấy mỗi khoảng cách vật $z_o$ đòi một $z_i$ riêng. Nhưng sensor chỉ đặt được ở một khoảng $z_i$. Vật ở khoảng cách khác sẽ hội tụ trước hoặc sau sensor, nên trên sensor nó thành một **đốm tròn** thay vì một điểm. Đốm đó là **circle of confusion**. Nếu đốm nhỏ hơn một pixel thì mắt vẫn thấy nét.
 
 > [!def] Depth of field
 > Khoảng độ sâu mà vật trong đó vẫn trông nét (circle of confusion đủ nhỏ). Aperture **nhỏ** thì chùm tia hẹp, đốm nhỏ, nên depth of field **rộng**.
@@ -82,6 +96,8 @@ F-number $N = f / D$ ($D$ là đường kính aperture). Trong slide: f/5.6 là 
 > Số f **lớn** (f/32) nghĩa là lỗ **nhỏ**, vì $N = f/D$. Lỗ nhỏ thì depth of field rộng, ảnh tối hơn.
 
 # Perspective projection
+
+Một cái cây cao 3 m đứng cách camera 10 m, camera có $f = 50$ mm. Trên image plane cây cao bao nhiêu? Trả lời được câu này là có công thức chiếu.
 
 Quay lại pinhole với image plane ảo. Đặt camera centre ở gốc tọa độ, trục $Z$ nhìn thẳng ra trước (optical axis), image plane là mặt $Z = f$. Điểm $(X, Y, Z)$ chiếu thành $(x, y)$ trên image plane.
 
@@ -94,6 +110,8 @@ $$
 \qquad\Rightarrow\qquad
 x = f\frac{X}{Z}, \quad y = f\frac{Y}{Z}
 $$
+
+Với cái cây: $f = 0.05$ m, $Y = 3$ m, $Z = 10$ m, nên $y = 0.05 \cdot 3 / 10 = 0.015$ m, tức 15 mm. Lùi ra 20 m thì còn 7.5 mm.
 
 > [!key]
 > Chiếu perspective là **chia cho độ sâu $Z$**. Vật càng xa thì $Z$ càng lớn, ảnh càng nhỏ. Phép chia này làm phép chiếu **không tuyến tính** theo $(X, Y, Z)$.
@@ -146,7 +164,9 @@ Ma trận $3 \times 4$ này viết gọn là $\text{diag}(f, f, 1)\,[I \mid 0]$:
 
 # Orthographic projection
 
-Khi vật ở rất xa và độ sâu các điểm trên vật gần như bằng nhau, các tia chiếu gần như **song song**. Lúc đó bỏ luôn phép chia:
+Chụp một tòa nhà từ vệ tinh cách 500 km. Tầng trệt và sân thượng chênh nhau 50 m độ sâu, chẳng đáng gì so với 500 km. Chia cho $Z$ lúc này gần như là chia mọi điểm cho cùng một số.
+
+Khi vật ở rất xa và độ sâu các điểm trên vật gần như bằng nhau, các tia chiếu gần như **song song**. Lúc đó bỏ luôn phép chia, chỉ việc vứt $Z$ đi:
 
 $$
 x = X, \quad y = Y
@@ -159,13 +179,15 @@ $$
 
 ![Bên trái perspective: tia hội tụ về camera centre, khối gần to hơn khối xa. Bên phải orthographic: tia song song, hai khối bằng nhau trên ảnh.](figures/cv11-ortho.svg)
 
+Slide coi orthographic là trường hợp đặc biệt của perspective khi khoảng cách từ COP tới PP là vô cùng. Tên khác là **parallel projection**: $(x, y, z) \to (x, y)$. Nó là xấp xỉ tốt cho **telephoto optics** (lens tele chụp vật ở xa). Lens **telecentric** thì được thiết kế để chiếu orthographic thật sự.
+
 | | Perspective | Orthographic |
 |---|---|---|
 | Tia chiếu | Hội tụ tại camera centre | Song song với nhau |
 | Vật xa | Nhỏ hơn | Bằng kích thước |
 | Đường song song | Gặp nhau tại vanishing point | Vẫn song song |
 | Tuyến tính | Không (chia $Z$) | Có |
-| Dùng khi | Camera thường | Vật xa, ảnh vệ tinh, **telecentric lens** trong đo lường công nghiệp |
+| Dùng khi | Camera thường | Vật xa, telephoto, ảnh vệ tinh, **telecentric lens** trong đo lường công nghiệp |
 
 > [!tip] Weak perspective
 > Bản lai giữa hai cái: cả vật có chung một độ sâu trung bình $Z_0$, nên $x = \frac{f}{Z_0}X$, $y = \frac{f}{Z_0}Y$. Tức là orthographic rồi nhân một hệ số scale. Dùng được khi độ sâu của vật nhỏ hơn nhiều so với khoảng cách tới camera (thường lấy mốc nhỏ hơn khoảng 1/10).
@@ -178,14 +200,27 @@ Công thức $x = fX/Z$ cho tọa độ trên image plane, đo bằng mm, gốc 
 
 ## Từng mảnh một
 
-1. **Principal point** $(x_0, y_0)$: chỗ optical axis xuyên qua sensor, tính bằng pixel. Cộng nó vào để dời gốc từ giữa ảnh ra góc:
-$$
-u = f\frac{X}{Z} + x_0, \quad v = f\frac{Y}{Z} + y_0
-$$
-2. **Pixel magnification** $m_x, m_y$: số pixel trên mỗi mm theo hai trục. Đổi $f$ từ mm sang pixel: $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$. Pixel không vuông thì $\alpha_x \ne \alpha_y$.
-3. **Skew** $s$: sensor lệch, hai trục pixel không vuông góc. Camera hiện đại gần như luôn có $s = 0$.
+Đi từng bước, mỗi bước sửa một chỗ lệch giữa image plane lý tưởng và ảnh số. Lấy luôn một camera cụ thể: $f = 4$ mm, mỗi pixel rộng $0.005$ mm, ảnh $640 \times 480$.
 
-Ghép lại thành **intrinsic matrix** (camera calibration matrix):
+1. **Principal point offset**. Principal point là chỗ optical axis (slide gọi là principal axis) xuyên qua image plane. Tọa độ $x = fX/Z$ lấy nó làm gốc, còn ảnh lấy **góc** làm gốc. Gọi vị trí của principal point tính từ góc ảnh là $(p_x, p_y)$, đo bằng mm như $f$. Dời gốc là cộng thêm:
+$$
+x = f\frac{X}{Z} + p_x, \quad y = f\frac{Y}{Z} + p_y
+$$
+Camera ví dụ: sensor rộng $640 \cdot 0.005 = 3.2$ mm, cao $2.4$ mm, principal point ở giữa nên $(p_x, p_y) = (1.6, 1.2)$ mm.
+2. **Pixel magnification** $m_x, m_y$: số pixel trên mỗi mm theo hai trục (slide ghi pixels per metre, chỉ khác đơn vị). Một pixel có kích thước $\frac{1}{m_x} \times \frac{1}{m_y}$. Nhân vào để đổi mm sang pixel: $u = m_x x$, $v = m_y y$. Gom lại được $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$ (focal length tính bằng pixel) và $x_0 = m_x p_x$, $y_0 = m_y p_y$ (principal point tính bằng pixel). Camera ví dụ: $m_x = m_y = 1/0.005 = 200$ pixel/mm, nên $\alpha_x = 4 \cdot 200 = 800$, $x_0 = 200 \cdot 1.6 = 320$, $y_0 = 200 \cdot 1.2 = 240$. Pixel không vuông thì $m_x \ne m_y$, kéo theo $\alpha_x \ne \alpha_y$.
+3. **Skew** $s$: do lỗi chế tạo, hai trục của sensor không vuông góc, pixel thành hình bình hành. Camera hiện đại gần như luôn có $s = 0$.
+
+Slide viết đúng hai bước đầu thành tích hai ma trận:
+
+$$
+K =
+\begin{bmatrix} m_x & 0 & 0 \\ 0 & m_y & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\begin{bmatrix} f & 0 & p_x \\ 0 & f & p_y \\ 0 & 0 & 1 \end{bmatrix}
+=
+\begin{bmatrix} \alpha_x & 0 & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
+$$
+
+Slide ký hiệu $x_0, y_0$ là $\beta_x, \beta_y$. Đơn vị: $m$ là pixel/mm, $f$ và $p$ là mm, nên mọi số trong $K$ đều là pixel. Thêm skew vào ô còn trống ở hàng đầu, được **intrinsic matrix** (camera calibration matrix) đầy đủ:
 
 $$
 K =
@@ -206,7 +241,7 @@ Viết với điểm 4 chiều thì $P = K[I \mid 0]$.
 
 ## Tính tay với K
 
-$K = \begin{bmatrix} 800 & 0 & 320 \\ 0 & 800 & 240 \\ 0 & 0 & 1 \end{bmatrix}$ (ảnh $640 \times 480$, principal point ở giữa). Điểm trong tọa độ camera $(1, 0.5, 10)$:
+$K = \begin{bmatrix} 800 & 0 & 320 \\ 0 & 800 & 240 \\ 0 & 0 & 1 \end{bmatrix}$ (chính là camera ví dụ ở trên: ảnh $640 \times 480$, principal point ở giữa). Điểm trong tọa độ camera $(1, 0.5, 10)$, tức lệch phải 1, lệch xuống 0.5, cách 10 đơn vị phía trước:
 
 $$
 K \begin{bmatrix} 1 \\ 0.5 \\ 10 \end{bmatrix}
@@ -221,7 +256,7 @@ Kiểm tra bằng công thức rời: $u = 800 \cdot \frac{1}{10} + 320 = 400$, 
 
 ## Lens distortion
 
-Lens thật bẻ tia không hoàn hảo. Đường thẳng ngoài đời thành đường **cong** trên ảnh, càng ra mép ảnh càng cong. Phổ biến nhất là **radial distortion**:
+$K$ giả định đường thẳng ngoài đời vẫn thẳng trên ảnh. Chụp một cái cửa bằng camera hành trình thì thấy ngay khung cửa bị cong. Lens thật bẻ tia không hoàn hảo. Đường thẳng ngoài đời thành đường **cong** trên ảnh, càng ra mép ảnh càng cong. Phổ biến nhất là **radial distortion**:
 
 - **Barrel**: ảnh phình ra như cái thùng, hay gặp ở lens góc rộng, camera hành trình, GoPro.
 - **Pincushion**: ảnh lõm vào giữa các cạnh, hay gặp ở lens tele.
@@ -236,11 +271,16 @@ $$
 
 $k_1 < 0$ ra barrel, $k_1 > 0$ ra pincushion. Distortion **không tuyến tính** nên **không nằm trong $K$**. Nó được ước lượng riêng khi calibrate, rồi dùng để "nắn thẳng" ảnh (undistort) trước khi áp dụng mô hình pinhole.
 
+> [!warn] Slide xếp radial distortion vào intrinsic parameters
+> Điều đó đúng theo nghĩa nó là tính chất của riêng chiếc camera, không đổi khi dời camera. Nhưng "five intrinsic parameters" trong slide là 5 số của $K$, không tính distortion.
+
 # Extrinsic parameters
 
 Đến giờ ta coi điểm đã nằm trong tọa độ camera. Ngoài đời, điểm được cho trong một **world coordinate frame** chung (ví dụ góc phòng, góc bàn cờ calibration). Extrinsic parameters cho biết camera **đặt ở đâu** và **quay hướng nào** trong world frame.
 
 ![Hai hệ tọa độ: world frame ở góc bàn cờ, camera frame ở camera centre C. Một điểm X có tọa độ khác nhau trong hai frame, nối với nhau bằng R và t.](figures/cv11-extrinsic.svg)
+
+Thử trường hợp dễ trước. Camera đứng ở $(2, 0, 0)$ trong world frame, không xoay. Điểm world $(3, 1, 4)$ thì camera thấy ở $(3 - 2, 1, 4) = (1, 1, 4)$: chỉ cần **trừ** vị trí camera. Nếu camera còn xoay thì nhân thêm một ma trận xoay. Tổng quát:
 
 - $\tilde{C}$: vị trí camera centre trong world frame (3 số).
 - $R$: ma trận xoay $3 \times 3$ từ world sang camera (3 góc).
@@ -255,6 +295,12 @@ Viết bằng homogeneous coordinates:
 
 $$
 X_{cam} = \begin{bmatrix} R & t \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
+$$
+
+Slide còn viết bản $4 \times 4$, thêm hàng $(0, 0, 0, 1)$ để đầu ra cũng là homogeneous:
+
+$$
+X_{cam} = \begin{bmatrix} R & -R\tilde{C} \\ 0 & 1 \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
 $$
 
 > [!warn] t không phải vị trí camera
@@ -312,9 +358,13 @@ Cột cuối $1600 = 320 \cdot 5$, $1200 = 240 \cdot 5$, chính là $K t$. Kiể
 
 # Camera calibration
 
+Mọi ví dụ ở trên đều cho sẵn $K$, $R$, $t$. Với một chiếc camera thật thì lấy các số đó ở đâu? Không ai mở máy ra đo $f$ bằng thước. Ta để camera tự khai: cho nó chụp một vật đã biết rõ kích thước.
+
 Calibration là bài toán ngược: **biết** nhiều điểm 3D $X_i$ (trên một vật mẫu đo sẵn kích thước) và pixel $(u_i, v_i)$ của chúng trên ảnh, **tìm** $P$, rồi tách $P$ ra $K$, $R$, $t$.
 
-Vật mẫu thường là bàn cờ (checkerboard), hoặc hai bàn cờ ghép vuông góc thành một góc 3D. Góc các ô cờ dễ tìm chính xác trên ảnh và biết trước tọa độ thật.
+Vật mẫu thường là bàn cờ (checkerboard), hoặc hai bàn cờ ghép vuông góc thành một góc 3D. Góc các ô cờ dễ tìm chính xác trên ảnh và biết trước tọa độ thật. World frame đặt luôn ở một góc của vật mẫu.
+
+Về ký hiệu: slide gọi cả ma trận $3 \times 4$ là $M$ và các phần tử là $m_{ij}$. Bài này gọi nó là $P$ với phần tử $p_{ij}$, còn $M$ để dành cho khối $3 \times 3$ bên trái (theo Hartley và Zisserman).
 
 ## Mỗi điểm cho 2 phương trình
 
@@ -357,7 +407,7 @@ $$
 
 Có hai cách, đều là least squares ở bài 0.1:
 
-1. **Cách trong slide**: chốt $p_{34} = 1$ (được phép vì $P$ chỉ xác định tới một hệ số scale). Còn 11 ẩn, chuyển cột cuối sang vế phải, giải $A' p' = b$ bằng least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
+1. **Cách trong slide**: chốt $p_{34} = 1$ (slide ghi $m_{34} = 1$, được phép vì $P$ chỉ xác định tới một hệ số scale). Còn 11 ẩn. Cột cuối của $A$ giờ nhân với số 1 nên chuyển sang vế phải, được $A' p' = b$ với $A'$ cỡ $2n \times 11$. Với điểm ví dụ ở trên, hàng 1 thành $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ nhân $p'$ bằng $150$, hàng 2 có vế phải $200$. Giải bằng least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
 2. **Cách chuẩn trong sách**: tìm $p$ với $\|p\| = 1$ làm $\|Ap\|$ nhỏ nhất. Nghiệm là **eigenvector của $A^{\top}A$ ứng với eigenvalue nhỏ nhất** (tương đương singular vector cuối của SVD). Cách này không hỏng khi $p_{34}$ thật sự gần 0.
 
 ## Tách P ra K, R, t
@@ -369,10 +419,19 @@ Ba cột đầu của $P$ là $M = KR$, cột cuối là $p_4 = Kt$.
 - Rồi $t = -R\tilde{C}$.
 
 > [!tip] Công thức tay khi không có skew (slide, theo Forsyth và Ponce)
-> Viết $M = \rho\begin{bmatrix} a_1^{\top} \\ a_2^{\top} \\ a_3^{\top} \end{bmatrix}$ với $\rho = \pm 1/\|a_3\|$. Khi đó:
-> $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$, $\alpha_x = \rho^2 \|a_1 \times a_3\|$, $\alpha_y = \rho^2 \|a_2 \times a_3\|$, $r_3 = \rho\, a_3$, $r_1 = \frac{a_2 \times a_3}{\|a_2 \times a_3\|}$, $r_2 = r_3 \times r_1$.
+> Slide viết "skew angle is 90", tức hai trục pixel vuông góc, $s = 0$. Gọi $a_1, a_2, a_3$ là ba hàng của khối $3 \times 3$ bên trái trong ma trận **vừa giải ra** (đã chốt $p_{34} = 1$), $b$ là cột cuối. Ma trận này lệch với $K[R \mid t]$ thật một hệ số $\rho$: $KR = \rho A$, $Kt = \rho b$. Hàng cuối của $KR$ là $r_3$, dài đúng 1, nên $\rho = \pm 1/\|a_3\|$. Khi đó:
+>
+> $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$
+>
+> $\alpha_x = \rho^2 \|a_1 \times a_3\|$, $\alpha_y = \rho^2 \|a_2 \times a_3\|$
+>
+> $r_3 = \rho\, a_3$, $r_1 = \frac{a_2 \times a_3}{\|a_2 \times a_3\|}$, $r_2 = r_3 \times r_1$
+>
+> $t = \rho K^{-1} b$. Chọn dấu của $\rho$ sao cho $t_z > 0$, tức vật mẫu nằm trước camera.
 
-Thử lại với ví dụ ở trên ($M = K$ vì $R = I$): $a_1 = (800, 0, 320)$, $a_3 = (0, 0, 1)$, $\rho = 1$. $x_0 = a_1 \cdot a_3 = 320$. $a_1 \times a_3 = (0, -800, 0)$, độ dài 800 $= \alpha_x$. Đúng.
+Vì sao ra được như vậy: khi $s = 0$, ba hàng của $KR$ là $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ và $r_3$. Các hàng $r_i$ của ma trận xoay vuông góc nhau và dài 1. Nên dot product của hàng 1 với hàng 3 chỉ còn $x_0$, còn cross product của chúng có độ dài $\alpha_x$. Đây là ý của dòng "since R is a rotation matrix" trong slide.
+
+Thử lại với $P$ của ví dụ đầy đủ ở trên. Chia cả $P$ cho $p_{34} = 5$ để ra đúng thứ mà cách trong slide trả về: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. Vậy $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, nên $\alpha_x = 25 \cdot 32 = 800$. Ra đúng $K$ ban đầu. Đây là chỗ slide nhắc "since we set m34 = 1, we need to take that into account at the end": quên $\rho$ thì mọi số đều sai scale.
 
 ## Tinh chỉnh
 
@@ -444,14 +503,15 @@ Kiểm tra theo từng bước: tọa độ camera $= (3 - 2, 1, 4) = (1, 1, 4)$
 | Khái niệm | Nhớ gì |
 |---|---|
 | Pinhole | Ảnh lộn ngược, mất độ sâu, lỗ to thì mờ, lỗ nhỏ thì tối |
+| Mắt | Retina là film. Rods nhạy sáng, cones cảm nhận màu |
 | Thin lens equation | $\frac{1}{f} = \frac{1}{z_o} + \frac{1}{z_i}$ |
 | Depth of field | Aperture nhỏ (f-number lớn) thì rộng |
 | Perspective | $x = fX/Z$, $y = fY/Z$, chia cho độ sâu |
 | Vanishing point | Chỗ các đường song song ngoài đời gặp nhau trên ảnh |
-| Orthographic | $x = X$, $y = Y$, tia song song, tuyến tính |
+| Orthographic | $x = X$, $y = Y$, tia song song (parallel projection), tuyến tính |
 | Weak perspective | $x = (f/Z_0) X$, độ sâu vật nhỏ so với khoảng cách |
 | Homogeneous | Nhân ma trận xong mới chia cho số cuối |
-| $K$ | $\alpha_x, \alpha_y, s, x_0, y_0$: 5 intrinsic |
+| $K$ | $\alpha_x, \alpha_y, s, x_0, y_0$: 5 intrinsic. $\alpha_x = f m_x$, $x_0 = m_x p_x$ |
 | Extrinsic | $\tilde{X}_{cam} = R(\tilde{X} - \tilde{C})$, $t = -R\tilde{C}$ |
 | $P$ | $K[R \mid t]$, $3 \times 4$, 11 degrees of freedom, $PC = 0$ |
 | Radial distortion | Barrel ($k_1 < 0$), pincushion ($k_1 > 0$), không nằm trong $K$ |
@@ -469,5 +529,3 @@ Kiểm tra theo từng bước: tọa độ camera $= (3 - 2, 1, 4) = (1, 1, 4)$
 - Stanford CS231A, course notes 1: Camera models.
 - Zhengyou Zhang, *A Flexible New Technique for Camera Calibration*, 2000: calibrate bằng một bàn cờ phẳng.
 - OpenCV tutorial *Camera Calibration* để tự làm với webcam.
-
-Bài tiếp theo là phần 2: edge và contour.

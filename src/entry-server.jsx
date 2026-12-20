@@ -2,7 +2,8 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router'
 import App from './App.jsx'
-import { getAllPosts, getPostBySlug } from './utils/markdownParser'
+import { getAllPosts, getPostBySlug, getAllLessons, getLessonBySlug } from './utils/markdownParser'
+import REDIRECTS from './learn/redirects.json'
 import { SITE, langOf, pageTitle } from './lib/seo'
 
 export function render(url) {
@@ -18,7 +19,12 @@ export function render(url) {
 
 export function getRoutes() {
   const posts = getAllPosts();
-  return ['/', '/blog', '/learn', ...posts.map(p => `/blog/${p.slug}`)];
+  return ['/', '/blog', '/learn', ...posts.map(p => `/blog/${p.slug}`), ...getAllLessons().map((l) => `/learn/${l.slug}`)];
+}
+
+// Old addresses of pages that moved: each gets a small page that sends the reader on.
+export function getRedirects() {
+  return REDIRECTS;
 }
 
 // ── What search engines and link previews read ──────────────────────────────
@@ -40,7 +46,9 @@ const person = {
 export function getMeta(url) {
   const path = url === '/' ? '/' : `${url}/`
   const base = { url: SITE.url + path, image: SITE.url + SITE.image, type: 'website', lang: 'en' }
-  const post = url.startsWith('/blog/') ? getPostBySlug(url.slice('/blog/'.length)) : null
+  const post = url.startsWith('/blog/') ? getPostBySlug(url.slice('/blog/'.length))
+    : url.startsWith('/learn/') ? getLessonBySlug(url.slice('/learn/'.length)) : null
+  const crumb = url.startsWith('/learn/') ? { name: 'Learn', item: `${SITE.url}/learn/` } : { name: 'Blog', item: `${SITE.url}/blog/` }
 
   if (post) {
     const { title, summary = '', date, tags = [] } = post.metadata
@@ -70,7 +78,7 @@ export function getMeta(url) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE.url}/blog/` },
+          { '@type': 'ListItem', position: 2, ...crumb },
           { '@type': 'ListItem', position: 3, name: title, item: base.url },
         ],
       }],

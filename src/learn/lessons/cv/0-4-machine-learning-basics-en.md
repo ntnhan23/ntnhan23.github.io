@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "The perceptron, activation functions, multilayer networks and backpropagation, losses, overfitting, then how to score a classifier with accuracy, precision, recall and F1, with hand-worked examples."
 lang: "en"
-translation: "2026-12-20-cv-0-4-machine-learning-basics"
+translation: "cv/0-4-machine-learning-basics"
 twin: "yes"
 ---
 
@@ -303,5 +303,3 @@ If you miss one, reread the matching part: question 1 Perceptron, 2 Softmax and 
 - Simon Prince, *Understanding Deep Learning* (2023, free at udlbook.github.io), chapters 2 to 5 (supervised learning, shallow and deep networks, loss functions), chapter 8 (measuring performance) and chapter 9 (regularization).
 - Ian Goodfellow, Yoshua Bengio and Aaron Courville, *Deep Learning* (2016), chapter 5: machine learning basics, overfitting, train and test.
 - David Rumelhart, Geoffrey Hinton and Ronald Williams, *Learning representations by back-propagating errors* (Nature, 1986): the paper that made backpropagation popular.
-
-Next is lesson 0.5: digital images and convolution, the base of every filter and every CNN that follows.

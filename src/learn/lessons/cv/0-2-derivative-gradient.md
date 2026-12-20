@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Derivative trên hàng pixel, image gradient, chain rule, gradient descent và backpropagation trên một neuron, kèm ví dụ tính tay."
 lang: "vi"
-translation: "2026-12-20-cv-0-2-derivative-gradient-en"
+translation: "cv/0-2-derivative-gradient-en"
 ---
 
 Derivative đo một giá trị đổi nhanh cỡ nào khi ta nhích đầu vào một chút. Trong ảnh, chỗ độ sáng đổi nhanh chính là edge. Trong neural network, derivative của loss cho biết phải chỉnh weight theo hướng nào. Cả bài chỉ xoay quanh hai việc đó.
@@ -397,5 +397,3 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 phần Derivative, 
 - Stanford CS231n, ghi chú *Backpropagation, Intuitions*: chain rule trên computational graph, đúng kiểu phần Backpropagation ở trên.
 - Simon Prince, *Understanding Deep Learning* (2023, đọc miễn phí tại udlbook.github.io), chương 6 (gradient descent) và chương 7 (backpropagation).
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), chương 3 (linear filtering) và chương 7 (edge detection).
-
-Bài tiếp theo là 0.3: probability và statistics, nền cho Gaussian, histogram, RANSAC và Kalman filter.

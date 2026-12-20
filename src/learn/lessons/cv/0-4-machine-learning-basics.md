@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Perceptron, activation function, mạng nhiều lớp và backpropagation, loss, overfitting, rồi cách chấm một classifier bằng accuracy, precision, recall và F1, kèm ví dụ tính tay."
 lang: "vi"
-translation: "2026-12-20-cv-0-4-machine-learning-basics-en"
+translation: "cv/0-4-machine-learning-basics-en"
 ---
 
 Có hai cách để máy "nhìn": người tự thiết kế cách đo đặc trưng của ảnh, hoặc để máy tự học từ các ví dụ. Nửa sau của khoá học đi theo cách thứ hai. Bài này giải thích một model học như thế nào, học sai ra sao, và chấm điểm nó bằng gì.
@@ -302,5 +302,3 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Perceptron, câu 2 
 - Simon Prince, *Understanding Deep Learning* (2023, đọc miễn phí tại udlbook.github.io), chương 2 tới 5 (supervised learning, mạng nông và sâu, loss function), chương 8 (đo hiệu năng) và chương 9 (regularization).
 - Ian Goodfellow, Yoshua Bengio và Aaron Courville, *Deep Learning* (2016), chương 5: nền tảng machine learning, overfitting, train và test.
 - David Rumelhart, Geoffrey Hinton và Ronald Williams, *Learning representations by back-propagating errors* (Nature, 1986): bài báo đưa backpropagation thành phổ biến.
-
-Bài tiếp theo là 0.5: ảnh số và convolution, nền cho mọi filter và mọi CNN phía sau.

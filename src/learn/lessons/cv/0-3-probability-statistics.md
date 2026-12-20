@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Histogram như một distribution, mean, variance, Gaussian, covariance, Mahalanobis distance, Bayes rule và cách gộp hai phép đo có nhiễu, kèm ví dụ tính tay."
 lang: "vi"
-translation: "2026-12-20-cv-0-3-probability-statistics-en"
+translation: "cv/0-3-probability-statistics-en"
 ---
 
 Ảnh thật luôn có nhiễu, detector luôn có lúc sai, và vật đang theo dõi không bao giờ đi đúng một đường thẳng. Probability là ngôn ngữ để nói "chắc cỡ nào", còn statistics là cách tóm một đống số thành vài con số dễ dùng. Bài này gom những phần cả khoá học cần: histogram, mean và variance, Gaussian, covariance, Bayes rule, và cách gộp hai phép đo có nhiễu.
@@ -285,5 +285,3 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Mean và variance, 
 - Simon Prince, *Computer Vision: Models, Learning, and Inference* (2012, có bản PDF miễn phí trên trang của tác giả), chương 2 tới 5: probability, distribution và Gaussian viết riêng cho người học vision.
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), Appendix B về Bayesian modeling.
 - Sebastian Thrun, Wolfram Burgard và Dieter Fox, *Probabilistic Robotics* (2005), chương 3: gộp các phép đo có nhiễu theo thời gian.
-
-Bài tiếp theo là 0.4: machine learning cơ bản, từ classification, loss tới overfitting và cách đo một detector.

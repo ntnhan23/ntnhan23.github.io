@@ -5,14 +5,14 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Edges"
 summary: "Noise, what an edge is, smoothing before differentiating, point and line detection, Sobel, Laplacian and LoG, Canny step by step, then contours as chain codes and polylines, with worked examples."
 lang: "en"
-translation: "2026-12-20-cv-2-edges-contours"
+translation: "cv/2-edges-contours"
 twin: "yes"
 ---
 
 Look at a pencil sketch with only a few outlines and you still see at once whether it is a cat or a chair. Most shape information lives in **edges**: places where brightness changes suddenly. This lesson goes from a noisy pixel to the Canny algorithm, then to storing linked edges compactly as **contours**.
 
 > [!key] What you need
-> Lesson [0.2](/blog/2026-12-20-cv-0-2-derivative-gradient-en) (derivatives, gradient, central difference) and lesson [0.5](/blog/2026-12-20-cv-0-5-digital-images-convolution-en) (digital images, convolution, Gaussian blur). Level A means compute it by hand, B means understand and remember, C means read once.
+> Lesson [0.2](/learn/cv/0-2-derivative-gradient-en) (derivatives, gradient, central difference) and lesson [0.5](/learn/cv/0-5-digital-images-convolution-en) (digital images, convolution, Gaussian blur). Level A means compute it by hand, B means understand and remember, C means read once.
 
 > [!tip] Route
 > Images and noise. What an edge is and where it comes from. Edges in 1D: smooth, then differentiate. Point and line detection with masks. The 2D gradient with Sobel. Second derivatives: Laplacian, LoG, zero-crossings. Canny in five steps. Finally contours: chain code, the Ψ-s plot, polylines.
@@ -559,5 +559,3 @@ Work them on paper before opening the solutions.
 - Marr and Hildreth, *Theory of Edge Detection*, 1980: the origin of LoG and zero-crossings.
 - CMU 16-385 lecture on image gradients and edges, Stanford CS131 lecture on edge detection.
 - Rob Fergus's slides (NYU), a reference used by the lecturer.
-
-Next is part 3: corners and blobs.

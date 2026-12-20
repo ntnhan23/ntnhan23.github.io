@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Derivatives on a row of pixels, image gradients, the chain rule, gradient descent and backpropagation on one neuron, with hand-worked examples."
 lang: "en"
-translation: "2026-12-20-cv-0-2-derivative-gradient"
+translation: "cv/0-2-derivative-gradient"
 twin: "yes"
 ---
 
@@ -398,5 +398,3 @@ If you miss one, reread the matching part: question 1 Derivative, 2 Finite diffe
 - Stanford CS231n, the notes *Backpropagation, Intuitions*: the chain rule on a computational graph, the same style as the Backpropagation part above.
 - Simon Prince, *Understanding Deep Learning* (2023, free at udlbook.github.io), chapter 6 (gradient descent) and chapter 7 (backpropagation).
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), chapter 3 (linear filtering) and chapter 7 (edge detection).
-
-Next is lesson 0.3: probability and statistics, the base for Gaussians, histograms, RANSAC and the Kalman filter.

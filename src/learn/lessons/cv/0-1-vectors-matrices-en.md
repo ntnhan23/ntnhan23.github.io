@@ -5,7 +5,7 @@ author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
 summary: "Vectors, the dot product, matrices, determinants, eigenvalues, homogeneous coordinates and least squares, each with a small example to work by hand."
 lang: "en"
-translation: "2026-12-20-cv-0-1-vectors-matrices"
+translation: "cv/0-1-vectors-matrices"
 twin: "yes"
 ---
 
@@ -340,5 +340,3 @@ If you miss one, reread the matching part: question 1 Vectors and Dot product, 2
 - Gilbert Strang, MIT 18.06 Linear Algebra (MIT OpenCourseWare): the full course if you want eigenvalues and least squares in depth.
 - 3Blue1Brown, *Essence of linear algebra*: visual videos on matrices as transformations and the determinant as area.
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), chapter 2 (homogeneous coordinates, cameras) and Appendix A (linear algebra, least squares).
-
-Next is lesson 0.2: derivatives, gradient and the chain rule.

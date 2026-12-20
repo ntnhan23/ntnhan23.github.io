@@ -316,7 +316,7 @@ function Lesson({ l }) {
   );
   if (l.href) return <a className="lr-ls" href={l.href} data-full="">{inner}</a>;
   return l.slug
-    ? <a className="lr-ls" href={`/blog/${l.slug}`}>{inner}</a>
+    ? <a className="lr-ls" href={`/learn/${l.slug}`}>{inner}</a>
     : <div className="lr-ls soon">{inner}</div>;
 }
 
@@ -478,7 +478,7 @@ function RightPage({ s }) {
       <div className="lr-list">{first.lessons.map((l) => <Lesson key={l.no} l={l} />)}</div>
       <div className="lr-part" style={{ marginTop: 14 }}><span className="mono">Then</span><h3 className="h">From the lectures</h3></div>
       <ol className="lr-parts">
-        {rest.map((p) => <li key={p.no}><span className="lr-no">{p.no}</span>{p.slug ? <a className="lr-pl" href={`/blog/${p.slug}`}>{p.title}<span className="lr-rd">read</span></a> : p.title}</li>)}
+        {rest.map((p) => <li key={p.no}><span className="lr-no">{p.no}</span>{p.slug ? <a className="lr-pl" href={`/learn/${p.slug}`}>{p.title}<span className="lr-rd">read</span></a> : p.title}</li>)}
       </ol>
     </div>
   );

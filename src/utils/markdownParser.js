@@ -78,3 +78,24 @@ export function getPostBySlug(slug) {
   const posts = getAllPosts();
   return posts.find(post => post.slug === slug);
 }
+
+/**
+ * Learn lessons: src/learn/lessons/<subject>/<name>.md, slug "<subject>/<name>",
+ * served at /learn/<subject>/<name>. Same front matter as a post.
+ */
+let cachedLessons = null;
+
+export function getAllLessons() {
+  if (cachedLessons) return cachedLessons;
+  const files = import.meta.glob('../learn/lessons/*/*.md', { query: '?raw', import: 'default', eager: true });
+  cachedLessons = Object.entries(files).map(([path, raw]) => {
+    const lesson = parseFrontmatter(path, raw);
+    lesson.slug = path.split('/').slice(-2).join('/').replace(/\.md$/, '');
+    return lesson;
+  });
+  return cachedLessons;
+}
+
+export function getLessonBySlug(slug) {
+  return getAllLessons().find((l) => l.slug === slug);
+}

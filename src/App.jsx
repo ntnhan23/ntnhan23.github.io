@@ -62,6 +62,7 @@ export default function App() {
         <Route path="/blog" element={<BlogList />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/learn" element={<Learn />} />
+        <Route path="/learn/:subject/:lesson" element={<BlogPost learn />} />
       </Routes>
     </div>
   );
