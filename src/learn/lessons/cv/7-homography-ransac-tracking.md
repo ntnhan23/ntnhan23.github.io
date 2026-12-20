@@ -14,7 +14,7 @@ Quay điện thoại chụp hai nửa dãy nhà ở bài 3. Máy tìm đúng c�
 > Bài [0.1](/learn/cv/0-1-vectors-matrices) về matrix, vector và least squares, [0.3](/learn/cv/0-3-probability-statistics) về probability, Gaussian và covariance, [1](/learn/cv/1-camera-calibration) về camera và DLT, [3](/learn/cv/3-corners-blobs) về keypoint. Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
 
 > [!tip] Lộ trình
-> Nhìn một ô vuông qua năm kiểu transformation. Dùng bốn cặp corner để tìm homography, rồi dùng RANSAC để chọn những cặp đáng tin. Sang tracking, ta giữ nhiều phỏng đoán bằng particle filter, tính hai frame bằng Kalman filter, rồi dịch cửa sổ màu bằng mean-shift. Sau thẻ ghi nhớ có hai phần mở rộng về inverse warping và lúc nào nên resample.
+> Nhìn một ô vuông qua năm kiểu transformation. Dùng bốn cặp corner để tìm homography, rồi dùng RANSAC để chọn những cặp đáng tin. Sang tracking, ta giữ nhiều phỏng đoán bằng particle filter, tính hai frame bằng Kalman filter, rồi dịch cửa sổ màu bằng mean-shift. Sau thẻ ghi nhớ có bốn phần mở rộng ngoài chương trình: inverse warping, adaptive RANSAC, Kalman filter nhìn như phép nhân hai Gaussian, và lúc nào nên resample.
 
 # 2D transformations
 
@@ -119,7 +119,7 @@ $$
 
 ## Bốn bước trong slide
 
-1. **Detect and describe.** Tìm keypoint. Với SIFT, mỗi vùng quanh keypoint có một vector mô tả hướng gradient, gọi là descriptor.
+1. **Detect and describe.** Tìm keypoint. Với SIFT ở bài [4](/learn/cv/4-sift-hog), mỗi vùng quanh keypoint có một vector mô tả hướng gradient, gọi là descriptor.
 2. **Match.** Đo Euclidean distance giữa các descriptor. Gọi hai khoảng cách nhỏ nhất là $d_1\le d_2$. Slide loại cặp có $d_1/d_2>0.8$. Với $3,5$ thì $0.6$, giữ. Với $9,10$ thì $0.9$, loại vì có hai cửa sổ gần giống nhau. Nếu cả hai bằng 0 thì hòa, bỏ cặp mơ hồ.
 3. **Estimate.** Dùng DLT trên từng nhóm bốn cặp mà RANSAC chọn. Chấm điểm bằng độ lệch vị trí trên ảnh.
 4. **Project.** Chọn một mặt chung để ghép. Ví dụ lấy ảnh hai làm mốc, đưa ảnh một sang bằng $H$, rồi trộn màu ở vùng chồng nhau. Muốn chép một vùng ảnh hai về ảnh một như hình trong slide thì chiều ánh xạ điểm là $H^{-1}$.
@@ -156,10 +156,10 @@ u&v&1&0&0&0&-uu'&-vu'&-u'\\
 \end{bmatrix}.
 $$
 
-> [!warn] Dấu và dấu phẩy trên slide
-> Dạng $x'=Hx$ dùng $x'=(w'u',w'v',w')^\top$. Nếu viết $x'=(u',v',1)^\top$ thì dùng $x'\sim Hx$. Trong bản chữ trích từ slide, một số dấu trừ và dấu phẩy trên bị mất. Có thể dùng $[-x^\top,0^\top,u'x^\top]$ thay cho $[x^\top,0^\top,-u'x^\top]$, miễn đổi dấu **cả hàng**. Tích cuối dùng tọa độ của cả hai ảnh.
+> [!warn] Dấu trên slide ngược với ở đây
+> Slide viết hai hàng là $[-u,-v,-1,0,0,0,uu',vu',u']$ và $[0,0,0,-u,-v,-1,uv',vv',v']$. Đó chính là hai hàng ở trên nhân với $-1$. Vế phải bằng 0 nên $Ah=0$ không đổi và $h$ tìm được giống hệt. Viết kiểu nào cũng được, miễn đổi dấu **cả hàng**. Slide cũng viết $x'=Hx$ với $x'=(w'u',w'v',w')^\top$. Nếu viết $x'=(u',v',1)^\top$ thì phải dùng $x'\sim Hx$, tức hai vế bằng nhau sau khi chia cho tọa độ cuối.
 
-Chồng $n$ cặp được $A$ cỡ $2n\times9$ và $Ah=0$. Có 8 DoF nên cần ít nhất **4 cặp**. Để bốn cặp xác định duy nhất một homography, mỗi ảnh phải có bốn điểm phân biệt và không có ba điểm nào thẳng hàng. Chọn cả bốn góc trên cùng một mép mái thì không biết điểm nằm dưới mái sẽ đi đâu. Gần thẳng hàng cũng làm kết quả nhạy với noise.
+Chồng $n$ cặp được $A$ cỡ $2n\times9$ và $Ah=0$. Mỗi cặp cho hai phương trình, còn $H$ có 8 DoF, nên cần ít nhất $8/2=4$ cặp. Đây là lý do slide nói “four matched points”. Để bốn cặp xác định duy nhất một homography, mỗi ảnh phải có bốn điểm phân biệt và không có ba điểm nào thẳng hàng. Chọn cả bốn góc trên cùng một mép mái thì không biết điểm nằm dưới mái sẽ đi đâu. Gần thẳng hàng cũng làm kết quả nhạy với noise.
 
 ## Giải đủ tám hàng (mức A)
 
@@ -285,16 +285,33 @@ $$
 
 ## Ví dụ laser trong slide (mức C)
 
-Slide còn dùng $H$ để đổi điểm ảnh $(x_1,x_2)$ sang tọa độ trên một bề mặt. Nếu chọn chiều từ ảnh tới mặt phẳng, nhân rồi chia như trên để lấy tọa độ thật. Muốn tính góc lái laser cần biết thêm vị trí thiết bị và trục đo góc.
+Homography không chỉ để ghép panorama. Slide 9 chụp một hành lang rồi warp ảnh đó thành ảnh nhìn thẳng từ trên xuống, các viên gạch sàn lại vuông vức. Làm được vậy vì sàn là **một mặt phẳng**, đúng điều kiện thứ nhất ở mục trước.
 
-> [!warn] Đọc hình theo trục đã chọn
-> Bản chữ ghi $z_2$ là khoảng cách tới mặt nhưng dòng arctan còn đọc được dùng $z_1/z_3$. Hình trục không hiện rõ. Với góc trong mặt phẳng đo từ trục $z_3$ về $z_1$, dùng $\operatorname{atan2}(z_1,z_3)$ để giữ đúng góc phần tư. Ví dụ $(z_1,z_3)=(3,4)$ cho $0.644$ rad. Nếu đo độ nghiêng khỏi pháp tuyến với độ lệch ngang 3 và khoảng cách vuông góc $z_2=6$ thì đó là góc khác, $\arctan(3/6)\approx0.464$ rad.
+Slide 10 dùng cùng ý đó để lái một máy đo laser. Trên sàn đặt sáu cọc tiêu. Với mỗi cọc ta biết pixel $(x_1,x_2)$ của nó trong ảnh, đo từ tâm ảnh $O$ nên có thể âm. Ta cũng biết tọa độ thật $(z_3,z_1)$ của nó trên sàn do laser đo, tính bằng mm. Sáu cặp cho 12 phương trình, dư so với 8 ẩn, nên giải $H$ bằng DLT với SVD. Từ đó một pixel bất kỳ trên sàn đổi được ra tọa độ thật, rồi ra góc phải quay tia laser để chiếu trúng điểm đó.
+
+$$
+\begin{bmatrix}z_3\\z_1\\1\end{bmatrix}\sim
+H\begin{bmatrix}x_1\\x_2\\1\end{bmatrix},
+\qquad \theta=\arctan\frac{z_1}{z_3}.
+$$
+
+![Trái là ảnh, pixel đo từ tâm O. Phải là mặt sàn nhìn từ trên xuống, laser đặt ở gốc. Điểm (1200, 900) mm cần quay tia một góc khoảng 0.644 rad tính từ trục z3.](figures/cv17m-laser.svg)
+
+> [!ex] Tính tay
+> Giả sử nhân $H$ với một pixel được $(2400,1800,2)^\top$. Chia cho 2 được $(z_3,z_1)=(1200,900)$ mm. Góc là $\arctan(900/1200)=\arctan0.75\approx0.644$ rad, khoảng $36.9°$. Nếu điểm nằm phía bên kia trục, $z_1=-900$, thì góc là $-0.644$ rad.
+
+> [!warn] Đọc slide laser
+> - Slide viết dấu $=$ giữa hai vế. Phải hiểu là $\sim$: nhân xong, chia cho tọa độ thứ ba rồi mới đọc $z_3,z_1$.
+> - Thứ tự trong vector là $(z_3,z_1)$ và trục ngang của đồ thị là $z_3$. Đừng đổi chỗ tử và mẫu của arctan.
+> - Slide ghi “arctan($z_1/z_3$) or arctan($-z_1/z_3$) + π”. Dạng thứ hai bằng $\pi-\theta$, tức cùng tia đó nhưng góc đo từ chiều ngược lại của trục $z_3$. Ví dụ trên cho $\pi-0.644\approx2.498$ rad. Dùng dạng nào là tùy máy laser lấy mốc góc 0 ở đâu.
+> - $\arctan$ chỉ trả về góc trong khoảng từ $-\pi/2$ tới $\pi/2$. Nếu $z_3$ có thể âm, dùng $\operatorname{atan2}(z_1,z_3)$ để giữ đúng góc phần tư.
+> - Dòng “$z_2$: distance from the surface to laser device” là độ cao của máy so với mặt sàn. Nó không xuất hiện trong công thức góc.
 
 # Tracking và particle filter
 
 ## Từ một khuôn mặt tới nhiều phỏng đoán
 
-Trong panorama ta muốn biết cả bức tường đi đâu. Trong video của slide, bức tường đứng yên, người quay mặt rồi bước đi. Cho vị trí và kích thước mặt ở frame 1, ta cần tìm **chính khuôn mặt ấy** ở frame 2 rồi frame 3. Đây là single-object tracking.
+Trong panorama ta muốn biết cả bức tường đi đâu. Trong video của slide, bức tường đứng yên, người quay mặt rồi bước đi. Cho vị trí $(x,y)$ và kích thước $(m,n)$ của mặt ở frame 1, ta cần tìm **chính khuôn mặt ấy** ở frame 2 rồi frame 3. Đây là single-object tracking.
 
 **State** $x_t$ chứa những thứ ta muốn biết, ví dụ tâm và bề rộng mặt $(X,Y,b)$. **Measurement** $z_t$ là điều ta quan sát được ở frame $t$, ví dụ màu trong ảnh. **Motion model** cho biết từ state cũ vật có thể đi tới đâu. **Likelihood** $p(z_t\mid x_t)$ cho biết ảnh vừa thấy hợp với một state đến mức nào.
 
@@ -303,7 +320,7 @@ Nếu một người đi khuất sau cột, có thể họ ló ra ở bên trái
 > [!def] Particle filter
 > Mỗi **particle** là một state giả định $x_t^{(i)}$ kèm weight $w_t^{(i)}\ge0$. Tổng weight bằng 1. Cả đám xấp xỉ **posterior** $p(x_t\mid z_{1:t})$, tức phân bố state sau khi đã xem các frame tới $t$. Cộng weight trong một vùng để ước lượng xác suất vật ở đó.
 
-Đây là cách làm Monte Carlo, dùng mẫu ngẫu nhiên để xấp xỉ phân bố. Nó dùng được với motion model nonlinear và phân bố non-Gaussian có nhiều đỉnh. Slide nhắc đến Condensation trong vision. Ta sẽ tính bản **bootstrap filter**, trong đó motion model cũng là phân bố dùng để rút state mới.
+Đây là cách làm Monte Carlo, dùng mẫu ngẫu nhiên để xấp xỉ phân bố. Nó dùng được với motion model nonlinear và phân bố non-Gaussian có nhiều đỉnh. Slide liệt kê nhiều tên cho cùng ý tưởng này: Monte Carlo filter, survival of the fittest, Condensation (Isard và Blake, trong vision), bootstrap filter, particle filter. Ta sẽ tính bản **bootstrap filter**, trong đó motion model cũng là phân bố dùng để rút state mới.
 
 ## Vì sao phải nhân với likelihood?
 
@@ -326,8 +343,10 @@ Slide đặt $N=500$ particle quanh tâm $(x_1,y_1)$ đã biết. Với mỗi pa
 3. **Normalise.** Chia cho tổng, $w_i=\tilde w_i/\sum_j\tilde w_j$. Đọc kết quả ngay ở đây. Nếu cần posterior mean thì dùng $\sum_i w_ix_t^{(i)}$. Nếu tổng bằng 0, kiểm tra lỗi số hoặc tìm lại vật trên vùng rộng hơn trước khi chia.
 4. **Resample.** Rút lại $N$ lần có hoàn lại theo các weight. Một state có thể có nhiều bản sao, một state khác biến mất. Mỗi bản sao bắt đầu với $1/N$. Bước predict sau cho các bản sao rẽ sang những vị trí khác nhau nhờ noise.
 
+Pseudocode trên slide gói đúng bốn việc này vào một vòng lặp cho từng particle $i$. Dòng 4 chọn một particle cha theo weight cũ (resample). Dòng 5 rút state mới từ motion model (predict). Dòng 6 đặt weight bằng likelihood. Dòng 7 cộng dồn weight vào $\eta$, và dòng 10 chia mọi weight cho $\eta$ (normalise). $S_t$ là tập các cặp state và weight ở frame $t$.
+
 > [!warn] Vì sao slide có hai công thức weight?
-> Pseudocode đầu slide **resample trước predict** theo weight cũ. Khi đó cha đã được chọn theo weight, nên chỉ cần $\tilde w_i=L_i$. Dòng Sequential Importance Sampling (SIS) xét cả trường hợp chưa resample, khi đó phải giữ $\tilde w_i=w_{t-1}^{(i)}L_i$ nếu rút theo motion model. Đưa resample cuối frame này lên đầu frame sau là cùng một lần rút. Đừng nhân weight của cha lần nữa sau khi đã rút cha theo weight đó. Dòng “ISI” trong tactics nên đọc cùng mục SIS.
+> Pseudocode đầu slide **resample trước predict** theo weight cũ. Khi đó cha đã được chọn theo weight, nên chỉ cần $\tilde w_i=L_i$. Dòng Sequential Importance Sampling (SIS) xét cả trường hợp chưa resample, khi đó phải giữ $\tilde w_i=w_{t-1}^{(i)}L_i$ nếu rút theo motion model. Đưa resample cuối frame này lên đầu frame sau là cùng một lần rút. Đừng nhân weight của cha lần nữa sau khi đã rút cha theo weight đó. Dòng “ISI” trong tactics nên đọc cùng mục SIS. Ở trang Particle Calculation, slide ghi “Draw … by distribution $u_{t-1}$” và trộn chỉ số $k$ với $t$. Hãy hiểu là rút theo motion model $p(x_k\mid x_{k-1},u_{k-1})$. Dấu $\approx$ trước weight nghĩa là weight chưa normalise.
 
 ## Bốn particle trên một hàng pixel
 
@@ -349,7 +368,7 @@ $$
 
 ![Predict dịch bốn vị trí sang phải. Diện tích chấm biểu diễn weight. Ba lần rút rơi vào đoạn của 4 và một lần vào đoạn của 6.](figures/cv17g-particles.svg)
 
-**CSW** là cumulative sum of weights, $C_k=\sum_{i=1}^k w_i$. Tưởng tượng chia một thước dài 1 thành bốn đoạn có độ dài bằng weight. Rút $u$ đều trong $[0,1)$, lấy chỉ số đầu tiên có $C_k>u$. Ví dụ $u=0.66$ vượt $0.1$ nhưng chưa tới $0.7$, chọn $k=2$, tức vị trí 4.
+**CSW** là cumulative sum of weights, $C_k=\sum_{i=1}^k w_i$. Tưởng tượng chia một thước dài 1 thành bốn đoạn có độ dài bằng weight. Rút $u$ đều trong $[0,1)$, lấy chỉ số đầu tiên có $C_k>u$. Ví dụ $u=0.66$ vượt $0.1$ nhưng chưa tới $0.7$, chọn $k=2$, tức vị trí 4. Slide viết quy tắc này là $t=\arg\min_k\{CSW(k)>u_i\}$. Chữ $t$ ở đó là chỉ số của particle được chọn, không phải thời gian.
 
 Với $0.14,0.40,0.66,0.84$, chỉ số là $2,2,2,3$. Đám mới là $4,4,4,6$, mỗi weight $0.25$. Mean mới là $4.5$. Chênh lệch với $4.6$ đến từ lần rút ngẫu nhiên, đó là lý do ta thường đọc mean trước resample.
 
@@ -375,7 +394,7 @@ Khi state ban đầu là Gaussian, hai model linear và các noise Gaussian đ�
 
 ## State và measurement (mức A)
 
-Gọi $x_t$ là state thật, $z_t$ là measurement. Từ frame trước sang frame này có hai nguồn sai số. Quả bóng có thể không đi đều như ta tưởng. Và dù biết bóng đi đều, detector vẫn có thể đặt sai tâm do độ phân giải hữu hạn hoặc nhầm bóng với nền. Viết hai chuyện riêng.
+Gọi $x_t$ là state thật, $z_t$ là measurement. Từ frame trước sang frame này có hai nguồn sai số. Quả bóng có thể không đi đều như ta tưởng. Và dù biết bóng đi đều, detector vẫn có thể đặt sai tâm do độ phân giải hữu hạn hoặc nhầm bóng với nền. Slide gom chúng thành hai nhóm: sai số của **measurement** (thiết bị đo không chính xác, số đo mơ hồ, độ phân giải hữu hạn) và sai số của **model** (mô hình hóa chưa đúng, state tính ở bước trước vốn đã không chắc). Lời giải của slide là “tolerate the noise”: không cố xóa noise, mà mô tả nó bằng covariance rồi tính cùng với nó. Viết hai chuyện thành hai phương trình riêng.
 
 $$
 \begin{aligned}
@@ -394,7 +413,7 @@ $$
 | $P$ | Estimation error covariance của state đang ước lượng |
 
 > [!warn] Đổi ký hiệu khi đọc slide
-> Slide viết $a_i=Aa_{i-1}+Bu_{i-1}+w_{i-1}$ và $x_i=Ha_i+v_i$. Vậy $a_i$ của slide là $x_t$ ở đây, **$x_i$ của slide là $z_t$**, $A=F$, $C=Bu_{t-1}$. Nếu control đổi thì $C$ cũng đổi. Từ đây $H$ là measurement matrix, có thể hình chữ nhật. Homography ở đầu bài đã làm xong nhiệm vụ.
+> Slide viết $a_i=Aa_{i-1}+Bu_{i-1}+w_{i-1}$ và $x_i=Ha_i+v_i$. Vậy $a_i$ của slide là state $x_t$ ở đây, **$x_i$ của slide là measurement $z_t$**, $A=F$. Slide gộp $C=Bu_{i-1}$ và coi là hằng số. Slide dùng gạch trên đầu cho prior, $\bar a_i=\hat x_t^-$ và $\bar P_i=P_t^-$, còn $\hat a_i$ và $P_i$ là posterior. Từ đây $H$ là measurement matrix, có thể hình chữ nhật. Homography ở đầu bài đã làm xong nhiệm vụ.
 
 Giả sử các noise có mean 0, độc lập qua thời gian, độc lập với nhau và với state ban đầu. Khởi tạo $\hat x_0,P_0$ từ điều biết trước. Nếu biết vị trí khá chắc nhưng chưa biết tốc độ, cho variance tốc độ lớn. $Q,R$ đến từ model hoặc dữ liệu, ví dụ detector lệch với standard deviation 2 pixel thì $R=4$ pixel bình phương cho phép đo một chiều. Có thể cập nhật các thống kê đó khi có thêm dữ liệu phù hợp.
 
@@ -430,7 +449,28 @@ $$
 $$
 
 > [!key] Kiểm tra kích thước
-> Với $n$ thành phần state và $m$ số đo, $F,P,Q$ cỡ $n\times n$, $H$ cỡ $m\times n$, $S,R$ cỡ $m\times m$, $K$ cỡ $n\times m$. Hai dòng của slide dùng lại chữ $P_i$. Đọc phép trừ là $P_i^+-P_i^-=-K_iHP_i^-$, mọi $P$ bên phải công thức update đều là **prior**.
+> Với $n$ thành phần state và $m$ số đo, $F,P,Q$ cỡ $n\times n$, $H$ cỡ $m\times n$, $S,R$ cỡ $m\times m$, $K$ cỡ $n\times m$. Mọi $P$ ở vế phải của công thức gain và update đều là **prior** $P_t^-$.
+
+Slide viết đúng năm công thức này bằng ký hiệu riêng, hai dòng đầu là “Prediction Phase”, ba dòng sau là “Correction Phase”. Nên nhận ra được cả hai cách viết.
+
+$$
+\begin{aligned}
+\bar a_i&=A\hat a_{i-1}+C,\\
+\bar P_i&=AP_{i-1}A^\top+Q,\\
+K_i&=\bar P_iH^\top(H\bar P_iH^\top+R)^{-1},\\
+\hat a_i&=\bar a_i+K_i(x_i-H\bar a_i),\\
+P_i&=\bar P_i-K_iH\bar P_i.
+\end{aligned}
+$$
+
+![Vòng lặp của Kalman filter. Predict dùng model và Q để ra prior. Update dùng measurement z và R để ra posterior. Posterior quay lại làm điểm xuất phát cho frame sau.](figures/cv17o-loop.svg)
+
+Thứ tự khởi động theo slide: xác định $A,H,C$, đặt $P_0$ và $\hat a_0$, xác định $Q,R$. Phép tính đầu tiên là $\bar P_1=AP_0A^\top+Q$, sau đó tới $K_1$, rồi update, rồi lặp lại cho frame 2.
+
+> [!warn] Ba chỗ dễ vấp trên slide Kalman
+> - Trong công thức gain, slide viết $H_i^\top$ ở một chỗ và $H^\top$ ở chỗ khác. Cả hai là cùng một matrix $H$.
+> - Mục “Startup of recursion” ghi “Initialize $\bar a_0$”. Thứ cần khởi tạo là estimate ban đầu $\hat a_0$ cùng với $P_0$, vì ở bước 0 chưa có prediction nào. Danh sách đó cũng đánh số 3 hai lần.
+> - Slide viết $P_i=E[(a_i-\hat a_i)(a_i-\hat a_i)^\top]$ và nói các công thức “are found by optimizing $P_i$”. Nghĩa là chọn $K_i$ sao cho tổng các variance trên đường chéo của $P_i$ nhỏ nhất. Mục ngay dưới làm phép tối ưu đó cho trường hợp chỉ có một số.
 
 ## Vì sao gain có dạng này? (mức B)
 
@@ -445,7 +485,7 @@ $$
 ![Cùng prediction ở 10 và measurement ở 12. Khi R tăng từ 1 lên 9, đường posterior lùi từ 11.5 về 10.5 và rộng hơn.](figures/cv17i-gain.svg)
 
 > [!warn] “Optimal” trong slide
-> Với giả thiết linear Gaussian ở trên và thống kê đúng, Kalman filter cho conditional mean, tối ưu theo mean squared error. Nếu chỉ biết các moment bậc một và hai với các điều kiện không tương quan thích hợp, kết luận thông thường là tối ưu trong lớp affine estimator. Detector bám nhầm vật không tự trở thành Gaussian noise nhỏ.
+> Slide nói Kalman filter “optimal” vì nó dùng cả ba nguồn thông tin: hiểu biết về hệ và thiết bị đo ($F$, $H$), mô tả thống kê của noise và độ bất định ($Q$, $R$), và điều kiện ban đầu ($\hat x_0$, $P_0$). Nói chính xác hơn: với giả thiết linear Gaussian ở trên và thống kê đúng, Kalman filter cho conditional mean, tối ưu theo mean squared error. Nếu chỉ biết các moment bậc một và hai với các điều kiện không tương quan thích hợp, kết luận thông thường là tối ưu trong lớp affine estimator. Detector bám nhầm vật không tự trở thành Gaussian noise nhỏ.
 
 ## Constant velocity trong 1D, đủ hai bước (mức A)
 
@@ -520,98 +560,204 @@ Tự kiểm tra bằng ô trên trái. Sau update nó bằng $(1-K_{t,1})P_{t,11
 
 ## 2D Ball Tracking trong slide (mức B)
 
-Ảnh là 2D nhưng slide giả sử bóng luôn có mặt và chạy ngang theo một hướng. Tìm bóng bằng cách match gần vị trí dự đoán. Dùng state $a=(x,r,\dot x,\ddot x)^\top$ gồm tâm ngang, radius, vận tốc và gia tốc. Đọc matrix chuyển một frame của slide theo từng hàng.
+Slide kết thúc phần Kalman bằng một bài toán cụ thể: cho một chuỗi ảnh có thứ tự thời gian và vị trí quả bóng ở một ảnh, hãy bám theo bóng. Ảnh là 2D nhưng slide giả sử bóng luôn có mặt và chỉ chạy ngang theo một hướng, nên chỉ cần một tọa độ. Muốn dùng Kalman filter phải trả lời hai câu: state gồm những gì, và measurement lấy từ đâu. Slide chọn state $a=(x,r,\dot x,\ddot x)^\top$ gồm tâm ngang, radius, vận tốc và gia tốc. Measurement có được bằng cách match bóng quanh vị trí dự đoán.
+
+Đọc matrix chuyển một frame của slide theo từng hàng. Hàng một là $x'=x+\dot x$. Hàng hai giữ nguyên radius. Hàng ba là $\dot x'=\dot x+\ddot x$. Hàng bốn giữ nguyên gia tốc.
 
 $$
 A=\begin{bmatrix}
 1&0&1&0\\0&1&0&0\\0&0&1&1\\0&0&0&1
-\end{bmatrix},\qquad a_i^-=A\hat a_{i-1}+C.
+\end{bmatrix},\qquad \bar a_i=A\hat a_{i-1}+C.
 $$
 
-Ví dụ $\hat a=(10,3,2,1)^\top$ thì trước khi cộng $C$ được $(12,3,3,1)^\top$. Bản chữ có vẻ ghi $C=(0,0,0,6)^\top$. Nếu dùng đúng cột đó thì gia tốc mới là $1+6=7$. Đây là số cộng vào state, không tự đặt giới hạn gia tốc.
+Ví dụ $\hat a=(10,3,2,1)^\top$ thì trước khi cộng $C$ được $(12,3,3,1)^\top$. Slide cho $C=(0,0,0,6)^\top$. Cộng cột đó vào thì gia tốc mới là $1+6=7$, và mỗi frame lại tăng thêm 6.
 
-> [!warn] Hai chỗ cần kiểm tra trên slide bóng
+> [!warn] Ba chỗ cần kiểm tra trên slide bóng
+> - Trang Problem Abstraction mô tả state là “position (center), radius, and maximum movement acceleration”, trang sau lại ghi “[x-center, radius, speed, acceleration]”. Dùng bản bốn thành phần vì nó khớp với $A$ cỡ $4\times4$. Số 6 trong $C$ có lẽ ứng với “maximum acceleration”, nhưng cộng 6 vào gia tốc ở mỗi frame thì gia tốc tăng mãi. Khi tính tay, cứ làm đúng theo $A$ và $C$ đề cho.
 > - Hàng đầu dùng $x'=x+\dot x$ (Euler với bước 1). Nếu đề nói gia tốc không đổi trong cả khoảng thời gian, công thức động học chính xác là $x'=x+\dot x+\ddot x/2$, hàng đầu $[1,0,1,1/2]$. Ví dụ trên sẽ cho $12.5$.
-> - Bản chữ cho $P_0=100I_4$, $Q=0.01I_4$, nhưng $H$ hiện như bốn hàng chỉ có ô đầu bằng 1 trong khi $R$ có hai hàng. Không cộng được $HP^-H^\top$ cỡ $4\times4$ với $R$ cỡ $2\times2$. Nếu đo cả tâm ngang và radius, **một cách sửa theo giả thiết đó** là
+> - Slide cho $P_0=100I_4$, $Q=0.01I_4$ và vẽ $H$ là matrix $4\times4$ chỉ có ô trên trái bằng 1, trong khi $R$ cỡ $2\times2$. Không cộng được $HP^-H^\top$ cỡ $4\times4$ với $R$ cỡ $2\times2$. Nếu đo cả tâm ngang và radius, **một cách sửa theo giả thiết đó** là
 > $$
 > H=\begin{bmatrix}1&0&0&0\\0&1&0&0\end{bmatrix},
 > \quad R=\begin{bmatrix}0.28&0.0045\\0.0045&0.0045\end{bmatrix}.
 > $$
 > Nếu chỉ đo tâm ngang, dùng $H=[1,0,0,0]$ và $R=[0.28]$.
 
+$P_0=100I_4$ lớn hơn $R$ rất nhiều, nghĩa là lúc đầu ta gần như không biết gì về state và sẽ tin gần hết vào số đo đầu tiên. Thử với $H=[1,0,0,0]$. Hàng một của $A$ là $[1,0,1,0]$ nên ô trên trái của $\bar P_1$ bằng $100(1^2+1^2)+0.01=200.01$. Gain của vị trí là $200.01/(200.01+0.28)\approx0.9986$, gần như nhảy thẳng tới measurement. Sau vài frame $P$ co lại và gain giảm dần.
+
 Sang bài [12](/learn/cv/12-multi-object-tracking), SORT giữ một Kalman filter cho mỗi bounding box. Cặp $(p,\dot p)$ ở đây trở thành nhiều cặp cho tâm và diện tích. Frame 1 ở trên cho đúng phép sửa $10+0.75(12-10)=11.5$ của bài đó. Khi có nhiều người, còn phải quyết định detection nào thuộc về track nào trước khi update.
 
 # Mean-shift
 
-## Kernel density estimate (mức B)
+## Dịch về phía đông hơn (mức A)
 
-Kalman filter cần một measurement. Giả sử đang bám chiếc áo đỏ. Ở frame mới ta thấy nhiều pixel đỏ, nhưng chưa biết lấy đâu làm tâm áo. Hãy đặt một cửa sổ quanh vị trí cũ. Nếu pixel đỏ tụ nhiều bên phải thì dịch tâm sang phải, rồi **tính lại trên cửa sổ mới**. Đó là trực giác của mean-shift.
+Kalman filter cần một measurement. Giả sử đang bám chiếc áo đỏ. Ở frame mới ta thấy nhiều pixel đỏ, nhưng chưa biết lấy đâu làm tâm áo. Hãy đặt một cửa sổ quanh vị trí cũ. Nếu pixel đỏ tụ nhiều bên phải thì dịch tâm sang phải, rồi **tính lại trên cửa sổ mới**. Lặp tới khi cửa sổ đứng yên. Đó là mean-shift. Slide mô tả nó là thuật toán lặp, dịch một điểm tới trung bình của các điểm dữ liệu quanh nó, dùng cho clustering, mode seeking, ước lượng mật độ và tracking.
 
-Trước hết bỏ màu đi. Cho $n$ vị trí $x_i$ trong không gian $d$ chiều. Để biết chỗ nào đông, đặt lên mỗi điểm một gò nhỏ có tổng khối lượng 1, gọi là **kernel**, rồi lấy trung bình. Bề rộng $h>0$ gọi là **bandwidth**. Khi kéo rộng $h$ lần trên mỗi trục, phải chia chiều cao cho $h^d$ để giữ nguyên khối lượng. Được **kernel density estimate** (KDE)
+Trước hết bỏ màu đi, chỉ giữ vị trí. Cho $n$ điểm dữ liệu $x_i$ trong không gian $d$ chiều. Ta đang đứng ở $x$ và muốn lấy trung bình các điểm ở gần. Cần một hàm cho biết mỗi điểm được tính nặng hay nhẹ tùy theo nó cách $x$ bao xa. Hàm đó gọi là **kernel** $K$.
 
-$$
-\hat f_h(y)=\frac{1}{nh^d}\sum_{i=1}^n
-K\left(\frac{y-x_i}{h}\right).
-$$
-
-Đỉnh cục bộ của mật độ gọi là **mode**. $h$ nhỏ có thể cho mỗi điểm một đỉnh, $h$ lớn dễ gộp hai cụm. Muốn đi lên dốc, ta cần biết phía nào có nhiều điểm kéo hơn. Với kernel đối xứng tròn, viết $K(u)=c_d k(\|u\|^2)$, trong đó $c_d$ chuẩn hóa tổng khối lượng. Đặt $r_i=\|y-x_i\|^2/h^2$ và $g(r)=-k'(r)$.
-
-Lấy gradient theo $y$. Mỗi $r_i$ cho $2(y-x_i)/h^2$. Đổi dấu vào $g$ thì phần phụ thuộc hướng là $\sum_i g(r_i)(x_i-y)$. Chia cho tổng weight dương để được bước dịch tính bằng đơn vị vị trí.
-
-> [!def] Mean-shift vector
+> [!def] Sample mean và mean shift
 > $$
-> m_h(y)=\frac{\sum_i x_i g(r_i)}{\sum_i g(r_i)}-y,
-> \qquad y_{\rm new}=y+m_h(y).
+> m(x)=\frac{\sum_{i=1}^n K(x-x_i)\,x_i}{\sum_{i=1}^n K(x-x_i)}.
 > $$
-> Vector là **mean mới trừ tâm cũ**. Tâm mới chính là weighted mean. Lặp tới khi bước dịch đủ nhỏ hoặc hết số lần cho phép. Nếu mẫu số bằng 0 thì không có hướng để đi, cần tìm lại hoặc mở rộng vùng tìm kiếm.
+> $m(x)$ là **sample mean** tại $x$ với kernel $K$. Hiệu $m(x)-x$ gọi là **mean shift**. Thuật toán lặp $x\leftarrow m(x)$ và dừng khi $m(x)=x$. Dãy $x,m(x),m(m(x)),\ldots$ gọi là **trajectory** của $x$.
 
-- **Gaussian.** $k(r)=e^{-r/2}$ nên $g(r)=e^{-r/2}/2$. Hệ số $1/2$ triệt tiêu trong tỉ số. Điểm xa vẫn kéo, nhưng yếu.
-- **Epanechnikov.** $k(r)=\max(0,1-r)$. Bên trong bán kính $h$, $g=1$, bên ngoài $g=0$. Tại biên không có derivative, ta quy ước bỏ điểm đúng biên. Vậy **KDE là các vòm parabol**, còn bước dịch chỉ lấy mean đều của các điểm bên trong.
+Kernel đơn giản nhất là **flat kernel**: $K=1$ nếu điểm dữ liệu cách $x$ không quá $h$, ngoài ra bằng 0. Khi đó $m(x)$ là trung bình thường của các điểm trong cửa sổ. Bán kính $h$ gọi là **bandwidth**. Nếu cửa sổ rỗng thì mẫu số bằng 0 và không có hướng để đi, phải mở rộng cửa sổ hoặc tìm lại.
+
+Slide còn một ý: nếu tính sample mean ở nhiều điểm thì mỗi vòng lặp cập nhật tất cả các điểm cùng lúc. Đó là cách dùng mean-shift để clustering. Cho mọi điểm cùng đi, những điểm dừng ở cùng một chỗ thuộc cùng một cụm.
 
 ## Mean-shift 1D (mức A)
 
 > [!ex] Tính tay
-> Cho $1,2,3,4,4,9$, hai quan sát cùng ở 4. Dùng Epanechnikov, $h=2.4$, bắt đầu $y=0.5$. Ở 1D, $K(u)=\frac34\max(0,1-u^2)$. Lần đầu chỉ 1 và 2 góp vào KDE.
-> $$
-> \hat f_h(0.5)=\frac{3}{4(6)(2.4)}
-> \left(2-\frac{0.5^2+1.5^2}{2.4^2}\right)\approx0.0816.
-> $$
+> Cho dữ liệu $1,2,3,4,4,9$, hai quan sát cùng ở 4. Dùng flat kernel với $h=2.4$, bắt đầu ở $x=0.5$. Mỗi bước: liệt kê các điểm cách $x$ không quá $2.4$, lấy trung bình, dời $x$ tới đó.
 
-| $y$ | Trong cửa sổ | Mean | $m_h(y)$ | $\hat f_h(y)$ |
-|---|---|---|---|---|
-| 0.5 | 1, 2 | 1.5 | +1 | 0.0816 |
-| 1.5 | 1, 2, 3 | 2 | +0.5 | 0.1314 |
-| 2 | 1, 2, 3, 4, 4 | 2.8 | +0.8 | 0.1700 |
-| 2.8 | 1, 2, 3, 4, 4 | 2.8 | 0 | 0.1989 |
+| $x$ | Trong cửa sổ | $m(x)$ | $m(x)-x$ |
+|---|---|---|---|
+| 0.5 | 1, 2 | 1.5 | +1 |
+| 1.5 | 1, 2, 3 | 2 | +0.5 |
+| 2 | 1, 2, 3, 4, 4 | 2.8 | +0.8 |
+| 2.8 | 1, 2, 3, 4, 4 | 2.8 | 0 |
 
-![KDE có hai đỉnh. Cửa sổ đi từ 0.5 tới 1.5 rồi 2 và 2.8. Hai chấm ở 4 cùng đóng góp, còn 9 nằm ngoài.](figures/cv17k-modes.svg)
+![Đường cong phía trên là mật độ điểm, mục sau sẽ giải thích. Cửa sổ đi từ 0.5 tới 1.5 rồi 2 và 2.8. Hai chấm ở 4 cùng đóng góp, còn 9 nằm ngoài.](figures/cv17k-modes.svg)
 
-Ở $y=2$, đầu phải cửa sổ là $4.4$ nên cả hai số 4 vừa vào. Tổng $14$ chia $5$ được $2.8$. Dịch thêm lần nữa vẫn cùng nhóm nên dừng. Bắt đầu ở 9 thì chỉ thấy 9 và đứng yên ở đỉnh thấp hơn. Mean-shift tìm **cục bộ**, phụ thuộc điểm bắt đầu.
+Ở $x=2$, đầu phải cửa sổ là $4.4$ nên cả hai số 4 vừa vào. Tổng $14$ chia $5$ được $2.8$. Dịch thêm lần nữa vẫn cùng nhóm nên $m(x)=x$ và dừng. Trajectory là $0.5,1.5,2,2.8$. Bắt đầu ở 9 thì chỉ thấy 9 và đứng yên ngay. Mean-shift tìm **cục bộ**, kết quả phụ thuộc điểm bắt đầu.
 
-## Colour histogram tracking (mức B)
+## Kernel và profile (mức B)
 
-Trên ảnh, ta cần ưu tiên màu của vật và tránh để nền ở mép cửa sổ lấn át. Các trang Object Modeling, Target Candidate và Kernel chỉ còn tiêu đề trong bản chữ. Phần này dùng cách của Comaniciu, Ramesh và Meer.
-
-1. **Target model.** Ở frame đầu, chia màu thành các bin. Mỗi pixel bỏ vào bin của mình một lượng $k(r_i)$, nên pixel sát tâm góp nhiều hơn. Chia cho tổng để có histogram $q$ của vật.
-2. **Target candidate.** Đặt cửa sổ ở tâm cũ hoặc vị trí predict trong frame mới. Tính histogram $p(y)$ tương tự. Đo độ giống bằng **Bhattacharyya coefficient** $\rho(y)=\sum_b\sqrt{p_b(y)q_b}$. Trùng hẳn thì bằng 1, không chung bin nào thì bằng 0.
-3. **Weight.** Một màu nhiều trên áo nhưng hiếm trong cửa sổ hiện tại rất đáng chú ý. Derivative của $\sqrt{p_bq_b}$ theo $p_b$ là $\frac12\sqrt{q_b/p_b}$. Bỏ hệ số chung, pixel thuộc bin $b_i$ nhận weight $w_i=\sqrt{q_{b_i}/p_{b_i}(y)}$. Chỉ tính với bin có đóng góp dương trong candidate.
-4. **Shift.** Nhân thêm weight màu vào bước mean-shift, với $x_i$ là **vị trí pixel**. Tính lại histogram ở tâm đề xuất. Nếu $\rho$ giảm, thử giảm nửa bước cho tới khi không giảm hoặc dừng ở tâm cũ. Lặp đến khi dịch đủ ít.
+Flat kernel coi mọi điểm trong cửa sổ như nhau. Ta có thể muốn điểm gần tâm nặng hơn điểm ở mép. Các kernel thường dùng chỉ phụ thuộc khoảng cách tới tâm, nên slide viết
 
 $$
-y_{\rm new}=\frac{\sum_i x_i w_i g(r_i)}{\sum_i w_i g(r_i)}.
+K(x)=k(\|x\|^2).
 $$
 
-![Ba pixel xanh và một đỏ. Histogram mẫu ưu tiên đỏ. Pixel đỏ ở 3 kéo tâm từ 1.5 về phía phải tới khoảng 2.14.](figures/cv17l-colour.svg)
+Hàm một biến $k$ gọi là **profile** của $K$. Slide yêu cầu $k$ không âm, không tăng (điểm xa hơn không được nặng hơn), liên tục từng khúc và có tích phân hữu hạn. Khi dùng bandwidth $h$, thay $x$ bằng $(x-x_i)/h$. Gọi $r$ là bình phương khoảng cách đã chia cho $h^2$. Ba kernel trên slide là
 
-> [!ex] Tính tay một bước theo màu
-> Thứ tự bin là đỏ, xanh. Cho $q=(0.8,0.2)$. Trên một hàng chỉ có bốn pixel ở $0,1,2,3$, ba pixel đầu xanh, cuối đỏ. Tâm $1.5$, Epanechnikov $h=2.5$ cho bốn đóng góp $0.64,0.96,0.96,0.64$. Tổng $3.2$, nên $p=(0.2,0.8)$ và $\rho=0.4+0.4=0.8$.
+| Kernel | $K(x)$ | Profile $k(r)$ |
+|---|---|---|
+| Flat | 1 nếu $\lVert x\rVert\le1$, ngoài ra 0 | 1 nếu $r\le1$ |
+| Epanechnikov | $\frac{d+2}{2C_d}(1-\lVert x\rVert^2)$ nếu $\lVert x\rVert\le1$ | $\frac{d+2}{2C_d}(1-r)$ nếu $r\le1$ |
+| Gaussian | $(2\pi)^{-d/2}e^{-\lVert x\rVert^2/2}$ | $(2\pi)^{-d/2}e^{-r/2}$ |
+
+$C_d$ là thể tích hình cầu đơn vị trong $d$ chiều. Ở 1D đó là độ dài đoạn $[-1,1]$, tức $C_1=2$, nên $K_E(x)=\frac34(1-x^2)$. Ở 2D, $C_2=\pi$ nên $K_E(x)=\frac2\pi(1-\|x\|^2)$. Các hằng số này làm cho kernel có tổng khối lượng 1.
+
+Cuối cùng slide định nghĩa thêm một kernel thứ hai $G(x)=g(\|x\|^2)$ với
+
+$$
+g(r)=-\frac{dk(r)}{dr}.
+$$
+
+Dấu trừ để $g\ge0$, vì $k$ không tăng. Profile Epanechnikov là đường thẳng dốc xuống nên $g$ là hằng số bên trong bán kính và bằng 0 bên ngoài. Nói cách khác, **$g$ của Epanechnikov chính là flat kernel**. Với Gaussian, $g(r)=\frac12k(r)$, vẫn là Gaussian.
+
+![Profile k là nét liền, g bằng trừ đạo hàm của k là nét đứt, đã bỏ hằng số. Profile Epanechnikov dốc đều nên g phẳng. Profile Gaussian cho g cũng là Gaussian.](figures/cv17n-kernels.svg)
+
+## Vì sao lấy trung bình lại leo lên đỉnh? (mức B)
+
+Vì sao slide cần tới $g$? Vì nó cho biết mean-shift đang leo lên cái gì. Để biết chỗ nào đông điểm, đặt lên mỗi điểm dữ liệu một gò nhỏ có dạng kernel $K$ rồi cộng lại. Được **kernel density estimate** (KDE)
+
+$$
+\hat f(x)=\frac{1}{nh^d}\sum_{i=1}^n
+k\left(\left\|\frac{x-x_i}{h}\right\|^2\right).
+$$
+
+Chia cho $h^d$ để mỗi gò giữ tổng khối lượng 1 khi bị kéo rộng ra. Đỉnh cục bộ của $\hat f$ gọi là **mode**. $h$ nhỏ có thể cho mỗi điểm một đỉnh riêng, $h$ lớn dễ gộp hai cụm thành một.
+
+Muốn leo lên đỉnh thì đi theo gradient. Đặt $r_i=\|x-x_i\|^2/h^2$. Derivative của $r_i$ theo $x$ là $2(x-x_i)/h^2$, derivative của $k$ là $-g$, nên
+
+$$
+\nabla\hat f(x)=\frac{2}{nh^{d+2}}\sum_i g(r_i)\,(x_i-x).
+$$
+
+Tách tổng ra thành hai thừa số.
+
+$$
+\sum_i g(r_i)\,(x_i-x)=\Big(\sum_i g(r_i)\Big)\big(m_g(x)-x\big).
+$$
+
+Ở đây $m_g(x)$ là sample mean tính bằng kernel $G$. Thừa số đầu là số dương. Vậy **mean shift tính bằng $g$ cùng hướng với gradient của KDE dựng bằng $k$**. Mỗi bước $x\leftarrow m_g(x)$ là một bước leo dốc. Bước tự dài ở chỗ thưa và ngắn dần khi tới gần đỉnh, không phải chọn learning rate.
+
+Kiểm tra bằng ví dụ 1D. Flat kernel là $g$ của Epanechnikov, nên bốn bước trong bảng đang leo trên KDE Epanechnikov với $h=2.4$. Tại $x=0.5$ chỉ có 1 và 2 góp vào.
+
+$$
+\hat f(0.5)=\frac{3}{4(6)(2.4)}
+\left(2-\frac{0.5^2+1.5^2}{2.4^2}\right)\approx0.0816.
+$$
+
+Tính tương tự ở $1.5$, $2$ và $2.8$ được $0.1314$, $0.1700$ và $0.1989$. Mật độ tăng sau mỗi bước, và $2.8$ đúng là đỉnh của đường cong trong hình. Bắt đầu ở 9 thì đứng ở đỉnh thấp hơn, $\hat f(9)\approx0.0521$.
+
+> [!warn] Chữ kernel trên slide đóng hai vai
+> Trang định nghĩa viết $m(x)$ với $K(x-x_i)$. Trang Tracking Algorithm lại viết công thức dịch với $g$. Hai trang khớp nhau nếu hiểu thế này: kernel đứng trong **phép lấy trung bình** là $G$, còn kernel dựng **mật độ** (và histogram màu ở mục sau) là $K$ với profile $k$. Nếu đề cho Epanechnikov làm $k$ thì phép trung bình là trung bình đều trong cửa sổ. Nếu đề cho flat kernel ngay trong công thức $m(x)$ thì cũng ra đúng phép tính đó. Slide ghi thêm rằng Epanechnikov là kernel cho mean square error nhỏ nhất khi ước lượng mật độ, còn Gaussian là kernel hay dùng hơn.
+
+## Mean-shift tracking bằng colour histogram (mức A)
+
+Quay lại chiếc áo đỏ. Cách của Comaniciu, Ramesh và Meer mà slide tóm tắt gồm ba ý: mô tả vật bằng phân bố màu của nó, tìm vật ở frame mới bằng cách so phân bố màu, và dùng mean-shift để dời cửa sổ tới nơi khớp nhất. Vậy ta cần ba thứ: histogram của vật mẫu, histogram tại vị trí đang thử, và một số đo độ giống giữa hai histogram.
+
+**Object model.** Ở frame đầu, lấy các pixel của vật, đặt gốc tọa độ ở tâm vật và co kích thước sao cho bán kính bằng 1 (slide viết $h=1$). Gọi vị trí các pixel là $x_i$ với $i=1,\ldots,n$. Chia màu thành $m$ bin, $b(x_i)$ là bin của màu tại pixel $x_i$. Pixel ở mép dễ là nền lọt vào, nên mỗi pixel không góp một phiếu tròn mà góp $k(\|x_i\|^2)$, càng gần tâm càng nhiều. Xác suất của màu $u$ trong model là
+
+$$
+q_u=C\sum_{i=1}^n k(\|x_i\|^2)\,\delta(b(x_i)-u),
+\qquad C=\Big[\sum_{i=1}^n k(\|x_i\|^2)\Big]^{-1}.
+$$
+
+$\delta$ là Kronecker delta, $\delta(a)=1$ nếu $a=0$, ngoài ra bằng 0. Nó chỉ làm một việc: chọn ra những pixel thuộc bin $u$. Hằng số $C$ làm cho các $q_u$ cộng lại bằng 1.
+
+**Target candidate.** Ở frame mới, đặt cửa sổ bán kính $h$ tại vị trí $y$. Gọi các pixel trong cửa sổ là $y_i$ với $i=1,\ldots,n_h$. Làm y hệt, chỉ khác là đo khoảng cách tới $y$ rồi chia cho $h$.
+
+$$
+p_u(y)=C_h\sum_{i=1}^{n_h}
+k\left(\left\|\frac{y-y_i}{h}\right\|^2\right)\delta(b(y_i)-u).
+$$
+
+$C_h$ là nghịch đảo của tổng các giá trị $k$ đó.
+
+**Độ giống.** Slide dùng **Bhattacharyya coefficient**
+
+$$
+\rho(p(y),q)=\sum_{u=1}^m\sqrt{p_u(y)\,q_u}.
+$$
+
+Vì các $p_u$ cộng lại bằng 1, vector $(\sqrt{p_1},\ldots,\sqrt{p_m})$ có độ dài 1, và vector của $q$ cũng vậy. Vậy $\rho$ là dot product của hai unit vector, tức **cosine** của góc giữa chúng. Hai histogram trùng nhau cho $\rho=1$, không chung bin nào cho $\rho=0$. Tracking là tìm $y$ làm $\rho$ lớn nhất ở mỗi frame, và $y$ đó là vị trí của vật.
+
+**Mỗi pixel kéo mạnh bao nhiêu?** Một màu có nhiều trên áo ($q_u$ lớn) nhưng còn ít trong cửa sổ hiện tại ($p_u(y)$ nhỏ) báo rằng cửa sổ nên đi về phía các pixel màu đó. Derivative của $\sqrt{p_uq_u}$ theo $p_u$ là $\frac12\sqrt{q_u/p_u}$. Bỏ hệ số chung, pixel $y_i$ thuộc bin $u=b(y_i)$ nhận weight
+
+$$
+w_i=\sqrt{\frac{q_u}{p_u(y)}}.
+$$
+
+Phần thay đổi được của $\rho$ khi đó có dạng một KDE trên các vị trí pixel, mỗi pixel nặng $w_i$. Ta leo lên KDE này bằng mean-shift với $g$ như mục trước.
+
+**Tracking algorithm.** Cho $\{q_u\}$ của model và vị trí $y$ của vật ở frame trước. Slide chia thành sáu bước.
+
+1. Lấy $y$ làm vị trí ban đầu trong frame hiện tại.
+2. Tính $\{p_u(y)\}$ và $\rho(p(y),q)$.
+3. Tính các weight $w_i$ rồi áp dụng mean shift để được vị trí mới $z$ theo công thức dưới đây.
+4. Tính $\{p_u(z)\}$ và $\rho(p(z),q)$.
+5. Chừng nào $\rho(p(z),q)<\rho(p(y),q)$ thì lùi nửa bước, $z\leftarrow\frac12(y+z)$.
+6. Nếu $\|z-y\|$ đủ nhỏ thì dừng. Nếu chưa, đặt $y\leftarrow z$ và quay lại bước 1.
+
+$$
+z=\frac{\sum_{i=1}^{n_h} w_i\,g(r_i)\,y_i}
+{\sum_{i=1}^{n_h} w_i\,g(r_i)},
+\qquad r_i=\left\|\frac{y-y_i}{h}\right\|^2.
+$$
+
+> [!warn] Công thức bước 3 trên slide không có weight
+> Slide viết $z=\sum_i g(r_i)\,y_i\big/\sum_i g(r_i)$, thiếu $w_i$. Tính đúng như vậy thì màu không hề tham gia vào phép dịch. Với $g$ phẳng và cửa sổ đối xứng quanh $y$, trung bình vị trí các pixel chính là $y$, cửa sổ đứng yên mãi. Bài báo gốc của Comaniciu, Ramesh và Meer có $w_i=\sqrt{q_u/p_u(y)}$ ở cả tử và mẫu như công thức ở trên. Khi thi, viết công thức của slide và nêu thêm $w_i$ nếu đề hỏi màu ảnh hưởng tới bước dịch ra sao.
+
+Slide ghi thêm mấy điều thực hành. Ở bước 3 chỉ xét các pixel trong một cửa sổ, kích thước cửa sổ đi theo $h$. Bước 5 để kiểm tra vị trí mới có thật sự khớp hơn không, và thử nghiệm cho thấy chỉ khoảng 0.1% số lần cần tới nó. Có thể dừng bước 5 và bước 6 khi $y$ và $z$ làm tròn về cùng một pixel. Để bám vật đổi kích thước thì thay đổi bán kính $h$. Bài báo gốc chạy lại với $h$ lớn hơn và nhỏ hơn 10% rồi giữ giá trị cho $\rho$ lớn nhất.
+
+![Ba pixel xanh và một đỏ. Histogram mẫu ưu tiên đỏ nên pixel đỏ có weight 2, pixel xanh 0.5. Pixel đỏ ở 3 kéo tâm từ y bằng 1.5 tới z khoảng 2.143.](figures/cv17l-colour.svg)
+
+> [!ex] Tính tay một vòng của thuật toán
+> Thứ tự bin là đỏ, xanh. Model có $q=(0.8,0.2)$. Trên một hàng có bốn pixel ở $y_i=0,1,2,3$, ba pixel đầu xanh, pixel cuối đỏ. Tâm cũ $y=1.5$, $h=2.5$, profile Epanechnikov $k(r)=1-r$ (hằng số triệt tiêu trong $C_h$).
 > 
-> Đỏ được $\sqrt{0.8/0.2}=2$, xanh được $0.5$. Cả bốn có $g=1$. Tâm mới là
+> **Bước 2.** $r_i=(y-y_i)^2/h^2$ lần lượt là $0.36,0.04,0.04,0.36$, nên $k(r_i)$ là $0.64,0.96,0.96,0.64$, tổng $3.2$. Bin đỏ chỉ có pixel cuối, nên $p=(0.64/3.2,\,2.56/3.2)=(0.2,0.8)$. Khi đó $\rho=\sqrt{0.2(0.8)}+\sqrt{0.8(0.2)}=0.8$.
+> 
+> **Bước 3.** Pixel đỏ có $w=\sqrt{0.8/0.2}=2$, pixel xanh có $w=\sqrt{0.2/0.8}=0.5$. Cả bốn nằm trong cửa sổ nên $g=1$.
 > $$
-> \frac{0.5(0+1+2)+2(3)}{3(0.5)+2}
-> =\frac{15}{7}\approx2.143.
+> z=\frac{0.5(0+1+2)+2(3)}{3(0.5)+2}
+> =\frac{7.5}{3.5}=\frac{15}{7}\approx2.143.
 > $$
-> Tính lại với cùng bốn pixel, tỉ lệ đỏ lên khoảng $0.301$, $\rho\approx0.864$, nên nhận bước này.
+> **Bước 4 và 5.** Tính lại histogram tại $z$ với cùng bốn pixel, tỉ lệ đỏ lên khoảng $0.301$ và $\rho\approx0.864>0.8$. Không phải lùi.
+> 
+> **Bước 6.** $\|z-y\|\approx0.64$ pixel, chưa đủ nhỏ. Đặt $y\leftarrow2.143$ rồi lặp tiếp. Nếu bỏ $w_i$ như công thức trên slide thì $z=(0+1+2+3)/4=1.5$, cửa sổ không nhúc nhích.
 
 > [!key] Chọn công cụ theo điều chưa biết
 > Mean-shift tìm một vị trí gần đó theo appearance, dễ lạc khi vật nhảy hẳn ra khỏi cửa sổ hoặc gặp nền cùng màu. Kalman filter kết hợp measurement với motion model. Particle filter giữ được nhiều khả năng, nhưng nếu cả đám bỏ sót vùng thật thì resample không tự sinh ra vị trí đã mất. Có thể dùng Kalman predict để đặt cửa sổ rồi lấy tâm mean-shift đáng tin làm measurement.
@@ -670,7 +816,9 @@ $$
 > - Dùng $e^s$ cho nhóm sạch dù $e$ là tỉ lệ outlier. Làm tròn $N$ xuống.
 > - Quên $F^\top$, cộng $R$ vào predict, hoặc dùng lại $P_0$ ở frame 2.
 > - Lấy chỉ số CSW làm vị trí. Giữ nguyên weight cũ của từng bản sao sau resample.
-> - Cộng cả mean mới vào tâm cũ. Chỉ cộng **vector dịch**.
+> - Cộng cả $m(x)$ vào $x$. Vị trí mới chính là $m(x)$, còn mean shift là hiệu $m(x)-x$.
+> - Quên weight $w_i$ ở bước dịch theo màu, hoặc lật ngược thành $\sqrt{p_u/q_u}$.
+> - Đổi chỗ $z_1$ và $z_3$ trong arctan của ví dụ laser, hoặc quên chia cho tọa độ thứ ba.
 
 # Năm câu tự kiểm tra
 
@@ -680,7 +828,7 @@ $$
 2. Write the DLT rows for $(2,-1)\to(4,3)$. Can four pairs determine a unique homography if three source points are collinear? Explain.
 3. For an affine model, use $e=0.2$, $p=0.95$ and independent selections. Find $s$, the clean-sample probability and $N$. What happens if only two pairs are sampled?
 4. Start from the updated frame 1 of the ball example, $\hat x_1=(11.5,2.5)^\top$ and $P_1$ as above. Keep $F,H,Q$ but take $R=[4]$ and $z_2=12$. Compute the new gain, state and covariance. Why does the position stay closer to 14?
-5. Three equally weighted predicted particles at $1,3,7$ have likelihoods $0.2,0.3,0.5$. Compute the weighted mean and resample with $0.12,0.52,0.91$. Separately, use the original three positions as unweighted data for one Epanechnikov mean-shift step from $y=2.5$ with $h=2$. Give the shift and new centre.
+5. Three equally weighted predicted particles at $1,3,7$ have likelihoods $0.2,0.3,0.5$. Compute the weighted mean and resample with $0.12,0.52,0.91$. Separately, use the original three positions as data for one mean-shift step from $x=2.5$ with a flat kernel of radius $h=2$. Give the sample mean $m(x)$ and the mean shift.
 
 > [!sol] Câu 1
 > $M=\begin{bmatrix}2&1&3\\0&1&-1\\0&0&1\end{bmatrix}$. Hàng cuối cho affine, khối linear có determinant 2. Hai vector đơn vị biến thành $(2,0)$ và $(1,1)$, dot product bằng 2 nên không vuông góc. Loại similarity và mọi họ hẹp hơn. Affine có 6 DoF.
@@ -707,7 +855,7 @@ $$
 > [!sol] Câu 5
 > Weight ban đầu bằng nhau nên sau normalise được $0.2,0.3,0.5$. Mean $=0.2+0.9+3.5=4.6$. CSW $0.2,0.5,1$ cho chỉ số $1,3,3$, vị trí $1,7,7$, mỗi weight $1/3$.
 > 
-> Với mean-shift, cửa sổ $(0.5,4.5)$ chứa 1 và 3. Mean bằng 2, vector dịch $2-2.5=-0.5$, tâm mới 2.
+> Với mean-shift, cửa sổ từ $0.5$ tới $4.5$ chứa 1 và 3. Sample mean $m(x)=(1+3)/2=2$, mean shift $m(x)-x=2-2.5=-0.5$, vị trí mới là 2.
 
 # Thẻ ghi nhớ
 
@@ -729,8 +877,12 @@ $$
 | Innovation | $y=z-H\hat x^-$, $S=HP^-H^\top+R$ |
 | Gain | $K=P^-H^\top S^{-1}$ |
 | Update | $\hat x=\hat x^-+Ky$, $P=(I-KH)P^-$ |
-| Mean-shift | $g=-k'$, dịch bằng weighted mean trừ tâm cũ |
-| Colour | $w_i=\sqrt{q_{b_i}/p_{b_i}}$, kiểm tra $\rho$ sau khi dịch |
+| Slide Kalman | $\bar a,\bar P$ là prior, $\hat a,P$ là posterior, $x_i$ là measurement |
+| Mean-shift | $m(x)$ là trung bình có weight $K(x-x_i)$. Lặp $x\leftarrow m(x)$ tới khi $m(x)=x$ |
+| Kernel | $K(x)=k(\lVert x\rVert^2)$, $g=-k'$. Epanechnikov cho $g$ phẳng |
+| Colour model | $q_u$ và $p_u(y)$ là histogram có weight $k$. $\rho=\sum_u\sqrt{p_uq_u}$ |
+| Colour shift | $w_i=\sqrt{q_u/p_u(y)}$, $z$ là weighted mean. Nếu $\rho$ giảm thì $z\leftarrow(y+z)/2$ |
+| Laser | $(z_3,z_1,1)^\top\sim H(x_1,x_2,1)^\top$, $\theta=\arctan(z_1/z_3)$ |
 
 # Mở rộng: inverse warping
 
@@ -739,6 +891,35 @@ Phần này nằm ngoài chương trình của thầy, không thi.
 Có $H$ rồi, ta còn phải **tô pixel**. Nếu cứ lấy từng pixel nguồn nhân $H$ rồi làm tròn để chép màu, một vùng phóng to sẽ có lỗ trống. Chẳng hạn $u'=2u$ đưa các cột $0,1,2$ tới $0,2,4$. Chưa ai tô cột 1 và 3.
 
 Duyệt từng pixel **đích** $x'$ rồi hỏi nguồn nào tô nó, $x\sim H^{-1}x'$. Cột 3 lấy từ $u=1.5$. Nếu cột 1 sáng 60 và cột 2 sáng 100 thì linear interpolation cho $0.5(60)+0.5(100)=80$. Trong 2D, **bilinear interpolation** làm như vậy theo hàng rồi theo cột với bốn hàng xóm. Đánh dấu riêng nơi nguồn nằm ngoài ảnh để lúc blend không trộn nhầm với màu đen.
+
+# Mở rộng: adaptive RANSAC
+
+Phần này nằm ngoài chương trình của thầy, không thi.
+
+Công thức $N$ cần tỉ lệ outlier $e$, nhưng trước khi chạy ta thường chẳng biết $e$. Sách của Hartley và Zisserman để chính RANSAC ước lượng nó. Bắt đầu bi quan với $N=\infty$. Mỗi khi tìm được một model có nhiều inlier hơn kỷ lục cũ, lấy $e$ bằng 1 trừ tỉ lệ inlier vừa đạt rồi tính lại $N$. Dừng khi số lần đã thử đạt tới $N$ hiện tại.
+
+Ví dụ có 100 cặp, $s=4$, $p=0.99$. Lần thử thứ 3 được 40 inlier, nên $e=0.6$, $q=0.4^4=0.0256$ và $N=\lceil177.6\rceil=178$. Lần thử thứ 12 được 70 inlier, nên $e=0.3$, $q=0.7^4=0.2401$ và $N=\lceil16.8\rceil=17$. Tới lần thử thứ 17 thì dừng. Kỷ lục inlier chỉ có tăng, nên $N$ chỉ có giảm, và ta không phải đoán $e$ từ trước.
+
+Một cải tiến khác là đổi cách chấm điểm. RANSAC gốc chỉ đếm phiếu, một cặp lệch 0.1 pixel và một cặp lệch 2.9 pixel được tính như nhau. MSAC của Torr và Zisserman (2000) cộng $\min(d_i^2,t^2)$ trên mọi cặp và chọn model có tổng nhỏ nhất. Inlier khớp sát hơn được thưởng, còn mỗi outlier chỉ bị phạt một mức cố định $t^2$.
+
+# Mở rộng: Kalman filter là Bayes filter với Gaussian
+
+Phần này nằm ngoài chương trình của thầy, không thi.
+
+Particle filter và Kalman filter trông khác nhau nhưng cùng làm hai việc của **Bayes filter** (Thrun, Burgard và Fox, *Probabilistic Robotics*). Predict đẩy phân bố cũ qua motion model. Update nhân với likelihood rồi normalise, đúng phép tính $0.12/0.20$ ở phần particle. Particle filter giữ phân bố bằng các mẫu. Kalman filter giữ bằng một Gaussian, và với model linear thì cả hai việc đều cho ra một Gaussian mới.
+
+Xem lại ví dụ một chiều. Prior là Gaussian có mean 10, variance 3. Likelihood của số đo 12 là Gaussian quanh 12 với variance $R=1$. Nhân hai Gaussian được một Gaussian. Dễ nhớ nhất là dùng **precision**, nghịch đảo của variance. Precision cộng lại, còn mean mới là trung bình của hai mean với weight là precision.
+
+$$
+\frac1P=\frac13+\frac11=\frac43,\qquad
+\hat x=\frac{\frac13(10)+\frac11(12)}{\frac43}=11.5.
+$$
+
+Vậy $P=0.75$ và $\hat x=11.5$, khớp với $K=3/4$ ở trên: $10+0.75(2)=11.5$ và $(1-0.75)3=0.75$. Kalman gain là một cách viết khác của phép nhân hai Gaussian. Hình hai đường chuông ở mục gain vẽ chính phép nhân này. Vì precision chỉ cộng thêm, variance sau update luôn nhỏ hơn cả variance của prior lẫn của measurement.
+
+Bước predict thì ngược lại. Cộng một noise độc lập vào làm variance **cộng** lại, $P^-=P+Q$ khi $F=1$. Cả filter giống một nhịp thở: predict làm phân bố phình ra, update làm nó co lại.
+
+Khi model nonlinear, phân bố sau predict không còn là Gaussian. Extended Kalman filter (EKF) xấp xỉ bằng cách thay $F$ và $H$ bằng Jacobian tại estimate hiện tại. Khi phân bố có nhiều đỉnh thì quay về particle filter.
 
 # Mở rộng: khi nào nên resample?
 
@@ -752,12 +933,19 @@ $$
 
 Bốn weight $1/4$ cho $1/(4/16)=4$. Một weight bằng 1 cho $N_{\rm eff}=1$. Bảng trên cho $1/(0.01+0.36+0.04+0.01)\approx2.38$. Nếu chọn chỉ resample khi $N_{\rm eff}<N/2=2$ thì lần này bỏ qua. Qua frame sau phải giữ weight cũ khi nhân likelihood. Sau resample, weight đều trở lại nhưng ba bản sao ở 4 vẫn cùng một vị trí. Con số này chỉ đo độ tập trung của weight.
 
+Hai bệnh nằm ở hai đầu. Không resample thì sau vài frame gần hết weight dồn vào một particle, gọi là **degeneracy**. Resample quá thường xuyên thì cả đám chỉ còn vài vị trí khác nhau, gọi là **sample impoverishment**. Một cách bớt phần ngẫu nhiên thừa là **systematic resampling**, low-variance sampler trong sách của Thrun. Chỉ rút một số $u_0$ đều trong $[0,1/N)$ rồi dùng $N$ mốc cách đều $u_0+j/N$. Với bảng ở trên và $u_0=0.1$, bốn mốc là $0.1,0.35,0.6,0.85$, cho chỉ số $2,2,2,3$. Particle có weight $0.6$ chắc chắn nhận 2 hoặc 3 bản sao trong 4, không thể mất trắng vì xui.
+
 # Đọc thêm
 
 - R. Hartley, A. Zisserman. *Multiple View Geometry in Computer Vision*, bản 2, chương 2 và 4 về projective geometry, DLT và robust estimation. Xem thêm [Multiple View Geometry](https://www.robots.ox.ac.uk/~az/tutorials/tutoriala.pdf) của hai tác giả.
 - D. Lowe. [Distinctive Image Features from Scale-Invariant Keypoints](https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf), 2004. Ratio test.
 - M. A. Fischler, R. C. Bolles. *Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography*, 1981. [CMU](https://graphics.cs.cmu.edu/courses/15-463/2005_fall/www/Lectures/RANSAC.pdf) minh họa RANSAC cho panorama.
 - M. S. Arulampalam et al. [A Tutorial on Particle Filters for Online Nonlinear/Non-Gaussian Bayesian Tracking](https://abbeel.berkeley.edu/cs287-fa12/optreadings/Arulampalam_etal_2002.pdf), 2002.
+- M. Isard, A. Blake. *CONDENSATION: Conditional Density Propagation for Visual Tracking*, 1998.
+- S. Thrun, W. Burgard, D. Fox. *Probabilistic Robotics*, 2005. Các chương về Bayes filter, Gaussian filter và particle filter.
+- R. E. Kalman. *A New Approach to Linear Filtering and Prediction Problems*, 1960.
 - G. Welch, G. Bishop. [An Introduction to the Kalman Filter](https://www.cs.unc.edu/~welch/media/pdf/kalman_intro.pdf). Predict, gain, update.
+- Y. Cheng. *Mean Shift, Mode Seeking, and Clustering*, 1995.
 - D. Comaniciu, P. Meer. [Mean Shift: A Robust Approach Toward Feature Space Analysis](https://pages.cs.wisc.edu/~dyer/ai-qual/comaniciu-pami02.pdf), 2002.
 - D. Comaniciu, V. Ramesh, P. Meer. [Kernel-Based Object Tracking](https://cecas.clemson.edu/~stb/ece847/internal/classic_vision_papers/comaniciu_tracking_pami2003.pdf), 2003.
+- R. Szeliski. *Computer Vision: Algorithms and Applications*. Các chương về feature-based alignment và image stitching.

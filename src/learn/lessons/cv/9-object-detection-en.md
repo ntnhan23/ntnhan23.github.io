@@ -19,12 +19,20 @@ A camera at the school gate catches two cars and a person. Knowing the picture c
 
 # Object detection
 
-**Classification** tells us what is in the image. **Localization** adds a position, usually a **bounding box**, a rectangle enclosing the object. Here its sides follow the image axes. **Object detection** returns a list. Each individual object (an **instance**) needs its own entry with a class, box and **score** for ranking. The school gate needs two car entries and one person entry. An empty gate may give an empty list.
+The slides line up three tasks in order of difficulty.
+
+- **Classification**: what is in the image. The output is one class label, scored by accuracy.
+- **Classification + localization**: the image has **one** main object. Besides the class we must give its position as a **bounding box**, a rectangle enclosing the object, with sides along the image axes in this lesson. The output has a fixed length: one class and four numbers.
+- **Object detection**: the number of objects is unknown. The output is a list. Each individual object (an **instance**) gets its own entry with a class, box and **score** for ranking.
+
+![The same kind of image at three output levels. Only in detection does the number of output entries change with the image.](figures/cv19m-tasks-en.svg)
+
+The school gate needs two car entries and one person entry. An empty gate may give an empty list. This variable length is what makes detection harder than the other two tasks. Almost every method in this lesson is a way of turning it into questions with fixed-size outputs.
 
 To compare two detectors we give them the same images with **ground truth** (GT), the class and box annotations supplied by people. The slides introduce two benchmarks, PASCAL VOC and COCO.
 
 > [!warn] Class counts in the slides
-> PASCAL VOC detection has 20 object classes. An early slide gives 200 classes for COCO. Standard [COCO detection](https://docs.ultralytics.com/datasets/detect/coco/) uses **80**. Background covers what falls outside the object classes of interest.
+> PASCAL VOC detection has 20 object classes. An early slide gives 200 classes for COCO. Standard [COCO detection](https://docs.ultralytics.com/datasets/detect/coco/) uses **80** classes. The number 200 is the class count of the ImageNet (ILSVRC) detection task. Background covers what falls outside the object classes of interest.
 
 # Sliding windows and Selective Search (level B)
 
@@ -44,13 +52,15 @@ There are two sources of waste. During training most windows are background and 
 
 ## Selective Search
 
-A patch of clear sky in the corner is unlikely to contain a car. We can suggest regions worth checking first. A **region proposal** says there might be an object here without naming its class (**class-agnostic**). [Selective Search](https://doi.org/10.1007/s11263-013-0620-5) works from small regions up.
+A patch of clear sky in the corner is unlikely to contain a car. We can suggest regions worth checking first. A **region proposal** says there might be an object here without naming its class (**class-agnostic**). [Selective Search](https://doi.org/10.1007/s11263-013-0620-5) works bottom-up, from small regions to large ones. The slides give it three goals: detect objects at any scale, use several grouping criteria such as colour, texture and brightness, and be fast.
 
 1. **Oversegmentation** divides the image into many small, fairly uniform regions (superpixels). A separate door and car body can be joined later. A car fused with the road is hard to recover.
 2. Compute **similarity** for **neighbouring** pairs. Merge the most similar pair, update neighbours of the new region and repeat until one region remains. This is a greedy algorithm because it takes the best pair available at each step.
 3. Save a box around each region at **every** level, including before merging. Repeat with other colour spaces or criteria, combine proposals and remove exact duplicates.
 
 ![A joins B first, then C. Both AB and ABC supply proposal boxes.](figures/cv19b-search-en.svg)
+
+We still have to say what “similar” means. The slides ask for three things: use several criteria, produce a balanced hierarchy from small to large regions, and be quick to compute for a merged region from the measurements of its two parts. They also say to choose a colour space first, because each colour space is invariant to a different kind of lighting change. The paper uses four criteria: colour, texture, size and fill.
 
 Similar colours and textures suggest parts of the same object. Compare normalised histograms by histogram intersection, summing the smaller value in each bin. Two more criteria give small regions a chance to merge and discourage boxes full of empty space. Let $N$ be image area, $a,b$ the areas of two disjoint regions and $d$ the area of their tight enclosing box.
 
@@ -63,6 +73,8 @@ $$
 > In the figure $N=24$, A and B cover four squares each and $d=8$. Thus $s_{\rm size}=2/3$ and $s_{\rm fill}=1$. For colour histograms $(0.8,0.2)$ and $(0.7,0.3)$ we get $s_{\rm color}=0.7+0.2=0.9$. Suppose $s_{\rm texture}=0.8$. Adding all four with equal weights gives about $3.37$. If all other neighbouring pairs score below 3, join A and B. Now recompute the similarity of AB to C.
 
 # Classification + localization (level B)
+
+Before handling many objects, the slides stop at an easier task: one main object per image. ImageNet has exactly this task. It has 1000 classes as in classification, each image has one class and at least one bounding box, and there are about 800 training images per class. The algorithm makes five (class, box) guesses. An image counts as correct if at least one guess has the right class and a box with IoU of at least 0.5 against the GT. IoU measures how well two boxes agree. The Intersection over Union section below defines it properly.
 
 ## Localization as regression
 
@@ -83,7 +95,13 @@ We can run both heads on every window. But the eight shared pixels in our first 
 > [!ex] By hand from the slide diagram
 > The feature map has 1024 channels of $5\times5$ each. Each FC neuron receives $1024\cdot25=25600$ numbers. Turn 4096 neurons into 4096 filters of size $5\times5$ spanning all 1024 channels. At stride 1 without padding, a $5\times5$ map gives one position and a $6\times6$ map gives $2\times2$. Later FC layers become $1\times1$ convolutions. The slides illustrate inputs of $221\times221$ and $257\times257$ with four cat scores on the larger image, $0.5,0.75,0.6,0.8$. The bottom right wins.
 
-Repeat at several scales and combine boxes and scores. Many positions still need checking. Another approach is to run the classifier only on Selective Search proposals.
+At training time the input is small and the classifier output is $1\times1$. At test time a larger image gives a $2\times2$ output, and the extra computation is only in the new border strip. Repeat at several scales and greedily merge boxes and scores. OverFeat (Sermanet et al., ICLR 2014) won the ILSVRC 2013 localization challenge this way.
+
+## Detection as regression or as classification?
+
+Try regression again on an image with several objects. A dog and a cat need $2\cdot4=8$ numbers. Four animals need 16. A whole group of cats needs many numbers. The output length varies by image, and a fixed regression head cannot produce that.
+
+Try classification. For each window we ask “cat? dog?” and the answer always has the same format. The price is testing a great many positions and scales, each with an expensive CNN. The slides' way out: look at only a tiny subset of positions, the region proposals from Selective Search.
 
 # R-CNN (level B)
 
@@ -107,21 +125,32 @@ With 2000 proposals we can ask the familiar question “Does this crop contain a
 > [!warn] Pool5 and FC
 > The caching slide names pool5 and the summary gives 4096 numbers. For AlexNet in the [R-CNN paper](https://arxiv.org/pdf/1311.2524), pool5 has $6\cdot6\cdot256=9216$ numbers. FC6 and FC7 give 4096 each. One can cache pool5 and compute the FC layers later.
 
-This takes storage and several training stages. The SVM and regressor losses do not update the CNN. At test time even two nearly identical proposals require two CNN passes.
+The slides list three problems with R-CNN.
+
+1. **Slow at test time**: every proposal needs a full forward pass through the CNN. Two nearly identical proposals are still computed twice.
+2. **SVMs and regressors are post-hoc**: they are trained afterwards on cached features. Their losses do not update the CNN.
+3. **Multistage training**: fine-tune the CNN, cache features to disk (about 200 GB on the slide), train the SVMs, then fit the box regressors.
+
+SPPNet fixes the first problem.
 
 # SPPNet (level A for pooling)
 
 Convolution reuses a kernel across positions and can process images of various sizes. The FC layer expects a fixed input length. So run convolutions **once over the whole image per scale**, map each RoI onto the shared feature map and extract a fixed number of features from each region.
+
+> [!ex] Mapping an RoI onto the feature map
+> Suppose the feature map is 16 times smaller than the image along each axis. The RoI $(160,96,416,288)$ in the image corresponds to the region $(10,6,26,18)$ on the feature map, 16 cells wide and 12 high. Another RoI gives a region of another size. One step is still missing: bringing every region to the same length.
 
 **Spatial Pyramid Pooling** (SPP) divides the same RoI at several resolutions. Each subdivision is a **bin**. Take a maximum per bin, separately for each channel. The $1\times1$ level records the strongest response anywhere in the region. The $2\times2$ level also tells us which quadrant responded. Concatenate results in a fixed order.
 
 ![SPP on one channel. The global maximum is 9 and the quadrant maxima in row order are 6, 8, 9, 7.](figures/cv19d-pooling-en.svg)
 
 > [!ex] By hand
-> The top left bin contains $1,6,3,2$ so it gives 6. The two levels yield $(9,6,8,9,7)$. Change the RoI from $4\times4$ to $8\times6$ and each quadrant changes from $2\times2$ to $4\times3$, still yielding one maximum. With 256 channels the length is always $(1+4)\cdot256=1280$.
+> The top left bin contains $1,6,3,2$ so it gives 6. The two levels yield $(9,6,8,9,7)$. Change the RoI from $4\times4$ to $8\times6$ and each quadrant changes from $2\times2$ to $4\times3$, still yielding one maximum. With 256 channels the length is always $(1+4)\cdot256=1280$. The SPPNet paper uses four levels for detection, $1\times1$, $2\times2$, $3\times3$ and $6\times6$, or 50 bins per channel.
+
+The slides conclude that SPPNet inherits the rest of R-CNN's problems: ad hoc training objectives (still separate SVMs and regressors), slow training (25 hours on the slide) and heavy disk use. They add one new problem: parameters below the SPP layer cannot be updated during training.
 
 > [!warn] SSP-Net in the slides
-> The name is **SPPNet**. FC layers, SVMs and box regression still run per RoI. The inability to update layers below SPP was a limitation of the original detector's fine-tuning procedure. Max pooling itself passes gradients back to the winning positions.
+> The slides write SSP-Net and RHCNN. The names are **SPPNet** and R-CNN. FC layers, SVMs and box regression still run per RoI. Only the convolutions are shared. The line “cannot update parameters below SPP layer” describes the fine-tuning procedure of the original paper, which updated only the FC layers. Max pooling itself passes gradients back to the winning positions, and Fast R-CNN in the Going further section relies on that. In the exam, answer as the slides do.
 
 # Intersection over Union (level A)
 
@@ -150,7 +179,18 @@ $$
 
 # YOLO v1 (level A)
 
-R-CNN is **two-stage**. First find proposals, then classify and refine each one. **One-stage** detectors such as YOLO and SSD predict directly at many positions without passing proposals through a second classifier. The slides also mention [DETR](https://arxiv.org/abs/2005.12872), which uses a Transformer to predict a set of objects and matches predictions to GT one-to-one during training. Actual speed depends on image size, model and hardware.
+R-CNN is **two-stage**. First find proposals, then classify and refine each one. **One-stage** detectors such as YOLO and SSD predict directly at many positions without passing proposals through a second classifier. The slides also mention [DETR](https://arxiv.org/abs/2005.12872), which uses a Transformer to predict a set of objects and matches predictions to GT one-to-one during training. The slides compare the three families in this table (level B).
+
+| Aspect | Two-stage | One-stage (YOLO) | Transformer |
+|---|---|---|---|
+| Speed | Slow to medium | Fastest, designed for real time | Medium |
+| Accuracy | Almost highest | High | High |
+| Complexity | More complex | Simple, lightweight | Heavy |
+| Training | Hard | Easy | Heavy |
+
+These are the slides' general judgements, worth remembering for comparison questions. Actual speed depends on image size, model and hardware. The slides give four reasons for YOLO's popularity: real-time performance, a single unified network, many ready-to-use pretrained weights and tools, and a good trade-off between speed and accuracy.
+
+The key idea of YOLO v1 is to treat detection as **a single regression problem**, straight from pixels to box coordinates, confidence and class probabilities. One network, one forward pass, end-to-end training.
 
 > [!warn] YOLO's name and date
 > One heading says “You only look one” and several footers say Redmon et al., 2025. The name is **You Only Look Once**. The [preprint](https://arxiv.org/abs/1506.02640) appeared in 2015 and the paper at CVPR 2016.
@@ -175,6 +215,8 @@ A bare $C$ counts classes. With indices, $C_{ij}$ is a score. Counting $5B+C$ va
 $$
 S\times S\times(5B+C).
 $$
+
+![The thirty numbers of one cell on VOC. Each of the two box predictors has 5 numbers and the cell shares 20 class probabilities.](figures/cv19n-tensor-en.svg)
 
 > [!ex] By hand on VOC
 > $S=7$, $B=2$, $C=20$. Each cell has $5+5+20=30$ values, giving a $7\times7\times30$ tensor. There are $49\cdot30=1470$ numbers, $49\cdot2=98$ boxes and just 49 sets of class scores. If two cars have centres in the same cell, both predictors still share one class vector and the original assignment has room for one object target there. This hurts on clusters of small objects.
@@ -313,9 +355,11 @@ $$
 
 ## Architecture
 
-Full YOLO v1 uses 24 convolutional layers followed by two FC layers. For VOC detection the input is $448\times448$ and the final FC gives the 1470 values counted above. For many later versions the slides distinguish the **backbone** extracting features, the **neck** fusing scales and the **head** predicting outputs. For instance a neck can double each dimension of a $13\times13$ map to combine it with a more detailed $26\times26$ map.
+Full YOLO v1 uses 24 convolutional layers followed by two FC layers, a design inspired by GoogLeNet. For VOC detection the input is $448\times448$ and the final FC gives the 1470 values counted above. For many later versions the slides distinguish the **backbone** extracting features, the **neck** fusing scales and the **head** predicting outputs. For instance a neck can double each dimension of a $13\times13$ map to combine it with a more detailed $26\times26$ map.
 
 ## Which predictor learns what
+
+The slides only say the loss is a sum of three parts, localization, confidence and classification, and point to the paper. This section fills in those parts. First we need to know which box is compared with the GT.
 
 If both predictors are always pulled towards the same GT, it is hard for them to specialise in different box shapes. For a GT assigned to a cell, evaluate each current box against that GT. Only the predictor with the highest IoU is the **responsible predictor**. Choose by IoU even if the other predictor has greater confidence.
 
@@ -338,6 +382,8 @@ e_{wh}^{ij}&=(\sqrt w-\sqrt{\hat w})^2
 +(\sqrt h-\sqrt{\hat h})^2.
 \end{aligned}
 $$
+
+Check with the two objects above. The small one gives $(\sqrt{0.04}-\sqrt{0.01})^2=0.01$. The large one gives $(\sqrt{0.52}-\sqrt{0.49})^2\approx0.0004$. The error is 0.03 in both cases but the small object is penalised more than 20 times as much.
 
 Count only responsible boxes. Give coordinates extra weight with $\lambda_{\rm coord}=5$.
 
@@ -384,16 +430,33 @@ $$
 
 # YOLO v2 through v12 (level C)
 
-Different groups have used the YOLO name. For each version, look at how it represents boxes, where it gets features and which steps it needs at inference. The v1 formula $5B+C$ does not carry over to every version.
+For this part, remember what each version changed. There is nothing to compute. Different groups have used the YOLO name. For each version, look at how it represents boxes, where it gets features and which steps it needs at inference. The v1 formula $5B+C$ does not carry over to every version.
+
+| Version | Year | Authors | Main points in the slides |
+|---|---|---|---|
+| v1 | 2015 | Redmon, Divvala, Girshick, Farhadi | $S\times S$ grid, one forward pass |
+| v2 | 2016 | Redmon, Farhadi | Anchor boxes, Darknet-19, YOLO9000 |
+| v3 | 2018 | Redmon, Farhadi | Darknet-53, three scales, logistic classifiers |
+| v4 | 2020 | Bochkovskiy, Wang, Liao | CSPDarknet53, SPP, PANet, bag of freebies, bag of specials |
+| v5 | 2020 | Ultralytics, no paper | Easy training and export, five model sizes |
+| v6 | 2022 | Li et al. (Meituan) | EfficientRep, Rep-PAN, decoupled head |
+| v7 | 2022 | Wang, Bochkovskiy, Liao | E-ELAN, re-parameterization, auxiliary head |
+| v8 | 2023 | Ultralytics, no paper | Anchor-free, decoupled head, multi-task |
+| v9 | 2024 | Wang, Yeh, Liao | PGI, GELAN |
+| v10 | 2024 | Wang et al. (Tsinghua University) | Consistent dual assignments, NMS-free |
+| YOLO11 | 2024 | Ultralytics | C3k2, C2PSA |
+| v12 | 2025 | Tian, Ye, Doermann | Area attention, R-ELAN |
+
+The year is that of first release (preprint or code) and matches the slides. The v1 paper appeared at CVPR 2016 and the v2 paper at CVPR 2017.
 
 ## YOLOv2 and YOLO9000
 
-[YOLOv2](https://arxiv.org/abs/1612.08242) uses a Darknet-19 backbone and removes FC layers from the detection head. An **anchor box** is a template of a predetermined size. Cars tend to be wide and standing people tall and narrow. Use k-means to find representative GT shapes with distance $1-\mathrm{IoU}$ after centring boxes together. Each predictor learns adjustments to a template.
+[YOLOv2](https://arxiv.org/abs/1612.08242) uses a Darknet-19 backbone and removes FC layers from the detection head. Darknet-19 has 19 convolutional layers and 5 max-pooling layers, with batch normalization on every convolution. The reason for the change: v1 struggled with small objects and unusual aspect ratios, because its $7\times7$ grid is coarse and it predicts boxes directly, without anchors. An **anchor box** is a template of a predetermined size. Cars tend to be wide and standing people tall and narrow. Use k-means to find representative GT shapes with distance $1-\mathrm{IoU}$ after centring boxes together. Each predictor learns adjustments to a template.
 
 > [!ex] By hand
 > A $40\times20$ GT and a centred $50\times20$ anchor have IoU $800/1000=0.8$. With a $20\times40$ anchor the overlap is $20\times20$ and IoU $400/1200=1/3$. Distances are $0.2$ and $2/3$. The first anchor is closer even though its area differs from the GT.
 
-**Multi-scale training** changes input size between groups of training iterations, for example from 320 to 608 pixels per side. The same paper presents **YOLO9000**, combining COCO boxes and ImageNet classification images via WordTree, a class hierarchy. A picture labelled only dog provides class supervision while images with boxes teach localization.
+The classifier is pretrained at $224\times224$ and fine-tuned at $448\times448$ before detection training. **Multi-scale training** picks a new random input size every few iterations, between 320 and 608 pixels per side. The same paper presents **YOLO9000**, combining COCO boxes and ImageNet classification images via WordTree, a class hierarchy. This lets the model recognise about 9000 classes. A picture labelled only dog provides class supervision while images with boxes teach localization.
 
 ## YOLOv3 and YOLOv4
 
@@ -402,39 +465,41 @@ Different groups have used the YOLO name. For each version, look at how it repre
 > [!ex] By hand
 > Three anchors per location give $3(13^2+26^2+52^2)=10647$ boxes before filtering. Each anchor has its own class scores. With 80 classes this means $3(5+80)=255$ values per location.
 
-[YOLOv4](https://arxiv.org/abs/2004.10934) combines features using SPP and a variant of PANet so information travels from coarse maps to fine ones and back. **Mosaic augmentation** assembles four training images into one and transforms the boxes with them. It belongs to the “bag of freebies” because no such assembly is needed at inference.
+[YOLOv4](https://arxiv.org/abs/2004.10934) combines features using SPP and a variant of PANet so information travels from coarse maps to fine ones and back. **Mosaic augmentation** assembles four training images into one and transforms the boxes with them. It belongs to the “bag of freebies”, techniques that change only training and cost nothing extra at inference. The slides put Self-Adversarial Training (SAT), CmBN, DropBlock and CIoU loss in the same bag. The “bag of specials” holds small modules added to the architecture. The slides name Mish activation and SAM. The v4 head still uses anchors at three scales, as in v3.
 
 > [!warn] The v4 backbone
 > The overview says Darknet-53. The architecture slide and paper specify **CSPDarknet53**. CSP sends part of the features along a separate branch and merges them later.
 
 ## YOLOv5 through YOLOv9
 
-- Ultralytics' **[YOLOv5](https://github.com/ultralytics/yolov5)** offers several model sizes and training and export tools. The original uses anchors. Switching from cars to long objects such as pens is a reason to check anchor fit.
-- **[YOLOv6](https://arxiv.org/abs/2209.02976)** includes EfficientRep and a decoupled head with separate classification and box regression branches. Some blocks train with several branches that merge into one convolution for inference. [YOLOv6 v3.0](https://arxiv.org/abs/2301.05586) adds anchor-aided training, using anchor-based supervision during training and keeping an anchor-free head at inference.
-- **[YOLOv7](https://arxiv.org/abs/2207.02696)** proposes E-ELAN for aggregating features from multiple branches and a training scheme with an auxiliary head. For example a GT can supply more positive locations to the auxiliary head than to the main one. The auxiliary head is needed only during training.
-- **[YOLOv8](https://docs.ultralytics.com/models/yolov8/)** uses a split, anchor-free head. Reference points still exist on the map but we need no preset width-50 height-20 template. Four distances from a point to the edges can describe a box.
+- **[YOLOv5](https://github.com/ultralytics/yolov5)** from Ultralytics has no official paper. It offers five model sizes (n, s, m, l, x) and tools for training and for export to ONNX, TFLite and TensorRT. Its architecture is close to v4: a CSP-style backbone, a PANet neck, an anchor-based head, and anchors computed from the dataset (auto-anchor). Switching from cars to long objects such as pens is a reason to check anchor fit.
+- **[YOLOv6](https://arxiv.org/abs/2209.02976)** from Meituan targets industrial deployment. It has an EfficientRep backbone, a Rep-PAN neck and a decoupled head with separate classification and box regression branches. Some blocks train with several branches that merge into one convolution for inference. [YOLOv6 v3.0](https://arxiv.org/abs/2301.05586) adds anchor-aided training, using anchor-based supervision during training and keeping an anchor-free head at inference. The slides also list VariFocal loss, SIoU and GIoU losses, Task-Aligned Learning (TAL), self-distillation and the BiC module in the neck.
+- **[YOLOv7](https://arxiv.org/abs/2207.02696)** proposes E-ELAN for aggregating features from multiple branches and a training scheme with an auxiliary head. For example a GT can supply more positive locations to the auxiliary head than to the main one. The auxiliary head is needed only during training. The slides also mention model scaling, adjusting depth and width to get several model sizes.
+- **[YOLOv8](https://docs.ultralytics.com/models/yolov8/)** from Ultralytics also has no official paper. It uses an anchor-free, decoupled head and supports tasks beyond detection, such as segmentation. Reference points still exist on the map but we need no preset width-50 height-20 template. Four distances from a point to the edges can describe a box.
 - **[YOLOv9](https://arxiv.org/abs/2402.13616)** proposes GELAN for feature aggregation and Programmable Gradient Information (PGI) to aid gradient flow in training. PGI includes an auxiliary reversible branch designed to recover input information. Inference uses the main branch.
 
 > [!warn] Re-parameterization in v7
-> The slide mentions averaging weights. Planned re-parameterized convolution here uses algebraically equivalent branch fusion. For example two linear branches on the same input give $2x$ and $3x$, whose sum is $5x$. Averaging the weights would give $2.5x$ and change the function.
+> The slide describes re-parameterization as averaging the weights of several models. The YOLOv7 paper calls that the model-level kind. What YOLOv7 plans (planned re-parameterized convolution) is the module-level kind: a block has several branches during training, and at inference they are fused into one algebraically equivalent convolution. For example two linear branches on the same input give $2x$ and $3x$, whose sum is $5x$, so the fused weight must be the sum. Averaging would give $2.5x$, a different function.
 
 ## YOLOv10, YOLO11 and YOLOv12
 
-**[YOLOv10](https://arxiv.org/abs/2405.14458)** addresses duplicates through target assignment. During training the **one-to-many** branch can teach several predictions about the same object. The **one-to-one** branch selects a single prediction for it. Consistent matching metrics encourage the two branches to favour similar candidates. Inference uses only the one-to-one branch and can omit NMS.
+**[YOLOv10](https://arxiv.org/abs/2405.14458)** addresses duplicates through target assignment. During training the **one-to-many** branch can teach several predictions about the same object. The **one-to-one** branch selects a single prediction for it. Consistent matching metrics encourage the two branches to favour similar candidates. Inference uses only the one-to-one branch and can omit NMS. The slides also list architecture changes: a lightweight classification head, spatial-channel decoupled downsampling, rank-guided block design, large-kernel convolution and partial self-attention (PSA).
 
-**[YOLO11](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/11/yolo11.yaml)** is Ultralytics' name for the slides' YOLOv11. Its detection configuration uses C3k2 for feature processing and C2PSA with attention. **Attention** lets a position mix information from other positions with content-dependent weights.
+**[YOLO11](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/models/11/yolo11.yaml)** is Ultralytics' name for the slides' YOLOv11. In its detection configuration the C3k2 block replaces the C2f block of v8, and C2PSA adds attention. **Attention** lets a position mix information from other positions with content-dependent weights.
 
 > [!warn] Reading the v10 and v11 diagrams
 > The v10 slide describes both branches always sharing the best point. The paper uses a consistent matching metric to improve agreement without guaranteeing identical rankings or zero duplicates. The v11 slide places C2PSA in the neck. The linked configuration places it after SPPF at the end of the backbone.
 
-**[YOLOv12](https://arxiv.org/abs/2502.12524)** uses area attention, dividing a feature map into strips and applying attention inside each. R-ELAN combines features with a block-level residual connection to aid training.
+**[YOLOv12](https://arxiv.org/abs/2502.12524)** uses area attention, dividing a feature map into strips and applying attention inside each. R-ELAN combines features with a block-level residual connection to aid training. The slides also mention FlashAttention, removing positional encoding and adding a $7\times7$ separable convolution (the “position perceiver”) to keep positional information.
 
 ![A point on an 8 by 8 map can compare with all 64 positions or just 16 in its strip.](figures/cv19j-attention-en.svg)
 
 > [!ex] By hand
 > An $8\times8$ map has 64 positions. Comparing each with every position including itself gives $64^2=4096$ ordered pairs. Four $2\times8$ strips give $4\cdot16^2=1024$ pairs. The fourfold reduction applies to the pair count. Other operations also contribute to total runtime.
 
-When choosing a detector for a camera, measure on the target hardware at the same resolution and with the same AP protocol. At 25 frames per second a sequential pipeline has an average budget of $1000/25=40$ ms per frame for reading the image, running the model and post-processing together.
+When choosing a detector for a camera, measure on the target hardware at the same resolution and with the same AP protocol. At 25 frames per second a sequential pipeline has an average budget of $1000/25=40$ ms per frame for reading the image, running the model and post-processing together. A detector gives boxes on each frame separately. Lesson [12](/learn/cv/12-multi-object-tracking-en) links those boxes into a track for each object.
+
+The slides sum up the YOLO part as follows. YOLO treats detection as single-pass regression, which makes real-time speed possible. The architecture is backbone, neck and head, with variations across versions. Newer versions add stronger backbones, better feature fusion and training tricks. Choosing a model is a trade-off between accuracy, speed and hardware. The last slide says YOLO26 is coming, with no content.
 
 # An exam-style worked example
 
@@ -455,7 +520,7 @@ When choosing a detector for a camera, measure on the target hardware at the sam
 
 **(b)** Order D, A, B. Keep D first. It suppresses nothing. Keep A. A and B overlap over width $130-94=36$ and height 20. IoU $=720/(1600-720)=9/11>0.50$. Remove B.
 
-**(c)** D is an FP so $(P,R)=(0,0)$. A overlaps the GT over $30\cdot20=600$. IoU $=600/(1600-600)=0.6$ so A is a TP. Now $(P,R)=(1/2,1/2)$. Recall increases just once. $AP=(1/2)(1/2)=0.25$.
+**(c)** D is an FP so $(P,R)=(0,0)$. A overlaps the GT over $30\cdot20=600$. IoU $=600/(1600-600)=0.6$ so A is a TP. Now $(P,R)=(1/2,1/2)$. No box finds the second GT, so it is an FN and recall stops at $1/2$. Recall increases just once, from 0 to $1/2$, with envelope $1/2$. So $AP=(1/2)(1/2)=0.25$.
 
 As a check, B would have had IoU $680/920=17/23\approx0.739$ with the GT, higher than A. NMS has no access to GT and cannot use this number to choose.
 
@@ -515,7 +580,8 @@ Try these on paper before opening the solutions.
 | AP | All-points uses $\sum\Delta R\,P_{\rm int}$ |
 | mAP | Average class APs, specify protocol |
 | v1 loss | Centre, square roots of sizes, confidence, class. $\lambda_{\rm coord}=5$, $\lambda_{\rm noobj}=0.5$ |
-| YOLO | v2 anchors, v3 three scales, v8 anchor-free, v10 NMS-free, v12 area attention |
+| Two-stage, one-stage | R-CNN finds proposals, then classifies. YOLO and SSD predict directly. DETR uses a Transformer |
+| YOLO | v2 anchors, v3 three scales, v4 CSPDarknet53, v8 anchor-free, v10 NMS-free, v12 area attention |
 
 # Going further: Fast R-CNN and Faster R-CNN
 
@@ -549,12 +615,15 @@ $$
 
 All-points gives 0.55 because it uses the actual width of each recall step. Both differ from simply averaging precision at the TPs, $(1+1/2+3/5)/3=0.70$, which also fails to account for all four GT objects.
 
-Standard **COCO bounding box AP** uses 101 recall levels from 0 to 1 in steps of 0.01. Repeat matching for ten IoU thresholds from 0.50 to 0.95 in steps of 0.05. For example IoU 0.78 passes 0.75 but fails 0.80. The main AP averages over recall levels, IoUs and valid classes, for all object sizes and a default cap of 100 detections per image per class. AP50 uses only IoU 0.50. Always specify the protocol when comparing results.
+Standard **COCO bounding box AP** uses 101 recall levels from 0 to 1 in steps of 0.01. Repeat matching for ten IoU thresholds from 0.50 to 0.95 in steps of 0.05. For example IoU 0.78 passes 0.75 but fails 0.80. The main AP averages over recall levels, IoUs and valid classes, for all object sizes and a default cap of 100 detections per image. AP50 uses only IoU 0.50. Always specify the protocol when comparing results.
 
 # Further reading
 
 - Uijlings et al., [Selective Search for Object Recognition](https://doi.org/10.1007/s11263-013-0620-5), IJCV 2013.
+- Sermanet et al., [OverFeat: Integrated Recognition, Localization and Detection using Convolutional Networks](https://arxiv.org/abs/1312.6229), ICLR 2014.
 - Girshick et al., [Rich Feature Hierarchies for Accurate Object Detection and Semantic Segmentation](https://arxiv.org/abs/1311.2524), CVPR 2014.
 - He et al., [Spatial Pyramid Pooling in Deep Convolutional Networks for Visual Recognition](https://arxiv.org/abs/1406.4729), ECCV 2014.
 - Redmon et al., [You Only Look Once: Unified, Real-Time Object Detection](https://arxiv.org/pdf/1506.02640), CVPR 2016, section 2.2 on training.
+- Girshick, [Fast R-CNN](https://arxiv.org/abs/1504.08083), ICCV 2015. Ren et al., [Faster R-CNN](https://arxiv.org/abs/1506.01497), NeurIPS 2015.
+- The slides also recommend the YOLO9000, YOLOv3, YOLOv4, YOLOv7 and YOLOv9 papers (linked above) and the survey by Jegham et al., YOLO Evolution: A Comprehensive Benchmark and Architectural Review of YOLOv12, YOLO11, and Their Previous Versions, 2025.
 - [PASCAL VOC 2010 Development Kit](https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2010/htmldoc/), [VOC evaluation code](https://github.com/rbgirshick/py-faster-rcnn/blob/master/lib/datasets/voc_eval.py), [COCO evaluation code](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py).

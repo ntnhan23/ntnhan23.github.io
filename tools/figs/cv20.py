@@ -340,3 +340,38 @@ for i, (vi,en,vals) in enumerate([
 label(360, 260, 'Mẫu số đổi từ e + 1 + 1/e thành e + 1.', 'The divisor changes from e + 1 + 1/e to e + 1.')
 finish('l-exam', 282, 'Hai patch và một class token. Mask loại key phải và chuẩn hóa lại.',
        'Two patches and a class token. Mask out the right key and renormalize.')
+
+
+# m. One decoder block: queries from the target side, keys and values from the encoder.
+def box2(x, w, tint, top, bottom, size=15):
+    rect(x, 148, w, 46, tint)
+    label(x+w/2, 168, top, size=size, col='#142438')
+    label(x+w/2, 186, bottom, size=size, col='#142438')
+
+
+cell(10, 151, 60, 40, PAPER, 'Y')
+go(74, 171, 92, 171)
+box2(96, 120, SKY, 'Masked', 'self-attention')
+go(220, 171, 238, 171)
+box2(242, 52, PAPER, 'Add', 'Norm', 14)
+go(298, 171, 316, 171, BLUE)
+box2(320, 120, SAND, 'Cross-', 'attention')
+go(444, 171, 462, 171)
+box2(466, 52, PAPER, 'Add', 'Norm', 14)
+go(522, 171, 540, 171)
+cell(544, 148, 62, 46, MINT, 'FFN')
+go(610, 171, 628, 171)
+box2(632, 52, PAPER, 'Add', 'Norm', 14)
+go(688, 171, 708, 171)
+cell(300, 24, 160, 40, PAPER, 'Encoder output')
+go(380, 69, 380, 142, OK)
+label(412, 112, 'K, V', col=OK)
+label(307, 140, 'Q', size=16, col=BLUE)
+label(40, 216, 'token đích', 'target tokens', 14)
+label(156, 216, 'chỉ đọc j ≤ i', 'reads j ≤ i only', 14)
+label(380, 216, 'đọc cả nguồn', 'reads the whole source', 14)
+label(575, 216, 'từng hàng', 'row by row', 14)
+label(360, 252, 'Lặp lại Nd block, sau đó Linear và softmax trên vocabulary',
+      'Repeat for Nd blocks, then Linear and softmax over the vocabulary', 16)
+finish('m-decoder', 272, 'Decoder block gồm masked self-attention, cross-attention và FFN, mỗi phần có Add and Norm.',
+       'A decoder block has masked self-attention, cross-attention and an FFN, each with Add and Norm.')

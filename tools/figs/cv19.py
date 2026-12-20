@@ -345,3 +345,57 @@ for i in range(3):
           ['Shared centre', 'Refine and filter', 'Classify and refine'][i], MUTE, 16)
 finish('l-rpn', 319, 'Từ anchor tới proposal rồi RoI pooling trên feature map chung.',
        'From anchors to proposals and RoI pooling on a shared feature map.')
+
+# Three tasks side by side: one label, one box, a list of boxes.
+def car(x, y, color=BLUE):
+    out.append(f'<g transform="translate({x} {y})">')
+    line('M12 58V42L26 37L36 22H70L85 36L101 41V58H12Z', color, 2)
+    line('M32 37H78L67 26H40ZM54 26V37', color)
+    dot(32, 59, INK, 7)
+    dot(82, 59, INK, 7)
+    out.append('</g>')
+
+
+for k in range(3):
+    x, y = 20+235*k, 48
+    label(x+105, 30, ['Classification', 'Classification + localization',
+                      'Object detection'][k], size=17)
+    box(x, y, 210, 150, MUTE)
+    if k < 2:
+        car(x+49, y+31)
+        if k:
+            box(x+55, y+45, 101, 58, OK, 'none', 2.4)
+    else:
+        car(x+2, y+2)
+        box(x+8, y+16, 101, 58, OK, 'none', 2.4)
+        car(x+96, y+70)
+        box(x+102, y+84, 101, 58, OK, 'none', 2.4)
+        dot(x+160, y+20, INK, 6)
+        line(f'M{x+160} {y+26}V{y+46}M{x+150} {y+33}H{x+170}'
+             f'M{x+160} {y+46}L{x+152} {y+60}M{x+160} {y+46}L{x+168} {y+60}', INK, 2)
+        box(x+143, y+9, 34, 56, GOLD, 'none', 2.4)
+    label(x+105, 226, ['car', 'car, (x, y, w, h)', '2 car, 1 person: 3 dòng'][k],
+          ['car', 'car, (x, y, w, h)', '2 cars, 1 person: 3 entries'][k],
+          [BLUE, OK, RED][k])
+    label(x+105, 254, ['1 class label', '1 class + 4 số', 'Số dòng thay đổi'][k],
+          ['1 class label', '1 class + 4 numbers', 'Length varies'][k], MUTE, 16)
+finish('m-tasks', 272, 'Ba bài toán: classification, classification kèm localization, object detection.',
+       'Three tasks: classification, classification with localization, object detection.')
+
+# The 30 numbers of one YOLO v1 cell on VOC.
+for k, color in enumerate([BLUE, RED]):
+    label(120+180*k, 32, f'Box predictor {k+1}', color=color, size=18)
+    for i, s in enumerate(['x', 'y', 'w', 'h', 'C']):
+        u = 30+180*k+36*i
+        box(u, 48, 36, 44, color, tint(color), 2)
+        label(u+18, 77, s, color=color, size=19, solid=True)
+box(390, 48, 300, 44, OK, tint(OK), 2)
+label(540, 32, 'Class, cả cell dùng chung', 'Class, shared by the cell', OK, 18)
+label(540, 77, 'p(1), p(2), ..., p(20)', color=OK, size=19, solid=True)
+for u, w, s in [(30, 180, '5'), (210, 180, '5'), (390, 300, '20')]:
+    line(f'M{u+6} 106H{u+w-6}M{u+6} 100V112M{u+w-6} 100V112', MUTE, 1.3)
+    label(u+w/2, 132, s, color=MUTE, size=17)
+label(360, 168, '5 + 5 + 20 = 30 số mỗi cell', '5 + 5 + 20 = 30 numbers per cell', size=19)
+label(360, 198, '7 × 7 cell  →  tensor 7 × 7 × 30', '7 × 7 cells  →  tensor 7 × 7 × 30', BLUE, 18)
+finish('n-tensor', 216, 'Mỗi cell của YOLO v1 trên VOC xuất 30 số.',
+       'Each YOLO v1 cell on VOC outputs 30 numbers.')

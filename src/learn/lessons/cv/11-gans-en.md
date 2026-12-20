@@ -12,10 +12,10 @@ twin: "yes"
 Give a CNN a handwritten digit and it reads out a 7. Now ask the machine to **write** a page of sevens. Some should slant, some should stand upright and some should have a crossbar. We have pages of examples but no single correct answer for any blank square. This lesson shows how a GAN learns from those examples, how to train its two networks and how to check whether it keeps writing the same seven.
 
 > [!key] What you need
-> **The lecturer will not examine GANs.** The levels are for self-study. At level A you should be able to compute by hand, B means understand and remember, C means read once. Review [0.3](/learn/cv/0-3-probability-statistics-en) for probability and expectation, [0.4](/learn/cv/0-4-machine-learning-basics-en) for losses and gradient descent, and [8](/learn/cv/8-neural-networks-cnn-en) for CNNs and backpropagation.
+> **The lecturer will not examine GANs.** The levels are for self-study. At level A you should be able to compute by hand, B means understand and remember, C means read once. Review [0.3](/learn/cv/0-3-probability-statistics) for probability, expectation and Bayes rule, [0.4](/learn/cv/0-4-machine-learning-basics) for losses, sigmoid, cross-entropy and gradient descent, and [8](/learn/cv/8-neural-networks-cnn) for CNNs and backpropagation. The Wasserstein section reuses the Earth Mover's Distance from [5](/learn/cv/5-similarity-measures).
 
 > [!tip] Roadmap
-> Start with sampling. Follow an image through both networks, work out the best possible score and trace the gradient back. Training failures lead us to the variants, applications and ways to measure quality and diversity. After the memory card we look at what changes when we mix real and fake images in unequal proportions.
+> Start with sampling. Follow an image through both networks, work out the best possible score and trace the gradient back. Training failures lead us to the variants (each repairs one failure), applications and ways to measure quality and diversity. The core to read carefully runs from the start to the end of the non-saturating loss. Read the level C parts once for the overall picture. After the memory card we look at what changes when we mix real and fake images in unequal proportions.
 
 # Generative models (level B)
 
@@ -27,11 +27,25 @@ Even a $28\times28$ grayscale image has $784$ interdependent values. Picking eac
 
 - **Explicit density**. The model defines $p_{\rm model}(x)$. An autoregressive model multiplies conditional probabilities, such as the probability of the second pixel given the first. A normalizing flow uses an invertible change of variables. In a variational autoencoder (VAE) we train an encoder and decoder with a lower bound on log likelihood called the ELBO.
 - **Implicit model**. A GAN gives us a direct way to sample. We can generate 100 images and count the crossed sevens even though the network supplies no likelihood for a given image.
-- **Diffusion**. The model learns to reverse a gradual noising process. To generate an image we usually start with noise and denoise in several steps.
+- **Diffusion**. The model learns to reverse a gradual noising process. To generate an image we usually start with noise and denoise in several steps. The diagram on slide 6 places this family on the explicit density branch, next to the VAE.
 
-The slides call the trade-off between **fidelity** (each image looks real), **coverage** (the range of handwriting styles) and sampling speed the *generative learning trilemma*. A simple VAE samples quickly but can blur strokes. A GAN often gives crisp strokes in one forward pass but can miss styles and be difficult to train. Diffusion often produces sharp, varied samples at the cost of repeated network evaluations. These are tendencies of typical configurations.
+We want three things at once: **fidelity** (each image looks real), **coverage** (the full range of handwriting styles) and fast sampling. Slide 7 compares three model families on exactly these criteria and uses the name *generative learning trilemma* from Xiao et al. (2022): no family wins on all three so far.
+
+| Criterion | VAE | GAN | Diffusion |
+|---|---|---|---|
+| Core idea | Encoder and decoder trained with the ELBO | Generator trained against a discriminator | Learn to reverse a noising process |
+| Sample quality | Often blurry | Sharp | Sharp |
+| Coverage | Good | Weaker, risk of mode collapse | Good |
+| Sampling speed | Fast, one forward pass | Fast, one forward pass | Slow, many denoising steps |
+| Training | Stable | Unstable, needs tricks | Stable |
+
+The table describes tendencies of typical configurations, not a law. It also says why this lesson is worth studying although diffusion leads on quality: GANs are still used where an image must come out of one forward pass, and the adversarial loss appears inside many other models. The rest of the lesson follows the GAN line: the two networks, the objective, the training procedure, the usual failures, then the variants that repair each failure.
 
 # Generator and discriminator (level B)
+
+How can we sample from a distribution that we cannot write down? A computer draws simple random numbers easily, for example standard normal ones. The idea of an implicit model is to draw such a random vector $z$ and pass it through a network $G$. A network is a fixed function, so all the randomness of the image comes from $z$. Two different $z$ give two different images.
+
+What remains is to teach $G$ so that its images follow the same distribution as real ones. The difficulty is that no target image exists for a given $z$, so we cannot compare pixels with a target as the losses in lesson 0.4 do. We can only ask a more general question: looking at an image, can one tell whether it is real or fake? That question is a classification problem, and we already know how to train a classifier.
 
 In their 2014 paper, Goodfellow and colleagues compare the two players to counterfeiters and police. Each time the police discover a new tell, the counterfeiters have to adapt. A **Generative Adversarial Network** (GAN) gives those roles to two neural networks.
 
@@ -47,7 +61,7 @@ In the basic GAN, $G$ never sees a real target image for a particular $z$. If $D
 
 ## From a pair of images to a distribution
 
-On a real image the probability $D$ gives the correct label is $D(x)$. On a fake it is $1-D(G(z))$. Add the logs of those two probabilities to score $D$. Negating the score gives the sum of the two binary cross-entropy losses. We use natural logs throughout.
+First we need a number that says how well $D$ is judging. On a real image the probability $D$ gives the correct label is $D(x)$. On a fake it is $1-D(G(z))$. If the two judgements are treated as independent, the probability of getting both right is the product of those two numbers. Take the log to turn the product into a sum, as with the log likelihood in lesson 0.4. The sum of the two logs is the score of $D$. It is never positive, and closer to 0 is better. Negating the score gives the sum of the two binary cross-entropy losses. We use natural logs throughout.
 
 > [!ex] By hand
 > If $D(x)=0.8$ and $D(G(z))=0.1$, the score is $\log 0.8+\log 0.9\approx-0.329$. Guessing $0.5$ twice gives $2\log 0.5\approx-1.386$. The first score is higher. Flip the sign and the first loss is smaller.
@@ -61,6 +75,8 @@ V(D,G)={}&\mathbb E_{x\sim p_{\rm data}}\log D(x)\\
 &+\mathbb E_{z\sim p_z}\log(1-D(G(z))).
 \end{aligned}
 $$
+
+Read the formula from the inside out. For a given $G$, $D$ picks the scoring rule that makes $V$ as large as possible. $G$ wants that largest value to be as small as possible. The next two parts solve exactly these two steps: find the best $D$ for one $G$, then see which quantity $G$ is really reducing.
 
 ## Optimal discriminator for a fixed G
 
@@ -90,14 +106,14 @@ $$
 \boxed{D^*(x)=\frac{p_{\rm data}(x)}{p_{\rm data}(x)+p_g(x)}}
 $$
 
-If only real images occur at $x$, choose $1$. If only fakes occur, choose $0$. Take zero-weight terms as zero by continuity. In the example, $p=(0.75,0.25)$ and $q=(0.25,0.75)$, so $D^*(A)=0.75$ and $D^*(B)=0.25$. $G$ produces too many plain sevens.
+This formula is Bayes rule from lesson 0.3. The two sources have equal priors, and $D^*(x)$ is the posterior of the real source after seeing $x$. If only real images occur at $x$, choose $1$. If only fakes occur, choose $0$. In these two boundary cases we use the convention $0\log 0=0$. In the example, $p=(0.75,0.25)$ and $q=(0.25,0.75)$, so $D^*(A)=0.75$ and $D^*(B)=0.25$. $G$ produces too many plain sevens.
 
 > [!warn] “Everywhere” on slide 12
 > At $p_g=p_{\rm data}$ the slide says $D^*=1/2$ everywhere. More precisely the formula forces $D^*=1/2$ wherever $p+q>0$. When both vanish the ratio is $0/0$. We may choose $1/2$ there, but another value leaves $V$ unchanged for this fixed $G$.
 
 ## Jensen-Shannon divergence (level B)
 
-Now let $D$ always give its best response. What quantity is left for $G$ to reduce? Let $m=(p+q)/2$, the distribution obtained by choosing the two sources with equal probability. Then $D^*=p/(2m)$ and $1-D^*=q/(2m)$. Pull $\log 2$ out of each log. Each distribution sums to one.
+Now let $D$ always give its best response, and substitute $D^*$ into $V$ to see which quantity is left for $G$ to reduce. Let $m=(p+q)/2$, the distribution obtained by choosing the two sources with equal probability. Then $D^*=p/(2m)$ and $1-D^*=q/(2m)$. Split each log: $\log\frac{p}{2m}=\log\frac pm-\log 2$, and likewise for $q$. Since $\sum_x p(x)=1$ and $\sum_x q(x)=1$, the two $-\log 2$ parts add up to $-2\log 2$.
 
 $$
 \begin{aligned}
@@ -116,11 +132,13 @@ V(D^*,G)&=-\log 4+2\,\mathrm{JS}(p,q).
 \end{aligned}
 $$
 
+Slide 12 writes this quantity as $\mathrm{JSD}(p_{\rm data}\,\|\,p_g)$. JS is symmetric in the two distributions, nonnegative, zero exactly when $p=q$, and never larger than $\log 2$. So $V(D^*,G)$ lies between $-\log 4$ and $0$. Lowering $V(D^*,G)$ is the same as lowering JS, which pulls $p_g$ towards $p_{\rm data}$.
+
 > [!ex] By hand with two kinds of seven
 > $m=(0.5,0.5)$. Swapping the two bins leaves the KL values equal. Each is $0.75\log 1.5+0.25\log 0.5\approx0.1308$. Thus $\mathrm{JS}\approx0.1308$ and $V(D^*,G)\approx-1.1247$.
 > If $G$ matches the real ratio of $3:1$, JS falls to zero and $V$ falls to $-\log 4\approx-1.3863$. Seeing the crossbar no longer helps identify the source.
 
-This is the global minimum of $\max_D V$ if $G$ can represent $p$. The result of [Goodfellow et al.](https://arxiv.org/pdf/1406.2661) assumes an optimal $D$. A training step with an imperfect $D$ need not reduce JS.
+The value $-\log 4$ is the global minimum of $\max_D V$, reached exactly when $p_g=p_{\rm data}$, if $G$ can represent $p$. The result of [Goodfellow et al.](https://arxiv.org/pdf/1406.2661) assumes an optimal $D$. A training step with an imperfect $D$ need not reduce JS.
 
 # Training loop (level B)
 
@@ -143,11 +161,11 @@ $$
 L_G^{\rm MM}=\frac1m\sum_i\log(1-D(G(z'_i))).
 $$
 
-Repeat. Steps 1 and 2 can run $k$ times per update of $G$. For $k=1$, $m=2$, suppose $D$ gives real images $0.8,0.9$ and fakes $0.2,0.1$. Then $\hat V=\log 0.8+\log 0.9\approx-0.329$. Divide by $m$ because we average each source separately.
+Repeat. Steps 1 and 2 can run $k$ times per update of $G$. For $k=1$, $m=2$, suppose $D$ gives real images $0.8,0.9$ and fakes $0.2,0.1$. The four logs then sum to $2(\log 0.8+\log 0.9)$. Dividing by $m=2$ gives $\hat V=\log 0.8+\log 0.9\approx-0.329$. Divide by $m$ and not by $2m$, because $V$ is the sum of two averages, one per source.
 
 ## Non-saturating generator loss (level A)
 
-At first $G$ may draw only smudges. $D$ spots a fake at once. How much can a small change in the output of $G$ still affect the loss? Let $s$ be the **logit**, the number just before the sigmoid of $D$, and $t=\sigma(s)=D(G(z))$. The chain rule multiplies the derivative with respect to $t$ by $dt/ds=t(1-t)$.
+Step 4 above has a weakness that shows up exactly when $G$ most needs to learn. At first $G$ may draw only smudges. $D$ spots a fake at once, so $D(G(z))$ is close to 0. We want to know how much a small change in the output of $G$ can still affect the loss. Let $s$ be the **logit**, the number just before the sigmoid of $D$, and $t=\sigma(s)=D(G(z))$. The chain rule multiplies the derivative with respect to $t$ by $dt/ds=t(1-t)$.
 
 $$
 \frac{d\log(1-t)}{ds}
@@ -169,15 +187,15 @@ $$
 > At $t=0.01$ the two derivatives are $-0.01$ and $-0.99$. Both push $s$ up under gradient descent, but their magnitudes at the logit differ by a factor of $99$. To reach the weights of $G$ we still multiply by the derivatives along the path through $D$ and $G$.
 
 > [!warn] Loss signs on slide 13
-> “Maximize $\log D(G(z))$” and “minimize $-\log D(G(z))$” describe the same update. Both minimax and non-saturating training share the ideal equilibrium $p_g=p_{\rm data}$, $D=1/2$. The JS identity above applies to minimax with $D^*$. It does not compute $L_G^{\rm NS}$.
+> Step 4 on slide 13 shows the minimax formula, as in Algorithm 1 of the paper. The box on the right of the slide is what is used in practice. “Maximize $\log D(G(z))$” and “minimize $-\log D(G(z))$” describe the same update. Both minimax and non-saturating training share the ideal equilibrium $p_g=p_{\rm data}$, $D=1/2$. The JS identity above applies to minimax with $D^*$. It does not compute $L_G^{\rm NS}$.
 
 # Training dynamics and mode collapse (level B)
 
-At a **Nash equilibrium** neither player can improve on its own with the other held fixed. If $p_g=p_{\rm data}$, choosing $D=1/2$ everywhere is optimal. With that $D$, every output of $G$ gets the same score. Conversely, an untrained $D$ might also return $1/2$. We need to inspect samples too.
+At a **Nash equilibrium** neither player can improve on its own with the other held fixed. If $p_g=p_{\rm data}$, choosing $D=1/2$ everywhere is optimal. With that $D$, every output of $G$ gets the same score. Conversely, an untrained $D$ might also return $1/2$. Slide 14 adds two reminders. Gradient descent on a minimax game can oscillate around the equilibrium instead of converging. And the losses are not a progress bar: a falling $G$ loss can mean better samples or simply a weaker $D$. So inspect samples and metrics such as FID, covered at the end of the lesson.
 
 ## Mode collapse
 
-A **mode** is a peak of a distribution. Slide 15 uses eight Gaussian clusters arranged in a ring. If $D$ temporarily gives high scores near one cluster, many different $z$ can be drawn to it. Each point looks plausible but the set misses seven clusters. This is **mode collapse**.
+A **mode** is a peak of a distribution. Slide 15 uses eight Gaussian clusters arranged in a ring. During one update of $G$ with $D$ held still, $G$ is rewarded only for fooling the current $D$. Nothing in that update asks the images to differ from each other. If $D$ temporarily gives high scores near one cluster, many different $z$ can be drawn to it. Each point looks plausible but the set misses seven clusters. This is **mode collapse**. With faces, we would see the same face again and again.
 
 ![Each panel has 64 points. Real data have eight clusters and G produces only one. Individual points fit but coverage is poor.](figures/cv21e-modes-en.svg)
 
@@ -195,6 +213,22 @@ If the sources have disjoint supports, $D^*$ separates them perfectly. Each corr
 | TTUR | The two time-scale update rule gives $D$ and $G$ distinct learning rates. A larger one for $D$ is the slides' suggested choice |
 | Spectral normalization | Divide a weight matrix by its largest singular value to limit amplification |
 | One-sided label smoothing | Change the real target from $1$ to $0.9$ and leave the fake target at $0$ when training $D$ |
+
+# Map of GAN variants (level C)
+
+Each variant in the rest of the lesson was made to repair one specific problem met above. The table on slide 18 is a map to keep us oriented. Read the first column first, then the model name.
+
+| Problem | Variant | Key idea |
+|---|---|---|
+| Unstable training of CNN GANs | DCGAN (2016) | Architecture guidelines for convolutional GANs |
+| No control over the output | cGAN (2014) | Give a label or input $y$ to both $G$ and $D$ |
+| Vanishing gradients, mode collapse | WGAN, WGAN-GP (2017) | Wasserstein distance with a 1-Lipschitz critic |
+| Paired image translation | Pix2Pix (2017) | cGAN plus an L1 loss, PatchGAN |
+| Unpaired image translation | CycleGAN (2017) | Two GANs plus a cycle-consistency loss |
+| High resolution, style control | ProGAN (2018), StyleGAN (2019 to 2021) | Progressive growing, style-based generator |
+| Scale and diversity on ImageNet | BigGAN (2019) | Large batches, class conditioning, truncation trick |
+
+Years follow the publication venue, as on slide 8. That is why DCGAN is listed as 2016 although its arXiv version dates from 2015.
 
 # DCGAN and conditional GAN (level B)
 
@@ -228,6 +262,8 @@ Slide 20 also writes $G(z\mid y)$ to emphasize conditioning. Change $z$ while ke
 
 ## Wasserstein distance
 
+In the vanishing gradients part, JS was stuck at $\log 2$ whenever the two sources were disjoint, whether near or far. $G$ could move its images closer and the measure would not notice. We need a measure that knows how far apart the two clusters are. [Lesson 5](/learn/cv/5-similarity-measures) already had one for comparing histograms: the Earth Mover's Distance.
+
 Imagine all real probability at 0 and all fake probability at 2. To turn the fake distribution into the real one we must move one unit of mass two units of distance. The **Wasserstein-1 distance**, or **Earth-Mover distance**, is the minimum transport cost, with each portion charged its mass times the distance moved. Moving the fake point from 2 to 1 cuts the cost from 2 to 1 while JS stays at $\log 2$.
 
 ![On the same axis W₁ measures the distance to move. WGAN-GP checks the gradient at a point on the real-to-fake segment.](figures/cv21g-transport-en.svg)
@@ -239,11 +275,11 @@ W_1(p,q)=\sup_{\|f\|_{\rm Lip}\le1}
 \left(\mathbb E_p f(x)-\mathbb E_q f(\tilde x)\right).
 $$
 
-In our example $f(u)=-u$ attains exactly $0-(-2)=2$. The critic tries to widen the gap. $G$ tries to raise fake scores by minimizing $-\mathbb E_z f(G(z))$. The original WGAN used weight clipping, for example constraining critic weights to $[-0.01,0.01]$, which can limit the critic's flexibility.
+In our example $f(u)=-u$ attains exactly $0-(-2)=2$. The critic tries to widen the gap. $G$ tries to raise fake scores by minimizing $-\mathbb E_z f(G(z))$. To keep the critic close to the Lipschitz condition, the original WGAN used weight clipping, forcing every critic weight into $[-0.01,0.01]$ after each update. This is simple but can limit the critic's flexibility and slow training. Slide 21 also lists a benefit reported by the paper: the critic loss tracks sample quality, so it can be used to monitor training.
 
 ## Gradient penalty
 
-WGAN-GP drops clipping. Draw $\epsilon$ uniformly from $[0,1]$ and set $\hat x=\epsilon x+(1-\epsilon)\tilde x$. To write a critic loss for minimization, negate the gap and add a penalty on the slope at $\hat x$.
+WGAN-GP drops clipping. Draw $\epsilon$ uniformly from $[0,1]$ and set $\hat x=\epsilon x+(1-\epsilon)\tilde x$. To write a critic loss for minimization, negate the gap and add a penalty on the slope at $\hat x$. Slide 22 writes the critic as $D$ instead of $f$. The formula is the same.
 
 $$
 \begin{aligned}
@@ -256,7 +292,7 @@ $$
 > With $x=0$, $\tilde x=2$ and $\epsilon=0.25$ we get $\hat x=1.5$. For gradient norm $1.4$ and $\lambda=10$, the penalty contribution is $10(1.4-1)^2=1.6$. The slides use Adam, five critic steps per $G$ step and avoid batch normalization in the critic because we need a gradient for each individual sample.
 
 > [!warn] Two shortcuts on slides 21 and 22
-> Read “smooth” as the possibility of a useful signal even without overlap. In the point example $W_1=\lvert u\rvert$ has a corner at zero. Clipping only bounds weights. For a differentiable function, 1-Lipschitz requires gradient norm **at most** one everywhere. The penalty pushes the norm **towards** one at sampled points and gives no global guarantee. The critic gap estimates $W_1$ only to the extent that the critic is well optimized and satisfies the constraint.
+> Read “smooth” as the possibility of a useful signal even without overlap. In the point example $W_1=\lvert u\rvert$ has a corner at zero. Clipping only bounds weights. For a differentiable function, 1-Lipschitz requires gradient norm **at most** one everywhere. The penalty pushes the norm **towards** one at sampled points, also penalizing norms below one, and gives no global guarantee. Gulrajani et al. chose the target of one because the optimal critic has gradient norm one along the segments joining a real point to the fake point matched with it by the optimal transport plan. The critic gap estimates $W_1$ only to the extent that the critic is well optimized and satisfies the constraint.
 
 # Image-to-image translation (level B)
 
@@ -268,9 +304,18 @@ $$
 From a photo $y$ we can compute its edge map $x$. Each input now has a corresponding target in the dataset. To learn the reverse mapping, Pix2Pix uses $x$ as the condition. The slides **switch notation** here, so $y$ now denotes the target image. $D$ compares real pairs $(x,y)$ with fake pairs $(x,G(x))$.
 
 - A **U-Net** downsamples and then upsamples. Skip connections carry features from encoder to decoder at matching scales to retain stroke positions. The slide version uses dropout as a source of noise.
-- **PatchGAN** produces a grid of scores. Each score sees a $70\times70$ patch of the pair. Patches can overlap. We aggregate across the grid to judge local detail.
+- **PatchGAN** produces a grid of scores. Each score sees a $70\times70$ patch of the pair. Patches can overlap. We average across the grid to judge local detail. According to slide 24 this needs fewer parameters and works on images of any size.
 
-A sharp photo with a misplaced window still disagrees with the target. We therefore add $100\,\mathbb E\|y-G(x)\|_1$ to the cGAN objective to penalize pixel errors. Using **mean absolute error** for the L1 term in these examples, errors of $0.2$ and $0.1$ in a two-pixel image contribute $100(0.2+0.1)/2=15$.
+A sharp photo with a misplaced window still disagrees with the target. We therefore add an L1 loss between $G(x)$ and the target to the cGAN objective to penalize pixel errors. Slide 24 writes the objective as follows, with $\lambda=100$.
+
+$$
+\begin{aligned}
+G^*&=\arg\min_G\max_D\;L_{\rm cGAN}(G,D)+\lambda L_{L1}(G),\\
+L_{L1}(G)&=\mathbb E\|y-G(x)\|_1.
+\end{aligned}
+$$
+
+The two terms share the work. L1 keeps the structure and layout close to the target, but alone it gives blurry images, like the MSE in the super-resolution part below. The cGAN loss adds sharp detail. Using **mean absolute error** for the L1 term in these examples, errors of $0.2$ and $0.1$ in a two-pixel image contribute $100(0.2+0.1)/2=15$.
 
 ![Pix2Pix compares a generated window with its paired target. CycleGAN has two round trips. The summer and winter inputs can come from different places.](figures/cv21h-translation-en.svg)
 
@@ -290,7 +335,7 @@ L={}&L_{\rm GAN}(G,D_Y)+L_{\rm GAN}(F,D_X)\\
 \end{aligned}
 $$
 
-If the two cycles have mean L1 errors $0.1$ and $0.2$, the added term is $10(0.1+0.2)=3$. The slides use ResNet-style generators and two PatchGANs. Changes in colour, texture or season are often easier than large changes in shape.
+If the two cycles have mean L1 errors $0.1$ and $0.2$, the added term is $10(0.1+0.2)=3$. The slides use ResNet-style generators and two $70\times70$ PatchGANs as in Pix2Pix. The original paper also replaces the log in $L_{\rm GAN}$ with a least-squares loss for more stable training, a detail the slides leave out. Changes in colour, texture or season usually work. Large changes in shape, such as dog to cat, often fail.
 
 > [!warn] Cycle consistency does not identify a unique pairing
 > Slide 26 says $G$ must preserve pose and background. This is the intended effect. Suppose each domain contains two equally likely images. Swap the pairings and let $F$ undo the swap. The cycle loss is still zero even if the poses change.
@@ -308,6 +353,17 @@ Coarse styles tend to affect pose and shape. Fine styles can change colours and 
 
 **BigGAN** scales up ImageNet training to batches of 2,048. The label controls batch normalization in $G$. A projection discriminator scores compatibility with a dot product between image features and a class embedding. Both networks use spectral normalization. At sampling time the **truncation trick** resamples individual entries of $z$ whose absolute values exceed a threshold. With threshold $1$, keep $0.4$ and redraw $-1.3$. A smaller threshold often raises fidelity at the expense of diversity.
 
+Slide 31 condenses the variants into advice on where to start.
+
+| If you need | Start with | Why |
+|---|---|---|
+| A simple baseline to learn GANs | DCGAN | Small, fast, easy to debug |
+| Stable training on a new dataset | WGAN-GP or a $D$ with spectral normalization | Smoother loss, fewer collapses |
+| Control by a label | cGAN, BigGAN-style conditioning | Label goes to both $G$ and $D$ |
+| Translation with paired data | Pix2Pix | L1 plus adversarial loss |
+| Translation without pairs | CycleGAN | Cycle consistency |
+| High-quality faces, latent editing | StyleGAN2, StyleGAN3 | A $w$ space that is easy to steer, pretrained models available |
+
 # Applications (level C)
 
 When the data type changes, check two things. What structure must $G$ produce, and can a gradient from $D$ pass back through it?
@@ -316,9 +372,9 @@ When the data type changes, check two things. What structure must $G$ produce, a
 
 **WaveGAN** uses 1D transposed convolutions with length-25 kernels and stride 4 to generate a waveform. At 16 kHz, 16,384 samples last $16384/16000=1.024$ seconds. Phase shuffle randomly shifts features of $D$ by a few samples to make repetitive upsampling artifacts a less reliable cue. **SpecGAN** generates a spectrogram, an image of energy across time and frequency, then converts it back to sound.
 
-For time series, two sequences with the same histogram can have different rhythms. **TimeGAN** learns to encode and recover sequences, adding a supervised loss for the next step in latent space. For signals such as ECG one can try **TSTR** (Train on Synthetic, Test on Real), training a predictor on synthetic sequences and testing it on held-out real ones.
+For time series, two sequences with the same histogram can have different rhythms. **TimeGAN** learns to encode and recover sequences, adding a supervised loss for the next step in latent space. For evaluation one can use **TSTR** (Train on Synthetic, Test on Real): train a predictor on synthetic sequences and test it on held-out real ones. According to slide 35 it was proposed by RCGAN (Esteban et al., 2017) for medical signals. Synthetic sequences such as ECG are used to augment small, imbalanced medical datasets.
 
-A **vocoder** takes a mel-spectrogram, whose frequency axis follows the mel scale, and generates a waveform. **MelGAN** generates samples in parallel and uses discriminators at several scales. **HiFi-GAN** also checks several periods to capture repetition in voiced speech.
+A **vocoder** takes a mel-spectrogram, whose frequency axis follows the mel scale, and generates a waveform. Autoregressive vocoders such as WaveNet produce one sample at a time and are slow. **MelGAN** generates all samples in parallel and uses discriminators at several scales. **HiFi-GAN** also checks several periods to capture repetition in voiced speech.
 
 ## 2D images
 
@@ -351,9 +407,15 @@ During image GAN training we keep pixel values continuous. With text we sample a
 
 **SeqGAN** treats $G$ as a policy choosing the next word. The score from $D$ on a completed sentence serves as a reward. For a partial sentence, let $G$ complete it several times (Monte Carlo rollouts). Scores of $0.3,0.6,0.9$ give an estimated reward of $0.6$. REINFORCE uses this reward to adjust the log probability of the action. The estimate has high variance. MaliGAN targets variance reduction, LeakGAN feeds features of $D$ to $G$, and RelGAN uses Gumbel-Softmax to approximate a discrete choice with a continuous vector. Repetitive sentences remain a concern.
 
+Slide 48 sums up the limitations. $D$ scores only complete sentences and policy-gradient estimates are noisy, so training is slow, unstable and usually needs $G$ to be pre-trained by maximum likelihood (MLE). Measured on quality and diversity together, MLE-trained models match or beat text GANs (Caccia et al., 2020). Text generation today uses Transformers trained by MLE. GANs suit continuous data such as images, audio and 3D.
+
 Reverse the task and use “a small red bird” as **input**. A text encoder produces an embedding $e$, then $G(z,e)$ generates an image. Gradients pass through pixels as usual. GAN-INT-CLS also shows $D$ real images paired with mismatched descriptions. StackGAN goes from $64\times64$ to $256\times256$. AttnGAN lets image regions attend to individual words. GigaGAN uses a CLIP text encoder.
 
-Slides 50 and 51 also show how an adversarial loss can be one part of a larger model. In **distillation** a model with fewer steps learns to imitate one with many steps. SDXL-Lightning uses an adversarial loss as it progressively reduces the diffusion step count. VideoGigaGAN applies super-resolution to video, where textures also need to stay consistent across frames.
+## GANs today
+
+Slides 50 and 51 place GANs in the current picture. Diffusion models have taken the lead in image quality and diversity on ImageNet (Dhariwal and Nichol, 2021) and in large-scale text-to-image generation. GANs keep a place where speed matters, because they need a single forward pass: vocoders, super-resolution, face editing, 3D-aware generation.
+
+The adversarial loss has also become a building block in models that are not called GANs. VQGAN and the autoencoder of Stable Diffusion use it to make reconstructions sharper. In **distillation** a model with fewer steps learns to imitate one with many steps. SDXL Turbo and SDXL-Lightning use an adversarial loss to bring diffusion down to a few steps. VideoGigaGAN applies super-resolution to video, where textures also need to stay consistent across frames. Slide 51 also mentions R3GAN (2024), a pure GAN with a carefully regularized loss that is competitive again.
 
 # Practice and evaluation
 
@@ -361,7 +423,7 @@ Start with MNIST (70,000 images including the test split) and try CelebA for fac
 
 ## Inception Score (IS)
 
-Pass fakes through Inception-v3, a classifier pretrained on ImageNet. Write $p(y\mid x)$ for its output and $p(y)$ for the average of these outputs on fakes. We want confident predictions on single images and many classes across the set. Then the individual predictions differ substantially from the average. Use the KL from earlier and exponentiate its mean.
+Pass fakes through Inception-v3, a classifier pretrained on ImageNet. Write $p(y\mid x)$ for its output and $p(y)$ for the average of these outputs on fakes. We want two things. The classifier is confident on each image, so $p(y\mid x)$ piles onto one class (low entropy). The set covers many classes, so $p(y)$ is spread out (high entropy). Both hold when the individual predictions differ substantially from the average. Measure that difference with the KL from earlier, average it over the fakes and exponentiate.
 
 $$
 \mathrm{IS}=\exp\!\left(\mathbb E_{x\sim p_g}
@@ -371,7 +433,7 @@ $$
 > [!ex] By hand with two classes
 > Two images give $(1,0)$ and $(0,1)$. Their mean is $(0.5,0.5)$. Each KL is $\log 2$, so IS is 2. If both give $(1,0)$, each KL is zero and IS is 1.
 
-IS ranges from 1 to the number of classes, with higher values preferred by this criterion. But IS never looks at real data. Repeating a single image per class can still score highly. An ImageNet classifier is also poorly suited to judging handwriting.
+IS ranges from 1 to the number of classes (1,000 for ImageNet), with higher values preferred by this criterion. But IS never looks at real data. It also misses mode collapse inside a class: repeating a single image per class can still score highly. An ImageNet classifier is also poorly suited to judging handwriting.
 
 ## Fréchet Inception Distance (FID)
 
@@ -391,10 +453,13 @@ C&=\Sigma_r^{1/2}\Sigma_g\Sigma_r^{1/2},\\
 \end{aligned}
 $$
 
-Lower FID is better. Zero means matching means and covariances in feature space. The image sets may still differ. Compare models using the same reference set, sample count, preprocessing and implementation. The slides suggest 50,000 samples where possible because small-sample estimates are biased.
+Lower FID is better. Zero means matching means and covariances in feature space. The image sets may still differ. Compare models using the same reference set, sample count, preprocessing and implementation. The slides suggest 50,000 samples where possible because small-sample estimates are biased. Other data types have metrics built on the same idea: FPD for point clouds, FAD for audio, FVD for video.
+
+> [!warn] The matrix square root on slide 56
+> The slide writes the square root as $(\Sigma_r\Sigma_g)^{1/2}$ where this lesson writes $C^{1/2}$, as in the paper by Heusel et al. The product $\Sigma_r\Sigma_g$ is not symmetric in general. This lesson uses the symmetric $C$ so that the square root is well defined. The matrices $\Sigma_r\Sigma_g$ and $C$ have the same eigenvalues, so the traces of their square roots agree and FID is unchanged. In 1D, $C=\sigma_r^2\sigma_g^2$ and we recover $(\sigma_r-\sigma_g)^2$.
 
 > [!warn] Reading the BigGAN numbers on slide 30
-> The slide reports IS 166.5 and FID 7.4 for BigGAN on ImageNet at $128\times128$. For the earlier model used as a baseline, the slide gives FID 18.7 while the abstract of the [BigGAN paper on arXiv](https://arxiv.org/abs/1809.11096) gives 18.6. Identify the source when quoting scores and compare like sampling settings.
+> The slide reports IS 166.5 and FID 7.4 for BigGAN on ImageNet at $128\times128$, against IS 52.5 and FID 18.7 for the previous best. The abstract of the [BigGAN paper](https://arxiv.org/abs/1809.11096) gives the latter two as 52.52 and 18.65, which the slide rounds. BigGAN's IS and FID change with the threshold of the truncation trick. Identify the source when quoting scores and compare like sampling settings.
 
 ## Precision and recall
 
@@ -406,7 +471,7 @@ FID blends two kinds of error. To separate them, draw a ball around each real fe
 ![A 1D example with k = 1. Both fakes lie in the real region but the generated region covers only two of four real points.](figures/cv21k-coverage-en.svg)
 
 > [!ex] By hand
-> Real points are $0,1,5,6$ and fake points are $0,1$. For $k=1$ every radius is 1. The real region is $[-1,2]\cup[4,7]$ and the fake region is just $[-1,2]$. Precision $=2/2=1$, recall $=2/4=0.5$. This is the pattern of mode collapse.
+> Real points are $0,1,5,6$ and fake points are $0,1$. For $k=1$ every radius is 1. The real region is $[-1,2]\cup[4,7]$ and the fake region is just $[-1,2]$. Precision $=2/2=1$, recall $=2/4=0.5$. This is the pattern of mode collapse: high precision, low recall. Blurry or noisy samples do the opposite. They fall outside the real region and lower precision.
 
 For text, BLEU measures phrase overlap with references. Self-BLEU uses the other generated sentences as references for each sentence. High Self-BLEU warns of repetition, while a low score alone cannot establish that sentences make sense.
 
@@ -517,9 +582,11 @@ For $p(x)=q(x)=0.5$ the result is $0.375/(0.375+0.125)=0.75$. Average the three 
 # Further reading
 
 - Goodfellow et al., [Generative Adversarial Nets](https://arxiv.org/abs/1406.2661) (2014), Algorithm 1, Proposition 1, Theorem 1.
+- Goodfellow, [NIPS 2016 Tutorial: Generative Adversarial Networks](https://arxiv.org/abs/1701.00160) (2016). Mirza and Osindero, [Conditional Generative Adversarial Nets](https://arxiv.org/abs/1411.1784) (2014).
 - Radford, Metz and Chintala, [Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks](https://arxiv.org/abs/1511.06434) (ICLR 2016).
 - Arjovsky, Chintala and Bottou, [Wasserstein GAN](https://arxiv.org/abs/1701.07875) (2017). Gulrajani et al., [Improved Training of Wasserstein GANs](https://arxiv.org/abs/1704.00028) (2017).
 - Isola et al., [Image-to-Image Translation with Conditional Adversarial Networks](https://arxiv.org/abs/1611.07004) (2017). Zhu et al., [Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks](https://arxiv.org/abs/1703.10593) (2017).
 - Karras, Laine and Aila, [A Style-Based Generator Architecture for Generative Adversarial Networks](https://arxiv.org/abs/1812.04948) (2019). Brock, Donahue and Simonyan, [Large Scale GAN Training for High Fidelity Natural Image Synthesis](https://arxiv.org/abs/1809.11096) (2019).
 - Salimans et al., [Improved Techniques for Training GANs](https://arxiv.org/abs/1606.03498) (2016, IS). Heusel et al., [GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium](https://arxiv.org/abs/1706.08500) (2017, FID).
 - Kynkäänniemi et al., [Improved Precision and Recall Metric for Assessing Generative Models](https://arxiv.org/abs/1904.06991) (2019).
+- Xiao, Kreis and Vahdat, Tackling the Generative Learning Trilemma with Denoising Diffusion GANs (ICLR 2022).

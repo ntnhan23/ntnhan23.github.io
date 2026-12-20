@@ -11,10 +11,10 @@ translation: "cv/11-gans-en"
 Đưa cho một CNN ảnh chữ số viết tay, nó đọc ra số 7. Giờ ta muốn máy **viết** một trang số 7, có nét nghiêng, nét thẳng, có số gạch ngang ở giữa. Ta có cả tập chữ mẫu nhưng chẳng có đáp án duy nhất cho từng ô trống. Bài này xem cách GAN học từ những mẫu ấy, cách train hai network cùng nhau và cách kiểm tra xem máy có viết đi viết lại đúng một chữ hay không.
 
 > [!key] Bài này cần gì
-> **Thầy sẽ không ra đề thi về GAN.** Các mức chỉ để tự học. Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua. Xem lại [0.3](/learn/cv/0-3-probability-statistics) về probability và expectation, [0.4](/learn/cv/0-4-machine-learning-basics) về loss và gradient descent, [8](/learn/cv/8-neural-networks-cnn) về CNN và backpropagation.
+> **Thầy sẽ không ra đề thi về GAN.** Các mức chỉ để tự học. Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua. Xem lại [0.3](/learn/cv/0-3-probability-statistics) về probability, expectation và Bayes rule, [0.4](/learn/cv/0-4-machine-learning-basics) về loss, sigmoid, cross-entropy và gradient descent, [8](/learn/cv/8-neural-networks-cnn) về CNN và backpropagation. Phần Wasserstein dùng lại Earth Mover's Distance ở [5](/learn/cv/5-similarity-measures).
 
 > [!tip] Lộ trình
-> Bắt đầu từ việc lấy mẫu. Theo một ảnh qua hai network, tìm cách chấm điểm tốt nhất rồi xem gradient đi ngược đường nào. Từ các lỗi khi train, ta đi tới từng biến thể, các ứng dụng và cách đo chất lượng lẫn độ đa dạng. Sau thẻ ghi nhớ có một phần mở rộng về việc trộn ảnh thật và ảnh giả theo tỉ lệ khác nhau.
+> Bắt đầu từ việc lấy mẫu. Theo một ảnh qua hai network, tìm cách chấm điểm tốt nhất rồi xem gradient đi ngược đường nào. Từ các lỗi khi train, ta đi tới từng biến thể (mỗi biến thể sửa một lỗi), các ứng dụng và cách đo chất lượng lẫn độ đa dạng. Phần lõi nên đọc kỹ là từ đầu tới hết non-saturating loss. Các phần mức C đọc một lần để biết bức tranh chung. Sau thẻ ghi nhớ có một phần mở rộng về việc trộn ảnh thật và ảnh giả theo tỉ lệ khác nhau.
 
 # Generative models (mức B)
 
@@ -26,11 +26,25 @@ Một ảnh grayscale $28\times28$ đã có $784$ giá trị phụ thuộc nhau.
 
 - **Explicit density**. Model định nghĩa $p_{\rm model}(x)$. Autoregressive model nhân các conditional probability, ví dụ probability của pixel thứ hai khi đã biết pixel đầu. Normalizing flow dùng phép đổi biến khả nghịch. Với variational autoencoder (VAE), ta train encoder và decoder bằng một lower bound của log likelihood, gọi là ELBO.
 - **Implicit model**. GAN cho ta một cách lấy mẫu trực tiếp. Ta có thể tạo 100 ảnh rồi đếm có bao nhiêu số 7 có gạch ngang, dù network không trả về likelihood cho một ảnh cho trước.
-- **Diffusion**. Model học cách đảo dần quá trình thêm noise. Khi tạo ảnh, ta thường bắt đầu từ noise rồi khử noise qua nhiều bước.
+- **Diffusion**. Model học cách đảo dần quá trình thêm noise. Khi tạo ảnh, ta thường bắt đầu từ noise rồi khử noise qua nhiều bước. Sơ đồ ở slide 6 xếp nhóm này vào nhánh explicit density, cạnh VAE.
 
-Slide gọi ba mục tiêu **fidelity** (từng ảnh trông thật), **coverage** (có đủ kiểu chữ) và tốc độ lấy mẫu là *generative learning trilemma*. VAE đơn giản lấy mẫu nhanh nhưng có thể cho nét mờ. GAN thường cho nét rõ sau một forward pass nhưng dễ bỏ sót kiểu chữ và khó train. Diffusion thường cho ảnh rõ, đa dạng, đổi lại phải chạy network nhiều lần. Đây là xu hướng của các cấu hình điển hình.
+Ta muốn ba thứ cùng lúc: **fidelity** (từng ảnh trông thật), **coverage** (có đủ kiểu chữ) và lấy mẫu nhanh. Slide 7 so ba họ model theo đúng ba tiêu chí ấy và dùng tên *generative learning trilemma* của Xiao và cộng sự (2022): chưa họ nào thắng cả ba.
+
+| Tiêu chí | VAE | GAN | Diffusion |
+|---|---|---|---|
+| Ý chính | Encoder và decoder, train bằng ELBO | Generator đấu với discriminator | Học đảo quá trình thêm noise |
+| Chất lượng mẫu | Thường mờ | Sắc nét | Sắc nét |
+| Coverage | Tốt | Yếu hơn, dễ mode collapse | Tốt |
+| Tốc độ lấy mẫu | Nhanh, một forward pass | Nhanh, một forward pass | Chậm, nhiều bước khử noise |
+| Training | Ổn định | Không ổn định, cần nhiều mẹo | Ổn định |
+
+Bảng này nói về xu hướng của các cấu hình điển hình, không phải quy luật. Nó cũng cho biết vì sao bài này đáng học dù diffusion đang dẫn đầu về chất lượng: GAN vẫn được dùng ở nơi cần sinh ảnh trong một forward pass, và adversarial loss xuất hiện trong nhiều model khác. Phần còn lại của bài đi theo dòng GAN: hai network, objective, cách train, các lỗi hay gặp, rồi các biến thể sửa từng lỗi.
 
 # Generator và discriminator (mức B)
+
+Làm sao lấy mẫu từ một distribution mà ta không viết được công thức? Máy tính rút số ngẫu nhiên đơn giản rất dễ, ví dụ standard normal. Ý tưởng của implicit model là rút một vector ngẫu nhiên $z$ như thế rồi cho nó qua một network $G$. Network là một hàm cố định, nên mọi sự ngẫu nhiên của ảnh đều đến từ $z$. Hai $z$ khác nhau cho hai ảnh khác nhau.
+
+Việc còn lại là dạy $G$ sao cho các ảnh sinh ra có distribution giống ảnh thật. Khó ở chỗ không có ảnh đáp án cho từng $z$, nên không so pixel với target như các loss ở bài 0.4 được. Ta chỉ có thể hỏi một câu chung hơn: nhìn vào ảnh, có phân biệt được nó là thật hay giả không. Câu hỏi ấy lại là một bài classification, và ta đã biết train classifier.
 
 Trong bài báo năm 2014, Goodfellow và cộng sự ví hai bên như người làm tiền giả và cảnh sát. Mỗi lần cảnh sát phát hiện một dấu hiệu mới, người làm giả lại phải sửa. **Generative Adversarial Network** (GAN) biến hai vai ấy thành hai neural network.
 
@@ -46,7 +60,7 @@ Trong GAN cơ bản, $G$ không được xem một ảnh thật làm đáp án c
 
 ## Từ một cặp ảnh tới cả distribution
 
-Với ảnh thật, probability mà $D$ gán cho label đúng là $D(x)$. Với ảnh giả, con số tương ứng là $1-D(G(z))$. Lấy log của hai số ấy rồi cộng lại để chấm $D$. Đổi dấu điểm này ta được tổng hai binary cross-entropy loss. Cả bài dùng natural log.
+Trước hết cần một con số cho biết $D$ chấm tốt tới đâu. Với ảnh thật, probability mà $D$ gán cho label đúng là $D(x)$. Với ảnh giả, con số tương ứng là $1-D(G(z))$. Coi hai lần chấm là độc lập thì probability đúng cả hai là tích của hai số ấy. Lấy log để tích thành tổng, như log likelihood ở bài 0.4. Tổng hai log là điểm của $D$. Điểm luôn không dương, càng gần 0 càng tốt. Đổi dấu điểm này ta được tổng hai binary cross-entropy loss. Cả bài dùng natural log.
 
 > [!ex] Tính tay
 > Nếu $D(x)=0.8$ và $D(G(z))=0.1$ thì điểm là $\log 0.8+\log 0.9\approx-0.329$. Nếu $D$ đoán $0.5$ cả hai lần thì được $2\log 0.5\approx-1.386$. Điểm đầu cao hơn. Đổi dấu thì loss đầu nhỏ hơn.
@@ -60,6 +74,8 @@ V(D,G)={}&\mathbb E_{x\sim p_{\rm data}}\log D(x)\\
 &+\mathbb E_{z\sim p_z}\log(1-D(G(z))).
 \end{aligned}
 $$
+
+Đọc công thức từ trong ra. Với một $G$ cho trước, $D$ chọn cách chấm làm $V$ lớn nhất. $G$ muốn giá trị lớn nhất ấy càng nhỏ càng tốt. Hai phần tiếp theo giải đúng hai bước đó: tìm $D$ tốt nhất cho một $G$, rồi xem khi ấy $G$ thật ra đang giảm đại lượng nào.
 
 ## Optimal discriminator cho một G cố định
 
@@ -89,14 +105,14 @@ $$
 \boxed{D^*(x)=\frac{p_{\rm data}(x)}{p_{\rm data}(x)+p_g(x)}}
 $$
 
-Chỉ có ảnh thật tại $x$ thì chọn $1$, chỉ có ảnh giả thì chọn $0$. Hiểu các số hạng có trọng số 0 bằng 0 theo giới hạn. Trong ví dụ, $p=(0.75,0.25)$, $q=(0.25,0.75)$ nên $D^*(A)=0.75$, $D^*(B)=0.25$. $G$ đang tạo quá nhiều số 7 không gạch.
+Công thức này chính là Bayes rule ở bài 0.3. Hai nguồn có prior bằng nhau, và $D^*(x)$ là posterior của nguồn thật sau khi thấy $x$. Nếu tại $x$ chỉ có ảnh thật thì chọn $1$, chỉ có ảnh giả thì chọn $0$. Ở hai trường hợp biên này ta dùng quy ước $0\log 0=0$. Trong ví dụ, $p=(0.75,0.25)$, $q=(0.25,0.75)$ nên $D^*(A)=0.75$, $D^*(B)=0.25$. $G$ đang tạo quá nhiều số 7 không gạch.
 
 > [!warn] Chữ “everywhere” ở slide 12
 > Khi $p_g=p_{\rm data}$, slide ghi $D^*=1/2$ ở mọi nơi. Chính xác hơn, công thức buộc $D^*=1/2$ ở nơi $p+q>0$. Nếu cả hai bằng 0 thì ta gặp $0/0$. Chọn $1/2$ ở đó cũng được, nhưng đổi sang giá trị khác không làm đổi $V$ với $G$ đang xét.
 
 ## Jensen-Shannon divergence (mức B)
 
-Giờ cho $D$ luôn trả lời tốt nhất. $G$ còn phải giảm đại lượng nào? Đặt $m=(p+q)/2$, distribution của ảnh lấy từ hai nguồn với cơ hội ngang nhau. Khi ấy $D^*=p/(2m)$ và $1-D^*=q/(2m)$. Tách $\log 2$ ra khỏi mỗi log. Mỗi distribution có tổng bằng 1.
+Giờ cho $D$ luôn trả lời tốt nhất, rồi thay $D^*$ vào $V$ để xem $G$ còn phải giảm đại lượng nào. Đặt $m=(p+q)/2$, distribution của ảnh lấy từ hai nguồn với cơ hội ngang nhau. Khi ấy $D^*=p/(2m)$ và $1-D^*=q/(2m)$. Tách từng log: $\log\frac{p}{2m}=\log\frac pm-\log 2$, tương tự cho $q$. Vì $\sum_x p(x)=1$ và $\sum_x q(x)=1$, hai phần $-\log 2$ cộng lại thành $-2\log 2$.
 
 $$
 \begin{aligned}
@@ -115,11 +131,13 @@ V(D^*,G)&=-\log 4+2\,\mathrm{JS}(p,q).
 \end{aligned}
 $$
 
+Slide 12 viết đại lượng này là $\mathrm{JSD}(p_{\rm data}\,\|\,p_g)$. JS đối xứng theo hai distribution, không âm, bằng 0 khi và chỉ khi $p=q$, và không vượt quá $\log 2$. Vậy $V(D^*,G)$ nằm giữa $-\log 4$ và $0$. Giảm $V(D^*,G)$ chính là giảm JS, tức kéo $p_g$ về $p_{\rm data}$.
+
 > [!ex] Tính tay với hai kiểu số 7
 > $m=(0.5,0.5)$. Hai KL bằng nhau do đổi chỗ hai ô. Mỗi KL bằng $0.75\log 1.5+0.25\log 0.5\approx0.1308$. Vậy $\mathrm{JS}\approx0.1308$ và $V(D^*,G)\approx-1.1247$.
 > Nếu $G$ sửa được tỉ lệ thành $3:1$ như ảnh thật thì JS về 0, $V$ xuống $-\log 4\approx-1.3863$. Lúc này thấy dấu gạch cũng chẳng giúp đoán nguồn ảnh.
 
-Đó là global minimum của $\max_D V$ nếu $G$ biểu diễn được $p$. Kết quả của [Goodfellow và cộng sự](https://arxiv.org/pdf/1406.2661) giả sử $D$ tối ưu. Một bước train với $D$ chưa tối ưu không đảm bảo JS giảm.
+Giá trị $-\log 4$ là global minimum của $\max_D V$, đạt được khi và chỉ khi $p_g=p_{\rm data}$, nếu $G$ biểu diễn được $p$. Kết quả của [Goodfellow và cộng sự](https://arxiv.org/pdf/1406.2661) giả sử $D$ tối ưu. Một bước train với $D$ chưa tối ưu không đảm bảo JS giảm.
 
 # Training loop (mức B)
 
@@ -142,11 +160,11 @@ $$
 L_G^{\rm MM}=\frac1m\sum_i\log(1-D(G(z'_i))).
 $$
 
-Lặp lại. Có thể làm bước 1 và 2 tổng cộng $k$ lần trước mỗi lần sửa $G$. Với $k=1$, $m=2$, nếu $D$ cho hai ảnh thật $0.8,0.9$ và hai ảnh giả $0.2,0.1$ thì $\hat V=\log 0.8+\log 0.9\approx-0.329$. Chia cho $m$, vì mỗi nguồn đã lấy trung bình riêng.
+Lặp lại. Có thể làm bước 1 và 2 tổng cộng $k$ lần trước mỗi lần sửa $G$. Với $k=1$, $m=2$, nếu $D$ cho hai ảnh thật $0.8,0.9$ và hai ảnh giả $0.2,0.1$ thì tổng bốn log là $2(\log 0.8+\log 0.9)$. Chia cho $m=2$ được $\hat V=\log 0.8+\log 0.9\approx-0.329$. Chỉ chia cho $m$, không chia cho $2m$, vì $V$ là tổng của hai trung bình, mỗi nguồn một trung bình.
 
 ## Non-saturating generator loss (mức A)
 
-Lúc đầu $G$ chỉ vẽ được những vệt mờ. $D$ nhận ra ảnh giả ngay. Ta muốn biết khi ấy một thay đổi nhỏ ở output của $G$ còn làm loss thay đổi bao nhiêu. Đặt $s$ là **logit**, số ngay trước sigmoid của $D$, và $t=\sigma(s)=D(G(z))$. Theo chain rule, ta nhân derivative theo $t$ với $dt/ds=t(1-t)$.
+Bước 4 ở trên có một điểm yếu, lộ ra đúng lúc $G$ cần học nhất. Lúc đầu $G$ chỉ vẽ được những vệt mờ. $D$ nhận ra ảnh giả ngay, nên $D(G(z))$ gần 0. Ta muốn biết khi ấy một thay đổi nhỏ ở output của $G$ còn làm loss thay đổi bao nhiêu. Đặt $s$ là **logit**, số ngay trước sigmoid của $D$, và $t=\sigma(s)=D(G(z))$. Theo chain rule, ta nhân derivative theo $t$ với $dt/ds=t(1-t)$.
 
 $$
 \frac{d\log(1-t)}{ds}
@@ -168,15 +186,15 @@ $$
 > Với $t=0.01$, hai derivative lần lượt là $-0.01$ và $-0.99$. Gradient descent đều đẩy $s$ lên, nhưng độ lớn ở logit chênh nhau $99$ lần. Muốn ra gradient theo weight của $G$ còn phải nhân với derivative của logit qua $D$ và $G$.
 
 > [!warn] Dấu của loss trên slide 13
-> “Maximize $\log D(G(z))$” và “minimize $-\log D(G(z))$” là cùng một cách cập nhật. Cả minimax và non-saturating đều có equilibrium lý tưởng ở $p_g=p_{\rm data}$, $D=1/2$. Công thức với JS ở trên dành cho minimax với $D^*$, không phải công thức tính $L_G^{\rm NS}$.
+> Bước 4 trên slide 13 ghi công thức minimax, đúng như Algorithm 1 của bài báo. Khung bên phải của slide mới là cách dùng trong thực tế. “Maximize $\log D(G(z))$” và “minimize $-\log D(G(z))$” là cùng một cách cập nhật. Cả minimax và non-saturating đều có equilibrium lý tưởng ở $p_g=p_{\rm data}$, $D=1/2$. Công thức với JS ở trên dành cho minimax với $D^*$, không phải công thức tính $L_G^{\rm NS}$.
 
 # Training dynamics và mode collapse (mức B)
 
-Ở **Nash equilibrium**, không bên nào tự cải thiện được khi bên kia đứng yên. Nếu $p_g=p_{\rm data}$, chọn $D=1/2$ ở mọi nơi là tối ưu. Giữ $D$ như thế thì $G$ vẽ gì cũng được cùng điểm. Ngược lại, một $D$ chưa học được gì cũng có thể trả về $1/2$. Vì vậy phải xem cả ảnh.
+Ở **Nash equilibrium**, không bên nào tự cải thiện được khi bên kia đứng yên. Nếu $p_g=p_{\rm data}$, chọn $D=1/2$ ở mọi nơi là tối ưu. Giữ $D$ như thế thì $G$ vẽ gì cũng được cùng điểm. Ngược lại, một $D$ chưa học được gì cũng có thể trả về $1/2$. Slide 14 nhắc thêm hai điều. Gradient descent trên một minimax game có thể dao động quanh equilibrium thay vì hội tụ. Và loss không phải thanh tiến độ: loss của $G$ giảm có thể do ảnh đẹp hơn, cũng có thể do $D$ yếu đi. Vì vậy phải xem ảnh mẫu và các metric như FID ở cuối bài.
 
 ## Mode collapse
 
-Một **mode** là một đỉnh của distribution. Slide 15 dùng tám cụm Gaussian xếp thành vòng tròn. Nếu $D$ tạm thời dễ tính ở một cụm, nhiều $z$ có thể cùng bị đẩy về đó. Từng điểm trông hợp lý, nhưng cả tập mất bảy cụm. Đó là **mode collapse**.
+Một **mode** là một đỉnh của distribution. Slide 15 dùng tám cụm Gaussian xếp thành vòng tròn. Trong một lượt sửa $G$ với $D$ đứng yên, $G$ chỉ được thưởng khi qua mặt $D$ hiện tại. Không có gì trong lượt ấy đòi các ảnh phải khác nhau. Nếu $D$ tạm thời dễ tính ở một cụm, nhiều $z$ có thể cùng bị đẩy về đó. Từng điểm trông hợp lý, nhưng cả tập mất bảy cụm. Đó là **mode collapse**. Với khuôn mặt, ta sẽ thấy cùng một gương mặt lặp đi lặp lại.
 
 ![Cùng 64 điểm. Ảnh thật có tám cụm, còn G chỉ sinh một cụm. Điểm nằm đúng chỗ mà coverage vẫn kém.](figures/cv21e-modes.svg)
 
@@ -194,6 +212,22 @@ Nếu hai nguồn không có phần chung, $D^*$ tách được hoàn toàn. Khi
 | TTUR | Two time-scale update rule dùng learning rate riêng cho $D$ và $G$. Slide gợi ý cho $D$ lớn hơn, đây là một lựa chọn |
 | Spectral normalization | Chia weight matrix cho singular value lớn nhất để hạn chế mức khuếch đại |
 | One-sided label smoothing | Đổi target thật từ $1$ thành $0.9$, giữ target giả là $0$ khi train $D$ |
+
+# Map of GAN variants (mức C)
+
+Mỗi biến thể trong phần còn lại ra đời để sửa một vấn đề cụ thể đã gặp ở trên. Bảng ở slide 18 là bản đồ để khỏi lạc. Đọc cột đầu trước, rồi mới tới tên model.
+
+| Vấn đề | Variant | Ý chính |
+|---|---|---|
+| CNN GAN train không ổn định | DCGAN (2016) | Bộ hướng dẫn kiến trúc cho convolutional GAN |
+| Không điều khiển được output | cGAN (2014) | Đưa label hoặc input $y$ vào cả $G$ và $D$ |
+| Vanishing gradients, mode collapse | WGAN, WGAN-GP (2017) | Wasserstein distance với critic 1-Lipschitz |
+| Dịch ảnh có cặp | Pix2Pix (2017) | cGAN cộng L1 loss, PatchGAN |
+| Dịch ảnh không có cặp | CycleGAN (2017) | Hai GAN cộng cycle-consistency loss |
+| Resolution cao, điều khiển style | ProGAN (2018), StyleGAN (2019 tới 2021) | Progressive growing, style-based generator |
+| Quy mô và độ đa dạng trên ImageNet | BigGAN (2019) | Batch lớn, class conditioning, truncation trick |
+
+Năm ghi theo nơi công bố như slide 8. Vì thế DCGAN là 2016 dù bản arXiv có từ 2015.
 
 # DCGAN và conditional GAN (mức B)
 
@@ -227,6 +261,8 @@ Slide 20 cũng viết $G(z\mid y)$ để nhấn mạnh điều kiện. Đổi $z
 
 ## Wasserstein distance
 
+Ở phần vanishing gradients, JS kẹt ở $\log 2$ khi hai nguồn tách rời, dù chúng gần hay xa. $G$ dời ảnh lại gần hơn mà thước đo không ghi nhận. Ta cần một thước đo biết hai cụm đang cách nhau bao xa. [Bài 5](/learn/cv/5-similarity-measures) đã có một thước đo như vậy khi so histogram: Earth Mover's Distance.
+
 Tưởng tượng toàn bộ probability thật nằm ở 0, toàn bộ probability giả ở 2. Muốn biến bên giả thành bên thật phải dời một đơn vị mass đi 2 đơn vị. **Wasserstein-1 distance** hay **Earth-Mover distance** là chi phí nhỏ nhất để vận chuyển như thế, mỗi phần mass trả phí bằng mass nhân quãng đường. Đưa điểm giả từ 2 về 1 thì chi phí giảm từ 2 xuống 1, dù JS vẫn là $\log 2$.
 
 ![Trên cùng một trục, W₁ đo đoạn phải dời. WGAN-GP lấy một điểm trên đoạn nối thật và giả để kiểm tra gradient.](figures/cv21g-transport.svg)
@@ -238,11 +274,11 @@ W_1(p,q)=\sup_{\|f\|_{\rm Lip}\le1}
 \left(\mathbb E_p f(x)-\mathbb E_q f(\tilde x)\right).
 $$
 
-Ở ví dụ trên, $f(u)=-u$ đạt đúng $0-(-2)=2$. Critic cố tăng chênh lệch. $G$ cố tăng điểm giả, tức minimize $-\mathbb E_z f(G(z))$. WGAN ban đầu dùng weight clipping, ví dụ ép weight của critic vào $[-0.01,0.01]$, dễ làm critic kém linh hoạt.
+Ở ví dụ trên, $f(u)=-u$ đạt đúng $0-(-2)=2$. Critic cố tăng chênh lệch. $G$ cố tăng điểm giả, tức minimize $-\mathbb E_z f(G(z))$. Để giữ critic gần với điều kiện Lipschitz, WGAN ban đầu dùng weight clipping, ép mọi weight của critic vào $[-0.01,0.01]$ sau mỗi lần cập nhật. Cách này đơn giản nhưng dễ làm critic kém linh hoạt và train chậm. Slide 21 cũng ghi một lợi ích mà bài báo nêu: loss của critic đi cùng chất lượng ảnh, nên có thể dùng để theo dõi training.
 
 ## Gradient penalty
 
-WGAN-GP bỏ clipping. Rút $\epsilon$ uniform trên $[0,1]$, đặt $\hat x=\epsilon x+(1-\epsilon)\tilde x$. Khi viết loss của critic theo chiều minimize, ta đảo dấu chênh lệch rồi cộng penalty cho độ dốc ở $\hat x$.
+WGAN-GP bỏ clipping. Rút $\epsilon$ uniform trên $[0,1]$, đặt $\hat x=\epsilon x+(1-\epsilon)\tilde x$. Khi viết loss của critic theo chiều minimize, ta đảo dấu chênh lệch rồi cộng penalty cho độ dốc ở $\hat x$. Slide 22 viết critic là $D$ thay cho $f$, công thức thì như nhau.
 
 $$
 \begin{aligned}
@@ -255,7 +291,7 @@ $$
 > $x=0$, $\tilde x=2$, $\epsilon=0.25$ cho $\hat x=1.5$. Nếu gradient norm là $1.4$ thì với $\lambda=10$, phần phạt của mẫu này là $10(1.4-1)^2=1.6$. Slide dùng Adam, 5 lượt critic mỗi lượt $G$ và tránh batch normalization trong critic vì cần gradient riêng của từng mẫu.
 
 > [!warn] Hai cách nói tắt ở slide 21 và 22
-> “Smooth” ở đây nên hiểu là vẫn có thể cho tín hiệu khi hai nguồn tách rời. Trong ví dụ một điểm, $W_1=\lvert u\rvert$ có góc gãy tại 0. Clipping chỉ khống chế weight. Với hàm khả vi, 1-Lipschitz đòi gradient norm **không quá** 1 ở mọi nơi. Penalty kéo norm **gần** 1 ở các điểm đã rút, không bảo đảm điều kiện toàn cục. Chênh lệch điểm của critic chỉ ước lượng $W_1$ khi critic được train đủ tốt và thỏa ràng buộc.
+> “Smooth” ở đây nên hiểu là vẫn có thể cho tín hiệu khi hai nguồn tách rời. Trong ví dụ một điểm, $W_1=\lvert u\rvert$ có góc gãy tại 0. Clipping chỉ khống chế weight. Với hàm khả vi, 1-Lipschitz đòi gradient norm **không quá** 1 ở mọi nơi. Penalty kéo norm **gần** 1 ở các điểm đã rút, phạt cả khi norm nhỏ hơn 1, và không bảo đảm điều kiện toàn cục. Gulrajani và cộng sự chọn mức 1 vì critic tối ưu có gradient norm bằng 1 dọc các đoạn nối một điểm thật với điểm giả được ghép với nó trong phép vận chuyển tối ưu. Chênh lệch điểm của critic chỉ ước lượng $W_1$ khi critic được train đủ tốt và thỏa ràng buộc.
 
 # Image-to-image translation (mức B)
 
@@ -267,9 +303,18 @@ $$
 Từ một ảnh chụp $y$, ta có thể lấy edge map $x$. Như vậy mỗi input có đúng một target đi kèm trong dataset. Muốn học chiều ngược lại, Pix2Pix dùng $x$ làm điều kiện. Ở đây slide **đổi ký hiệu**, $y$ bây giờ là ảnh đích. $D$ so cặp thật $(x,y)$ với cặp giả $(x,G(x))$.
 
 - **U-Net** giảm kích thước rồi tăng trở lại. Skip connection đưa feature từ encoder sang decoder cùng scale, giữ vị trí các nét. Bản trên slide dùng dropout làm nguồn noise.
-- **PatchGAN** cho một lưới điểm. Mỗi điểm nhìn một patch $70\times70$ của cặp ảnh. Các patch có thể chồng lên nhau. Ta gộp kết quả trên cả lưới để chấm chi tiết cục bộ.
+- **PatchGAN** cho một lưới điểm. Mỗi điểm nhìn một patch $70\times70$ của cặp ảnh. Các patch có thể chồng lên nhau. Ta lấy trung bình trên cả lưới để chấm chi tiết cục bộ. Theo slide 24, cách này cần ít parameter hơn và chạy được trên ảnh kích thước bất kỳ.
 
-Một bức ảnh nét nhưng lệch cửa sổ vẫn sai so với target. Vì vậy ngoài cGAN objective ta cộng $100\,\mathbb E\|y-G(x)\|_1$ để phạt sai lệch ở từng pixel. Với cách lấy **mean absolute error** cho L1 trong các ví dụ, hai pixel lệch $0.2$ và $0.1$ góp $100(0.2+0.1)/2=15$ cho một ảnh hai pixel.
+Một bức ảnh nét nhưng lệch cửa sổ vẫn sai so với target. Vì vậy ngoài cGAN objective ta cộng thêm L1 loss giữa $G(x)$ và target để phạt sai lệch ở từng pixel. Slide 24 viết objective như sau, với $\lambda=100$.
+
+$$
+\begin{aligned}
+G^*&=\arg\min_G\max_D\;L_{\rm cGAN}(G,D)+\lambda L_{L1}(G),\\
+L_{L1}(G)&=\mathbb E\|y-G(x)\|_1.
+\end{aligned}
+$$
+
+Hai số hạng chia việc cho nhau. L1 giữ cấu trúc và bố cục gần target, nhưng một mình nó cho ảnh mờ, giống MSE ở phần super-resolution bên dưới. cGAN loss thêm chi tiết sắc nét. Với cách lấy **mean absolute error** cho L1 trong các ví dụ, hai pixel lệch $0.2$ và $0.1$ góp $100(0.2+0.1)/2=15$ cho một ảnh hai pixel.
 
 ![Pix2Pix so cửa sổ sinh ra với target đi cặp. CycleGAN có hai đường đi về. Ảnh mùa hè và mùa đông ban đầu có thể chụp hai nơi khác nhau.](figures/cv21h-translation.svg)
 
@@ -289,7 +334,7 @@ L={}&L_{\rm GAN}(G,D_Y)+L_{\rm GAN}(F,D_X)\\
 \end{aligned}
 $$
 
-Nếu hai cycle có L1 trung bình $0.1$ và $0.2$ thì phần cộng thêm là $10(0.1+0.2)=3$. Slide dùng generator kiểu ResNet và hai PatchGAN. Đổi màu, texture hay mùa thường dễ hơn đổi hẳn hình dáng.
+Nếu hai cycle có L1 trung bình $0.1$ và $0.2$ thì phần cộng thêm là $10(0.1+0.2)=3$. Slide dùng generator kiểu ResNet và hai PatchGAN $70\times70$ như Pix2Pix. Bài báo gốc còn thay log trong $L_{\rm GAN}$ bằng least-squares loss để train ổn định hơn, slide không đi vào chi tiết này. Đổi màu, texture hay mùa thường làm được. Đổi hẳn hình dáng, ví dụ chó thành mèo, thường thất bại.
 
 > [!warn] Cycle consistency không xác định duy nhất cách ghép
 > Slide 26 nói $G$ phải giữ pose và background. Đây là điều ta mong muốn. Giả sử mỗi bên chỉ có 2 ảnh đồng xác suất. Ghép chéo hai ảnh rồi cho $F$ đảo đúng phép ghép đó vẫn cho cycle loss bằng 0, kể cả khi pose bị đổi.
@@ -307,6 +352,17 @@ Nếu hai cycle có L1 trung bình $0.1$ và $0.2$ thì phần cộng thêm là 
 
 **BigGAN** tăng quy mô train trên ImageNet với batch tới 2 048 mẫu. Label điều khiển batch normalization của $G$. Projection discriminator dùng dot product giữa image feature và class embedding để chấm độ khớp. Cả hai network dùng spectral normalization. Khi lấy mẫu, **truncation trick** rút lại từng phần tử của $z$ nếu trị tuyệt đối vượt threshold. Với threshold $1$, giữ $0.4$ và rút lại $-1.3$. Threshold nhỏ thường tăng fidelity nhưng giảm diversity.
 
+Slide 31 gom phần biến thể lại thành một lời khuyên chọn điểm xuất phát.
+
+| Nếu cần | Bắt đầu với | Vì sao |
+|---|---|---|
+| Một baseline đơn giản để học GAN | DCGAN | Nhỏ, nhanh, dễ debug |
+| Train ổn định trên dataset mới | WGAN-GP hoặc $D$ có spectral normalization | Loss mượt hơn, ít collapse hơn |
+| Điều khiển bằng label | cGAN, conditioning kiểu BigGAN | Label vào cả $G$ và $D$ |
+| Dịch ảnh có cặp | Pix2Pix | L1 cộng adversarial loss |
+| Dịch ảnh không có cặp | CycleGAN | Cycle consistency |
+| Khuôn mặt chất lượng cao, sửa trong latent space | StyleGAN2, StyleGAN3 | Không gian $w$ dễ điều khiển, có sẵn pretrained model |
+
 # Applications (mức C)
 
 Đổi loại dữ liệu thì có hai việc cần xem lại. $G$ phải xuất ra cấu trúc nào, và gradient từ $D$ có đi ngược qua cấu trúc đó được không?
@@ -315,9 +371,9 @@ Nếu hai cycle có L1 trung bình $0.1$ và $0.2$ thì phần cộng thêm là 
 
 **WaveGAN** dùng transposed convolution 1D, với kernel dài 25 và stride 4, để sinh waveform. Ở 16 kHz, 16 384 mẫu dài $16384/16000=1.024$ giây. Phase shuffle dịch feature của $D$ vài mẫu ngẫu nhiên để nó khó dựa vào dấu vết lặp do upsampling. **SpecGAN** vẽ spectrogram, một ảnh biểu diễn năng lượng theo thời gian và tần số, rồi đổi về âm thanh.
 
-Với time series, hai chuỗi có cùng histogram vẫn có thể khác nhịp. **TimeGAN** học cách mã hóa và khôi phục chuỗi, thêm supervised loss cho bước kế tiếp trong latent space. Với tín hiệu như ECG có thể thử **TSTR** (Train on Synthetic, Test on Real), train predictor trên chuỗi giả rồi kiểm tra trên chuỗi thật đã để riêng.
+Với time series, hai chuỗi có cùng histogram vẫn có thể khác nhịp. **TimeGAN** học cách mã hóa và khôi phục chuỗi, thêm supervised loss cho bước kế tiếp trong latent space. Để đánh giá, có thể dùng **TSTR** (Train on Synthetic, Test on Real): train predictor trên chuỗi giả rồi kiểm tra trên chuỗi thật đã để riêng. Theo slide 35, cách này do RCGAN (Esteban và cộng sự, 2017) đề xuất cho tín hiệu y tế. Chuỗi giả như ECG được dùng để bổ sung cho các dataset y tế nhỏ và lệch class.
 
-Một **vocoder** nhận mel-spectrogram, với trục tần số theo thang mel, và sinh waveform. **MelGAN** sinh nhiều mẫu song song, dùng discriminator ở nhiều scale. **HiFi-GAN** còn kiểm tra nhiều chu kỳ để bắt nhịp lặp của giọng nói.
+Một **vocoder** nhận mel-spectrogram, với trục tần số theo thang mel, và sinh waveform. Vocoder autoregressive như WaveNet sinh từng mẫu một nên chậm. **MelGAN** sinh mọi mẫu song song, dùng discriminator ở nhiều scale. **HiFi-GAN** còn kiểm tra nhiều chu kỳ để bắt nhịp lặp của giọng nói.
 
 ## 2D images
 
@@ -350,9 +406,15 @@ Khi train GAN ảnh, ta để pixel ở dạng số thực. Với text, sau soft
 
 **SeqGAN** coi $G$ là policy chọn từ kế tiếp. $D$ chấm câu hoàn chỉnh làm reward. Với nửa câu, cho $G$ viết tiếp nhiều lần (Monte Carlo rollout). Ba câu được $0.3,0.6,0.9$ cho reward ước lượng $0.6$. REINFORCE dùng reward này để điều chỉnh log probability chọn từ. Cách ước lượng ấy có variance cao. MaliGAN nhắm tới giảm variance, LeakGAN đưa feature của $D$ cho $G$, RelGAN dùng Gumbel-Softmax để xấp xỉ lựa chọn rời rạc bằng vector liên tục. Vẫn phải để ý các câu lặp đi lặp lại.
 
+Slide 48 tổng kết các giới hạn. $D$ chỉ chấm câu hoàn chỉnh và ước lượng policy gradient nhiễu, nên training chậm, thiếu ổn định và thường phải pre-train $G$ bằng maximum likelihood (MLE). Khi đo cả chất lượng lẫn độ đa dạng, model train bằng MLE ngang hoặc hơn text GAN (Caccia và cộng sự, 2020). Ngày nay sinh text dùng Transformer train bằng MLE. GAN hợp với dữ liệu liên tục như ảnh, âm thanh, 3D.
+
 Đổi chiều, dùng câu “a small red bird” làm **input**. Text encoder cho embedding $e$, rồi $G(z,e)$ sinh ảnh. Gradient đi qua pixel như cũ. GAN-INT-CLS cho $D$ xem cả ảnh thật ghép sai câu. StackGAN vẽ từ $64\times64$ lên $256\times256$. AttnGAN cho từng vùng ảnh chú ý tới từng từ. GigaGAN dùng text encoder của CLIP.
 
-Slide 50 và 51 còn cho thấy adversarial loss có thể dùng riêng như một phần của model. Trong **distillation**, ta dạy model ít bước bắt chước model nhiều bước. SDXL-Lightning dùng adversarial loss khi giảm dần số bước diffusion. VideoGigaGAN dùng ý tưởng super-resolution cho video, nơi texture còn phải nhất quán giữa các frame.
+## GAN hôm nay
+
+Slide 50 và 51 đặt GAN vào bức tranh hiện tại. Diffusion model đã dẫn đầu về chất lượng và độ đa dạng ảnh trên ImageNet (Dhariwal và Nichol, 2021) và về text-to-image quy mô lớn. GAN vẫn có chỗ đứng ở nơi cần tốc độ, vì chỉ cần một forward pass: vocoder, super-resolution, face editing, 3D-aware generation.
+
+Adversarial loss cũng trở thành một mảnh ghép trong model không mang tên GAN. VQGAN và autoencoder của Stable Diffusion dùng nó để ảnh khôi phục sắc nét hơn. Trong **distillation**, ta dạy model ít bước bắt chước model nhiều bước. SDXL Turbo và SDXL-Lightning dùng adversarial loss để rút diffusion xuống còn vài bước. VideoGigaGAN dùng ý tưởng super-resolution cho video, nơi texture còn phải nhất quán giữa các frame. Slide 51 cũng nhắc R3GAN (2024), một GAN thuần với loss được regularize kỹ, cho kết quả cạnh tranh trở lại.
 
 # Practice và evaluation
 
@@ -360,7 +422,7 @@ Có thể bắt đầu với MNIST (70 000 ảnh kể cả test) rồi thử Cel
 
 ## Inception Score (IS)
 
-Cho ảnh giả qua Inception-v3, một classifier đã train trên ImageNet. Viết $p(y\mid x)$ cho output của classifier và $p(y)$ cho trung bình các output trên ảnh giả. Ta muốn classifier tự tin với từng ảnh nhưng cả tập có nhiều class. Điều này xảy ra khi distribution của từng ảnh khác xa distribution trung bình. Dùng KL đã gặp ở trên và lấy exponential của trung bình.
+Cho ảnh giả qua Inception-v3, một classifier đã train trên ImageNet. Viết $p(y\mid x)$ cho output của classifier và $p(y)$ cho trung bình các output trên ảnh giả. Ta muốn hai điều. Classifier tự tin với từng ảnh, tức $p(y\mid x)$ dồn vào một class (entropy thấp). Cả tập có nhiều class, tức $p(y)$ trải đều (entropy cao). Cả hai cùng xảy ra khi distribution của từng ảnh khác xa distribution trung bình. Đo độ khác ấy bằng KL đã gặp ở trên, lấy trung bình trên các ảnh giả rồi lấy exponential.
 
 $$
 \mathrm{IS}=\exp\!\left(\mathbb E_{x\sim p_g}
@@ -370,7 +432,7 @@ $$
 > [!ex] Tính tay với hai class
 > Hai ảnh cho $(1,0)$ và $(0,1)$. Trung bình là $(0.5,0.5)$. Mỗi KL bằng $\log 2$, nên IS bằng 2. Nếu cả hai cùng cho $(1,0)$ thì mỗi KL bằng 0 và IS bằng 1.
 
-IS nằm từ 1 tới số class, càng cao càng tốt theo tiêu chí này. Nhưng IS không xem ảnh thật. Chép đi chép lại một ảnh cho mỗi class vẫn có thể được điểm cao. ImageNet classifier cũng không thích hợp để chấm chữ viết tay.
+IS nằm từ 1 tới số class (1 000 với ImageNet), càng cao càng tốt theo tiêu chí này. Nhưng IS không xem ảnh thật. Nó cũng không thấy mode collapse bên trong một class: chép đi chép lại một ảnh cho mỗi class vẫn có thể được điểm cao. ImageNet classifier cũng không thích hợp để chấm chữ viết tay.
 
 ## Fréchet Inception Distance (FID)
 
@@ -390,10 +452,13 @@ C&=\Sigma_r^{1/2}\Sigma_g\Sigma_r^{1/2},\\
 \end{aligned}
 $$
 
-FID càng thấp càng tốt. FID bằng 0 nghĩa là khớp mean và covariance trong feature space. Hai tập ảnh vẫn có thể khác nhau. Khi so model, giữ nguyên reference set, số mẫu, preprocessing và implementation. Slide gợi ý 50 000 mẫu khi có thể vì ước lượng trên ít mẫu bị bias.
+FID càng thấp càng tốt. FID bằng 0 nghĩa là khớp mean và covariance trong feature space. Hai tập ảnh vẫn có thể khác nhau. Khi so model, giữ nguyên reference set, số mẫu, preprocessing và implementation. Slide gợi ý 50 000 mẫu khi có thể vì ước lượng trên ít mẫu bị bias. Với dữ liệu khác có các metric cùng ý tưởng: FPD cho point cloud, FAD cho audio, FVD cho video.
+
+> [!warn] Căn bậc hai của ma trận ở slide 56
+> Slide viết căn bậc hai là $(\Sigma_r\Sigma_g)^{1/2}$ ở chỗ bài này viết $C^{1/2}$, như bài báo của Heusel và cộng sự. Tích $\Sigma_r\Sigma_g$ nói chung không đối xứng. Bài này dùng $C$ đối xứng để căn bậc hai được xác định rõ. Hai ma trận $\Sigma_r\Sigma_g$ và $C$ có cùng eigenvalue, nên trace của căn bậc hai bằng nhau và FID không đổi. Trong 1D, $C=\sigma_r^2\sigma_g^2$ và ta được lại $(\sigma_r-\sigma_g)^2$.
 
 > [!warn] Đọc các con số BigGAN ở slide 30
-> Slide ghi IS 166.5 và FID 7.4 cho BigGAN trên ImageNet $128\times128$. Với model cũ dùng làm mốc, slide ghi FID 18.7, còn abstract của [bài báo BigGAN trên arXiv](https://arxiv.org/abs/1809.11096) ghi 18.6. Khi trích số liệu, ghi rõ nguồn và so cùng cấu hình lấy mẫu.
+> Slide ghi IS 166.5 và FID 7.4 cho BigGAN trên ImageNet $128\times128$, so với IS 52.5 và FID 18.7 của kết quả tốt nhất trước đó. Abstract của [bài báo BigGAN](https://arxiv.org/abs/1809.11096) ghi hai số sau là 52.52 và 18.65, slide đã làm tròn. IS và FID của BigGAN thay đổi theo threshold của truncation trick. Khi trích số liệu, ghi rõ nguồn và so cùng cấu hình lấy mẫu.
 
 ## Precision và recall
 
@@ -405,7 +470,7 @@ FID gộp hai loại lỗi. Để tách chúng, vẽ quanh mỗi feature thật 
 ![Ví dụ 1D với k = 1. Cả hai điểm giả đều nằm trong vùng thật nhưng vùng giả chỉ phủ hai trong bốn điểm thật.](figures/cv21k-coverage.svg)
 
 > [!ex] Tính tay
-> Điểm thật $0,1,5,6$, điểm giả $0,1$. Với $k=1$, mọi bán kính đều là 1. Vùng thật là $[-1,2]\cup[4,7]$, vùng giả chỉ là $[-1,2]$. Precision $=2/2=1$, recall $=2/4=0.5$. Đúng kiểu mode collapse.
+> Điểm thật $0,1,5,6$, điểm giả $0,1$. Với $k=1$, mọi bán kính đều là 1. Vùng thật là $[-1,2]\cup[4,7]$, vùng giả chỉ là $[-1,2]$. Precision $=2/2=1$, recall $=2/4=0.5$. Đúng kiểu mode collapse: precision cao, recall thấp. Ngược lại, ảnh mờ hoặc nhiễu rơi ra ngoài vùng thật và làm precision thấp.
 
 Với text, BLEU đo mức trùng các cụm từ với câu tham chiếu. Self-BLEU lấy các câu sinh ra khác làm tham chiếu cho từng câu. Self-BLEU cao cảnh báo lặp, còn thấp chưa chắc câu có nghĩa.
 
@@ -516,9 +581,11 @@ Với $p(x)=q(x)=0.5$, kết quả là $0.375/(0.375+0.125)=0.75$. Nếu lấy t
 # Đọc thêm
 
 - Goodfellow et al., [Generative Adversarial Nets](https://arxiv.org/abs/1406.2661) (2014), Algorithm 1, Proposition 1, Theorem 1.
+- Goodfellow, [NIPS 2016 Tutorial: Generative Adversarial Networks](https://arxiv.org/abs/1701.00160) (2016). Mirza and Osindero, [Conditional Generative Adversarial Nets](https://arxiv.org/abs/1411.1784) (2014).
 - Radford, Metz and Chintala, [Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks](https://arxiv.org/abs/1511.06434) (ICLR 2016).
 - Arjovsky, Chintala and Bottou, [Wasserstein GAN](https://arxiv.org/abs/1701.07875) (2017). Gulrajani et al., [Improved Training of Wasserstein GANs](https://arxiv.org/abs/1704.00028) (2017).
 - Isola et al., [Image-to-Image Translation with Conditional Adversarial Networks](https://arxiv.org/abs/1611.07004) (2017). Zhu et al., [Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks](https://arxiv.org/abs/1703.10593) (2017).
 - Karras, Laine and Aila, [A Style-Based Generator Architecture for Generative Adversarial Networks](https://arxiv.org/abs/1812.04948) (2019). Brock, Donahue and Simonyan, [Large Scale GAN Training for High Fidelity Natural Image Synthesis](https://arxiv.org/abs/1809.11096) (2019).
 - Salimans et al., [Improved Techniques for Training GANs](https://arxiv.org/abs/1606.03498) (2016, IS). Heusel et al., [GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium](https://arxiv.org/abs/1706.08500) (2017, FID).
 - Kynkäänniemi et al., [Improved Precision and Recall Metric for Assessing Generative Models](https://arxiv.org/abs/1904.06991) (2019).
+- Xiao, Kreis and Vahdat, Tackling the Generative Learning Trilemma with Denoising Diffusion GANs (ICLR 2022).

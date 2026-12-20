@@ -379,20 +379,115 @@ for y, red, title in [(56, .8, L('Mẫu q', 'Target q')), (117, .2, L('Đang xé
         box(left, y-18, width, 36, colour, colour, .16)
         label(left+width/2, y+6, f'{fraction:.1f}', 17, colour)
         left += width
-label(69, 206, L('Pixel', 'Pixel'), 17)
-label(69, 258, L('Weight', 'Weight'), 17)
+label(69, 206, L('Pixel yᵢ', 'Pixel yᵢ'), 17)
+label(69, 258, L('Weight wᵢ', 'Weight wᵢ'), 17)
 for i in range(4):
     x = 211+122*i
     colour = RED if i == 3 else BLUE
     box(x-58, 178, 116, 44, colour, colour, .17)
-    label(x, 206, f'x = {i}', 17, colour)
+    label(x, 206, f'{i}', 18, colour)
     label(x, 258, '2' if i == 3 else '0.5', 19, colour)
 before, after = 211+122*1.5, 211+122*15/7
 path([(153, 304), (635, 304)], HAIR)
 dot(before, 304, GOLD, 6)
 point((before+12, 304), (after-12, 304), RED)
 dot(after, 304, RED, 6)
-label(before-12, 342, L('Tâm cũ 1.5', 'Old centre 1.5'), 18, GOLD, 'end')
-label(after+12, 342, L('Tâm mới 2.143', 'New centre 2.143'), 18, RED, 'start')
+label(before-12, 342, L('Tâm cũ y = 1.5', 'Old centre y = 1.5'), 18, GOLD, 'end')
+label(after+12, 342, L('Tâm mới z = 2.143', 'New centre z = 2.143'), 18, RED, 'start')
 finish('l-colour', 365, 'Histogram q ưu tiên đỏ. Tâm mới là 15/7.',
        'Target q favours red. The new centre is 15/7.')
+
+# Laser example: image pixel to floor coordinates, then the steering angle.
+from math import atan
+box(46, 78, 190, 150, INK)
+path([(141, 88), (141, 218)], HAIR, 1.2)
+path([(56, 153), (226, 153)], HAIR, 1.2)
+label(141, 70, 'x1', 16, muted=True)
+label(222, 146, 'x2', 16, muted=True, anchor='end')
+label(130, 170, 'O', 15, muted=True)
+dot(186, 190, RED, 5)
+label(141, 258, L('Ảnh (pixel)', 'Image (pixels)'), 18)
+point((262, 140), (352, 140))
+label(307, 122, 'H', 22)
+label(307, 168, L('rồi chia', 'then divide'), 15, muted=True)
+ox, oy, mm = 410, 262, 1/6
+point((ox-18, oy), (700, oy))
+point((ox, oy+52), (ox, 34))
+label(704, oy+24, 'z3', 17, anchor='end')
+label(ox-12, 44, 'z1', 17, anchor='end')
+px, py = ox+1200*mm, oy-900*mm
+path([(px, oy), (px, py)], HAIR, 1.3, True)
+path([(ox, py), (px, py)], HAIR, 1.3, True)
+label(px, oy+22, '1200', 16, muted=True)
+label(ox-8, py+5, '900', 16, muted=True, anchor='end')
+point((ox, oy), (px-5, py+4), RED)
+dot(px, py, RED, 6)
+theta = atan(.75)
+path([(ox+62*cos(a*theta/20), oy-62*sin(a*theta/20)) for a in range(21)], GOLD, 2)
+label(ox+82, oy-18, 'θ', 19, GOLD)
+dot(ox, oy, INK, 6)
+label(ox+6, oy+24, 'laser', 16, anchor='start')
+label(555, 62, 'θ = arctan(900 / 1200)', 18, GOLD)
+label(555, 88, '≈ 0.644 rad', 18, GOLD)
+label(555, 318, L('Mặt sàn (mm)', 'Floor plane (mm)'), 18)
+finish('m-laser', 336, 'Pixel qua H thành tọa độ trên sàn, rồi tính góc quay laser.',
+       'A pixel goes through H to floor coordinates, then to the laser angle.')
+
+# Kernel profiles k and g = -k' as functions of the squared distance, constants dropped.
+for i, (title, k, g) in enumerate([
+        ('Flat', lambda x: 1 if x <= 1 else 0, None),
+        ('Epanechnikov', lambda x: max(0, 1-x), lambda x: 1 if x <= 1 else 0),
+        ('Gaussian', lambda x: exp(-x/2), lambda x: exp(-x/2)/2)]):
+    left = 52+228*i
+    X = lambda v: left+v*72
+    Y = lambda v: 226-v*118
+    label(left+82, 34, title, 20)
+    point((left-8, 226), (left+186, 226), INK, 7)
+    point((left, 234), (left, 62), INK, 7)
+    label(X(1), 248, '1', 15, muted=True)
+    label(X(2), 248, '2', 15, muted=True)
+    label(left-10, Y(1)+5, '1', 15, muted=True, anchor='end')
+    if i == 0:
+        path([(X(0), Y(1)), (X(1), Y(1)), (X(1), Y(0)), (X(2.3), Y(0))], BLUE, 2.6)
+        label(X(1.75), Y(.5), 'g = 0', 17, RED)
+    else:
+        path([(X(v/20), Y(k(v/20)-.012)) for v in range(47)], BLUE, 2.6)
+        if i == 1:
+            path([(X(0), Y(1.03)), (X(1), Y(1.03)), (X(1), Y(.02)), (X(2.3), Y(.02))], RED, 2, True)
+        else:
+            path([(X(v/20), Y(g(v/20))) for v in range(47)], RED, 2, True)
+for x, colour, title, dashed in [(150, BLUE, L('profile k', 'profile k'), False),
+                                 (400, RED, L('g = −k′', 'g = −k′'), True)]:
+    path([(x, 286), (x+45, 286)], colour, 2.5, dashed)
+    label(x+58, 292, title, 17, colour, 'start')
+label(360, 322, L('Trục ngang là bình phương khoảng cách tới tâm, tính theo h',
+                  'Horizontal axis is squared distance to the centre, in units of h'), 16, muted=True)
+finish('n-kernels', 340, 'Ba profile kernel và g tương ứng, bỏ hằng số chuẩn hóa.',
+       'Three kernel profiles and their g, constants dropped.')
+
+# The Kalman recursion as a loop.
+for x, title, sub in [(140, 'Predict', L('dùng F, Q', 'uses F, Q')),
+                      (430, L('Update', 'Update'), L('tính K từ H, R', 'K from H, R'))]:
+    box(x, 108, 170, 84, BLUE, BLUE, .08)
+    label(x+85, 146, title, 21, BLUE)
+    label(x+85, 174, sub, 16, muted=True)
+point((34, 150), (132, 150))
+label(80, 132, 'x̂₀, P₀', 17)
+point((318, 150), (422, 150))
+label(370, 132, 'x̂⁻, P⁻', 18, RED)
+label(370, 176, 'prior', 15, muted=True)
+point((608, 150), (700, 150))
+label(655, 132, 'x̂, P', 18, RED)
+label(648, 176, 'posterior', 15, muted=True)
+point((225, 48), (225, 100), GOLD)
+label(225, 36, L('process noise Q', 'process noise Q'), 16, GOLD)
+point((470, 48), (470, 100), GOLD)
+label(455, 36, L('measurement z', 'measurement z'), 16, GOLD, 'end')
+point((560, 48), (560, 100), GOLD)
+label(575, 36, L('noise R', 'noise R'), 16, GOLD, 'start')
+path([(694, 162), (694, 246), (225, 246)], INK, 1.8)
+point((225, 246), (225, 200))
+label(432, 270, L('frame sau: posterior thành điểm xuất phát', 'next frame: the posterior becomes the start'), 16)
+label(360, 310, L('Slide: ā, P̄ là prior. â, P là posterior.', 'Slides: ā, P̄ are the prior. â, P are the posterior.'), 16, muted=True)
+finish('o-loop', 330, 'Vòng lặp predict rồi update của Kalman filter.',
+       'The predict then update loop of the Kalman filter.')

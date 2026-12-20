@@ -14,7 +14,7 @@ Muốn tìm xe đạp trong ảnh, ta có thể bắt đầu bằng cách tìm h
 > Bài [0.2](/learn/cv/0-2-derivative-gradient) (chain rule, gradient descent, một sigmoid neuron), [0.4](/learn/cv/0-4-machine-learning-basics) (classification, loss, softmax) và [0.5](/learn/cv/0-5-digital-images-convolution) (channel, kernel, convolution). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
 
 > [!tip] Lộ trình
-> Cho một perceptron học OR, rồi xem vì sao XOR cần thêm một layer. Theo gradient đi ngược qua từng phép tính và làm trọn ví dụ hai output của slide. So các activation function, trượt một filter trên ảnh, rồi tính kích thước, số parameter và vùng ảnh mỗi neuron nhìn thấy trong AlexNet. Sau thẻ ghi nhớ có ba phần mở rộng về gradient của filter dùng chung, transfer learning và residual connection.
+> Cho một perceptron học OR, rồi xem vì sao XOR cần thêm một layer. Theo gradient đi ngược qua từng phép tính và làm trọn ví dụ hai output của slide. So các activation function, trượt một filter trên ảnh, rồi tính kích thước, số parameter và vùng ảnh mỗi neuron nhìn thấy trong AlexNet. Sau thẻ ghi nhớ có năm phần mở rộng: vì sao network sâu và vì sao ReLU, gradient của softmax với cross-entropy, gradient của filter dùng chung, transfer learning và residual connection.
 
 # Generic features
 
@@ -34,16 +34,20 @@ Giả sử $x_1,x_2$ báo có thấy vệt tròn ở nửa trái và nửa phả
 $$
 net = \sum_{i=1}^n w_i x_i+b,\qquad
 o=\operatorname{step}(net)=
-\begin{cases}1 & net\ge 0\\0 & net<0.\end{cases}
+\begin{cases}1 & net> 0\\0 & net\le 0.\end{cases}
 $$
+
+Đây là quy ước của bài [0.4](/learn/cv/0-4-machine-learning-basics) và của slide: chỉ trả 1 khi $net$ **lớn hơn hẳn** 0. Điểm nằm đúng trên đường $net=0$ thuộc về phía 0.
 
 Weight dương thì tăng input làm tăng $net$. Bias cho phép dời **decision boundary** $net=0$ mà không cần đổi hướng. Với hai input và $w\ne 0$, đó là đường thẳng vuông góc với $w$. Với nhiều input, ta gọi nó là **hyperplane**. Đây là nghĩa của từ **linear classifier** trên slide.
 
 > [!ex] Tính tay
-> Chọn $w=(1,1)$ và $b=-1$. Với $(0,0)$, $net=-1$ nên $o=0$. Với $(1,0)$ hoặc $(0,1)$, $net=0$ nên $o=1$. Với $(1,1)$, $net=1$ nên $o=1$. Đúng OR. Nếu đề quy ước chỉ trả 1 khi $net>0$, có thể đổi $b$ thành $-0.5$ để không điểm nào nằm trên đường.
+> Chọn $w=(1,1)$ và $b=-0.5$. Với $(0,0)$, $net=-0.5$ nên $o=0$. Với $(1,0)$ hoặc $(0,1)$, $net=0.5$ nên $o=1$. Với $(1,1)$, $net=1.5$ nên $o=1$. Đúng OR. Thử đổi $b$ thành $-1$ thì $(1,0)$ cho $net=0$, rơi đúng trên đường biên và nhận $o=0$, sai. Khi tính tay, luôn xem lại trường hợp $net=0$ theo quy ước của đề.
 
-> [!warn] Input của bias
-> Hình sigmoid trên slide ghi $x_1=1$ cạnh $w_0$ trong khi đã có $x_1$ mang dữ liệu. Ta viết $x_0=1$, $w_0=b$. Khi đó $net=\sum_{i=0}^n w_i x_i$. Cách viết dùng threshold $\theta$ so sánh $\sum_{i=1}^n w_i x_i$ với $\theta$ tương ứng với $b=-\theta$.
+> [!warn] Output và bias trên slide
+> - Slide viết output bằng hàm sign, $o=\operatorname{sgn}(w\cdot x)$, bằng $1$ khi $w\cdot x>0$ và bằng $-1$ trong mọi trường hợp còn lại. Hai nhãn là $+1,-1$ thay cho $1,0$. Decision boundary không đổi, chỉ đổi tên phía âm. Bài này dùng $1,0$ như bài 0.4 và nói rõ mỗi khi dùng $\pm1$.
+> - Hình perceptron trên slide có ô Bias bằng 1 nối với $w_0$. Tức là $x_0=1$, $w_0=b$ và $net=\sum_{i=0}^n w_i x_i=w\cdot x$. Hình sigmoid ở slide sau lại ghi $x_1=1$ cạnh $w_0$ trong khi đã có $x_1$ mang dữ liệu. Hãy đọc nó là $x_0=1$.
+> - Cách viết dùng threshold $\theta$, so sánh $\sum_{i=1}^n w_i x_i$ với $\theta$, tương ứng với $b=-\theta$.
 
 ## Perceptron learning rule (mức A)
 
@@ -54,33 +58,80 @@ w_i\leftarrow w_i+\eta(t-o)x_i,\qquad
 b\leftarrow b+\eta(t-o).
 $$
 
-> [!ex] Tính tay từ ba số 0
-> Bắt đầu với $(w_1,w_2,b)=(0,0,0)$, $\eta=1$. Đọc bốn mẫu theo thứ tự dưới đây. Mỗi lượt qua hết dữ liệu gọi là một **epoch**. Tính $o$ trước khi sửa, dùng ngay weight mới cho mẫu sau.
+Slide viết cùng quy tắc thành hai dòng, $w_i\leftarrow w_i+\Delta w_i$ với $\Delta w_i=\eta(t-o)x_i$. Bias là $w_0$ đi với $x_0=1$ nên theo cùng công thức. Đoán đúng thì $t-o=0$ và không weight nào đổi.
+
+> [!ex] Tính tay perceptron học OR
+> Bắt đầu với $(w_1,w_2,b)=(0,0,0.5)$, $\eta=1$. Chọn bias ban đầu $0.5$ để không $net$ nào đúng bằng 0, kết quả không phụ thuộc quy ước tại biên. Đọc bốn mẫu theo thứ tự dưới đây. Mỗi lượt qua hết dữ liệu gọi là một **epoch**. Tính $o$ trước khi sửa, dùng ngay weight mới cho mẫu sau.
 
 | Epoch | $x$ | $t$ | $net$ | $o$ | $t-o$ | $(w_1,w_2,b)$ sau bước này |
 |---|---|---|---|---|---|---|
-| 1 | $(0,0)$ | 0 | 0 | 1 | −1 | $(0,0,-1)$ |
-| 1 | $(1,0)$ | 1 | −1 | 0 | 1 | $(1,0,0)$ |
-| 1 | $(0,1)$ | 1 | 0 | 1 | 0 | $(1,0,0)$ |
-| 1 | $(1,1)$ | 1 | 1 | 1 | 0 | $(1,0,0)$ |
-| 2 | $(0,0)$ | 0 | 0 | 1 | −1 | $(1,0,-1)$ |
-| 2 | $(1,0)$ | 1 | 0 | 1 | 0 | $(1,0,-1)$ |
-| 2 | $(0,1)$ | 1 | −1 | 0 | 1 | $(1,1,0)$ |
-| 2 | $(1,1)$ | 1 | 2 | 1 | 0 | $(1,1,0)$ |
-| 3 | $(0,0)$ | 0 | 0 | 1 | −1 | $(1,1,-1)$ |
+| 1 | $(0,0)$ | 0 | 0.5 | 1 | −1 | $(0,0,-0.5)$ |
+| 1 | $(1,0)$ | 1 | −0.5 | 0 | 1 | $(1,0,0.5)$ |
+| 1 | $(0,1)$ | 1 | 0.5 | 1 | 0 | $(1,0,0.5)$ |
+| 1 | $(1,1)$ | 1 | 1.5 | 1 | 0 | $(1,0,0.5)$ |
+| 2 | $(0,0)$ | 0 | 0.5 | 1 | −1 | $(1,0,-0.5)$ |
+| 2 | $(1,0)$ | 1 | 0.5 | 1 | 0 | $(1,0,-0.5)$ |
+| 2 | $(0,1)$ | 1 | −0.5 | 0 | 1 | $(1,1,0.5)$ |
+| 2 | $(1,1)$ | 1 | 2.5 | 1 | 0 | $(1,1,0.5)$ |
+| 3 | $(0,0)$ | 0 | 0.5 | 1 | −1 | $(1,1,-0.5)$ |
 
-Dòng đầu chỉ đổi bias vì cả hai input đều bằng 0. Dòng thứ hai cộng $(1,0,1)$ vào $(0,0,-1)$. Ta vừa sửa được $(1,0)$ nhưng lại làm sai $(0,0)$, nên phải quay lại. Sau lần sửa thứ năm, ba mẫu còn lại cho $net$ lần lượt $0,0,1$. Epoch 4 không sai mẫu nào, dừng.
+Dòng đầu chỉ đổi bias vì cả hai input đều bằng 0. Dòng thứ hai cộng $(1,0,1)$ vào $(0,0,-0.5)$. Ta vừa sửa được $(1,0)$ nhưng lại làm sai $(0,0)$, nên phải quay lại. Sau lần sửa thứ năm, ba mẫu còn lại cho $net$ lần lượt $0.5,0.5,1.5$. Epoch 4 không sai mẫu nào, dừng. Kết quả $(1,1,-0.5)$ chính là bộ weight ta tự chọn ở ví dụ trước.
 
-![Ba lần sửa cuối. Các điểm ghi target. Phần tô là nơi perceptron trả 1, kể cả đường biên.](figures/cv18a-perceptron.svg)
+![Ba lần sửa cuối. Các điểm ghi target. Phần tô là nơi perceptron trả 1.](figures/cv18a-perceptron.svg)
+
+> [!ex] Cùng quy tắc với nhãn ±1 của slide
+> $w=(0,0)$, $b=0$, $\eta=0.5$. Mẫu $x=(1,2)$ có $t=+1$. Vì $net=0$ không lớn hơn 0 nên $o=-1$. Khi đó $t-o=2$ và mỗi weight nhận $\eta(t-o)x_i=1\cdot x_i$. Weight mới là $(1,2)$, bias mới là 1. Thử lại, $net=1+4+1=6>0$ nên $o=+1$, đúng. Với nhãn $\pm1$, $t-o$ chỉ nhận $0$, $2$ hoặc $-2$. Với nhãn $1,0$ nó nhận $0$, $1$ hoặc $-1$. Cùng $\eta$ thì bước sửa lớn gấp đôi, hướng sửa vẫn vậy.
 
 Nếu có một hyperplane tách hẳn hai class của tập train hữu hạn (**linearly separable**), quy tắc trên với learning rate cố định dương sẽ dừng sau hữu hạn lần sửa khi ta lặp qua dữ liệu. Khi không tách được, nó có thể sửa mãi.
 
-> [!warn] Step và gradient descent
-> Slide chuyển từ perceptron sang cập nhật bằng gradient của error $E$. Step có derivative bằng 0 ở cả hai phía và không có derivative tại 0. Lấy derivative của squared error qua step sẽ không cho quy tắc sửa sai ở trên. Muốn biết thay đổi nhỏ của từng weight ảnh hưởng tới $E$ ra sao, ta sẽ dùng activation có độ dốc hữu ích, chẳng hạn sigmoid.
+## Gradient descent trên error function (mức A)
+
+Perceptron rule chỉ biết đúng hay sai. Nó không cho biết sai **bao nhiêu**, và khi dữ liệu không tách được bằng một hyperplane thì nó không dừng. Slide chuyển sang một cách khác: định nghĩa một con số đo tổng lỗi trên cả tập train, rồi đi xuống dốc theo gradient như ở bài [0.2](/learn/cv/0-2-derivative-gradient).
+
+Để lấy được derivative, tạm bỏ step và lấy output là chính tổng có weight, $o_d=w\cdot x_d$ cho mẫu thứ $d$. Neuron như vậy gọi là **linear unit**. Error là nửa tổng bình phương sai số trên tập train $D$.
+
+$$
+E(w)=\frac12\sum_{d\in D}(t_d-o_d)^2,
+$$
+
+$$
+\nabla E(w)=\left[\frac{\partial E}{\partial w_0},\frac{\partial E}{\partial w_1},\ldots,\frac{\partial E}{\partial w_n}\right].
+$$
+
+Gradient chỉ hướng làm $E$ tăng nhanh nhất, nên ta đi ngược lại, $\Delta w_i=-\eta\,\partial E/\partial w_i$. Tính derivative bằng chain rule. Số 2 của bình phương khử hệ số $1/2$. Ngoài ra $\partial o_d/\partial w_i=x_{id}$, với $x_{id}$ là input thứ $i$ của mẫu $d$.
+
+$$
+\frac{\partial E}{\partial w_i}
+=-\sum_{d\in D}(t_d-o_d)\,x_{id},
+\qquad
+\Delta w_i=\eta\sum_{d\in D}(t_d-o_d)\,x_{id}.
+$$
+
+Công thức bên phải là dòng cuối của slide, thường gọi là **delta rule**. Từng số hạng trông giống hệt perceptron rule. Có hai điểm khác. Thứ nhất, $o_d$ là số thực chưa qua step. Thứ hai, ta **cộng qua mọi mẫu** rồi mới sửa một lần, gọi là **batch** gradient descent. Sửa ngay sau từng mẫu, như bảng OR ở trên, gọi là **stochastic** (hay incremental) gradient descent.
+
+> [!ex] Tính tay một bước batch
+> Không có bias, $w=(0,0)$, $\eta=0.1$. Mẫu A có $x=(1,2)$, $t=1$. Mẫu B có $x=(2,0)$, $t=-1$.
+> - Forward. $o_A=o_B=0$, nên $E=\tfrac12(1^2+(-1)^2)=1$.
+> - Cộng qua hai mẫu. $(1-0)(1,2)+(-1-0)(2,0)=(-1,2)$.
+> - Update. $w=(0,0)+0.1(-1,2)=(-0.1,0.2)$.
+> - Kiểm tra. $o_A=-0.1+0.4=0.3$ và $o_B=-0.2$. $E=\tfrac12(0.7^2+0.8^2)=0.565$, nhỏ hơn 1.
+
+> [!warn] Công thức gradient trên slide dùng output nào
+> Slide đặt $\Delta w_i=\eta\sum_{d\in D}(t_d-o_d)x_{id}$ ngay dưới perceptron mà không nói $o_d$ là gì. Nó chỉ là gradient descent của $E$ khi $o_d=w\cdot x_d$, chưa qua step hay sign. Step có derivative bằng 0 ở cả hai phía và không có derivative tại 0, nên lấy derivative của squared error qua step không cho quy tắc nào dùng được. Với sigmoid, mỗi số hạng có thêm thừa số $o_d(1-o_d)$, như sẽ thấy ở phần backpropagation trong MLP.
 
 # Backpropagation qua từng phép tính
 
 Một weight ở đầu network ảnh hưởng tới loss qua nhiều phép tính. Ta vẽ mỗi phép tính thành một **gate**, nối chúng theo thứ tự dùng kết quả, được **computational graph**. Lượt **forward** lưu giá trị tại mỗi gate. Lượt **backward** lấy gradient đi về từ phía output, nhân với **local gradient** của gate theo từng input. Đó là chain rule của bài 0.2.
+
+Slide vẽ một gate $f$ nhận $x,y$ và trả $z$. Gate chỉ cần biết phép tính của riêng nó để có hai local gradient $\partial z/\partial x$ và $\partial z/\partial y$. Khi backward, nó nhận $\partial L/\partial z$ từ phía sau, với $L$ là loss ở cuối graph, rồi gửi về cho hai input
+
+$$
+\frac{\partial L}{\partial x}=\frac{\partial L}{\partial z}\frac{\partial z}{\partial x},
+\qquad
+\frac{\partial L}{\partial y}=\frac{\partial L}{\partial z}\frac{\partial z}{\partial y}.
+$$
+
+Mỗi gate làm đúng một việc nhỏ như vậy. Ghép lại, ta có gradient của cả network mà không phải viết ra một công thức khổng lồ.
 
 > [!ex] Tính tay ví dụ của slide
 > Cho $x=-2$, $y=5$, $z=-4$. Forward tính $q=x+y=3$ rồi $f=qz=-12$. Backward bắt đầu với $\partial f/\partial f=1$. Qua phép nhân, $\partial f/\partial q=z=-4$ và $\partial f/\partial z=q=3$. Qua phép cộng, cả $x$ lẫn $y$ đều nhận $-4\cdot 1=-4$.
@@ -94,6 +145,17 @@ Gọi $g$ là gradient đến gate trong lượt backward. Có ba mẫu hay gặ
 | $a+b$ | $(g,g)$ | $(3,3)$ |
 | $ab$ | $(gb,ga)$ | $(15,6)$ |
 | $\max(a,b)$ | $g$ cho bên lớn hơn, 0 cho bên kia | $(0,3)$ |
+
+Slide đặt tên cho ba mẫu này: add gate là gradient distributor (chép cho mọi input), max gate là gradient router (chỉ đường về một input), mul gate là gradient switcher (mỗi input nhận giá trị của input kia). Ví dụ thứ hai của slide dùng cả ba.
+
+> [!ex] Tính tay ví dụ bốn input của slide
+> $f=2\,(xy+\max(z,w))$ với $x=3$, $y=-4$, $z=2$, $w=-1$.
+> - Forward. $xy=-12$, $\max(z,w)=2$, tổng là $-10$, nhân 2 được $f=-20$.
+> - Backward. Bắt đầu bằng 1. Qua gate nhân 2, gradient thành 2. Add gate chép 2 cho cả hai nhánh.
+> - Mul gate đổi chéo. $x$ nhận $2\cdot y=-8$, $y$ nhận $2\cdot x=6$.
+> - Max gate gửi cả 2 về $z$ vì $z>w$. $w$ nhận 0.
+
+![Số xanh là giá trị forward, số đỏ là gradient backward. Gate max chỉ gửi gradient về z vì z lớn hơn w.](figures/cv18m-flow.svg)
 
 Nếu hai bên bằng nhau, max không có derivative duy nhất. Khi tính tay có thể quy ước chọn ô đầu tiên. Còn khi **một biến đi ra nhiều nhánh**, phải cộng các gradient quay về. Thử $f=x\cdot x$ ở $x=3$. Hai nhánh đều gửi về 3, tổng là 6, đúng bằng $2x$.
 
@@ -136,6 +198,8 @@ $$
 W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2).
 $$
 
+Hình minh hoạ trên slide là một bài toán nhận dạng giọng nói. Network nhận hai số đo F1, F2 của âm thanh và phân biệt nguyên âm trong các từ như head, hid, who'd, hood. Các vùng quyết định vẽ trên mặt phẳng hai số đo này có biên cong, điều mà một perceptron không tạo được.
+
 > [!warn] Multilayer và nonlinear
 > Khi slide gọi multilayer network là nonlinear classifier, điều quan trọng là **nonlinearity giữa các layer**. Chỉ xếp thêm linear layer rồi đặt một step ở cuối vẫn chỉ cho một hyperplane.
 
@@ -161,7 +225,9 @@ $D$ là tập train. Trong một bước chỉ dùng một mẫu, ta viết $E=E
 
 ## Forward, backward, update
 
-Đọc $w_{ji}$ theo thứ tự **đích trước, nguồn sau**. Nó nối $i$ tới $j$. Số đi qua dây đó là $x_{ji}$, bằng $x_i$ ở input layer và bằng $o_i$ khi nguồn là hidden neuron. Khởi tạo các weight ngẫu nhiên để các hidden neuron không học y hệt nhau.
+Đọc $w_{ji}$ theo thứ tự **đích trước, nguồn sau**. Nó nối $i$ tới $j$. Số đi qua dây đó là $x_{ji}$, bằng $x_i$ ở input layer và bằng $o_i$ khi nguồn là hidden neuron.
+
+Slide gọi cả thủ tục là BackPropagation với các tham số training examples, $\eta$, $n_{in}$, $n_{out}$, $n_{hidden}$. Dựng network có $n_{in}$ input, $n_{hidden}$ hidden neuron và $n_{out}$ output. Khởi tạo các weight ngẫu nhiên để các hidden neuron không học y hệt nhau. Sau đó với **từng** mẫu train $(x,t)$, làm bốn bước dưới đây, và lặp qua dữ liệu cho tới khi lỗi đủ nhỏ. Sửa ngay sau từng mẫu như vậy là kiểu stochastic đã gặp ở phần perceptron.
 
 1. **Forward**. Đi từ input tới output, lưu $net_j=\sum_i w_{ji}x_{ji}$ và $o_j=\sigma(net_j)$. Nếu có bias thì tính cả $i=0$ với $x_{j0}=1$.
 2. **Backward ở output**. Slide gọi $\delta_j=-\partial E/\partial net_j$ là transferred error. Với output $k$, chỉ số hạng thứ $k$ của $E$ phụ thuộc trực tiếp vào $o_k$. Ta có $\partial E/\partial o_k=-(t_k-o_k)$. Nhân với sigmoid derivative rồi đổi dấu.
@@ -170,7 +236,7 @@ $$
 \delta_k=(t_k-o_k)\,o_k(1-o_k).
 $$
 
-3. **Backward ở hidden layer**. Không có $t_h$. Khi $o_h$ nhích một chút, mỗi $net_k$ của layer sau nhích theo với hệ số $w_{kh}$. Cộng qua mọi nhánh rồi nhân với derivative tại $h$.
+3. **Backward ở hidden layer**. Không có $t_h$. Khi $o_h$ nhích một chút, mỗi $net_k$ của layer sau nhích theo với hệ số $w_{kh}$. Cộng qua mọi nhánh rồi nhân với derivative tại $h$. Phần Equations của slide viết tổng này trên tập $\mathrm{Downstream}(j)$, tức mọi neuron nhận output của neuron $j$ làm input.
 
 $$
 \frac{\partial E}{\partial o_h}
@@ -265,14 +331,15 @@ $$
 
 Kiểm tra bằng forward lần nữa. Hai $net$ ở hidden layer thành $6.991037$ và $-5.038438$. Hai output cuối xấp xỉ $(0.751066,0.956924)$. $E$ giảm từ $0.489220$ còn $0.488836$.
 
-> [!warn] Hai dòng trong bảng update của slide
-> - Slide dùng $o_{H_1}=0.9990$ sớm, nên cho $\delta_{H_1}\approx-0.0000705$. Thực ra $\sigma(7)\approx0.999089$. Khi lấy $1-o$, vài chữ số cuối rất quan trọng.
-> - Ngay cả khi dùng số của slide, $H_1\to O_1$ có $\Delta w=0.1\cdot0.0469\cdot0.999=0.00468531$. Weight mới là $1.10468531$. Slide ghi $0.000469$ và $1.100469$, lệch một hàng thập phân ở phần cộng thêm.
-> - Dòng $I_2\to H_1$ của slide có $\Delta w=-0.0002115$. Khi đó $-0.1-0.0002115=-0.1002115$. Slide ghi $-0.1000705$. Bảng trong bài dùng đủ chữ số từ đầu cho cả hai dòng.
+> [!warn] Số của slide khác bảng trên ở đâu
+> - **Làm tròn sớm.** Slide làm tròn $o_{H_1}$ thành $0.999$ rồi mới lấy $1-o$, nên ra $\delta_{H_1}\approx-0.0000705$. Thực ra $\sigma(7)\approx0.999089$ và $\delta_{H_1}\approx-0.0000640$. Ba delta còn lại của slide là $0.0469$, $-0.0394$, $-0.000275$, khớp với bảng trên tới chữ số đã làm tròn. Cùng công thức, chỉ khác độ chính xác.
+> - **Lỗi 1.** Dòng $H_1\to O_1$. Ngay cả với số của slide, $\Delta w=0.1\cdot0.0469\cdot0.999\approx0.00469$ và weight mới là khoảng $1.10469$. Slide ghi $0.000469$ và $1.100469$, lệch một hàng thập phân.
+> - **Lỗi 2.** Dòng $I_2\to H_1$. Slide tính đúng $\Delta w=-0.0002115$ nhưng weight mới phải là $-0.1-0.0002115=-0.1002115$. Slide ghi $-0.1000705$, tức đã cộng nhầm $\delta_{H_1}$ thay cho $\Delta w$.
+> - **Khi đi thi.** Viết công thức trước rồi thay số, giữ ít nhất bốn chữ số có nghĩa và nói rõ làm tròn ở đâu. Nếu đề dùng lại đúng network này, cách làm theo slide với số đã làm tròn và cách giữ đủ chữ số đều bảo vệ được. Đừng chép lại hai dòng lỗi.
 
 ## Momentum (mức B)
 
-Hai lần update liên tiếp cùng chiều thì ta có thể giữ lại một phần bước trước để đi xa hơn. Nếu hai bước trái chiều, chúng bù nhau một phần. Đó là **momentum**. Gọi $n$ là số thứ tự bước, $\alpha$ là phần giữ lại, $0\le\alpha<1$.
+Với $\eta$ nhỏ, mỗi bước chỉ nhích weight một chút, như bảng trên cho thấy. Tăng $\eta$ thì dễ nhảy qua lại quanh đáy. Hình dung một viên bi lăn xuống dốc: nó giữ lại một phần vận tốc cũ. Hai lần update liên tiếp cùng chiều thì ta có thể giữ lại một phần bước trước để đi xa hơn. Nếu hai bước trái chiều, chúng bù nhau một phần. Đó là **momentum**. Gọi $n$ là số thứ tự bước, $\alpha$ là phần giữ lại, $0\le\alpha<1$.
 
 $$
 \Delta w_{ji}(n)=\eta\,\delta_j x_{ji}
@@ -280,15 +347,15 @@ $$
 $$
 
 > [!ex] Tính tay
-> $\eta=0.1$, $\delta_j=0.03$, $x_{ji}=2$, $\alpha=0.9$. Nếu bước trước là $0.01$ thì bước này là $0.006+0.009=0.015$. Khởi đầu thường đặt $\Delta w(0)=0$. Số được giữ lại là một phần của **bước sửa**, không phải của weight cũ.
+> $\eta=0.1$, $\delta_j=0.03$, $x_{ji}=2$, $\alpha=0.9$. Nếu bước trước là $0.01$ thì bước này là $0.006+0.009=0.015$. Khởi đầu thường đặt $\Delta w(0)=0$. Số được giữ lại là một phần của **bước sửa**, không phải của weight cũ. Nếu số hạng gradient cứ giữ nguyên $0.006$, các bước lần lượt là $0.006$, $0.0114$, $0.01626$ và tiến dần tới $0.006/(1-0.9)=0.06$, gấp 10 lần bước không có momentum.
 
 # Activation functions (mức A)
 
-CNN cũng dùng neuron. Khác biệt lớn là cách nối chúng với ảnh. Trước khi xem cách nối, thử đổi activation của một neuron. Khi forward ta đọc **độ cao** của đường cong. Khi backward ta nhân gradient đi về với **độ dốc** của nó. Đặt $u=net$ cho gọn.
+Ví dụ 3–2–2 vừa cho thấy một điểm yếu của sigmoid: tại $net=7$ nó gần như phẳng, nên $\delta_{H_1}$ nhỏ hơn $\delta_{O_1}$ khoảng 700 lần. Chọn activation nào vì thế ảnh hưởng thẳng tới việc network có học được hay không. CNN cũng dùng neuron, khác biệt lớn là cách nối chúng với ảnh. Trước khi xem cách nối, thử đổi activation của một neuron. Khi forward ta đọc **độ cao** của đường cong. Khi backward ta nhân gradient đi về với **độ dốc** của nó. Đặt $u=net$ cho gọn.
 
 | Activation | $o=f(u)$ | $f'(u)$ |
 |---|---|---|
-| Step | $\mathbf{1}_{u\ge0}$ | $0$ khi $u\ne0$ |
+| Step | $\mathbf{1}_{u>0}$ | $0$ khi $u\ne0$ |
 | Sigmoid | $1/(1+e^{-u})$ | $o(1-o)$ |
 | Tanh | $(e^u-e^{-u})/(e^u+e^{-u})$ | $1-o^2$ |
 | ReLU | $\max(0,u)$ | $0$ khi $u<0$, $1$ khi $u>0$ |
@@ -300,9 +367,13 @@ Ký hiệu $\mathbf{1}$ bằng 1 khi điều kiện đúng và bằng 0 khi sai.
 > [!ex] Tính tay tại cùng một input
 > Tại $u=2$, step cho 1 với derivative 0. Sigmoid cho $0.8808$, derivative $0.1050$. Tanh cho $0.9640$, derivative $0.0707$. ReLU cho 2, derivative 1. Với gradient đi về bằng 1, bốn số derivative chính là bốn gradient truyền tiếp.
 
-- **Saturation**. Khi $u$ rất lớn hoặc rất âm, sigmoid và tanh gần như nằm ngang. Ví dụ $u=7$ ở $H_1$ cho derivative chỉ $0.000910$. Nhân nhiều hệ số nhỏ qua các layer có thể dẫn tới **vanishing gradient**. Sigmoid còn phải tính exponential và luôn cho số dương. Tanh đối xứng qua gốc nên có cả số âm lẫn số dương.
-- **Dying ReLU**. Phía dương, ReLU chỉ chép lại input. Nhưng nếu $net$ âm trên mọi mẫu train, gradient qua ReLU về các weight của neuron đều bằng 0. **Leaky ReLU** dùng $\max(au,u)$ với $0<a<1$. Với $a=0.01$ và $u=-2$, output là $-0.02$ và derivative vẫn là $0.01$.
-- **ELU và Maxout (mức C)**. ELU với hệ số 1 giữ nguyên phía dương và dùng $e^u-1$ phía âm, tại $-2$ được khoảng $-0.865$. Maxout lấy max của vài hàm affine học được. Ví dụ $\max(2u+1,-u)$ tại $u=-2$ chọn 2 thay vì $-3$.
+Slide chấm điểm từng activation theo ba tiêu chí: có bị saturation không, output có zero-centered không, tính có rẻ không.
+
+- **Saturation**. Khi $u$ rất lớn hoặc rất âm, sigmoid và tanh gần như nằm ngang. Ví dụ $u=7$ ở $H_1$ cho derivative chỉ $0.000910$. Slide nói saturated neuron "kill" gradient. Nhân nhiều hệ số nhỏ qua các layer có thể dẫn tới **vanishing gradient**. Sigmoid còn phải tính exponential.
+- **Zero-centered**. Output của sigmoid luôn dương. Khi mọi input $x_{ji}$ đi vào một neuron đều dương, các update $\eta\delta_j x_{ji}$ của neuron đó đều cùng dấu với $\delta_j$. Trong một bước, mọi weight của nó chỉ có thể cùng tăng hoặc cùng giảm, nên đường tới nghiệm bị zigzag. Tanh đối xứng qua gốc, cho cả số âm lẫn số dương, nên slide ghi là zero centered. Output của ReLU cũng không zero-centered.
+- **ReLU**. Phía dương, ReLU chỉ chép lại input, derivative bằng 1, không saturation và chỉ cần một phép so sánh. Slide ghi nó hội tụ nhanh hơn sigmoid và tanh nhiều, ví dụ 6 lần.
+- **Dying ReLU**. Nếu $net$ âm trên mọi mẫu train, gradient qua ReLU về các weight của neuron đều bằng 0 và neuron không bao giờ được sửa nữa. **Leaky ReLU** dùng $\max(au,u)$ với $0<a<1$, slide lấy $a=0.01$. Với $u=-2$, output là $-0.02$ và derivative vẫn là $0.01$.
+- **ELU và Maxout (mức C)**. ELU giữ nguyên phía dương, $f(u)=u$ khi $u>0$, và dùng $f(u)=\alpha(e^u-1)$ khi $u\le0$. Với $\alpha=1$, tại $-2$ được khoảng $-0.865$. Maxout lấy max của hai hàm affine học được, $\max(w_1^\top x+b_1,\,w_2^\top x+b_2)$, nên mỗi neuron tốn gấp đôi parameter. Ví dụ $\max(2u+1,-u)$ tại $u=-2$ chọn 2 thay vì $-3$.
 
 > [!warn] Khoảng giá trị và tốc độ trên slide
 > Slide viết $[0,1]$ và $[-1,1]$. Với input hữu hạn, về mặt toán học sigmoid thuộc $(0,1)$ và tanh thuộc $(-1,1)$. Con số ReLU nhanh gấp 6 là kết quả một thí nghiệm đạt cùng mức training error 25% trên CIFAR-10 trong bài báo AlexNet, không phải hệ số cố định. Leaky ReLU cho độ dốc khác 0 ở phía âm nhưng gradient từ layer sau vẫn có thể bằng 0.
@@ -317,6 +388,17 @@ CNN dùng convolution ở ít nhất một layer. Từ năm 1989, LeCun và cộ
 
 1. **Local connectivity**. Một neuron chỉ nhận một patch nhỏ, chẳng hạn $3\times3$. Trải patch thành vector $x$, trải filter thành $w$, tính $net=w^\top x+b$ như trước.
 2. **Weight sharing**. Trượt cùng filter và dùng cùng bias ở mọi vị trí. Bảng các response theo vị trí là một **feature map**. Với ảnh grayscale, một filter $3\times3$ chỉ học 9 weight và 1 bias, dù đặt được ở bao nhiêu vị trí.
+
+> [!ex] Câu hỏi trên slide: bao nhiêu parameter
+> Ảnh grayscale $6\times6$, kernel $3\times3$, stride 1. Feature map có $4\times4=16$ ô, mỗi ô là một $w^\top x$ trên một patch khác nhau. Cả 16 ô dùng chung 9 weight. Thêm 1 bias nếu có thì là 10 parameter. Nếu thay bằng FC nối 36 pixel với 16 neuron, cần $36\cdot16+16=592$ parameter.
+
+## Một CNN gồm những layer nào (mức B)
+
+Hình của Karpathy trên slide cho thấy một CNN điển hình là một chuỗi layer. Vài lần CONV, mỗi lần kèm ReLU, rồi một lần POOL. Lặp lại vài block như vậy. Cuối cùng là FC cho class score, trong hình là car, truck, airplane, ship, horse. CONV tìm pattern cục bộ. ReLU thêm nonlinearity. POOL thu nhỏ feature map. FC gom mọi thứ thành quyết định. Các mục sau đi lần lượt qua từng loại.
+
+![Feature map hẹp dần theo chiều rộng và chiều cao, số channel tăng dần. Cuối cùng 4 × 4 × 64 = 1024 số đi vào FC layer.](figures/cv18n-pipeline.svg)
+
+Trong hình, input là $32\times32\times3$. Mỗi CONV dùng filter $3\times3$ với padding 1 nên giữ nguyên chiều rộng và chiều cao, chỉ đổi số channel. Mỗi POOL $2\times2$ với stride 2 chia đôi hai chiều. Sau ba block còn $4\times4\times64=1024$ số. Hai công thức để tự kiểm tra các con số này nằm ở mục stride và mục pooling.
 
 ## Convolution tính tay (mức A)
 
@@ -354,7 +436,7 @@ $$
 
 > [!ex] Tính tay với F = 3
 > - Hai ví dụ trên slide có $S=1,P=0$. Với $W_1=6$ được $6-3+1=4$. Với $W_1=8$ được 6.
-> - Muốn giữ nguyên 6 ô với $S=1$, cần $2P=F-1$, tức $P=1$. Hình vuông $6\times6$ thành $8\times8$ sau padding, rồi về $6\times6$ sau convolution. Cách chia đều này cần $F$ lẻ.
+> - Muốn giữ nguyên 6 ô với $S=1$, cần $2P=F-1$, tức $P=(F-1)/2=1$ như slide viết. Hình vuông $6\times6$ thành $8\times8$ sau padding, rồi về $6\times6$ sau convolution. Cách chia đều này cần $F$ lẻ.
 > - Giữ $P=1$, tăng $S$ lên 2. Ta có $\lfloor5/2\rfloor+1=3$. Lần đặt thứ tư sẽ bắt đầu ở 6 và cần đến ô 8, nhưng ô cuối là 7.
 
 > [!warn] Công thức ngắn trên slide
@@ -426,7 +508,7 @@ $$
 
 ## Đọc từng layer (mức A)
 
-AlexNet của Krizhevsky, Sutskever và Hinton (2012) có năm convolutional layer và ba FC layer có weight. Ta theo đúng thứ tự bảng **simplified** của slide. Mỗi CONV và FC6, FC7 có ReLU đi kèm. NORM là **local response normalization**, điều chỉnh độ lớn một response dựa vào các channel lân cận tại cùng vị trí. ReLU và NORM này đều giữ shape và không học thêm parameter.
+AlexNet của Krizhevsky, Sutskever và Hinton (2012) có năm convolutional layer và ba FC layer có weight. Ta theo đúng thứ tự bảng **simplified** của slide. Mỗi CONV và FC6, FC7 có ReLU đi kèm. NORM là **local response normalization**, điều chỉnh độ lớn một response dựa vào các channel lân cận tại cùng vị trí. ReLU và NORM này đều giữ shape và không học thêm parameter. Slide ghi chú rằng NORM layer kiểu này giờ không còn phổ biến.
 
 > [!ex] Hai dòng đầu của slide
 > CONV1 có $W_2=(227-11)/4+1=55$. Có 96 filter nên output là $55\times55\times96$. Mỗi filter có $11^2\cdot3=363$ weight và 1 bias, tổng $364\cdot96=34944$. POOL1 cho $(55-3)/2+1=27$, giữ 96 channel, không thêm weight.
@@ -467,7 +549,7 @@ Kiểm tra hình bằng $(r,j)$. Sau CONV1 là $(11,4)$, POOL1 là $(19,8)$, CON
 
 > [!warn] Input, bias và thứ tự NORM
 > - Bài báo ghi crop 224, hình cho 55 sau CONV1. Với công thức floor ở đây, $224,F=11,S=4,P=0$ chỉ ra 54. Một cách ra 55 là $224,P=2$. Slide dùng $227,P=0$ và bài này theo slide. Cùng shape không có nghĩa là đọc cùng pixel ở mép.
-> - Dòng “35K” của slide đếm $11\cdot11\cdot3\cdot96=34848$ weight. Thêm 96 bias được 34944. Cả hai đều xấp xỉ 35 nghìn.
+> - Dòng “35K” của slide đếm $11\cdot11\cdot3\cdot96=34848$ weight. Thêm 96 bias được 34944. Cả hai đều xấp xỉ 35 nghìn. Slide không nhất quán ở điểm này: ví dụ $28\times28\times3$ đếm cả bias, $3\cdot3\cdot3+1=28$ cho mỗi filter, còn CONV1 của AlexNet thì không. Khi đi thi, ghi rõ có tính bias hay không. Không tính bias, cả bảng có 62 367 776 weight. Thêm 10 568 bias thì được 62 378 344.
 > - Slide đặt NORM sau POOL. Mục 3.5 của bài báo đặt normalization trước pooling ở hai cụm đầu. Đổi thứ tự vẫn ra cùng kích thước và số parameter nhưng giá trị có thể khác.
 
 > [!warn] Grouped convolution trong bản gốc
@@ -475,6 +557,8 @@ Kiểm tra hình bằng $(r,j)$. Sau CONV1 là $(11,4)$, POOL1 là $(19,8)$, CON
 > - CONV2. $(25\cdot48+1)256=307456$.
 > - CONV4. $(9\cdot192+1)384=663936$.
 > - CONV5. $(9\cdot192+1)256=442624$.
+>
+> Con số khoảng 60 triệu parameter trong bài báo ứng với bản có group này. Bảng trên slide là bản simplified không chia group, nên bài thi nhiều khả năng chờ cách đếm ở bảng lớn phía trên. Nếu đề nhắc tới hai GPU hay group, dùng ba dòng này.
 
 ## Training và kết quả (mức B)
 
@@ -528,6 +612,7 @@ Kiểm tra với $h$ giữ nguyên. $net'=0.625\cdot5-2.475=0.65$ nên $o'\appro
 **(d)** $\partial E/\partial net=-\delta$, $\partial net/\partial h=w$. Vậy $\partial E/\partial h=-0.125\cdot0.5=-0.0625$. Max gửi hết về ô hàng 3 cột 3 (đếm từ 1). Tại 5, ReLU có derivative 1, nên ô này nhận $-0.0625$. Tám ô khác nhận 0.
 
 > [!warn] Hay sai
+> - Cho $o=1$ khi $net=0$. Theo slide, chỉ $net>0$ mới cho 1.
 > - Dùng $t-o$ của perceptron làm luôn $\delta$ của sigmoid với squared error.
 > - Đọc ngược $w_{ji}$ hoặc dùng weight vừa sửa để tính hidden delta.
 > - Trừ thêm một lần khi đã đặt $\delta=-\partial E/\partial net$.
@@ -539,15 +624,16 @@ Kiểm tra với $h$ giữ nguyên. $net'=0.625\cdot5-2.475=0.65$ nên $o'\appro
 
 Đề bằng tiếng Anh như đề thi. Tự làm ra giấy trước rồi mới mở lời giải.
 
-1. A perceptron returns 1 for $net\ge0$. Start at $(w_1,w_2,b)=(-1,0,0)$ with $\eta=0.5$. Process $(2,-1)$ with target 1 and then $(1,1)$ with target 0. Give both updates and check both predictions afterwards.
+1. A perceptron outputs $o=\operatorname{sgn}(net)$ as on the slides: $+1$ if $net>0$ and $-1$ otherwise. Start at $(w_1,w_2,b)=(0,0,0)$ with $\eta=0.5$. Process $(2,-1)$ with target $+1$ and then $(1,1)$ with target $-1$. Give both updates and check both predictions afterwards.
 2. A hidden neuron has $net=0$ and sends its output to two neurons with weights $2,-1$ and deltas $0.0625,0.25$ respectively. Find its delta for sigmoid and for tanh. What would happen with ReLU if $net=-2$ and the downstream deltas stayed the same?
 3. All neurons in a 2–2–1 network are sigmoid, with no biases. Take $x=(2,1)$, hidden weight rows $(0.5,-1)$ and $(-0.25,0.5)$, output weights $(1,-1)$, target 1, half squared error and $\eta=1$. Compute all outputs, deltas and new weights.
 4. A $32\times29\times4$ input goes through 12 ordinary $5\times5$ filters with stride 2, padding 1 and biases, then $3\times3$ max pooling with stride 2 and no padding. Give both shapes, the total parameter count, final receptive field and jump. Use floor throughout.
 5. AlexNet CONV5 takes 384 channels and produces 256 with $3\times3$ filters. Count parameters with biases for one group and for two equal groups. Now replace FC8 by a five-class linear layer on 4096 features. If all other parameters are frozen (held fixed), how many parameters can change?
 
 > [!sol] Câu 1
-> $net=-2$, $o=0$. Cộng $0.5(2,-1,1)=(1,-0.5,0.5)$, được $(0,-0.5,0.5)$.
-> Mẫu sau có $net=-0.5+0.5=0$, nên $o=1$. Trừ $0.5(1,1,1)$, còn $(-0.5,-1,0)$. Kiểm tra hai $net$ mới là $-1+1=0$ và $-0.5-1=-1.5$. Hai output là 1 và 0, đều đúng.
+> Mẫu đầu có $net=0$. Vì 0 không lớn hơn 0 nên $o=-1$, sai. $t-o=2$, cộng $0.5\cdot2\cdot(2,-1,1)=(2,-1,1)$, được $(w_1,w_2,b)=(2,-1,1)$.
+> Mẫu sau có $net=2-1+1=2$, nên $o=+1$, sai. $t-o=-2$, cộng $0.5\cdot(-2)\cdot(1,1,1)=(-1,-1,-1)$, còn $(1,-2,0)$.
+> Kiểm tra. Hai $net$ mới là $2+2+0=4$ và $1-2+0=-1$. Hai output là $+1$ và $-1$, đều đúng.
 
 > [!sol] Câu 2
 > Tổng từ hai nhánh là $2(0.0625)-0.25=-0.125$. Tại 0, sigmoid có derivative $0.25$, nên $\delta_h=-0.03125$. Tanh cho $o_h=0$, derivative $1-0^2=1$, nên $\delta_h=-0.125$. Tại $-2$ ReLU có derivative 0, nên $\delta_h=0$.
@@ -570,23 +656,63 @@ Kiểm tra với $h$ giữ nguyên. $net'=0.625\cdot5-2.475=0.65$ nên $o'\appro
 | Khái niệm | Nhớ gì |
 |---|---|
 | Generic features | Thử dùng lại trên task khác |
-| Perceptron | $o=\operatorname{step}(w^\top x+b)$, sửa bằng $\eta(t-o)x_i$ |
+| Perceptron | $o=1$ khi $w^\top x+b>0$ (slide dùng $\pm1$), sửa bằng $\eta(t-o)x_i$ |
+| Delta rule, batch | $\Delta w_i=\eta\sum_d(t_d-o_d)x_{id}$ với $o_d=w\cdot x_d$ |
+| Gate | add chép gradient, mul đổi chéo, max chỉ về bên lớn hơn |
 | MLP | Hidden layer cần nonlinearity để vượt giới hạn linear classifier |
 | Step | Derivative bằng 0 ngoài điểm nhảy, không xác định tại điểm nhảy |
 | Sigmoid, tanh | Derivative $o(1-o)$, $1-o^2$ |
 | ReLU | $\max(0,net)$, derivative 0 bên âm, 1 bên dương |
+| Leaky ReLU, ELU | $\max(0.01u,u)$. $\alpha(e^u-1)$ khi $u\le0$ |
 | Backward | Nhân local gradient, cộng các nhánh quay về |
 | Sigmoid, squared error | $\delta_k=(t_k-o_k)o_k(1-o_k)$ |
 | Hidden sigmoid | $\delta_h=o_h(1-o_h)\sum_k w_{kh}\delta_k$ |
 | Update | $\Delta w_{ji}=\eta\delta_j x_{ji}$, $\Delta b_j=\eta\delta_j$ |
 | Momentum | Cộng $\alpha$ lần bước trước |
 | CONV | Local connectivity, weight sharing |
-| Output width | $\lfloor(W-F+2P)/S\rfloor+1$ |
+| Output width | $\lfloor(W-F+2P)/S\rfloor+1$. Giữ size khi $S=1$, $P=(F-1)/2$ |
 | CONV parameters | $(F^2D_1+1)M$ cho $M$ filter thường |
 | Max / average pooling | Giữ số channel, 0 parameter |
 | Receptive field | $(r,j)\to(r+(F-1)j,jS)$ |
 | FC | $(n+1)m$ cho $n$ input, $m$ output |
-| AlexNet | 5 CONV, 3 FC. POOL3 cho $6\times6\times256$ |
+| AlexNet | 5 CONV, 3 FC. POOL3 cho $6\times6\times256$. CONV1 có 34 848 weight, 34 944 nếu tính bias |
+
+# Mở rộng: vì sao network sâu, và vì sao ReLU
+
+Phần này nằm ngoài chương trình của thầy, không thi.
+
+**Sâu thay vì rộng.** Dùng công thức receptive field ở trên: hai CONV $3\times3$ xếp chồng với stride 1 nhìn được $1+2+2=5$ pixel mỗi chiều, bằng một CONV $5\times5$. Với $C$ channel vào và $C$ channel ra, hai layer $3\times3$ cần $2\cdot9C^2=18C^2$ weight, còn một layer $5\times5$ cần $25C^2$. Ba layer $3\times3$ nhìn $7\times7$ với $27C^2$ weight thay vì $49C^2$. Vừa ít weight hơn, vừa có thêm ReLU ở giữa. Đây là lập luận của VGG (Simonyan và Zisserman, 2015). Ngoài ra layer sau dùng lại được feature của layer trước. Edge ghép thành góc, góc ghép thành bánh xe. Một layer rất rộng phải học riêng từng tổ hợp.
+
+**Cái giá của độ sâu.** Trong công thức hidden delta, mỗi lần đi ngược qua một layer ta nhân với derivative của activation. Derivative của sigmoid lớn nhất là $0.25$, tại $net=0$. Đi ngược qua $n$ layer sigmoid, phần thừa số đến từ activation nhiều nhất là $0.25^n$.
+
+| Số layer đi ngược qua | 1 | 2 | 5 | 10 |
+|---|---|---|---|---|
+| Sigmoid, nhiều nhất | 0.25 | 0.0625 | 0.00098 | 0.00000095 |
+| ReLU, neuron đang bật | 1 | 1 | 1 | 1 |
+
+Nếu weight không đủ lớn để bù lại, các layer đầu gần như không nhận được gradient và học rất chậm. Đó là **vanishing gradient**. ReLU có derivative đúng bằng 1 trên mọi neuron đang bật, nên thừa số này không co lại. Đây là lý do chính khiến AlexNet và các network sau nó dùng ReLU.
+
+Hai kỹ thuật khác cũng giữ cho tín hiệu và gradient ở mức vừa phải. Một là khởi tạo weight với độ lớn phù hợp số input của mỗi neuron. Hai là **batch normalization** (Ioffe và Szegedy, 2015). Trong mỗi mini-batch, nó trừ mean và chia standard deviation của từng channel, rồi cho network học lại một scale và một shift. Ví dụ ba giá trị $(2,4,6)$ có mean 4 và standard deviation khoảng $1.633$. Sau khi chuẩn hoá, chúng thành khoảng $(-1.225,0,1.225)$.
+
+# Mở rộng: gradient của softmax với cross-entropy
+
+Phần này nằm ngoài chương trình của thầy, không thi.
+
+Bài [0.4](/learn/cv/0-4-machine-learning-basics) đã định nghĩa softmax và cross-entropy. AlexNet dùng cặp này ở output thay cho sigmoid với squared error. Lý do nằm ở gradient. Gọi $z_k$ là logit, $p_k$ là xác suất sau softmax, $t$ là target one-hot với class đúng $y$.
+
+$$
+p_k=\frac{e^{z_k}}{\sum_j e^{z_j}},\qquad
+E=-\sum_k t_k\ln p_k=-z_y+\ln\sum_j e^{z_j}.
+$$
+
+Lấy derivative theo một logit $z_k$. Số hạng $-z_y$ cho $-1$ nếu $k=y$ và $0$ nếu khác, tức $-t_k$. Số hạng logarithm cho $e^{z_k}/\sum_j e^{z_j}=p_k$. Vậy
+
+$$
+\frac{\partial E}{\partial z_k}=p_k-t_k,\qquad
+\delta_k=-\frac{\partial E}{\partial z_k}=t_k-p_k.
+$$
+
+Lấy lại hai logit $(0,\ln3)$ của phần AlexNet, $p=(0.25,0.75)$. Nếu class đúng là class đầu thì $t=(1,0)$, $E=-\ln0.25\approx1.386$ và $\delta=(0.75,-0.75)$. So với $\delta_k=(t_k-o_k)o_k(1-o_k)$ của sigmoid với squared error, ở đây không còn thừa số $o_k(1-o_k)$. Khi network sai một cách rất tự tin, thừa số đó gần 0 và sigmoid học chậm đúng lúc cần sửa nhiều nhất. Với softmax và cross-entropy, $t_k-p_k$ lúc đó vẫn lớn.
 
 # Mở rộng: gradient của một filter dùng chung
 
@@ -606,6 +732,16 @@ $$
 
 Hai vị trí bất đồng về $a$ và triệt tiêu nhau đúng bằng 0. Mặc dù dùng hai lần, mỗi weight chỉ nhận **một** update sau khi cộng.
 
+**Convolution như một phép nhân matrix.** Cách nhìn sao chép weight còn cho một cách tính, thường gọi là im2col. Trải mỗi patch thành một hàng và trải filter thành một vector. Với $X$ và $K$ của ví dụ tính tay ở trên, hai patch cho hai hàng 9 số.
+
+$$
+\begin{bmatrix}1&1&4&1&2&5&0&1&3\\1&4&2&2&5&1&1&3&0\end{bmatrix}
+\begin{bmatrix}-1\\0\\1\\-1\\0\\1\\-1\\0\\1\end{bmatrix}
+=\begin{bmatrix}10\\-1\end{bmatrix}.
+$$
+
+Vậy một CONV layer là một FC layer bị ràng buộc: mọi hàng dùng chung một bộ weight, và mỗi hàng chỉ chứa một patch. Thư viện thường tính convolution theo cách này vì phép nhân matrix đã được tối ưu rất kỹ.
+
 # Mở rộng: transfer learning
 
 Phần này nằm ngoài chương trình của thầy, không thi.
@@ -616,7 +752,7 @@ Quay lại ảnh xe đạp. Giả sử chỉ có ít ảnh đã gán label cho b
 2. **Fixed feature extractor**. Freeze phần giữ lại, tức giữ nguyên các parameter. Có thể tính sẵn vector cho mỗi ảnh với dropout tắt. Train classifier mới có $(4096+1)3=12291$ parameter.
 3. **Fine-tuning**. Thử cho phép update thêm vài layer cuối, thường với learning rate nhỏ hơn ở phần pretrained. So trên validation để quyết định có đáng mở thêm layer hay không. Giữ test riêng đến cuối.
 
-Để tìm **vị trí** từng xe, ta còn cần cấu trúc không gian. Có thể giữ cả feature map từ phần CONV làm input cho một bộ dự đoán bounding box. Phần trích feature dùng chung này thường gọi là **backbone**. Phần chuyên dự đoán cho task mới gọi là **head**.
+Để tìm **vị trí** từng xe, ta còn cần cấu trúc không gian. Có thể giữ cả feature map từ phần CONV làm input cho một bộ dự đoán bounding box, như các detector ở bài [9](/learn/cv/9-object-detection). Phần trích feature dùng chung này thường gọi là **backbone**. Phần chuyên dự đoán cho task mới gọi là **head**.
 
 # Mở rộng: residual connection trong ResNet
 
@@ -639,3 +775,8 @@ Nhìn backward trong trường hợp một số, $\frac{dE}{dx}=\frac{dE}{dy}(1+
 - Y. LeCun, L. Bottou, Y. Bengio, P. Haffner. [Gradient-Based Learning Applied to Document Recognition](https://proceedingsoftheieee.ieee.org/gradient-based-learning-applied-to-document-recognition/). Proceedings of the IEEE, 1998. LeNet-5.
 - A. Krizhevsky, I. Sutskever, G. E. Hinton. [ImageNet Classification with Deep Convolutional Neural Networks](https://papers.nips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf). 2012. Xem hình 1, mục 3.5 và bảng 2.
 - K. He, X. Zhang, S. Ren, J. Sun. [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385). CVPR 2016.
+- T. Mitchell. Machine Learning. McGraw-Hill, 1997. Chương 4, Artificial Neural Networks: perceptron rule, delta rule, thuật toán backpropagation và momentum theo đúng ký hiệu của slide.
+- M. Nielsen. [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/). 2015. Chương 2 về backpropagation, chương 5 về vanishing gradient.
+- I. Goodfellow, Y. Bengio, A. Courville. [Deep Learning](https://www.deeplearningbook.org/). MIT Press, 2016. Chương 6 (deep feedforward networks) và chương 9 (convolutional networks).
+- K. Simonyan, A. Zisserman. [Very Deep Convolutional Networks for Large-Scale Image Recognition](https://arxiv.org/abs/1409.1556). ICLR 2015. VGG.
+- S. Ioffe, C. Szegedy. [Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift](https://arxiv.org/abs/1502.03167). ICML 2015.

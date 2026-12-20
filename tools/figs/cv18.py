@@ -65,32 +65,37 @@ def finish(name, height, vi, en):
 
 
 # Binary data, unit axes and half spaces in feature coordinates.
-def binary_plot(cx, regions, lines, points, axes):
+def binary_plot(cx, regions, lines, points, axes, lo=-.25, scale=100, y0=180):
+    mid = (lo+1.25)/2
+
     def xy(p):
-        return cx+100*(p[0]-.5), 180-100*p[1]
+        return cx+scale*(p[0]-mid), y0-scale*p[1]
 
     for region in regions:
         path(list(map(xy, region)), BLUE, shade=True)
-    path([xy((-.25, 0)), xy((1.36, 0))], INK, 1)
-    path([xy((0, -.25)), xy((0, 1.36))], INK, 1)
+    path([xy((lo, 0)), xy((1.36, 0))], INK, 1)
+    path([xy((0, lo)), xy((0, 1.36))], INK, 1)
     for a, b in lines:
         path([xy(a), xy(b)], BLUE, 2.5)
     for a, b, t in points:
         x, y = xy((a, b))
         dot(x, y, '#136350' if t else '#a13734', 12)
         body.append(T(x, y+5, L(str(t), str(t)), 16, style='fill:white;stroke:none'))
-    label(cx+103, 172, axes[0], size=16)
-    label(cx-82, 48, axes[1], size=16)
+    label(xy((1.36, 0))[0]+17, y0-8, axes[0], size=16)
+    if scale == 100:
+        label(xy((0, 0))[0]-32, y0-scale*1.32, axes[1], size=16)
+    else:
+        label(xy((0, 0))[0]+17, y0-scale*1.16, axes[1], size=16)
 
 
 data = [(0, 0, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)]
 for i, (title, polygon) in enumerate([
-    ('x₁ ≥ 1', [(1, -.25), (1, 1.25), (1.25, 1.25), (1.25, -.25)]),
-    ('x₁ + x₂ ≥ 0', [(-.25, .25), (.25, -.25), (1.25, -.25), (1.25, 1.25), (-.25, 1.25)]),
-    ('x₁ + x₂ ≥ 1', [(-.25, 1.25), (1.25, -.25), (1.25, 1.25)])]):
+    ('x₁ &gt; 0.5', [(.5, -.75), (.5, 1.25), (1.25, 1.25), (1.25, -.75)]),
+    ('x₁ + x₂ &gt; −0.5', [(-.75, .25), (.25, -.75), (1.25, -.75), (1.25, 1.25), (-.75, 1.25)]),
+    ('x₁ + x₂ &gt; 0.5', [(-.75, 1.25), (1.25, -.75), (1.25, 1.25)])]):
     cx = 115+238*i
     label(cx, 28, title, color=BLUE)
-    binary_plot(cx, [polygon], [polygon[:2]], data, ('x₁', 'x₂'))
+    binary_plot(cx, [polygon], [polygon[:2]], data, ('x₁', 'x₂'), -.75, 76, 142)
     label(cx, 239, ['Sai tại (0,1)', 'Sai tại (0,0)', 'Đúng cả 4'][i],
           ['Error at (0,1)', 'Error at (0,0)', 'All 4 correct'][i], 17)
 finish('a-perceptron', 261, 'Ba lần sửa cuối khi học OR, vùng xanh có output 1.',
@@ -124,8 +129,8 @@ label(358, 106, 'Hidden layer', size=17)
 label(541, 27, 'Hidden features')
 triangle = [(.25, -.25), (1.25, .75), (1.25, -.25)]
 binary_plot(541, [triangle], [triangle[:2]], [(0, 0, 0), (1, 0, 1), (1, 1, 0)], ('o₁', 'o₂'))
-label(164, 240, '0.5 ≤ x₁ + x₂ &lt; 1.5', color=BLUE)
-label(541, 240, 'o₁ − o₂ ≥ 0.5', color=BLUE)
+label(164, 240, '0.5 &lt; x₁ + x₂ &lt; 1.5', color=BLUE)
+label(541, 240, 'o₁ − o₂ &gt; 0.5', color=BLUE)
 label(360, 275, '(1,0) và (0,1) cùng thành (1,0)', 'Both (1,0) and (0,1) map to (1,0)', 17)
 finish('c-xor', 295, 'Hidden layer đưa hai điểm dương của XOR về cùng một điểm.',
        'The hidden layer maps both XOR positives to one point.')
@@ -180,9 +185,10 @@ for k, name in enumerate(['Step', 'Sigmoid', 'Tanh', 'ReLU']):
             jump = int(k == 3 or not derivative)
             path([(x-68, y), (x-4, y)], col, 2.6)
             path([(x+4, y-64*jump), (x+68, y-64*jump)], col, 2.6)
-            dot(x, y, col, 4, True)
+            # Step is 0 at u = 0 (output 1 only for net > 0). Derivatives are undefined there.
+            dot(x, y, col, 4, derivative or k == 3)
             if jump:
-                dot(x, y-64, col, 4, derivative)
+                dot(x, y-64, col, 4, True)
         else:
             points = []
             for n in range(-32, 33):
@@ -192,8 +198,8 @@ for k, name in enumerate(['Step', 'Sigmoid', 'Tanh', 'ReLU']):
                     v = v*(1-v) if k == 1 else 1-v**2
                 points.append((x+16*u, y-scale*v))
             path(points, col, 2.5)
-label(360, 382, 'Trên: f(u)     Dưới: f′(u)     Trục ngang: u = net',
-      'Top: f(u)     Bottom: f′(u)     Horizontal axis: u = net', 17)
+label(360, 382, 'Trên: f(u), dưới: f′(u), trục ngang: u = net',
+      'Top: f(u), bottom: f′(u), horizontal axis: u = net', 17)
 finish('e-activations', 403, 'Step, sigmoid, tanh, ReLU và derivative tương ứng.',
        'Step, sigmoid, tanh, ReLU and their derivatives.')
 
@@ -211,12 +217,12 @@ label(360, 29, 'Filter', color=GOLD)
 label(360, 233, 'b = 0')
 go(291, 127, 239, 127, GOLD)
 go(429, 127, 479, 127, GOLD)
-label(360, 276, 'ReLU    [10, −1]  →  [10, 0]', color=OK)
+label(360, 276, 'ReLU:  [10, −1]  →  [10, 0]', color=OK)
 finish('f-slide', 296, 'Filter trượt sang phải một cột. Hai response là 10 và −1.',
        'The filter moves one column right. The responses are 10 and −1.')
 
 # Three independent placements show the overlap with stride two.
-label(359, 29, 'W = 6      F = 3      P = 1      S = 2')
+label(359, 29, 'W = 6,  F = 3,  P = 1,  S = 2')
 for n in range(8):
     label(195+52*n, 68, str(n), size=16)
 for i in range(3):
@@ -282,7 +288,7 @@ levels = [('Input', 8, 1, 1), ('CONV 3', 6, 3, 1),
 for index, (title, count, rf, jump) in enumerate(levels):
     y = 56+91*index
     label(79, y+6, title, size=17)
-    label(625, y+6, f'r = {rf}    j = {jump}', size=17)
+    label(625, y+6, f'r = {rf},  j = {jump}', size=17)
     centers = [342+48*jump*(i-(count-1)/2) for i in range(count)]
     for i, x in enumerate(centers):
         if index:
@@ -332,6 +338,54 @@ for x in (350, 543, 653):
     path([(x, 210), (x, 241)], RED, 1.5)
 go(653, 241, 543, 241, RED)
 go(543, 241, 350, 241, RED)
-label(502, 281, 'Backward     ∂E/∂h = −0.0625', color=RED)
+label(502, 281, 'Backward:  ∂E/∂h = −0.0625', color=RED)
 finish('l-exam', 307, 'Ví dụ thi. Patch dưới phải cho 5 và nhận gradient qua max.',
        'Exam example. The lower right patch gives 5 and receives the gradient through max.')
+
+# CS231n pattern example from the slides: f = 2(xy + max(z, w)).
+label(200, 27, 'Forward: giá trị', 'Forward: values', color=BLUE)
+label(510, 27, 'Backward: gradient', color=RED)
+for name, value, grad, y in [('x', '3', '−8', 70), ('y', '−4', '6', 130),
+                             ('z', '2', '2', 210), ('w', '−1', '0', 270)]:
+    label(58, y-4, f'{name} = {value}', color=BLUE)
+    label(58, y+17, grad, color=RED)
+for x, y, w, name, value, grad in [(230, 100, 48, '×', '−12', '2'), (230, 240, 68, 'max', '2', '2'),
+                                   (400, 170, 48, '+', '−10', '2'), (540, 170, 60, '× 2', '−20', '1')]:
+    box(x, y, w, name, col=INK, size=20)
+    label(x, y-31, value, color=BLUE)
+    label(x, y+45, grad, color=RED)
+for a, b, c, d in [(100, 72, 203, 93), (100, 128, 203, 107), (100, 212, 193, 233),
+                   (100, 268, 193, 247), (257, 108, 373, 162), (267, 232, 373, 178),
+                   (427, 170, 507, 170), (573, 170, 628, 170)]:
+    go(a, b, c, d, INK)
+label(672, 166, 'f = −20', color=BLUE)
+label(672, 187, '1', color=RED)
+label(360, 318, 'add chép gradient, mul nhân với nhánh kia, max chỉ gửi về bên lớn hơn',
+      'add copies the gradient, mul multiplies by the other input, max routes to the larger input', 16)
+finish('m-flow', 338, 'Ví dụ f = 2(xy + max(z, w)). Gradient theo x, y, z, w là −8, 6, 2, 0.',
+       'Example f = 2(xy + max(z, w)). Gradients for x, y, z, w are −8, 6, 2, 0.')
+
+# A small CNN: three blocks of CONV, CONV, POOL and one FC layer.
+stages = [('Input', 32, 3, PALE), ('CONV', 32, 16, SKY), ('CONV', 32, 16, SKY), ('POOL', 16, 16, SUN),
+          ('CONV', 16, 32, SKY), ('CONV', 16, 32, SKY), ('POOL', 8, 32, SUN),
+          ('CONV', 8, 64, SKY), ('CONV', 8, 64, SKY), ('POOL', 4, 64, SUN)]
+for i, (name, size, depth, fill) in enumerate(stages):
+    x = 44+61*i
+    w = {3: 10, 16: 18, 32: 26, 64: 34}[depth]
+    label(x, 30, name, size=15, color=GOLD if name == 'POOL' else None)
+    rect(x-w/2, 125-2*size, w, 4*size, '#596574', fill, 1.2)
+    label(x, 215, f'{size} × {size}', size=14)
+    label(x, 234, f'× {depth}', size=14)
+    if i:
+        go(x-38, 125, x-23, 125, INK)
+x = 44+61*10+16
+label(x, 30, 'FC', size=15, color=OK)
+go(x-48, 125, x-28, 125, INK)
+grid(x, 75, [['2.1'], ['0.3'], ['−1'], ['0.5'], ['−2']], 20, lambda r, c: MINT, 11)
+label(x, 215, '5 scores', size=14)
+label(360, 268, 'Mỗi CONV kèm ReLU. POOL giảm một nửa chiều rộng và chiều cao.',
+      'Each CONV includes ReLU. POOL halves width and height.', 16)
+label(360, 292, 'Chiều rộng hình chữ nhật tăng theo số channel.',
+      'Rectangle width grows with the channel count.', 16)
+finish('n-pipeline', 312, 'Một CNN nhỏ: ba block CONV, CONV, POOL rồi một FC layer cho 5 score.',
+       'A small CNN: three CONV, CONV, POOL blocks and one FC layer giving 5 scores.')

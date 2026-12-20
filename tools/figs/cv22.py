@@ -314,3 +314,35 @@ for i, ids in enumerate([[1, 1, 2], [2, 2, 1]]):
 label(360, 213, 'IoU = 1     TP = 6     IDSW = 2', size=22)
 finish('l-exam', 236, 'Hai ID đổi chỗ ở frame 3 dù IoU hoàn hảo.',
        'The IDs swap in frame 3 despite perfect overlap.')
+
+# DeepSORT track life cycle (slide 31 and the paper: three frames, A_max = 30).
+cell(130, 62, 170, 50, 'Tentative', GOLD, 21)
+cell(590, 62, 170, 50, 'Confirmed', OK, 21)
+cell(360, 196, 170, 50, 'Deleted', RED, 21)
+link(222, 62, 498, 62, OK)
+label(360, 44, '3 hit liên tiếp', '3 consecutive hits', col=OK)
+link(160, 94, 290, 174, RED)
+label(196, 150, 'miss trong 3 frame đầu', 'miss in first 3 frames', col=RED, size=17, anchor='end')
+link(560, 94, 430, 174, RED)
+label(516, 150, 'miss quá 30 frame', 'over 30 misses', col=RED, size=17, anchor='start')
+label(360, 250, 'Track mới luôn bắt đầu ở Tentative', 'A new track always starts as Tentative',
+      size=17, col=MUTE)
+finish('m-lifecycle', 270, 'Ba trạng thái của track trong DeepSORT.',
+       'The three states of a DeepSORT track.')
+
+# Tracking-by-detection pipeline (slide 13).
+stages = [('Detection', L('box, score', 'boxes, scores'), BLUE),
+          ('Feature extraction', L('vị trí, embedding', 'position, embedding'), BLUE),
+          ('Affinity', 'cost matrix', OK),
+          ('Association', L('ID cho từng box', 'an ID per box'), OK)]
+for k, (name, out, col) in enumerate(stages):
+    x = 96 + 176*k
+    cell(x, 58, 152, 50, name, col, 17)
+    label(x, 108, out, size=16, col=MUTE)
+    if k < 3:
+        link(x+79, 58, x+97, 58, MUTE)
+for x0, x1, name, col in [(20, 348, 'Object detection', BLUE), (372, 700, 'Data association', OK)]:
+    path(f'M{x0} 128v10H{x1}v-10', col, 1.6)
+    label((x0+x1)/2, 164, name, col=col)
+finish('n-pipeline', 182, 'Bốn bước của tracking-by-detection.',
+       'The four stages of tracking-by-detection.')
