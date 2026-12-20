@@ -6,6 +6,7 @@
 //                               post's language is used. Any other word becomes the label: > [!Nhận xét]
 //   > [!def|pink] ...           pick the colour yourself: yellow, green, blue, purple, pink,
 //                               orange, red, teal, gray
+//   > [!try] ...               a list of links (- [Title](url): what it shows) drawn as cards
 //   > a plain quote             also a box, labelled "Ghi chú" / "Note" (blue)
 //
 //   ==text==  =={green}text==   highlighter, yellow unless a colour is given
@@ -20,11 +21,12 @@ const KINDS = {
   ex: 'ex', example: 'ex', 'ví dụ': 'ex',
   key: 'key', important: 'key', 'ý chính': 'key',
   sol: 'sol', solution: 'sol', 'lời giải': 'sol',
+  try: 'try', 'thử': 'try',
 };
-const KIND_COLOR = { def: 'purple', note: 'blue', idea: 'green', tip: 'teal', warn: 'red', ex: 'orange', key: 'yellow', sol: 'green' };
+const KIND_COLOR = { def: 'purple', note: 'blue', idea: 'green', tip: 'teal', warn: 'red', ex: 'orange', key: 'yellow', sol: 'green', try: 'teal' };
 const LABELS = {
-  vi: { def: 'Định nghĩa', note: 'Ghi chú', idea: 'Ý tưởng', tip: 'Mẹo', warn: 'Cẩn thận', ex: 'Ví dụ', key: 'Ý chính', sol: 'Lời giải', open: 'Bấm để xem lời giải' },
-  en: { def: 'Definition', note: 'Note', idea: 'Idea', tip: 'Tip', warn: 'Careful', ex: 'Example', key: 'Key idea', sol: 'Solution', open: 'Click to show the solution' },
+  vi: { def: 'Định nghĩa', note: 'Ghi chú', idea: 'Ý tưởng', tip: 'Mẹo', warn: 'Cẩn thận', ex: 'Ví dụ', key: 'Ý chính', sol: 'Lời giải', try: 'Thử tay trước', open: 'Bấm để xem lời giải' },
+  en: { def: 'Definition', note: 'Note', idea: 'Idea', tip: 'Tip', warn: 'Careful', ex: 'Example', key: 'Key idea', sol: 'Solution', try: 'Try it first', open: 'Click to show the solution' },
 };
 const MARKER = /^\[!([^\]\n|]+)(?:\|\s*([a-z]+)\s*)?\][ \t]*([^\n]*)\n?/;
 const MARK = /==(?:\{([a-z]+)\})?(?=\S)([^\n]*?\S)==/g;
@@ -64,7 +66,8 @@ function callout(node, labels) {
     node.data = { ...node.data, hName: 'details', hProperties: { className: ['callout', 'sol', `c-${color(tint, 'green')}`], dataLabel: labels.sol } };
     return;
   }
-  node.data = { ...node.data, hProperties: { className: ['callout', `c-${color(tint, KIND_COLOR[kind])}`], dataLabel: label || labels[kind] } };
+  // try: a list of links to the drag pages, drawn as cards
+  node.data = { ...node.data, hProperties: { className: ['callout', ...(kind === 'try' ? ['try'] : []), `c-${color(tint, KIND_COLOR[kind])}`], dataLabel: label || labels[kind] } };
 }
 
 function marks(value) {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Grid, Arrow, Handle, Frame } from './Plane';
+import { Grid, Arrow, Handle, Frame, Lab } from './Plane';
 import { usePlane, useDrag, fmt } from './drag';
 
 const T = {
@@ -11,7 +11,7 @@ const XR = [-4, 5], YR = [-3, 4];
 export default function DotProduct({ lang = 'vi' }) {
   const t = T[lang] || T.vi;
   const [v, setV] = useState({ a: [3, 1], b: [1, 2] });
-  const pl = usePlane({ w: 640, h: 400, unit: 44, ox: 220, oy: 230 });
+  const pl = usePlane({ xr: XR, yr: YR, unit: 44 });
   const { handlers, clamp } = useDrag(pl, (id, x, y, d) => setV((s) => {
     const p = d ? [clamp(s[id][0] + d[0], XR), clamp(s[id][1] + d[1], YR)] : [x, y];
     if (p[0] === 0 && p[1] === 0) return s;
@@ -38,19 +38,19 @@ export default function DotProduct({ lang = 'vi' }) {
     </>
   );
   return (
-    <Frame title={t.title} hint={t.hint} note={note}
+    <Frame title={t.title} hint={t.hint} note={note} noteBelow
       controls={<>
         <button type="button" className="nf-btn" onClick={() => setV({ a: [3, 1], b: [1, 2] })}>{t.reset}</button>
         <button type="button" className="nf-btn" onClick={() => setV({ a: [2, 1], b: [-1, 2] })}>{t.perp}</button>
       </>}>
-      <svg ref={pl.ref} viewBox={`0 0 ${pl.w} ${pl.h}`} className="nf-svg" role="img" aria-label={`a = (${a1}, ${a2}), b = (${b1}, ${b2}), a · b = ${dot}`}>
+      <svg ref={pl.ref} viewBox={`0 0 ${pl.w} ${pl.h}`} className="nf-svg fit" role="img" aria-label={`a = (${a1}, ${a2}), b = (${b1}, ${b2}), a · b = ${dot}`}>
         <Grid pl={pl} xr={XR} yr={YR} />
         <path d={`M${p1[0]} ${p1[1]}A${r} ${r} 0 0 ${dA > 0 ? 0 : 1} ${p2[0]} ${p2[1]}`} className="nf-arc" />
         <text x={O[0] + (r + 18) * Math.cos(mid)} y={O[1] - (r + 18) * Math.sin(mid) + 5} className="nf-lab nf-c3">{fmt(th, 0)}°</text>
-        <Arrow from={O} to={pl.P(a1, a2)} cls="nf-c1" />
-        <Arrow from={O} to={pl.P(b1, b2)} cls="nf-c2" />
-        <text x={pl.P(a1, a2)[0] + 14} y={pl.P(a1, a2)[1] - 10} className="nf-lab nf-c1">a ({a1}, {a2})</text>
-        <text x={pl.P(b1, b2)[0] + 14} y={pl.P(b1, b2)[1] - 10} className="nf-lab nf-c2">b ({b1}, {b2})</text>
+        <Arrow from={O} to={pl.P(a1, a2)} cls="nf-c1" gap={10} />
+        <Arrow from={O} to={pl.P(b1, b2)} cls="nf-c2" gap={10} />
+        <Lab pl={pl} at={[a1, a2]} cls="nf-c1">a ({a1}, {a2})</Lab>
+        <Lab pl={pl} at={[b1, b2]} cls="nf-c2">b ({b1}, {b2})</Lab>
         <Handle at={pl.P(a1, a2)} label="a" cls="nf-c1" h={handlers('a')} />
         <Handle at={pl.P(b1, b2)} label="b" cls="nf-c2" h={handlers('b')} />
       </svg>

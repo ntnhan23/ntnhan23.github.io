@@ -11,8 +11,12 @@ twin: "yes"
 
 An image is a table of numbers, so almost every algorithm in Computer Vision is arithmetic on vectors and matrices. This lesson covers the six tools the whole course keeps reusing, each with a small numeric example you can redo by hand.
 
-> [!tip] Start with the drag-along pages
-> This lesson has four notebook pages to play with: [Dot product](/learn/cv/0-1-dot-product/), [A matrix is a transformation](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) and [Least squares](/learn/cv/0-1-least-squares/). The notes below go deeper, with worked examples and exercises with solutions.
+> [!try] Worth a look before you read
+> Four short pages go with this lesson. Each has a few steps: you drag the figure and watch the numbers change. Come back here afterwards and the notes below will be much easier to get into.
+> - [Dot product](/learn/cv/0-1-dot-product/): multiply pairs and add, the sign tells the angle
+> - [A matrix is a transformation](/learn/cv/0-1-matrix/): a matrix stretches, turns and flips the plane
+> - [Eigenvector](/learn/cv/0-1-eigen/): the directions a matrix does not turn
+> - [Least squares](/learn/cv/0-1-least-squares/): fitting one line through scattered points
 
 # Vectors
 

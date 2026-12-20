@@ -35,8 +35,8 @@ Fig.create({
      readout: (s, n) => `det = ${pn(n, s.a)}·${pn(n, s.d)} − ${pn(n, s.b)}·${pn(n, s.c)} = <span class="${Math.abs(det(s)) < .03 ? 'red' : det(s) < 0 ? 'purple' : 'gold'}">${n(det(s))}</span>`},
 
     {nav: {vi:'Thứ tự nhân', en:'Order matters'}, title: {vi:'AB khác BA', en:'AB is not BA'}, show: ['order'], set: {k:2},
-     text: {vi:'R xoay 90°, S kéo giãn ngang k lần. <b class="blue">R·S·x</b>: matrix đứng sát x làm trước, nên S giãn trước rồi R xoay. <b class="orange">S·R·x</b>: xoay trước rồi mới giãn. Hai chữ F ra khác nhau. Kéo chấm vàng để đổi k.<br><a class="nx" href="/learn/cv/0-1-eigen/">Trang tiếp: Eigenvector →</a>',
-            en:'R turns by 90°, S stretches sideways k times. <b class="blue">R·S·x</b>: the matrix next to x acts first, so S stretches, then R turns. <b class="orange">S·R·x</b>: turn first, then stretch. The two Fs come out different. Drag the gold dot to change k.<br><a class="nx" href="/learn/cv/0-1-eigen/">Next page: Eigenvector →</a>'},
+     text: {vi:'R xoay 90°, S kéo giãn ngang k lần. <b class="blue">R·S·x</b>: matrix đứng sát x làm trước, nên S giãn trước rồi R xoay. <b class="orange">S·R·x</b>: xoay trước rồi mới giãn. Hai chữ F ra khác nhau. Kéo chấm vàng để đổi k.',
+            en:'R turns by 90°, S stretches sideways k times. <b class="blue">R·S·x</b>: the matrix next to x acts first, so S stretches, then R turns. <b class="orange">S·R·x</b>: turn first, then stretch. The two Fs come out different. Drag the gold dot to change k.'},
      key: {vi:'Nhân matrix không giao hoán: AB ≠ BA. Đọc từ phải sang trái, matrix gần x nhất làm trước.', en:'Matrix products do not commute: AB ≠ BA. Read right to left: the matrix next to x acts first.'},
      readout: (s, n) => `R·S = ${mat(n, 0, -1, s.k, 0)}<br>S·R = ${mat(n, 0, -s.k, 1, 0)}`}
   ],

@@ -32,7 +32,7 @@ Fig.create({
      readout: (s, n) => { const P = v => parseFloat(n(v).replace('−', '-')), l = lenA(s), p = dot(s)/(l || 1); return `<span class="blue">${n(l)}</span> × <span class="green">${n(p)}</span> = ${n(P(l)*P(p), 4)}` }},
 
     {nav: {vi:'Cosine và L2', en:'Cosine and L2'}, title: {vi:'Cùng hướng hay gần nhau?', en:'Same direction or close by?'}, show: ['angle', 'gap'], set: {ax:1.5, ay:3, bx:3, by:1}, from: {bx:1, by:2},
-     text: {vi:'Cosine similarity chỉ nhìn angle. L2 distance đo khoảng cách giữa hai đầu mũi tên.<br><a class="nx" href="/learn/cv/0-1-matrix/">Trang tiếp: Matrix là phép biến đổi →</a>', en:'Cosine similarity only looks at the angle. L2 distance measures the gap between the two tips.<br><a class="nx" href="/learn/cv/0-1-matrix/">Next page: A matrix is a transformation →</a>'},
+     text: {vi:'Cosine similarity chỉ nhìn angle. L2 distance đo khoảng cách giữa hai đầu mũi tên.', en:'Cosine similarity only looks at the angle. L2 distance measures the gap between the two tips.'},
      key: {vi:'Hai vector cùng hướng có cosine = 1, dù dài ngắn khác nhau.', en:'Vectors with the same direction have cosine = 1, whatever their lengths.'},
      task: {text: {vi:`Kéo ${B} để cosine = 1 mà L2 vẫn lớn hơn 1.`, en:`Drag ${B} so that cosine = 1 while L2 stays above 1.`}, done: s => some(s) && cos(s) > .9999 && dist(s) > 1,
             ok: {vi:'Chuẩn, cùng hướng nhưng vẫn cách xa.', en:'Right, same direction but still far apart.'}},

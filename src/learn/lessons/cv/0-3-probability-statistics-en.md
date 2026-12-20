@@ -210,7 +210,7 @@ $K$ is the weight given to the new measurement, and $x - a$ is the disagreement 
 
 This is Bayes rule for Gaussians: the old estimate is the prior, the measurement is the likelihood, and the product of two Gaussians is a new Gaussian, the posterior. Drag the two peaks below:
 
-![Combine a prediction with a measurement](figures/fusion.fig)
+![Drag the peaks of the two curves: the green one is the combined result, always narrower than both and pulled towards the narrower one.](figures/fusion.fig)
 
 Part 7 of the course repeats this combination at every video frame to follow a moving object; that is called the Kalman filter.
 

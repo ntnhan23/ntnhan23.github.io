@@ -11,7 +11,7 @@ const XR = [-3, 4], YR = [-3, 4];
 export default function Eigen({ lang = 'vi' }) {
   const t = T[lang] || T.vi;
   const [m, setM] = useState({ c1: [2, 1], c2: [1, 2] });
-  const pl = usePlane({ w: 640, h: 400, unit: 46, ox: 200, oy: 236 });
+  const pl = usePlane({ xr: XR, yr: YR, unit: 46 });
   const { handlers, clamp } = useDrag(pl, (id, x, y, d) => setM((s) => ({
     ...s, [id]: d ? [clamp(s[id][0] + d[0], XR), clamp(s[id][1] + d[1], YR)] : [x, y],
   })), { step: 0.5, xr: XR, yr: YR });
@@ -47,21 +47,21 @@ export default function Eigen({ lang = 'vi' }) {
   );
   const set = (c1, c2) => () => setM({ c1, c2 });
   return (
-    <Frame title={t.title} hint={t.hint} note={note}
+    <Frame title={t.title} hint={t.hint} note={note} noteBelow
       controls={<>
         <button type="button" className="nf-btn" onClick={set([2, 1], [1, 2])}>{t.reset}</button>
         <button type="button" className="nf-btn" onClick={set([4, 0], [0, 0])}>{t.edge}</button>
         <button type="button" className="nf-btn" onClick={set([0.5, 0], [0, 0.5])}>{t.flat}</button>
         <button type="button" className="nf-btn" onClick={set([0, 1], [-1, 0])}>{t.rot}</button>
       </>}>
-      <svg ref={pl.ref} viewBox={`0 0 ${pl.w} ${pl.h}`} className="nf-svg" role="img" aria-label={`M = [[${a}, ${b}], [${c}, ${d}]]`}>
+      <svg ref={pl.ref} viewBox={`0 0 ${pl.w} ${pl.h}`} className="nf-svg fit" role="img" aria-label={`M = [[${a}, ${b}], [${c}, ${d}]]`}>
         <Grid pl={pl} xr={XR} yr={YR} />
         <path d={'M' + [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => pl.P(x, y).join(' ')).join('L') + 'Z'} className="nf-sq0" />
         {real && line(eig(l1), 'nf-c3')}
         {real && Math.abs(l1 - l2) > 1e-9 && line(eig(l2), 'nf-c4')}
         <path d={'M' + sq.map((p) => p.join(' ')).join('L') + 'Z'} className="nf-sq" />
-        <Arrow from={O} to={pl.P(a, c)} cls="nf-c1" />
-        <Arrow from={O} to={pl.P(b, d)} cls="nf-c2" />
+        <Arrow from={O} to={pl.P(a, c)} cls="nf-c1" gap={10} />
+        <Arrow from={O} to={pl.P(b, d)} cls="nf-c2" gap={10} />
         <Handle at={pl.P(a, c)} label="M·(1, 0)" cls="nf-c1" h={handlers('c1')} />
         <Handle at={pl.P(b, d)} label="M·(0, 1)" cls="nf-c2" h={handlers('c2')} />
       </svg>

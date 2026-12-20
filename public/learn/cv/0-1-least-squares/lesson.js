@@ -33,8 +33,8 @@ Fig.create({
      readout: (s, n) => `y = ${n(s.m)}x + ${n(s.b)}<br>Σr² = ${n(sse(s))}`},
 
     {nav: 'Outlier', title: {vi:'Một điểm sai kéo lệch cả đường', en:'One bad point drags the whole line'}, show: ['res', 'sq', 'out', 'old'], set: {out:1, m:F6.m, b:F6.b},
-     text: {vi:'Thêm một điểm sai hẳn (1, 7), gọi là <b>outlier</b>. Ô vuông của nó rất to, nên để giảm tổng, đường bị kéo lệch về phía nó. Đường cũ (nét đứt) khớp 5 điểm kia tốt hơn nhiều.<br><a class="nx" href="/learn/cv/0-1-vectors-matrices">Đọc tiếp bài 0.1 và làm bài tập →</a>',
-            en:'Add one point that is plainly wrong, (1, 7), called an <b>outlier</b>. Its square is huge, so to shrink the total the line tilts towards it. The old dashed line fits the other 5 points much better.<br><a class="nx" href="/learn/cv/0-1-vectors-matrices-en">Read the rest of 0.1 and do the exercises →</a>'},
+     text: {vi:'Thêm một điểm sai hẳn (1, 7), gọi là <b>outlier</b>. Ô vuông của nó rất to, nên để giảm tổng, đường bị kéo lệch về phía nó. Đường cũ (nét đứt) khớp 5 điểm kia tốt hơn nhiều.',
+            en:'Add one point that is plainly wrong, (1, 7), called an <b>outlier</b>. Its square is huge, so to shrink the total the line tilts towards it. The old dashed line fits the other 5 points much better.'},
      key: {vi:'Least squares rất nhạy với outlier vì residual bị bình phương. Phần sau của khoá học có cách chống lại.', en:'Least squares is very sensitive to outliers because residuals are squared. A later part of the course shows how to resist them.'},
      readout: (s, n) => `y = ${n(s.m)}x + ${n(s.b)}<br>Σr² = ${n(sse(s))}`}
   ],

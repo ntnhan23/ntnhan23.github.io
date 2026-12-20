@@ -6,7 +6,14 @@ export const fmt = (v, d = 2) => {
   return (r < 0 ? '−' : '') + Math.abs(r);
 };
 
-export function usePlane({ w, h, unit, ox, oy }) {
+// Give xr / yr (the grid ranges) and the plane is sized to them: the grid fills the picture,
+// with `pad` px of plain paper around it (room for labels on the right).
+export function usePlane({ w, h, unit, ox, oy, xr, yr, pad = {} }) {
+  if (xr && yr) {
+    const p = { l: 18, r: 60, t: 18, b: 18, ...pad };
+    w = (xr[1] - xr[0]) * unit + p.l + p.r; h = (yr[1] - yr[0]) * unit + p.t + p.b;
+    ox = p.l - xr[0] * unit; oy = p.t + yr[1] * unit;
+  }
   const ref = useRef(null);
   const P = (x, y) => [ox + x * unit, oy - y * unit];
   const toWorld = (e) => {

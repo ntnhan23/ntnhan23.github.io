@@ -11,8 +11,10 @@ twin: "yes"
 
 A machine does not see "a cat", only a table of numbers. This lesson explains where that table comes from and the most important computation done on it: convolution. Blurring, sharpening, finding where brightness changes, and later every neural network that looks at images: it is all "put a small kernel on the image, multiply, add".
 
-> [!tip] Start with the drag-along pages
-> Two notebook pages go with this lesson: [Convolution on a row of pixels](/learn/cv/0-5-conv-1d/) and [Convolution on an image](/learn/cv/0-5-conv-2d/). The notes below go deeper, with worked examples and exercises with solutions. You only need lesson 0.1 (dot product) first.
+> [!try] Worth a look before you read
+> Two short pages go with this lesson. Each has a few steps: you drag the window and watch every number being computed. Knowing the dot product (lesson 0.1) is enough.
+> - [Convolution on a row of pixels](/learn/cv/0-5-conv-1d/): the sliding window, padding, how long the output is
+> - [Convolution on an image](/learn/cv/0-5-conv-2d/): one kernel blurs, another brings out edges
 
 # What a digital image is
 
@@ -106,7 +108,7 @@ $$
 
 Drag the gold window below and change the kernel to see each computation:
 
-![Slide a kernel over an image](figures/conv.fig)
+![Drag the gold frame or switch the kernel: each output cell is the sum of nine products between the kernel and the patch under the frame.](figures/conv.fig)
 
 ## By hand on a single bright dot
 

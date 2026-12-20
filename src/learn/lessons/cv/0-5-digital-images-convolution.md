@@ -10,8 +10,10 @@ translation: "cv/0-5-digital-images-convolution-en"
 
 Máy không nhìn thấy "con mèo", nó chỉ thấy một bảng số. Bài này nói bảng số đó từ đâu ra, và phép tính quan trọng nhất làm trên nó: convolution. Làm mờ, làm nét, tìm chỗ độ sáng đổi, và về sau cả những mạng neural nhìn ảnh, tất cả đều là "đặt một kernel nhỏ lên ảnh, nhân rồi cộng".
 
-> [!tip] Học bằng hình kéo thả trước
-> Bài này có hai trang notebook: [Convolution trên một hàng pixel](/learn/cv/0-5-conv-1d/) và [Convolution trên ảnh](/learn/cv/0-5-conv-2d/). Bài đọc dưới đây đi kỹ hơn, có ví dụ tính tay và bài tập có lời giải. Chỉ cần học bài 0.1 (dot product) trước.
+> [!try] Nên xem trước khi đọc
+> Hai trang ngắn đi kèm bài này. Mỗi trang vài bước: bạn kéo cửa sổ và nhìn từng con số được tính ra. Chỉ cần biết dot product (bài 0.1) là đủ.
+> - [Convolution trên một hàng pixel](/learn/cv/0-5-conv-1d/): cửa sổ trượt, padding, output dài bao nhiêu
+> - [Convolution trên ảnh](/learn/cv/0-5-conv-2d/): một kernel làm mờ, một kernel làm nổi cạnh
 
 # Ảnh số là gì
 
@@ -105,7 +107,7 @@ $$
 
 Kéo khung vàng dưới đây và đổi kernel để thấy từng phép tính:
 
-![Trượt kernel trên ảnh](figures/conv.fig)
+![Kéo khung vàng hoặc đổi kernel: mỗi ô của kết quả là tổng chín tích giữa kernel và vùng ảnh dưới khung.](figures/conv.fig)
 
 ## Tính tay trên một chấm sáng
 

@@ -211,7 +211,7 @@ $K$ là trọng số dành cho phép đo mới, $x - a$ là phần chênh giữa
 
 Đây chính là Bayes rule cho Gaussian: ước lượng cũ là prior, phép đo là likelihood, tích của hai Gaussian là một Gaussian mới, chính là posterior. Kéo thử hai đỉnh dưới đây:
 
-![Ghép prediction với measurement](figures/fusion.fig)
+![Kéo đỉnh của hai đường cong: đường xanh lá là kết quả ghép, luôn hẹp hơn cả hai và lệch về phía đường hẹp hơn.](figures/fusion.fig)
 
 Phần 7 của khoá học lặp lại phép gộp này ở mỗi khung hình video để theo dõi vật chuyển động, gọi là Kalman filter.
 

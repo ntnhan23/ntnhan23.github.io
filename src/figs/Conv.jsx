@@ -109,7 +109,10 @@ export default function Conv({ lang = 'vi' }) {
           </g>
         )))}
         {K.k.map((row, i) => row.map((k, j) => (
-          <text key={`k${i}${j}`} x={IX + (c0 + j) * C + 3} y={IY + (r0 + i) * C + 12} className="nf-kv">{k}</text>
+          <g key={`k${i}${j}`}>
+            <rect x={IX + (c0 + j) * C + 2} y={IY + (r0 + i) * C + 2} width={String(k).length * 6.5 + 6} height={13} rx={3} className="nf-kb" />
+            <text x={IX + (c0 + j) * C + 5} y={IY + (r0 + i) * C + 12} className="nf-kv">{k}</text>
+          </g>
         )))}
         <rect x={IX + c0 * C} y={IY + r0 * C} width={3 * C} height={3 * C} className="nf-win" />
         {narrow ? (

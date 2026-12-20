@@ -3,7 +3,7 @@ import { BlogTop, BlogFoot } from '../components/BlogChrome';
 import { SUBJECTS, BLANKS } from '../learn/subjects';
 import { playOiia } from '../lib/oiia';
 
-const TITLE = ['Class', 'notes,'];
+const TITLE = ['Lessons,'];
 
 // Line art, drawn by hand in the same pen as the street on the home page.
 const PLANT = (
@@ -302,7 +302,7 @@ function Cat() {
   );
 }
 
-const KIND = { notebook: 'drag the figure', article: 'article' };
+const KIND = { notebook: 'article + drag pages', article: 'article' };
 const STATE = { writing: 'being written', planned: 'planned' };
 
 function Lesson({ l }) {
@@ -314,7 +314,6 @@ function Lesson({ l }) {
       <span className={'lr-state ' + l.state}>{l.slug ? 'read' : STATE[l.state]}</span>
     </>
   );
-  if (l.href) return <a className="lr-ls" href={l.href} data-full="">{inner}</a>;
   return l.slug
     ? <a className="lr-ls" href={`/learn/${l.slug}`}>{inner}</a>
     : <div className="lr-ls soon">{inner}</div>;
@@ -423,11 +422,7 @@ function LeftPage({ s }) {
       <div className="lr-pg">
         <div className="mono" style={{ color: 'var(--mute)' }}>Subject {s.no}</div>
         <h2 className="h" style={{ fontSize: 'clamp(32px, 3.6vw, 46px)' }}>Not written yet</h2>
-        <p className="lr-blurb">This notebook is still empty. Pages land here chapter by chapter, as each subject gets revised.</p>
-        <p className="lr-next hand">
-          <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 8C14 2 30 6 38 22M38 22l-9-3M38 22l2-10" /></svg>
-          for now, the first notebook on the shelf is the one to read
-        </p>
+        <p className="lr-blurb">This notebook is still empty. Pages land here chapter by chapter, as each subject gets written.</p>
       </div>
     );
   }
@@ -449,10 +444,13 @@ function LeftPage({ s }) {
           ))}
         </ul>
       </div>
-      <p className="lr-next hand">
-        <svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><path d="M2 8C14 2 30 6 38 22M38 22l-9-3M38 22l2-10" /></svg>
-        first up: {first.lessons[0].no} {first.lessons[0].title}
-      </p>
+      {first.lessons[0].slug && (
+        <a className="lr-start" href={`/learn/${first.lessons[0].slug}`}>
+          <span className="lr-start-k mono">Start here</span>
+          <span className="lr-start-t">{first.lessons[0].no} {first.lessons[0].title}</span>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5" /></svg>
+        </a>
+      )}
     </div>
   );
 }
@@ -476,7 +474,7 @@ function RightPage({ s }) {
     <div className="lr-pg">
       <div className="lr-part"><span className="mono">Part {first.no}</span><h3 className="h">{first.title}</h3></div>
       <div className="lr-list">{first.lessons.map((l) => <Lesson key={l.no} l={l} />)}</div>
-      <div className="lr-part" style={{ marginTop: 14 }}><span className="mono">Then</span><h3 className="h">From the lectures</h3></div>
+      <div className="lr-part" style={{ marginTop: 14 }}><span className="mono">Then</span><h3 className="h">The core</h3></div>
       <ol className="lr-parts">
         {rest.map((p) => <li key={p.no}><span className="lr-no">{p.no}</span>{p.slug ? <a className="lr-pl" href={`/learn/${p.slug}`}>{p.title}<span className="lr-rd">read</span></a> : p.title}</li>)}
       </ol>

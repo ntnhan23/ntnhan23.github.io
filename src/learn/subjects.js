@@ -1,7 +1,7 @@
 // The Learn shelf: one notebook per university subject. A lesson is a blog-style article;
 // `kind: 'notebook'` marks the ones built around a figure the reader can drag.
 // `slug` is filled in when the lesson is published; until then the row shows its state.
-// `href` sends a notebook row to its interactive pages under public/learn/cv/ (a full page load); the post at `slug` holds the notes and exercises.
+// A row always opens its article at `slug`; a notebook lesson's article links to its drag pages (`href` is the first of them).
 // A lecture part (no `lessons`) with a `slug` links to its post from the list on the right page.
 // A subject may set `spine` (a shorter title for the spine) and `art` (its own cover drawing).
 // The shelf adds rows by itself as subjects are added.
@@ -12,7 +12,7 @@ export const SUBJECTS = [
     no: '01',
     title: 'Computer Vision',
     hue: '#4C7BE8',
-    blurb: 'From pixels to detectors: camera models, features, matching, tracking, CNNs and transformers. Written while revising for the final, foundations first.',
+    blurb: 'From pixels to detectors: camera models, features, matching, tracking, CNNs and transformers. Foundations first, every idea worked by hand.',
     parts: [
       {
         no: '0',

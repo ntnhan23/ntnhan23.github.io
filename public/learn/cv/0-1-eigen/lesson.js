@@ -43,8 +43,8 @@ Fig.create({
      readout: (s, n) => `r = ${n(r)}<br>3·r = ${n(3*r)}, 1·r = ${n(r)}`},
 
     {nav: {vi:'Tính tay', en:'By hand'}, title: {vi:'Giải det(A − λI) = 0', en:'Solve det(A − λI) = 0'}, show: ['eig'], set: {t:45},
-     text: {vi:'Ax = λx nghĩa là (A − λI)x = 0 có nghiệm x ≠ 0, nên det(A − λI) = 0.<br>(2 − λ)² − 1 = 0 ⇒ λ² − 4λ + 3 = 0 ⇒ λ = 3 hoặc 1.<br>Với λ = 3: (A − 3I)x = 0 ⇒ −x₁ + x₂ = 0 ⇒ x = (1, 1).<br><a class="nx" href="/learn/cv/0-1-least-squares/">Trang tiếp: Least squares →</a>',
-            en:'Ax = λx means (A − λI)x = 0 has a solution x ≠ 0, so det(A − λI) = 0.<br>(2 − λ)² − 1 = 0 ⇒ λ² − 4λ + 3 = 0 ⇒ λ = 3 or 1.<br>For λ = 3: (A − 3I)x = 0 ⇒ −x₁ + x₂ = 0 ⇒ x = (1, 1).<br><a class="nx" href="/learn/cv/0-1-least-squares/">Next page: Least squares →</a>'},
+     text: {vi:'Ax = λx nghĩa là (A − λI)x = 0 có nghiệm x ≠ 0, nên det(A − λI) = 0.<br>(2 − λ)² − 1 = 0 ⇒ λ² − 4λ + 3 = 0 ⇒ λ = 3 hoặc 1.<br>Với λ = 3: (A − 3I)x = 0 ⇒ −x₁ + x₂ = 0 ⇒ x = (1, 1).',
+            en:'Ax = λx means (A − λI)x = 0 has a solution x ≠ 0, so det(A − λI) = 0.<br>(2 − λ)² − 1 = 0 ⇒ λ² − 4λ + 3 = 0 ⇒ λ = 3 or 1.<br>For λ = 3: (A − 3I)x = 0 ⇒ −x₁ + x₂ = 0 ⇒ x = (1, 1).'},
      key: {vi:'Kiểm tra nhanh: λ₁ + λ₂ = trace = a + d, λ₁·λ₂ = det.', en:'Quick check: λ₁ + λ₂ = trace = a + d, λ₁·λ₂ = det.'},
      readout: (s, n) => `trace = ${n(s.a + s.d)} = 3 + 1<br>det = ${n(s.a*s.d - s.b*s.c)} = 3 · 1`}
   ],

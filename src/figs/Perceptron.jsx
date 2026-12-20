@@ -35,7 +35,7 @@ export default function Perceptron({ lang = 'vi' }) {
   const t = T[lang] || T.vi;
   const clip = useId().replace(/:/g, '');
   const [s, setS] = useState(START);
-  const pl = usePlane({ w: 640, h: 380, unit: 44, ox: 130, oy: 310 });
+  const pl = usePlane({ xr: XR, yr: YR, unit: 44 });
   const { handlers, clamp } = useDrag(pl, (id, x, y, d) => setS((o) => {
     const w = d ? [clamp(o.w[0] + d[0], [-2, 5]), clamp(o.w[1] + d[1], [-1, 5])] : [x, y];
     if (w[0] === 0 && w[1] === 0) return o;
@@ -68,14 +68,14 @@ export default function Perceptron({ lang = 'vi' }) {
     </>
   );
   return (
-    <Frame title={t.title} hint={t.hint} note={note}
+    <Frame title={t.title} hint={t.hint} note={note} noteBelow
       controls={<>
         <button type="button" className="nf-btn" onClick={fix} disabled={!wrong.length}>{t.step}</button>
         <button type="button" className="nf-btn" onClick={() => nudge(-0.5)}>b − 0.5</button>
         <button type="button" className="nf-btn" onClick={() => nudge(0.5)}>b + 0.5</button>
         <button type="button" className="nf-btn" onClick={() => setS(START)}>{t.reset}</button>
       </>}>
-      <svg ref={pl.ref} viewBox={`0 0 ${pl.w} ${pl.h}`} className="nf-svg" role="img" aria-label={`w = (${w[0]}, ${w[1]}), b = ${b}, ${wrong.length} ${t.wrong}`}>
+      <svg ref={pl.ref} viewBox={`0 0 ${pl.w} ${pl.h}`} className="nf-svg fit" role="img" aria-label={`w = (${w[0]}, ${w[1]}), b = ${b}, ${wrong.length} ${t.wrong}`}>
         <defs><clipPath id={clip}><rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} /></clipPath></defs>
         <Grid pl={pl} xr={XR} yr={YR} />
         {poly && <path d={'M' + poly + 'Z'} className="nf-pos" />}
@@ -91,7 +91,7 @@ export default function Perceptron({ lang = 'vi' }) {
             </g>
           );
         })}
-        <Arrow from={pl.P(0, 0)} to={pl.P(w[0], w[1])} cls="nf-c3" />
+        <Arrow from={pl.P(0, 0)} to={pl.P(w[0], w[1])} cls="nf-c3" gap={10} />
         <text x={pl.P(w[0], w[1])[0] + 14} y={pl.P(w[0], w[1])[1] - 8} className="nf-lab nf-c3">w</text>
         <Handle at={pl.P(w[0], w[1])} label="w" cls="nf-c3" h={handlers('w')} />
       </svg>

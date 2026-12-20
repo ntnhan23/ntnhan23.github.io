@@ -89,7 +89,7 @@ export function getMeta(url) {
     return {
       ...base,
       title: pageTitle(url),
-      description: 'Class notes, drawn out: one notebook per university subject, every chapter built on one worked example, some with a figure you can drag.',
+      description: 'Lessons, drawn out: one notebook per university subject, every chapter built on one worked example, some with a figure you can drag.',
     }
   }
 

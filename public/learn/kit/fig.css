@@ -61,6 +61,9 @@ button{cursor:pointer}
 .nav{display:flex;gap:10px;margin-top:auto;padding-top:18px}
 .btn{flex:1;min-height:46px;padding:5px 12px;line-height:1.25;border-radius:23px;border:1px solid var(--hair);background:var(--paper);font-weight:600;transition:transform .15s}
 .btn.go{flex:2.4;background:var(--cta);border-color:var(--cta);color:var(--cta-ink)}
+.btn.go.out{flex:3;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;white-space:normal;text-align:center;padding:5px 14px;box-shadow:0 0 0 3px color-mix(in srgb,var(--cta) 35%,transparent)}
+.btn.go.out small{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;opacity:.75}
+.btn.go.out span{font-size:15px;line-height:1.2}
 .btn:hover:not(:disabled){transform:translateY(-1px)}
 .btn:disabled{color:var(--mute);cursor:default;border-style:dashed}
 #controls{display:flex;flex-direction:column;gap:10px;padding-top:12px}#controls:empty{display:none}
@@ -156,3 +159,4 @@ button{cursor:pointer}
 .mt{display:inline-grid;grid-template-columns:auto auto;column-gap:.7em;vertical-align:middle;padding:0 .35em;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:4px;line-height:1.2;text-align:right}
 a.nx{display:inline-block;margin-top:.6em;color:var(--line);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 a.nx:hover{color:var(--c,var(--blue))}
+.nav #next.out,.nav #next.out span{white-space:normal}
