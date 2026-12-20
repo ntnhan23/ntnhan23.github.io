@@ -1,4 +1,4 @@
-import math,sys,os
+import math,sys,os,re
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from rough import roughen
 OUT=os.path.join(HERE,'..','..','src','posts','figures','')
@@ -14,6 +14,8 @@ def arrow(x1,y1,x2,y2,style='',head=11):
     return f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" class="s"{st}/><path d="M{h1[0]:.1f} {h1[1]:.1f}L{x2:.1f} {y2:.1f}L{h2[0]:.1f} {h2[1]:.1f}" class="s"{st}/>'
 def save(name,w,h,body,label,seed):
     svg=f'<svg class="sc" role="img" aria-label="{label}" viewBox="0 0 {w} {h}">'+''.join(body)+'</svg>'
+    # SVG collapses runs of spaces in text; keep the gaps the label was written with
+    svg=re.sub(r'(<(?:text|tspan)\b[^>]*>)([^<]*)',lambda m:m.group(1)+re.sub(r' {2,}',lambda g:' '+'\u00a0'*(len(g.group(0))-1),m.group(2)),svg)
     open(OUT+name+SUF+'.svg','w').write(roughen(svg,seed=seed)+'\n');print(name+SUF)
 class Plane:
     def __init__(s,ox,oy,u,xr,yr):s.ox,s.oy,s.u,s.xr,s.yr=ox,oy,u,xr,yr
