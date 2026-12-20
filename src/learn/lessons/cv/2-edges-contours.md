@@ -14,9 +14,11 @@ Nhìn một bức tranh vẽ chì chỉ có vài nét viền, ta vẫn nhận ra
 > Bài [0.2](/learn/cv/0-2-derivative-gradient) (derivative, gradient, central difference) và bài [0.5](/learn/cv/0-5-digital-images-convolution) (ảnh số, convolution, Gaussian blur). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
 
 > [!tip] Lộ trình
-> Ảnh và noise. Edge là gì, sinh ra từ đâu. Edge 1D: làm mượt rồi lấy derivative. Point và line detection bằng mask. Gradient 2D với Sobel. Second derivative: Laplacian, LoG, zero-crossing. Canny năm bước. Cuối cùng là contour: chain code, Ψ-s plot, polyline.
+> Ảnh và noise. Edge là gì, sinh ra từ đâu. Edge 1D: làm mượt rồi lấy derivative. Point và line detection bằng mask. Gradient 2D với Sobel. Second derivative: Laplacian, LoG, zero-crossing. Canny năm bước. Cuối cùng là contour: chain code, Ψ-s plot, polyline. Sau thẻ ghi nhớ có ba phần mở rộng ngoài chương trình của thầy: vì sao lại là Gaussian, Hough transform, và edge detector học từ dữ liệu.
 
 # Ảnh và noise
+
+Trước khi tìm edge phải biết mình đang cầm gì trong tay. Với máy tính, ảnh chỉ là một bảng số, và các số đó không bao giờ sạch.
 
 ## Ba loại ảnh
 
@@ -32,11 +34,13 @@ $$
 I'(x, y) = 0.3R + 0.59G + 0.11B
 $$
 
-Ví dụ pixel $(200, 100, 50)$: $0.3 \cdot 200 + 0.59 \cdot 100 + 0.11 \cdot 50 = 60 + 59 + 5.5 = 124.5$.
+Ví dụ pixel $(200, 100, 50)$: $0.3 \cdot 200 + 0.59 \cdot 100 + 0.11 \cdot 50$ $= 60 + 59 + 5.5 = 124.5$.
 
-**Image histogram** đếm có bao nhiêu pixel ở mỗi mức sáng. Ảnh tối thì histogram dồn về trái, ảnh thiếu tương phản thì histogram dồn vào một khúc hẹp.
+**Image histogram** đếm có bao nhiêu pixel ở mỗi mức sáng. Ví dụ ảnh 4 pixel có giá trị $10, 10, 200, 10$ thì histogram có một cột cao 3 ở mức 10 và một cột cao 1 ở mức 200. Ảnh tối thì histogram dồn về trái, ảnh thiếu tương phản thì histogram dồn vào một khúc hẹp.
 
 ## Noise
+
+Chụp cùng một bức tường trắng hai lần liên tiếp. Hai ảnh không bao giờ giống nhau từng pixel: pixel này lần đầu là 200, lần sau là 203. Phần chênh lệch so với giá trị thật đó là noise.
 
 Gọi $I(i, j)$ là giá trị thật, $n(i, j)$ là nhiễu. **Additive noise**: ảnh đo được là
 
@@ -47,21 +51,39 @@ $$
 | Loại | Trông thế nào | Mô hình |
 |---|---|---|
 | **Gaussian noise** (white noise) | Lấm tấm khắp ảnh, nhẹ | $n(i, j)$ theo Gaussian, trung bình 0, độ lệch $\sigma$ |
-| **Salt and pepper** | Vài pixel trắng hẳn hoặc đen hẳn | Mỗi pixel, với xác suất nhỏ, bị thay bằng giá trị cực tiểu hoặc cực đại |
+| **Salt and pepper** | Vài pixel trắng hẳn hoặc đen hẳn | Mỗi pixel, với xác suất nhỏ, bị thay hẳn bằng một giá trị khác, hay gặp nhất là đen hẳn hoặc trắng hẳn |
+
+Slide viết hai mô hình này thành công thức. Gaussian noise: mỗi $n(i, j)$ rút ngẫu nhiên từ phân phối có mật độ tỉ lệ với $e^{-x^2 / 2\sigma^2}$, nên nhiễu nhỏ gặp thường xuyên, nhiễu lớn thì hiếm. Salt and pepper: với mỗi pixel, rút hai số ngẫu nhiên $t$ và $r$ phân phối đều trong $[0, 1]$, rồi so $t$ với một threshold $l$:
+
+$$
+\hat{I}(i, j) =
+\begin{cases}
+I(i, j) & t < l \\
+s_{min} + r\,(s_{max} - s_{min}) & t \ge l
+\end{cases}
+$$
+
+Ví dụ $l = 0.95$: khoảng 95% pixel giữ nguyên, 5% còn lại bị thay bằng một giá trị ngẫu nhiên trong khoảng từ $s_{min}$ tới $s_{max}$. Dòng chú thích của slide ghi hai biến ngẫu nhiên là $p, q$, lệch tên với $t, r$ trong công thức. Chúng là một.
+
+![Gaussian noise làm mọi pixel lệch một chút. Salt and pepper noise làm vài pixel sai hẳn thành đen hoặc trắng.](figures/cv12-noise.svg)
 
 > [!tip] Lọc noise nào bằng gì
-> Gaussian noise: Gaussian blur. Salt and pepper: **median filter** (lấy trung vị của cửa sổ $3 \times 3$), vì một pixel 255 lạc loài không kéo được trung vị như kéo trung bình. Median filter không có trong slide nhưng gần như sách nào cũng dạy.
+> Gaussian noise: Gaussian blur. Salt and pepper: **median filter** (lấy trung vị của cửa sổ $3 \times 3$), vì một pixel 255 lạc loài không kéo được trung vị như kéo trung bình. Ví dụ cửa sổ $10, 12, 11, 255, 10, 13, 12, 11, 10$: trung bình là $344 / 9 \approx 38$, bị kéo lệch hẳn. Sắp xếp lại thì số đứng giữa là $11$, đúng với vùng xung quanh. Median filter không có trong slide nhưng gần như sách nào cũng dạy.
 
 Noise quan trọng với edge vì derivative **khuếch đại** noise. Phần dưới sẽ thấy tận mắt.
 
 # Edge là gì
 
+Đưa cho máy một bảng số rồi hỏi viền cái cốc ở đâu. Máy không biết cốc là gì. Thứ duy nhất nó đo được là: đi từ pixel này sang pixel bên cạnh, con số đổi nhiều hay ít. Chỗ đổi nhiều là edge. Slide tách riêng ba từ hay bị dùng lẫn:
+
 > [!def] Edge, contour, boundary
 > - **Edge**: chỗ độ sáng đổi đáng kể trong một vùng nhỏ, thường nằm ở ranh giới giữa hai vùng khác nhau.
-> - **Contour**: các edge được **nối lại** thành một đường. Contour **đóng** bao quanh một vùng. Contour **hở** là một phần ranh giới bị đứt (threshold cao, tương phản yếu) hoặc là nét vẽ, nét chữ.
+> - **Contour**: các edge được **nối lại** thành một đường. Contour **đóng** bao quanh một vùng, tô kín bên trong nó (filling algorithm) là ra các pixel của vùng. Contour **hở** là một phần ranh giới bị đứt (threshold cao, tương phản yếu) hoặc là nét vẽ, nét chữ.
 > - **Boundary**: contour đóng bao quanh một vùng.
 
 ## Edge sinh ra từ đâu
+
+Độ sáng của một pixel phụ thuộc vào bề mặt nghiêng thế nào, cách camera bao xa, màu gì và được chiếu sáng ra sao. Một trong bốn thứ đó đổi đột ngột là có edge.
 
 | Nguyên nhân | Ví dụ |
 |---|---|
@@ -81,7 +103,7 @@ Ngoài đời không có step edge hoàn hảo: lens làm mờ, nên edge thư�
 
 # Edge trên tín hiệu 1D
 
-Xét một hàng pixel $I(x)$. Edge là chỗ $I$ đổi nhanh, tức là chỗ $|I'(x)|$ **lớn nhất** (bài 0.2).
+Bắt đầu từ trường hợp dễ nhất. Xét một hàng pixel $I(x)$. Edge là chỗ $I$ đổi nhanh, tức là chỗ $|I'(x)|$ **lớn nhất** (bài 0.2).
 
 ## Noise phá derivative
 
@@ -95,7 +117,7 @@ Hàng pixel $f = [20, 28, 16, 26, 18, 60, 64, 58, 62]$ (vị trí 0 tới 8). Ed
 
 Threshold $|\cdot| \ge 10$ cho ba edge, trong đó $-12$ và $10$ là **giả**, sinh ra từ noise.
 
-Làm mượt trước bằng kernel $\frac{1}{4}[1, 2, 1]$, ví dụ $s[1] = \frac{20 + 2 \cdot 28 + 16}{4} = 23$:
+Cách chữa: trước khi lấy hiệu, thay mỗi pixel bằng trung bình có trọng số của nó với hai hàng xóm, để noise của ba pixel bù trừ bớt cho nhau. Đây là 1-D discrete convolution trong slide, $y[t] = \sum_k x[k]\,h[t - k]$: trượt kernel $h$ dọc tín hiệu $x$, ở mỗi vị trí nhân từng cặp rồi cộng (bài 0.5). Dùng kernel $\frac{1}{4}[1, 2, 1]$, ví dụ $s[1] = \frac{20 + 2 \cdot 28 + 16}{4} = 23$:
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -112,25 +134,35 @@ Hết edge giả. Nhưng edge thật giờ **trải ra** hai vị trí (20 và 1
 
 ## Derivative theorem of convolution
 
-Derivative và convolution đổi chỗ được:
+Công thức 1D ở trên đi qua tín hiệu hai lần: một lần làm mượt, một lần lấy derivative. Ảnh lớn thì mỗi lần đều đắt. Có gộp được thành một lần không? Được, vì derivative và convolution đổi chỗ được:
 
 $$
 \frac{d}{dx}(f * g) = f * \frac{dg}{dx}
 $$
 
-Thay vì làm mượt rồi mới lấy derivative (hai lần convolve), ta lấy derivative của Gaussian **một lần** cho kernel, rồi convolve ảnh **một lần** với kernel đó. Kernel này gọi là **derivative of Gaussian**.
+Thay vì làm mượt rồi mới lấy derivative (hai lần convolve), ta lấy derivative của Gaussian **một lần** cho kernel, rồi convolve ảnh **một lần** với kernel đó. Kernel này gọi là **derivative of Gaussian**. Slide ghi: "this saves us one operation".
+
+Thử ngay với ví dụ trên. Gộp làm mượt $\frac{1}{4}[1, 2, 1]$ với phép lấy hiệu thì được một bộ trọng số duy nhất $\frac{1}{4}[-1, -1, 1, 1]$. Áp vào bốn pixel quanh edge là $26, 18, 60, 64$: $\frac{-26 - 18 + 60 + 64}{4} = 20$. Đúng con số 20 trong bảng, mà chỉ cần trượt một lần.
 
 ## Zero-crossing và Laplacian of Gaussian
+
+Tìm đỉnh của $s'$ nghĩa là phải so từng giá trị với hai bên. Có một cách nhìn khác: lên tới đỉnh thì $s'$ đang tăng, qua đỉnh thì $s'$ giảm. Tức là derivative của $s'$ đổi từ dương sang âm.
+
+Với bảng ở trên, $s'$ là $-1.5, 0, 9, 20, 11, -1$. Lấy hiệu thêm một lần nữa được $s''$: $1.5, 9, 11, -9, -12$. Dấu đổi từ $+11$ sang $-9$, ngay tại đỉnh 20.
+
+![Đỉnh của s′ nằm đúng chỗ s″ đổi dấu từ dương sang âm: đó là zero crossing.](figures/cv12-zero.svg)
 
 Đỉnh của $s'$ chính là chỗ $s''$ **đổi dấu** (zero-crossing). Nên cũng có thể convolve với second derivative của Gaussian $g''_\sigma$ rồi tìm zero-crossing. Bản 2D của $g''$ là **Laplacian of Gaussian** (LoG), ở phần dưới.
 
 ## Multi-scale
 
-$\sigma$ nhỏ: giữ được chi tiết nhỏ nhưng còn nhiều noise. $\sigma$ lớn: làm mượt mạnh, chỉ những edge lớn, rõ còn sống sót, và vị trí edge bị xê dịch một chút. Không có $\sigma$ nào đúng cho mọi ảnh. Đó là ý của "multi-scale edge detection": xem edge ở nhiều $\sigma$.
+Gaussian có một núm vặn là $\sigma$. Vặn bao nhiêu thì vừa? $\sigma$ nhỏ: giữ được chi tiết nhỏ nhưng còn nhiều noise. $\sigma$ lớn: làm mượt mạnh, chỉ những edge lớn, rõ còn sống sót, và vị trí edge bị xê dịch một chút. Không có $\sigma$ nào đúng cho mọi ảnh. Đó là ý của "multi-scale edge detection": xem edge ở nhiều $\sigma$.
 
 # Point và line detection
 
-Đây là phần trong slide gọi là detection of discontinuities. Ta convolve ảnh với một mask $3 \times 3$ có tổng bằng 0, rồi lấy những chỗ $|R| \ge T$.
+Edge không phải kiểu "đổi đột ngột" duy nhất. Một hạt bụi trên sensor là một **điểm** lạc loài. Một vết xước hay một sợi dây điện là một **vạch** mảnh. Slide gom điểm, vạch và edge vào một nhóm tên là detection of discontinuities.
+
+Cả ba dùng chung một cách làm. Trượt một mask $3 \times 3$ có tổng bằng 0 lên ảnh, tại mỗi pixel tính response $R$ (nhân từng ô của mask với pixel bên dưới rồi cộng), rồi lấy những chỗ $|R| \ge T$. Mask kiểu này là một high-pass filter: vùng phẳng cho 0, chỗ đổi nhanh cho số lớn.
 
 ## Point detection
 
@@ -163,9 +195,13 @@ $R_1$ ngang, $R_2$ chéo $+45°$, $R_3$ dọc, $R_4$ chéo $-45°$. Tại mỗi 
 > Patch $\begin{bmatrix} 0 & 50 & 0 \\ 0 & 50 & 0 \\ 0 & 50 & 0 \end{bmatrix}$ (vạch dọc sáng):
 > $R_3 = 2 \cdot 150 = 300$, $R_1 = -50 + 100 - 50 = 0$, $R_2 = R_4 = -50 + 100 - 50 = 0$. Thắng là $R_3$, vạch dọc.
 
+Hai mask chéo hay bị các sách gọi tên ngược nhau vì khác quy ước trục. Cách chắc nhất là nhìn các số 2: chúng xếp theo đường nào thì mask thích vạch chạy theo đường đó.
+
+Slide nói thêm: trong ba loại, edge detection được dùng nhiều nhất, vì điểm lẻ và vạch mảnh ít gặp trong ứng dụng thật. Ý chung của hầu hết edge detector là tính một local derivative operator. Đó là phần tiếp theo.
+
 # Image gradient và Sobel
 
-Ảnh 2D có hai partial derivative. Gom lại thành **gradient** (bài 0.2):
+Trên một hàng pixel, edge chỉ có một kiểu: sáng lên hoặc tối đi khi đi sang phải. Trên ảnh 2D, edge còn có **hướng**: dọc, ngang hay chéo. Một con số derivative không nói được cả độ mạnh lẫn hướng. Cần hai số: độ sáng đổi bao nhiêu khi đi sang phải, và đổi bao nhiêu khi đi xuống. Đó là hai partial derivative. Gom lại thành **gradient** (bài 0.2):
 
 $$
 \nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right) = (G_x, G_y)
@@ -177,7 +213,7 @@ $$
 
 ## Prewitt và Sobel
 
-Central difference $[-1, 0, 1]$ nhạy với noise. Hai mask $3 \times 3$ phổ biến vừa lấy derivative theo một trục vừa **làm mượt theo trục kia**:
+Ảnh số là một bảng số rời rạc nên không lấy derivative theo kiểu giải tích được. Slide nêu hai lối: dựng lại một ảnh liên tục rồi lấy gradient, hoặc lấy hiệu các pixel kề nhau (finite difference). Thực tế ai cũng dùng lối thứ hai. Hiệu đơn giản nhất là central difference $[-1, 0, 1]$, nhưng nó chỉ nhìn một hàng nên nhạy với noise. Hai mask $3 \times 3$ phổ biến vừa lấy derivative theo một trục vừa **làm mượt theo trục kia**:
 
 $$
 \text{Prewitt: } G_x = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
@@ -212,6 +248,8 @@ $$
 
 # Laplacian và Laplacian of Gaussian
 
+Sobel cần hai mask, và edge nó cho ra dày vài pixel (nhớ ví dụ 1D: cả 20 lẫn 11 đều vượt threshold). Ở phần 1D ta đã thấy một lối khác: second derivative đổi dấu đúng tại edge. Phần này đưa lối đó lên 2D.
+
 ## Laplacian
 
 Second derivative theo cả hai trục:
@@ -230,6 +268,8 @@ $$
 
 Edge là chỗ $\nabla^2 f$ **đổi dấu** (zero-crossing). Laplacian **không có hướng** (isotropic): một mask cho mọi hướng edge.
 
+Hai điều nên biết về dấu. Mask 8-neighbour ở trên chính là mask point detection đổi dấu. Và **slide của thầy dùng dấu ngược lại**: $4$ ở giữa, $-1$ ở bốn ô kề (và $8$ ở giữa, $-1$ xung quanh cho bản 8-neighbour), nhiều sách khác cũng viết vậy. Hai bản chỉ khác dấu, zero-crossing vẫn nằm cùng một chỗ.
+
 > [!ex] Tính tay
 > Hàng giữa của một ảnh có step edge, các hàng trên dưới giống hệt: $\ldots, 10, 10, 50, 50, \ldots$. Với mask 4-neighbour:
 > tại pixel 10 sát edge: $10 + 10 + 10 + 50 - 4 \cdot 10 = 40$; tại pixel 50 sát edge: $50 + 50 + 50 + 10 - 4 \cdot 50 = -40$.
@@ -240,7 +280,15 @@ Edge là chỗ $\nabla^2 f$ **đổi dấu** (zero-crossing). Laplacian **không
 
 ## Laplacian of Gaussian (LoG, Marr-Hildreth)
 
-Làm mượt bằng Gaussian rồi lấy Laplacian. Theo derivative theorem, gộp thành một kernel $\nabla^2 g_\sigma$, hình "mũ Mexico" lộn ngược. Bản số $5 \times 5$ trong slide:
+Laplacian trần thì sợ noise. Gaussian thì trị noise. Ghép hai thứ lại là ý của Marr và Hildreth (1980): làm mượt bằng Gaussian rồi lấy Laplacian. Theo derivative theorem, hai bước gộp thành một kernel $\nabla^2 g_\sigma$:
+
+$$
+g_\sigma(x, y) = \frac{1}{2\pi\sigma^2}\, e^{-\frac{x^2 + y^2}{2\sigma^2}},
+\qquad
+\nabla^2 g_\sigma = \frac{x^2 + y^2 - 2\sigma^2}{\sigma^4}\, g_\sigma
+$$
+
+Ở tâm ($x = y = 0$) kernel âm. Ra xa quá bán kính $\sqrt{2}\,\sigma$ thì nó dương, rồi tắt dần về 0. Hình dạng đó là cái "mũ Mexico" lộn ngược. Slide vẽ ba filter 2D cạnh nhau: Gaussian (làm mượt), derivative of Gaussian (tìm edge theo một hướng) và Laplacian of Gaussian (tìm edge mọi hướng). Bản số $5 \times 5$ trong slide:
 
 $$
 \begin{bmatrix}
@@ -252,7 +300,7 @@ $$
 \end{bmatrix}
 $$
 
-Tổng các số bằng 0, nên vùng phẳng cho kết quả 0.
+Tổng các số bằng 0, nên vùng phẳng cho kết quả 0. Số giữa âm ($-16$), vòng ngoài dương, đúng hình dạng vừa tả.
 
 **Tìm zero-crossing đơn giản** (slide): tô trắng mọi giá trị dương, tô đen mọi giá trị âm, edge là ranh giới đen trắng.
 
@@ -265,11 +313,13 @@ Tổng các số bằng 0, nên vùng phẳng cho kết quả 0.
 | Noise | Vừa | Nhạy hơn |
 
 > [!tip] DoG
-> Hiệu của hai Gaussian blur với $\sigma$ khác nhau (Difference of Gaussians) xấp xỉ LoG mà rẻ hơn. Slide "edge detection by subtraction" (ảnh làm mượt trừ ảnh gốc) là cùng ý: phần bị làm mượt mất chính là phần tần số cao, tức edge và chi tiết.
+> Hiệu của hai Gaussian blur với $\sigma$ khác nhau (Difference of Gaussians) xấp xỉ LoG mà rẻ hơn. Slide "edge detection by subtraction" (ảnh làm mượt trừ ảnh gốc) là cùng ý: phần bị làm mượt mất chính là phần tần số cao, tức edge và chi tiết. Viết thành filter: lấy ảnh làm mượt trừ ảnh gốc là convolve ảnh với kernel "Gaussian trừ delta function" (kernel Gaussian bị trừ 1 ở ô giữa). Kernel đó âm mạnh ở giữa, dương nhẹ xung quanh, trông giống LoG. Slide vẽ đúng phép so sánh này.
 
 # Canny edge detector
 
-Canny (1986) đặt ra ba tiêu chí cho một edge detector tốt rồi thiết kế thuật toán theo đó:
+Tới đây đã có đủ đồ nghề: Gaussian để trị noise, Sobel để đo độ mạnh và hướng. Nhưng đem threshold thẳng gradient magnitude thì kết quả vẫn xấu theo hai kiểu. Edge dày vài pixel. Và threshold cao thì edge đứt khúc ở chỗ tương phản yếu, threshold thấp thì đầy đốm noise. Slide cho xem đúng chuỗi ảnh đó: norm of the gradient, thresholding, rồi thinning.
+
+Canny (1986) sửa cả hai chỗ. Ông đặt ra ba tiêu chí cho một edge detector tốt rồi thiết kế thuật toán theo đó:
 
 1. **Good detection**: bắt đủ edge thật, ít edge giả.
 2. **Good localization**: edge tìm được nằm sát vị trí thật.
@@ -301,10 +351,12 @@ $$
 159 là tổng các số trong mask ($17 + 38 + 49 + 38 + 17$), chia cho nó để độ sáng trung bình giữ nguyên.
 
 > [!warn] Hai chỗ slide dễ đọc nhầm
-> - Slide ghi $\Theta = \tan^{-1}(x / y)$. Công thức chuẩn là $\theta = \tan^{-1}(G_y / G_x)$ (hoặc atan2), góc của gradient đo từ trục $x$. Đi thi nên viết bản chuẩn và ghi rõ.
+> - Slide ghi $\Theta = \tan^{-1}(x / y)$ và gọi nó là edge direction. Công thức chuẩn là $\theta = \tan^{-1}(G_y / G_x)$ (hoặc atan2), và góc này là hướng của **gradient**, đo từ trục $x$. Edge chạy vuông góc với nó. Đi thi nên viết bản chuẩn và ghi rõ mình đang nói góc nào.
 > - Non-maximum suppression so sánh với hai hàng xóm **dọc theo gradient**, tức **vuông góc với edge**. Slide viết "perpendicular neighbors" là vuông góc với edge, không phải vuông góc với gradient.
 
 ## Làm tròn hướng
+
+Một pixel chỉ có 8 hàng xóm, nên chỉ có 4 đường thẳng đi qua nó: ngang, dọc và hai đường chéo. Gradient thì có thể chỉ theo góc bất kỳ, ví dụ $31°$. Muốn so với hàng xóm thì phải làm tròn góc về một trong 4 đường đó.
 
 | $\theta$ (gradient, lấy theo mod 180°) | Hướng | So với hai hàng xóm |
 |---|---|---|
@@ -314,6 +366,10 @@ $$
 | $[112.5°, 157.5°)$ | 135° | Hai ô chéo còn lại |
 
 Hai ô chéo nào ứng với 45° phụ thuộc vào trục $y$ chỉ lên hay xuống. Cứ nhớ nguyên tắc: hai ô nằm trên đường thẳng đi qua pixel theo hướng gradient.
+
+Ví dụ $G_x = 100$, $G_y = 60$: $\theta = \tan^{-1}(0.6) \approx 31°$, thuộc nhóm 45°. Góc âm thì cộng 180° trước: $-135°$ thành $45°$, vì hai hướng ngược nhau nằm trên cùng một đường thẳng.
+
+![Non-maximum suppression: theo nhóm góc của gradient (mũi tên đỏ), pixel vàng được so với hai hàng xóm xanh nằm trên đường gradient.](figures/cv12-nms-dir.svg)
 
 ## Tính tay non-maximum suppression và hysteresis
 
@@ -342,6 +398,8 @@ Magnitude sau bước 2, gradient ở mọi ô đều nằm ngang (edge dọc), 
 
 Kết quả: một đường edge mỏng $85 \to 90 \to 55 \to 45$, không đứt, không có đốm lẻ.
 
+Slide tả đúng kiểu lan này: mỗi khi thêm một pixel vào edge, quét các hàng xóm của nó, hàng xóm nào nằm giữa low và high thì thêm vào, rồi lại quét tiếp từ pixel vừa thêm (đệ quy).
+
 > [!key] Vì sao cần hai threshold
 > Một threshold cao thì edge bị đứt khúc ở đoạn tương phản yếu. Một threshold thấp thì nhặt cả noise. Hysteresis lấy edge mạnh làm "hạt giống" rồi cho edge lan theo các pixel yếu nối liền. Canny gợi ý high gấp 2 tới 3 lần low.
 
@@ -352,28 +410,31 @@ Edge detector cho một đống pixel rời. Bước tiếp theo là nối chún
 ## Một contour tốt cần gì
 
 - **Efficiency**: gọn, ít số.
-- **Accuracy**: bám sát edge thật.
+- **Accuracy**: bám sát edge thật. Slide nêu ba thứ quyết định accuracy: dạng đường cong dùng làm mô hình, chất lượng của thuật toán fit, và độ chính xác của vị trí edge đầu vào.
 - **Effectiveness**: tiện cho các bước xử lý sau (nhận dạng, đo đạc).
 
 Cách đơn giản nhất là **danh sách có thứ tự các edge pixel**: chính xác bằng đúng edge, nhưng tốn chỗ nhất và khó dùng. Cách mạnh hơn là **fit một đường cong** có công thức (đoạn thẳng, cung tròn): sai số edge được lấy trung bình bớt đi, gọn hơn, tiện hơn.
 
 ## Khái niệm cơ bản
 
-- Contour là dãy pixel **8-connected** (mỗi pixel có 8 hàng xóm: 4 cạnh và 4 chéo).
+- **Edge list**: dãy có thứ tự các edge point (hoặc edge fragment). Contour là một edge list, hoặc là đường cong dùng để biểu diễn edge list đó.
+- Contour là dãy pixel **8-connected** (mỗi pixel có 8 hàng xóm: 4 cạnh và 4 chéo), từ pixel nào cũng đi tới được pixel khác trong contour.
 - **Open contour**: có hai đầu, mỗi đầu chỉ có một hàng xóm. **Closed contour**: không có đầu, mọi pixel có đúng hai hàng xóm.
-- **Độ dài contour**: hai pixel kề ngang hoặc dọc cách nhau 1, kề chéo cách nhau $\sqrt{2}$.
+- **Độ dài contour**: hai pixel kề ngang hoặc dọc cách nhau 1, kề chéo cách nhau $\sqrt{2}$ (trong file slide dấu căn có thể không hiện, nhìn như "2 pixels"; đúng là $\sqrt{2}$, đường chéo của ô vuông cạnh 1).
 - **Interpolation**: đường cong đi **qua** các điểm. **Approximation**: đi **gần** các điểm, không bắt buộc qua.
 
 ## Hình học của đường cong (mức C)
 
+Muốn nói một contour dài bao nhiêu, cong nhiều hay ít, ngoằn ngoèo cỡ nào thì cần vài thước đo. Slide liệt kê chúng, đọc qua là đủ.
+
 - Ba cách viết: explicit $y = f(x)$, implicit $f(x, y) = 0$, parametric $(x(u), y(u))$.
-- Độ dài cung: $\int_{u_1}^{u_2} \sqrt{x'(u)^2 + y'(u)^2}\, du$. Unit tangent $t(u) = p'(u) / \|p'(u)\|$.
-- Trên contour số: **left k-slope** là hướng từ $p_{i-k}$ tới $p_i$, **right k-slope** từ $p_i$ tới $p_{i+k}$, **k-curvature** là hiệu hai hướng đó. Lấy $k > 1$ để bớt nhiễu bậc thang.
-- Độ dài $S = \sum_{i=2}^{n} \sqrt{(x_i - x_{i-1})^2 + (y_i - y_{i-1})^2}$, khoảng cách hai đầu $D$. Tỉ số $S/D$ đo độ "ngoằn ngoèo": đường thẳng thì $S/D = 1$.
+- Độ dài cung: $\int_{u_1}^{u_2} \sqrt{x'(u)^2 + y'(u)^2}\, du$. Unit tangent $t(u) = p'(u) / \|p'(u)\|$. Slide ghi normal là derivative của tangent, $n(u) = p''(u)$. Điều này đúng khi tham số $u$ là độ dài cung.
+- Trên contour số: **left k-slope** là hướng từ $p_{i-k}$ tới $p_i$, **right k-slope** từ $p_i$ tới $p_{i+k}$, **k-curvature** là hiệu hai hướng đó. Lấy $k > 1$ để bớt nhiễu bậc thang. Ví dụ $k = 2$ với $p_{i-2} = (0, 0)$, $p_i = (2, 0)$, $p_{i+2} = (4, 2)$: left slope là $0°$, right slope là $45°$, k-curvature là $45°$.
+- Độ dài $S = \sum_{i=2}^{n} \sqrt{(x_i - x_{i-1})^2 + (y_i - y_{i-1})^2}$, khoảng cách hai đầu $D$. Tỉ số $S/D$ đo độ "ngoằn ngoèo": đường thẳng thì $S/D = 1$. Ví dụ đường đi $(0, 0)$, $(3, 0)$, $(3, 4)$: $S = 3 + 4 = 7$, $D = 5$, $S/D = 1.4$.
 
 # Chain code
 
-Thay vì lưu tọa độ mọi pixel, chỉ lưu **pixel đầu** và **hướng đi** tới từng pixel kế tiếp. Có 8 hướng, đánh số 0 tới 7 (Freeman chain code):
+Một contour 1000 pixel mà lưu tọa độ thì tốn 2000 con số. Nhưng các pixel liên tiếp luôn kề nhau: biết pixel trước thì pixel sau chỉ có 8 khả năng, 3 bit là đủ. Nên thay vì lưu tọa độ mọi pixel, chỉ lưu **pixel đầu** và **hướng đi** tới từng pixel kế tiếp. Có 8 hướng, đánh số 0 tới 7 (Freeman chain code):
 
 ![Tám hướng chain code: 0 sang phải, 2 lên trên, 4 sang trái, 6 xuống dưới, các số lẻ là đường chéo. Bên phải là một contour sáu pixel với chain code 0 7 6 4 3 2.](figures/cv12-chain.svg)
 
@@ -394,12 +455,15 @@ Contour đóng bắt đầu ở $(0, 0)$, đi theo chiều kim đồng hồ: san
 ## Chuẩn hóa (mức B, theo Gonzalez và Woods)
 
 - **Phụ thuộc điểm bắt đầu**: xoay vòng dãy code sao cho được số nhỏ nhất. Dãy 0 7 6 4 3 2 xoay ra 076432, 764320, ..., nhỏ nhất là 076432.
-- **Phụ thuộc phép xoay**: dùng **first difference**, số bước xoay ngược chiều kim đồng hồ giữa hai code liên tiếp, $(c_i - c_{i-1}) \bmod 8$, coi dãy là vòng tròn. Với 0 7 6 4 3 2: $(0 - 2) \bmod 8 = 6$, rồi $7, 7, 6, 7, 7$. Xoay hình $90°$ thì mọi code cộng 2, first difference không đổi.
+- **Phụ thuộc phép xoay**: dùng **first difference**, số bước xoay ngược chiều kim đồng hồ giữa hai code liên tiếp, $(c_i - c_{i-1}) \bmod 8$, coi dãy là vòng tròn. Với 0 7 6 4 3 2: $(0 - 2) \bmod 8 = 6$, rồi $7, 7, 6, 7, 7$. Xoay hình $90°$ thì mọi code cộng 2, first difference không đổi. Thử: cộng 2 (mod 8) vào 0 7 6 4 3 2 được 2 1 0 6 5 4, first difference của nó vẫn là $6, 7, 7, 6, 7, 7$.
+- Làm cả hai: xoay vòng dãy first difference về số nhỏ nhất, được **shape number**. Ở đây là 677677.
 
 > [!key] Nhược điểm của chain code (slide)
 > Phụ thuộc điểm bắt đầu, chỉ có 8 hướng, nhạy với noise (một pixel lệch đổi cả code).
 
 # Slope representation (Ψ-s plot)
+
+Chain code chỉ biết 8 hướng. Một đường tròn bị ép vào 8 hướng thì thành bậc thang. Nếu cho phép góc bất kỳ thì sao?
 
 Bản "liên tục" của chain code: đi dọc contour, tại mỗi điểm ghi **góc tangent** $\psi$ theo **độ dài cung** $s$ đã đi, rồi vẽ $\psi$ theo $s$.
 
@@ -408,15 +472,26 @@ Bản "liên tục" của chain code: đi dọc contour, tại mỗi điểm ghi
 - Contour đóng cho plot **tuần hoàn**.
 - Không chịu noise tốt lắm.
 
+> [!ex] Ψ-s plot của một hình vuông
+> Hình vuông cạnh 10, bắt đầu ở góc trên bên trái, đi theo chiều kim đồng hồ. Sang phải: $\psi = 0°$ khi $s$ từ 0 tới 10. Xuống: $\psi = -90°$ khi $s$ từ 10 tới 20. Sang trái: $-180°$ từ 20 tới 30. Lên: $-270°$ từ 30 tới 40.
+>
+> Plot là bốn bậc thang, mỗi bậc dài 10, mỗi lần tụt $90°$. Xoay hình vuông $30°$ thì cả bốn bậc dịch $30°$ theo trục $\psi$. Bắt đầu ở giữa cạnh trên thì plot dịch 5 theo trục $s$. Đi hết một vòng, $\psi$ đổi đúng $360°$ rồi lặp lại: plot tuần hoàn.
+>
+> Với một đường tròn bán kính $r$, plot là một đường dốc đều, cứ đi được $r$ thì góc đổi 1 radian. Độ dốc của Ψ-s plot chính là curvature.
+
+![Ψ-s plot của hình vuông cạnh 10 đi theo chiều kim đồng hồ: bốn bậc thang, mỗi bậc tụt 90°. Xoay hình vuông 30° thì cả plot dịch theo trục ψ.](figures/cv12-psi-s.svg)
+
 **Slope density function**: histogram các góc tangent dọc contour. So khớp (correlation) histogram của mẫu với của ảnh để tìm **hướng xoay** của vật, có ích cho nhận dạng.
 
 # Curve fitting
 
-Bốn mô hình, từ đơn giản tới phức tạp: **line segments**, **circular arcs**, **conic sections** (ellipse, parabola, hyperbola, bậc 2), **cubic splines** (bậc 3, cho đường cong trơn). Mô hình càng phức tạp thì càng ít đoạn để biểu diễn cùng một contour.
+Chain code và Ψ-s plot vẫn giữ lại thông tin của mọi pixel. Nhưng một cạnh bàn thẳng dài 300 pixel thật ra chỉ cần hai đầu mút là tả xong. Curve fitting thay cả dãy edge point bằng vài đường có công thức.
+
+Bốn mô hình, từ đơn giản tới phức tạp: **line segments**, **circular arcs**, **conic sections** (ellipse, parabola, hyperbola, bậc 2), **cubic splines** (bậc 3, cho đường cong trơn). Mô hình càng phức tạp thì càng ít đoạn để biểu diễn cùng một contour. Slide nói rõ lúc nào dùng cái nào: line segments hợp khi ảnh gồm các đường thẳng và là điểm xuất phát để fit các mô hình khác, circular arcs tiện để ước lượng curvature, cubic splines hợp với đường cong trơn.
 
 ## Đo độ khớp
 
-Gọi $d_i$ là khoảng cách từ edge point $i$ tới đường fit, $L$ là độ dài đường.
+Fit xong thì cần một con số nói fit tốt hay tệ. Mọi phương pháp đều dựa vào sai số giữa đường fit và các edge point. Gọi $d_i$ là khoảng cách từ edge point $i$ tới đường fit, $L$ là độ dài đường.
 
 | Đại lượng | Công thức | Ý nghĩa |
 |---|---|---|
@@ -431,9 +506,18 @@ $$
 d = \frac{\lvert (y_1 - y_2)u + (x_2 - x_1)v + x_1 y_2 - x_2 y_1 \rvert}{D}
 $$
 
+> [!ex] Tính bốn đại lượng
+> Đoạn thẳng từ $(2, 3)$ tới $(6, 0)$, dài $L = D = 5$. Hai edge point ở giữa là $(4, 2.5)$ và $(5, 1)$, cách đoạn thẳng $0.8$ và $0.2$ (phép tính nằm trong ví dụ polyline splitting bên dưới).
+>
+> Maximum absolute error $= 0.8$. Mean squared error $= \frac{0.64 + 0.04}{2} = 0.34$. Normalized maximum error $= 0.8 / 5 = 0.16$.
+>
+> Độ dài đi qua cả bốn điểm: $S \approx 2.06 + 1.80 + 1.41 = 5.28$, nên $S / D \approx 1.06$. Gần 1, tức đoạn contour này gần thẳng.
+
 ## Polyline splitting (top-down)
 
-Còn gọi là thuật toán Ramer-Douglas-Peucker.
+Một **polyline** là dãy line segment nối đuôi nhau. Hai đầu mỗi đoạn là edge point lấy từ edge list gốc, chỗ hai đoạn nối nhau gọi là **vertex**. Polyline tiết kiệm hơn nhiều so với lưu mọi edge point, và chia đoạn càng nhỏ thì sai số càng nhỏ tùy ý. Câu hỏi là đặt vertex ở đâu. Slide nêu bốn cách: splitting, merging, split and merge, hop-along.
+
+Cách đầu tiên đi từ trên xuống: bắt đầu bằng một đoạn thật thô rồi cắt dần ở chỗ sai nhất. Nó còn có tên là thuật toán Ramer-Douglas-Peucker.
 
 1. Nối hai đầu contour bằng một đoạn thẳng (contour đóng thì lấy hai điểm xa nhau nhất).
 2. Tìm điểm **xa nhất** tới đoạn đó.
@@ -455,9 +539,14 @@ Còn gọi là thuật toán Ramer-Douglas-Peucker.
 >
 > Kết quả: polyline $P_0 P_2 P_3 P_5$, 6 điểm còn 4 vertex.
 
-Slide dùng **normalized** maximum error (chia cho độ dài đoạn) làm tiêu chí. Cách làm y hệt, chỉ đổi con số đem so với threshold.
+Slide dùng **normalized** maximum error (chia cho độ dài đoạn) làm tiêu chí. Cách làm y hệt, chỉ đổi con số đem so với threshold. Với ví dụ trên và threshold normalized $0.1$: $P_0P_5$ có $3 / 6 = 0.5$, cắt. $P_0P_2$ có $0.28 / 3.61 \approx 0.08$, giữ. $P_2P_5$ có $0.8 / 5 = 0.16$, cắt. $P_3P_5$ có $0.16 / 3.20 \approx 0.05$, giữ. Kết quả vẫn là $P_0 P_2 P_3 P_5$.
+
+> [!warn] Slide ghi ngược một chữ
+> Bước 1 trong slide viết: "if the contour is **not** closed, consider the line segment connecting the two farthest points". Contour hở thì đã có sẵn hai đầu để nối. Chính contour **đóng** mới không có đầu, nên mới phải lấy hai điểm xa nhau nhất.
 
 ## Các cách khác
+
+Splitting nhìn cả contour rồi mới cắt. Ba cách còn lại đi dọc contour và quyết định dần, hoặc trộn cả hai lối.
 
 - **Segment merging (bottom-up)**: bắt đầu từ hai điểm đầu, thêm dần điểm vào đoạn hiện tại (cập nhật đường bằng least squares) cho tới khi có điểm lệch quá xa thì mở đoạn mới.
 - **Split and merge**: cắt như trên, rồi cho phép **gộp** hai đoạn kề nhau nếu gộp lại vẫn đủ sát. Xen kẽ cắt và gộp tới khi không đổi nữa.
@@ -475,7 +564,7 @@ Slide dùng **normalized** maximum error (chia cho độ dài đoạn) làm tiê
 
 ## Lời giải
 
-(a) $G_x = (100 + 200 + 20) - (100 + 200 + 20) = 0$. $G_y = (20 + 40 + 20) - (100 + 200 + 100) = 80 - 400 = -320$.
+(a) $G_x = (100 + 200 + 20) - (100 + 200 + 20) = 0$. $G_y = (20 + 40 + 20) - (100 + 200 + 100)$ $= 80 - 400 = -320$.
 
 Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 0) = -90°$: gradient chỉ **lên trên** (trục $y$ chỉ xuống, $G_y < 0$ nghĩa là phía trên sáng hơn). Edge nằm **ngang**.
 
@@ -497,12 +586,12 @@ Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 
 
 1. Apply the Sobel operator to the centre of $\begin{bmatrix} 50 & 50 & 50 \\ 50 & 50 & 10 \\ 50 & 10 & 10 \end{bmatrix}$. Give $G_x$, $G_y$, the magnitude ($\sqrt{G_x^2 + G_y^2}$ and $|G_x| + |G_y|$) and the gradient direction. Which way does the edge run?
 2. For the patch $\begin{bmatrix} 10 & 10 & 10 \\ 10 & 50 & 10 \\ 10 & 10 & 10 \end{bmatrix}$, compute the 4-neighbour Laplacian and the point-detection response at the centre. Is it a point if $T = 200$?
-3. Gradient magnitudes along the gradient direction are $[20, 65, 80, 75, 30, 50, 40]$. Apply non-maximum suppression (ignore the two end values), then hysteresis with high $= 70$, low $= 40$. Which positions remain?
+3. One row of gradient magnitudes is $[20, 65, 80, 75, 30, 50, 40]$ and the gradient is horizontal at every pixel. Apply non-maximum suppression along the row (ignore the two end values), then hysteresis with high $= 70$, low $= 40$, assuming every pixel in the other rows is 0. Which positions remain?
 4. A contour starts at a pixel and has chain code $0\,0\,7\,6\,4\,4\,3\,2$. Is it closed? What is its length? Give its first difference.
 5. Apply polyline splitting with threshold 1 to the points $(0, 0), (1, 1), (2, 3), (3, 1), (4, 0)$. Which vertices remain? What is the normalized maximum error of the very first line?
 
 > [!sol] Câu 1
-> $G_x = (50 + 2 \cdot 10 + 10) - (50 + 2 \cdot 50 + 50) = 80 - 200 = -120$.
+> $G_x = (50 + 2 \cdot 10 + 10) - (50 + 2 \cdot 50 + 50)$ $= 80 - 200 = -120$.
 > $G_y = (50 + 2 \cdot 10 + 10) - (50 + 2 \cdot 50 + 50) = -120$.
 > Magnitude $= 120\sqrt{2} \approx 169.7$, xấp xỉ $240$.
 > $\theta = \text{atan2}(-120, -120) = -135°$: gradient chỉ lên trên bên trái, về góc sáng. Edge chạy vuông góc, theo đường chéo từ dưới trái lên trên phải.
@@ -549,6 +638,110 @@ Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 
 | Ψ-s plot | Góc tangent theo độ dài cung, xoay thì dịch $\psi$, đổi điểm đầu thì dịch $s$ |
 | Polyline splitting | Nối hai đầu, cắt ở điểm xa nhất, lặp |
 
+# Mở rộng: vì sao lại là Gaussian
+
+> [!tip] Ngoài chương trình của thầy
+> Slide dùng Gaussian ở khắp nơi nhưng không nói vì sao. Phần này theo CMU 16-385, Stanford CS131 và sách của Szeliski. Không thi, nhưng đọc xong sẽ thấy các mask trong bài không phải từ trên trời rơi xuống.
+
+Lấy trung bình đều ba pixel, tức box filter $\frac{1}{3}[1, 1, 1]$, cũng bớt được noise. Sao cứ phải là Gaussian? Có bốn lý do, đi từ dễ tới khó.
+
+**1. Box filter để lọt noise nhanh.** Lấy loại noise khó chịu nhất, nhảy lên xuống ở từng pixel: $0, 10, 0, 10, 0, 10$. Giá trị thật là 5 ở mọi chỗ.
+
+| Filter | Tại pixel 10 | Tại pixel 0 | Kết quả |
+|---|---|---|---|
+| Box $\frac{1}{3}[1, 1, 1]$ | $\frac{0 + 10 + 0}{3} \approx 3.3$ | $\frac{10 + 0 + 10}{3} \approx 6.7$ | Vẫn nhảy, lại còn đảo ngược |
+| $\frac{1}{4}[1, 2, 1]$ | $\frac{0 + 20 + 0}{4} = 5$ | $\frac{10 + 0 + 10}{4} = 5$ | Phẳng lì, đúng 5 |
+
+Box filter cắt gọn ở mép cửa sổ, và cú cắt gắt đó làm một phần dao động nhanh lọt qua. Gaussian giảm trọng số từ từ ra xa nên không bị vậy. Kernel $\frac{1}{4}[1, 2, 1]$ là bản Gaussian nhỏ nhất.
+
+**2. Tách được thành hai lượt 1D (separable).** Gaussian 2D bằng một cột nhân một hàng:
+
+$$
+\frac{1}{4}\begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix}
+\cdot
+\frac{1}{4}\begin{bmatrix} 1 & 2 & 1 \end{bmatrix}
+=
+\frac{1}{16}\begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 2 \\ 1 & 2 & 1 \end{bmatrix}
+$$
+
+Nên thay vì trượt mask 2D, ta làm mượt theo hàng rồi làm mượt theo cột. Kết quả giống hệt mà rẻ hơn: mask $5 \times 5$ tốn 25 phép nhân mỗi pixel, hai lượt 1D chỉ tốn 10. Mask $31 \times 31$ thì 961 so với 62.
+
+Sobel cũng tách được, và tách ra là thấy nó làm gì:
+
+$$
+\begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix}
+\begin{bmatrix} -1 & 0 & 1 \end{bmatrix}
+=
+\begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}
+$$
+
+Cột $[1, 2, 1]$ làm mượt theo chiều dọc, hàng $[-1, 0, 1]$ lấy derivative theo chiều ngang. Sobel là một derivative of Gaussian thu nhỏ.
+
+**3. Gaussian nối Gaussian vẫn là Gaussian.** Làm mượt bằng $[1, 2, 1]$ hai lần liên tiếp bằng làm mượt một lần với $[1, 4, 6, 4, 1]$ (chia 16), lại là một kernel hình chuông, rộng hơn. Tổng quát: blur với $\sigma_1$ rồi blur tiếp với $\sigma_2$ bằng đúng một lần blur với $\sqrt{\sigma_1^2 + \sigma_2^2}$. Áp mask $\sigma = 1.4$ của slide hai lần thì được $\sigma \approx 1.98$. Nhờ vậy muốn xem ảnh ở nhiều scale chỉ cần blur thêm từng chút, không phải làm lại từ đầu. Image pyramid và SIFT dựa vào tính chất này.
+
+**4. Tăng $\sigma$ không sinh ra edge mới.** Phần multi-scale nói: $\sigma$ càng lớn thì càng ít edge sống sót. Câu đó ngầm cần một điều: làm mượt mạnh hơn chỉ được **xóa** edge, không được đẻ ra edge chưa từng có. Với tín hiệu 1D người ta đã chứng minh Gaussian là kernel duy nhất bảo đảm điều này (lý thuyết scale-space, Witkin 1983 và Babaud cùng cộng sự 1986).
+
+Thêm một ý từ chính Canny: với step edge lẫn Gaussian noise, filter tối ưu theo ba tiêu chí của ông gần trùng với derivative of Gaussian. Nên bước 1 và 2 của Canny không phải chọn bừa.
+
+# Mở rộng: Hough transform, từ edge pixel tới đường thẳng
+
+> [!tip] Ngoài chương trình của thầy
+> Hough transform không có trong slide. Nó là bài kế tiếp sau edge detection ở CMU 16-385 và Stanford CS131, có trong Gonzalez và Woods chương 10 và Szeliski mục 7.4. Không thi.
+
+Phần contour của bài nối các edge pixel theo thứ tự rồi fit polyline. Cách đó cần edge liền mạch. Một vạch kẻ đường bị xe che mất một khúc, hoặc vốn là vạch đứt nét, sẽ vỡ thành nhiều mảnh rời, không còn thứ tự nào để đi theo. Vậy làm sao biết các mảnh đó cùng thuộc một đường thẳng?
+
+Hough transform không cần thứ tự. Mỗi edge pixel **bỏ phiếu** cho mọi đường thẳng có thể đi qua nó. Đường nào gom được nhiều phiếu nhất thì đó là đường có thật.
+
+**Ghi một đường thẳng bằng hai số.** Dạng $y = mx + b$ hỏng với đường thẳng đứng vì $m$ vô cùng. Dùng dạng này thay thế:
+
+$$
+\rho = x\cos\theta + y\sin\theta
+$$
+
+$\rho$ là khoảng cách từ gốc tọa độ tới đường thẳng, $\theta$ là góc của pháp tuyến. Mỗi cặp $(\theta, \rho)$ là một đường.
+
+**Thuật toán.**
+
+1. Chia các giá trị $(\theta, \rho)$ thành một lưới ô. Mỗi ô là một bộ đếm bắt đầu từ 0. Lưới này gọi là accumulator.
+2. Với mỗi edge pixel $(x, y)$ và mỗi $\theta$ trong lưới: tính $\rho$, cộng 1 vào ô $(\theta, \rho)$.
+3. Ô nhiều phiếu nhất (hoặc mọi ô vượt một threshold) là đường thẳng tìm được.
+
+**Bỏ phiếu bằng tay.**
+
+Bốn edge pixel: $(1, 1)$, $(2, 2)$, $(3, 3)$ và một pixel noise $(3, 1)$. Chỉ thử bốn góc. Mỗi ô của bảng là $\rho$ tính được:
+
+| Pixel | $0°$ | $45°$ | $90°$ | $135°$ |
+|---|---|---|---|---|
+| $(1, 1)$ | 1 | 1.41 | 1 | **0** |
+| $(2, 2)$ | 2 | 2.83 | 2 | **0** |
+| $(3, 3)$ | 3 | 4.24 | 3 | **0** |
+| $(3, 1)$ | 3 | 2.83 | 1 | −1.41 |
+
+Ví dụ pixel $(3, 1)$ ở $45°$: $(3 + 1) \cdot 0.707 = 2.83$.
+
+Ô $(135°, 0)$ nhận 3 phiếu. Không ô nào khác quá 2 phiếu. Vậy đường tìm được là $x\cos 135° + y\sin 135° = 0$, tức $y = x$. Đúng đường đi qua ba pixel đầu. Pixel noise không phá được kết quả.
+
+![Hough transform: mỗi pixel bỏ phiếu cho mọi đường (θ, ρ) đi qua nó. Ô (135°, 0) được 3 phiếu, đó là đường y = x.](figures/cv12-hough.svg)
+
+Ba điều đáng nhớ:
+
+- Trong không gian $(\theta, \rho)$, mỗi pixel vẽ ra một đường hình sin. Các pixel thẳng hàng cho các đường sin cắt nhau tại một điểm. Tìm đường thẳng trở thành tìm điểm cao nhất trong accumulator.
+- Edge đứt khúc hay bị che chỉ làm mất vài phiếu, đường vẫn thắng. Đây là điểm mạnh so với fit polyline.
+- Sobel đã cho hướng gradient ở mỗi pixel, và gradient vuông góc với edge, tức trùng hướng pháp tuyến. Nên mỗi pixel chỉ cần bỏ phiếu cho các $\theta$ gần hướng gradient của nó: nhanh hơn và ít phiếu rác hơn.
+
+Cùng ý tưởng dùng được cho hình tròn (ba tham số: tâm và bán kính, accumulator 3D). Trong OpenCV là `cv2.HoughLines` và `cv2.HoughCircles`, thường chạy ngay sau `cv2.Canny`.
+
+# Mở rộng: edge detector học từ dữ liệu
+
+> [!tip] Ngoài chương trình của thầy
+> Một đoạn ngắn để biết sau Canny người ta đã đi tới đâu, theo Szeliski mục 7.2 và các paper gốc. Không thi.
+
+Canny chỉ nhìn độ sáng đổi trong một cửa sổ nhỏ. Bãi cỏ hay bộ lông ngựa vằn cho ra hàng nghìn edge mà không ai coi là viền vật. Ngược lại, vai áo trắng trước bức tường trắng gần như không đổi độ sáng, nhưng người nhìn vẫn thấy viền. Viền mà người thấy phụ thuộc vào việc hiểu vật thể, không chỉ vào gradient.
+
+Lối thoát là cho máy học từ ảnh đã có người vẽ viền sẵn. Bộ dữ liệu chuẩn là BSDS500 của Berkeley: 500 ảnh, mỗi ảnh được vài người vẽ boundary bằng tay. Đại diện quen thuộc nhất là **HED** (Holistically-Nested Edge Detection, Xie và Tu, 2015). Nó đưa cả ảnh qua một CNN (VGG-16) và xuất thẳng ra edge map. HED lấy output ở năm tầng nông sâu khác nhau: tầng nông thấy chi tiết nhỏ, tầng sâu hiểu vật thể. Mỗi tầng đều bị chấm điểm khi train, rồi năm kết quả được trộn lại. Đó chính là multi-scale của bài này, chỉ khác là các filter và cách trộn đều do máy tự học. Trên BSDS500, điểm F của Canny vào khoảng 0.60, HED đạt 0.78, còn người với nhau khoảng 0.80. Các model sau đó đã vượt mức của người trên bộ dữ liệu này.
+
+Canny vẫn chưa bị bỏ: không cần train, chạy rất nhanh, hành vi đoán trước được, và vẫn là bước đầu của nhiều pipeline như Hough transform ở trên.
+
 # Đọc thêm
 
 - Gonzalez và Woods, *Digital Image Processing* (bản 4), chương 10 (point, line, edge detection, Canny, LoG) và chương 11 (chain code, polygonal approximation). Các mask point và line trong slide lấy từ đây.
@@ -556,5 +749,9 @@ Magnitude $= 320$, xấp xỉ $|G_x| + |G_y| = 320$. $\theta = \tan^{-1}(-320 / 
 - Szeliski, *Computer Vision: Algorithms and Applications* (bản 2), mục 7.2 (edges và contour tracking).
 - John Canny, *A Computational Approach to Edge Detection*, IEEE TPAMI 1986.
 - Marr và Hildreth, *Theory of Edge Detection*, 1980: nguồn gốc của LoG và zero-crossing.
-- CMU 16-385 bài Image gradients and edges, Stanford CS131 bài Edge detection.
+- CMU 16-385 các bài Image gradients and edges và Hough transform, Stanford CS131 các bài Edge detection và Lines (Hough, RANSAC).
+- Torralba, Isola và Freeman, *Foundations of Computer Vision* (MIT Press, 2024), sách của khóa MIT 6.8300, các chương về linear filters và image derivatives.
+- Forsyth và Ponce, *Computer Vision: A Modern Approach*, các chương về linear filters và edge detection.
+- Duda và Hart, *Use of the Hough Transformation to Detect Lines and Curves in Pictures*, 1972.
+- Xie và Tu, *Holistically-Nested Edge Detection*, ICCV 2015.
 - Slide của Rob Fergus (NYU), nguồn tham khảo của thầy.
