@@ -28,7 +28,7 @@ export const SUBJECTS = [
       { no: '1', title: 'Camera models and calibration', slug: 'cv/1-camera-calibration' },
       { no: '2', title: 'Edges and contours', slug: 'cv/2-edges-contours' },
       { no: '3', title: 'Corners and blobs', slug: 'cv/3-corners-blobs' },
-      { no: '4', title: 'SIFT and HOG' },
+      { no: '4', title: 'SIFT and HOG', slug: 'cv/4-sift-hog' },
       { no: '5', title: 'Similarity measures', slug: 'cv/5-similarity-measures' },
       { no: '6', title: 'Global features', slug: 'cv/6-global-features' },
       { no: '7', title: 'Homography, RANSAC and tracking filters' },
