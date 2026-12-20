@@ -11,14 +11,14 @@ translation: "cv/5-similarity-measures-en"
 Bạn tải ảnh một chiếc áo lên trang của cửa hàng để tìm chiếc áo có màu gần nhất. Ở ảnh B, ba pixel tối chuyển sang xám. Ở ảnh C, chỉ hai pixel đổi màu, nhưng từ tối sang hẳn trắng. Nếu đếm số pixel đổi màu thì C thắng. Nếu tính cả mức đổi thì B có thể thắng. Bài này đi từ cách so hai histogram đến cách so hai feature vector và hai tập điểm trên contour.
 
 > [!key] Bài này cần gì
-> Bài [0.1](/learn/cv/0-1-vectors-matrices) về vector, matrix và dot product, bài [0.3](/learn/cv/0-3-probability-statistics) về mean, variance, covariance và probability. Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
+> Bài [0.1](/learn/cv/0-1-vectors-matrices) về vector, matrix và dot product, bài [0.3](/learn/cv/0-3-probability-statistics) về mean, variance, covariance và probability. Mức A là cần tính tay được, B là hiểu và nhớ, C là đọc để nắm ý chính.
 
 > [!tip] Lộ trình
-> Bắt đầu với Minkowski và WMV. Sau đó so từng bin, so phần cộng dồn, rồi tính chi phí dùng nhầm distribution. Đến ground distance, ta cho phép chuyển mass giữa các bin. Cuối cùng là Mahalanobis, Hausdorff và Gromov-Hausdorff. Sau thẻ ghi nhớ có hai phần mở rộng về cách tính nhanh EMD trên một trục và cách lấy căn để có metric.
+> Bắt đầu với Minkowski và WMV. Sau đó so từng bin, so phần cộng dồn, rồi tính chi phí dùng nhầm distribution. Ground distance cho biết chi phí chuyển một đơn vị mass giữa hai bin. Cuối cùng là Mahalanobis, Hausdorff và Gromov-Hausdorff. Sau thẻ ghi nhớ, hai phần “Đi sâu hơn” chỉ cách tính nhanh EMD trên một trục bằng CDF và cách dùng căn bậc hai của Jensen-Shannon divergence làm metric.
 
 # Similarity, distance và metric
 
-Một **feature** là một con số ta chọn để mô tả ảnh. Gom nhiều số lại thành **feature vector**. Ở đây ta chia độ sáng thành ba **bin**, lấy tâm $x_i=0,1,2$ tương ứng với tối, xám, trắng. **Histogram** ghi số pixel trong từng bin. Chia từng số cho tổng số pixel để được **normalized histogram**. Khi đó $f(i;I)$ trong slide là phần pixel của ảnh $I$ rơi vào bin $i$. Ta gọi phần này là **mass** của bin.
+Một **feature** là một con số ta chọn để mô tả ảnh. Gom nhiều số lại thành **feature vector**. Ở đây ta chia độ sáng thành ba **bin**, lấy tâm $x_i=0,1,2$ tương ứng với tối, xám, trắng. **Histogram** ghi số pixel trong từng bin. Chia từng số cho tổng số pixel để được **normalized histogram**. Gọi $f(i;I)$ là tỉ lệ pixel của ảnh $I$ rơi vào bin $i$. Đó là **mass** của bin. Chẳng hạn, nếu 5 trong 10 pixel của ảnh A thuộc bin tối thì mass của bin này là $0.5$.
 
 ![Ba ảnh đều có 10 pixel. Từ A sang B, ba pixel đi một bước. Từ A sang C, hai pixel đi hai bước.](figures/cv15a-histograms.svg)
 
@@ -43,15 +43,15 @@ Ví dụ trên một trục, đi từ 0 đến 2 qua 1 mất $1+1=2$. Nếu bìn
 
 ## Bản đồ của bài
 
-Slide của thầy xếp các measure thành các nhóm dưới đây. Bài đi đúng thứ tự đó.
+Muốn tìm ảnh gần A nhất, trước hết ta cần chọn thông tin nào để so. Nếu chỉ nhìn số pixel rời bin tối, C gần A hơn. Nếu còn quan tâm những pixel đó đi bao xa, ta cần biết cả vị trí của các bin. Bảng dưới đây cho biết mỗi nhóm measure dùng thông tin gì.
 
-| Nhóm trong slide | Measure | So cái gì |
+| Nhóm | Measure | So cái gì |
 |---|---|---|
 | Heuristic | Minkowski, WMV | Trừ từng bin, hoặc chỉ giữ mean và standard deviation |
 | Nonparametric test statistics | $\chi^2$, KS, CvM | Độ lệch từng bin so với mức chung, hoặc độ lệch giữa hai CDF |
 | Information-theory divergences | KL, Jeffrey | Chi phí coding khi dùng nhầm distribution |
-| Ground distance measures | Histogram intersection, QF, EMD | Quan hệ giữa các bin khác nhau |
-| Hai mục riêng | Mahalanobis, Hausdorff | Feature vector có covariance, tập điểm và hình dạng |
+| Histogram matching | Histogram intersection, QF, EMD | Phần chung của hai histogram, similarity giữa các bin hoặc chi phí chuyển mass |
+| Feature vector và hình dạng | Mahalanobis, Hausdorff, Gromov-Hausdorff | Độ lệch có tính đến covariance, vị trí các điểm hoặc distance bên trong mỗi tập |
 
 Có một cách chia thứ hai nên nhớ. Measure kiểu **bin-by-bin** chỉ so bin $i$ của ảnh này với đúng bin $i$ của ảnh kia. Minkowski, $\chi^2$, KL, Jeffrey và intersection thuộc loại này. Measure kiểu **cross-bin** cho bin $i$ liên hệ với bin $j$ khác. KS và CvM làm điều đó qua CDF, QF qua một similarity matrix, EMD qua ground distance. Ba ảnh A, B, C được chọn để hai loại này cho câu trả lời khác nhau. Bảng so sánh gần cuối bài gom mọi kết quả lại.
 
@@ -75,8 +75,8 @@ Với $1\le p<\infty$ đây là metric. Khi $p$ tăng, hạng lớn nhất chi p
 >
 > Với A và C, hiệu là $(0.2,0,-0.2)$. Ba số lần lượt là $0.4$, $\sqrt{0.08}\approx0.2828$ và $0.2$. Cả ba chọn C. Với $L_1$, mỗi phần mass rời bin này xuất hiện lại ở bin khác nên bị đếm hai lần.
 
-> [!warn] Ký hiệu trong slide
-> Slide viết $D(I,J)$ không kèm chỉ số $p$ và chỉ nêu hai trường hợp $L_1$, $L_2$. $L_\infty$ là phần bài thêm vào. Luôn giữ dấu absolute value, tức $|a-b|^p$. Với $p$ lẻ, $(a-b)^p$ có thể âm và các hạng triệt tiêu nhau. Các tên chuẩn là Euclidean, Cramér-von Mises, Kullback-Leibler và Hausdorff. Slide có chỗ ghi Euclidian, Kramer/von Mises, Kullback-Liebler và Hausdoff.
+> [!warn] Absolute value trong Minkowski distance
+> Chỉ số $p$ trong $D_p(I,J)$ cho biết ta đang dùng lũy thừa nào. Luôn lấy absolute value trước khi nâng lên lũy thừa, tức $|a-b|^p$. Với $p$ lẻ, $(a-b)^p$ giữ dấu của hiệu. Nhìn lại A và B, hai hiệu $0.3$ và $-0.3$ sẽ triệt tiêu nhau. Ta sẽ nhận được distance bằng 0 dù hai histogram khác nhau. Với $L_2$, bình phương làm mất dấu nên rất dễ bỏ sót bước này khi viết công thức tổng quát.
 
 # Weighted-Mean-Variance (WMV, mức A)
 
@@ -95,10 +95,10 @@ D^r(I,J)=
 +\frac{|\sigma_r(I)-\sigma_r(J)|}{\sigma(\sigma_r)}
 $$
 
-Chỉ số $r$ đánh số feature. Nếu có nhiều feature, chẳng hạn ba kênh màu hoặc nhiều texture channel, tính $D^r$ cho từng $r$ rồi cộng lại. Slide ghi WMV "only includes minimal information about the distribution": cả histogram bị nén còn hai số. Đổi lại, tính rất nhanh và không cần chọn bin khi có sẵn từng giá trị pixel.
+Chỉ số $r$ đánh số feature. Nếu có nhiều feature, chẳng hạn ba kênh màu hoặc nhiều texture channel, tính $D^r$ cho từng $r$ rồi cộng lại. Mỗi feature chỉ còn hai số, dù histogram ban đầu có bao nhiêu bin. Khi đã lưu hai số đó cho từng ảnh, ta có thể so nhanh cả kho ảnh mà không cần đọc lại từng cột. Nếu có sẵn từng giá trị pixel, ta còn có thể tính thẳng mean và standard deviation mà không cần chia bin.
 
 > [!warn] Variance trong tên WMV
-> Slide dùng $\sigma_r$, tức standard deviation, dù tên có chữ variance. Slide đặt hai mẫu số trong dấu absolute value. Standard deviation không âm nên dấu đó không đổi gì. Thay $\sigma_r$ bằng $\sigma_r^2$ sẽ ra score khác. Hai mẫu số là scale cố định từ tập tham chiếu. Nếu một scale bằng 0, bỏ thành phần hằng đó hoặc quy định scale dương trước khi so.
+> Dù tên WMV có chữ variance, số thứ hai ta so là standard deviation $\sigma_r$. Nếu đã tính variance $\sigma_r^2$, hãy lấy căn cho từng ảnh rồi mới trừ. Thay $\sigma_r$ bằng $\sigma_r^2$ sẽ cho score khác. Hai mẫu số là standard deviation trên tập tham chiếu nên không âm. Lấy absolute value của chúng cũng cho cùng giá trị. Giữ hai scale cố định cho mọi cặp ảnh. Nếu một scale bằng 0, bỏ thành phần hằng đó hoặc quy định scale dương trước khi so.
 
 > [!ex] Tính tay
 > A có $\mu=0.3+2\cdot0.2=0.7$ và $\sigma^2=0.3+4\cdot0.2-0.7^2=0.61$.
@@ -122,7 +122,7 @@ Ta muốn dùng cả histogram mà không giả định độ sáng phải theo 
 
 ## Chi-square
 
-Lệch $0.1$ ở một bin vốn ít pixel đáng chú ý hơn lệch $0.1$ ở bin chứa gần hết ảnh. Lấy mức chung của mỗi bin làm mốc, bình phương độ lệch rồi chia cho mốc đó. Slide dùng $\hat f(i)=m_i=(p_i+q_i)/2$.
+Lệch $0.1$ ở một bin vốn ít pixel đáng chú ý hơn lệch $0.1$ ở bin chứa gần hết ảnh. Lấy mức chung của mỗi bin làm mốc, bình phương độ lệch rồi chia cho mốc đó. Để hai ảnh có vai trò như nhau, lấy trung bình hai chiều cao làm mốc, $\hat f(i)=m_i=(p_i+q_i)/2$.
 
 $$
 D_{\chi^2}(P,Q)=\sum_{i:m_i>0}\frac{(p_i-m_i)^2}{m_i}
@@ -139,8 +139,8 @@ Vì $p_i-m_i=(p_i-q_i)/2$ nên hai vế bằng nhau. Công thức bên phải ch
 > \approx0.06429+0.05=0.11429.
 > $$
 
-> [!warn] Hệ số trong slide
-> Nếu cộng cả $(p_i-m_i)^2/m_i$ và $(q_i-m_i)^2/m_i$, kết quả gấp đôi slide. Bản Pearson lấy $q_i$ làm mốc thay cho $m_i$, cho công thức $\sum_i(p_i-q_i)^2/q_i$ khi mọi $q_i>0$, thường mất symmetry. Bản slide có symmetry nhưng vẫn vi phạm triangle inequality, như bảng cuối phần so sánh sẽ cho thấy.
+> [!warn] Ký hiệu khác nhau
+> Rubner và cộng sự (2001) tính độ lệch của $P$ so với $M$. Do $P$ và $Q$ nằm hai phía của midpoint và cách đều nó, $(p_i-m_i)^2/m_i$ và $(q_i-m_i)^2/m_i$ bằng nhau ở mỗi bin có $m_i>0$. Cộng cả hai sẽ cho kết quả gấp đôi. Pearson chi-square divergence dùng chính $Q$ làm mốc, cho $\sum_i(p_i-q_i)^2/q_i$ khi mọi $q_i>0$. Đổi vai hai ảnh sẽ đổi mẫu số nên dạng này thường thiếu symmetry. Dạng dùng midpoint có symmetry nhưng vẫn vi phạm triangle inequality, như ta sẽ thấy ở phần so sánh.
 
 ## Kolmogorov-Smirnov (KS) và Cramér-von Mises (CvM)
 
@@ -162,8 +162,8 @@ $$
 
 KS là $L_\infty$ trên CDF. Lấy hiệu hai giá trị liên tiếp khôi phục được từng bin, nên KS là metric trên histogram có thứ tự cố định. CvM ở đây là squared $L_2$ trên CDF nên không phải metric, nhưng $\sqrt{D_{CvM}}$ là metric. Đừng tự xếp các màu đỏ, xanh lá, xanh dương thành một hàng nếu thứ tự đó không có ý nghĩa.
 
-> [!warn] KS và CvM trong slide
-> Slide viết hai công thức này với ký hiệu khác:
+> [!warn] Ký hiệu khác nhau
+> Khi ảnh có nhiều feature, ta cần chỉ rõ mình đang cộng dồn theo feature nào. Gọi $F^r(i;X)$ là cumulative histogram của feature $r$ trên ảnh $X$. Với hai ảnh $X,Y$, công thức đầu tính KS, công thức sau tính CvM cho cùng feature đó.
 >
 > $$
 > D^r(X,Y)=\max_i|F^r(i;X)-F^r(i;Y)|
@@ -173,9 +173,9 @@ KS là $L_\infty$ trên CDF. Lấy hiệu hai giá trị liên tiếp khôi ph�
 > D^r(X,Y)=\sum_i\left(F^r(i;X)-F^r(i;Y)\right)^2
 > $$
 >
-> $F^r(i;X)$ là cumulative histogram của feature $r$ trên ảnh $X$, tức $F_P(i)$ của bài. Chỉ số $r$ nhắc rằng hai measure này tính cho từng feature một chiều, vì cộng dồn cần một thứ tự. Cả hai trùng với [Rubner và cộng sự (2001)](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) và với công thức bài đang dùng.
+> Nếu $r$ là độ sáng và $P$ là histogram độ sáng của $X$, ta có $F^r(i;X)=F_P(i)$. Mỗi lần chỉ xét một feature một chiều để các bin có thứ tự rõ ràng. [Rubner và cộng sự (2001)](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) dùng hai công thức trên. Trong tổng CvM, mỗi bin có weight bằng 1.
 >
-> Trong sách thống kê, Cramér-von Mises two-sample test có dạng tích phân $\int(F_P-F_Q)^2\,dH$ với $H$ là pooled CDF, kèm hệ số theo cỡ mẫu. Số ra khác. Khi làm bài, dùng dạng tổng của slide, mỗi bin có weight bằng 1.
+> Trong Cramér-von Mises two-sample test, Anderson (1962) dùng $\int(F_P-F_Q)^2\,dH$ kèm hệ số phụ thuộc vào cỡ hai mẫu. Ở đây $H$ là pooled CDF, tức CDF tính trên hai mẫu gộp lại. Chỗ nào có nhiều quan sát hơn thì $H$ tăng nhiều hơn, nên cùng một độ lệch ở đó sẽ đóng góp nhiều hơn. Hai cách tính có thể cho kết quả khác nhau.
 
 # Information-theory divergences (mức A)
 
@@ -187,7 +187,7 @@ $$
 D_{KL}(P\Vert Q)=\sum_{i:p_i>0}p_i\ln\frac{p_i}{q_i}
 $$
 
-Slide viết cùng công thức, với $f(i;X)$ ở vai $p_i$ và $f(i;Y)$ ở vai $q_i$, kèm mô tả "cost of encoding one distribution as another". Slide chỉ ghi $\log$, không nêu cơ số. Đổi cơ số chỉ nhân mọi kết quả với một hằng số, vì $\log_2 t=\ln t/\ln 2$. Thứ hạng các ảnh không đổi. Khi làm bài hãy ghi rõ cơ số đang dùng.
+Thứ tự hai ảnh quyết định cách đọc công thức. Với $p_i=f(i;X)$ và $q_i=f(i;Y)$, ta dùng model của ảnh $Y$ để mã hóa pixel của ảnh $X$. Vì thế $p_i$ vừa nằm ở tử số vừa là weight của từng hạng. Đổi cơ số log chỉ nhân mọi kết quả với một hằng số, vì $\log_2 t=\ln t/\ln 2$. Muốn đổi từ nat sang bit, chia cả tổng cho $\ln 2$. Thứ hạng các ảnh giữ nguyên nếu ta dùng cùng cơ số cho mọi cặp.
 
 Bin có $p_i=0$ đóng góp 0, kể cả khi $q_i=0$. Nếu $p_i>0$ mà $q_i=0$ thì KL bằng $+\infty$. Model đã coi một biến cố có thật là bất khả thi. Một hạng có thể âm nhưng cả tổng không âm. Thật vậy, $-\ln t\ge1-t$ cho $t>0$, nên mỗi hạng với $p_i>0$ ít nhất bằng $p_i-q_i$. Tổng trên các bin đó ít nhất bằng 0.
 
@@ -207,13 +207,13 @@ Bin có $p_i=0$ đóng góp 0, kể cả khi $q_i=0$. Nếu $p_i>0$ mà $q_i=0$ 
 
 ## Jeffrey divergence (JD)
 
-KL có hai điểm khó chịu: đổi thứ tự hai ảnh thì số đổi, và chỉ một bin trống ở $Q$ là kết quả thành vô hạn. Cách sửa là so cả hai ảnh với một model chung. Dùng lại $M=(P+Q)/2$ của chi-square. Bin nào có mass ở ít nhất một bên thì $m_i>0$. Nhờ vậy không có hạng dương nào phải chia cho 0. Đó là ý "just like KL, but more numerically stable" trong slide.
+KL có thể đổi khi ta đảo thứ tự hai ảnh. Nếu một bin có mass dương ở $P$ nhưng trống ở $Q$, kết quả còn là vô hạn. Để hai ảnh có vai trò như nhau, ta so từng ảnh với một model chung. Dùng lại $M=(P+Q)/2$ của chi-square. Bin nào có mass ở ít nhất một bên thì $m_i>0$. Vì thế mọi hạng có tử số dương đều có mẫu số dương. Cộng hai chi phí tăng thêm khi dùng $M$ cho ta một score hữu hạn và có symmetry.
 
 $$
 JD(P,Q)=D_{KL}(P\Vert M)+D_{KL}(Q\Vert M)
 $$
 
-Viết theo từng bin như trên slide, với $m_i$ là $\hat f(i)$:
+Gộp hai tổng theo từng bin. Cả hai tỉ số trong cùng một bin đều dùng mẫu số $m_i$ và mỗi hạng vẫn lấy weight từ ảnh tương ứng.
 
 $$
 JD(P,Q)=\sum_i\left(p_i\ln\frac{p_i}{m_i}+q_i\ln\frac{q_i}{m_i}\right)
@@ -233,10 +233,10 @@ $$
 >
 > Cộng trước khi làm tròn được $JD\approx0.11738$.
 
-> [!warn] Jeffrey và Jeffreys
-> Công thức trên đúng là công thức của slide và của [Rubner và cộng sự](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf). Nó bằng **hai lần** Jensen-Shannon divergence với hai weight bằng nhau, $JS=JD/2$.
+> [!warn] Ký hiệu khác nhau
+> [Rubner và cộng sự](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) gọi tổng hai KL tới $M$ là **Jeffrey divergence**. Nếu lấy trung bình thay vì cộng, ta được Jensen-Shannon divergence với hai weight bằng nhau, $JS=JD/2$. Vậy $JD$ bằng **hai lần** $JS$.
 >
-> Trong information theory, **Jeffreys divergence** thường là $J(P,Q)=D_{KL}(P\Vert Q)+D_{KL}(Q\Vert P)$. Với A và B, $J\approx0.48283$. Nếu có bin dương chỉ ở một bên thì $J$ vô hạn, còn $JD$ vẫn hữu hạn. Cả hai có symmetry và đều có thể vi phạm triangle inequality. Khi làm bài hãy ghi rõ mẫu số là $m_i$ hay là bin của ảnh kia.
+> Frank Nielsen (2020) dùng tên **Jeffreys divergence** cho tổng hai chiều KL trực tiếp, $J(P,Q)=D_{KL}(P\Vert Q)+D_{KL}(Q\Vert P)$. Với A và B, $J\approx0.48283$. Nếu có bin dương chỉ ở một bên thì $J$ vô hạn, còn $JD$ vẫn hữu hạn. Cả hai có symmetry và đều có thể vi phạm triangle inequality. Để phân biệt hai công thức, xem mẫu số là $m_i$ hay là mass của bin ở ảnh kia.
 
 # Histogram intersection (mức A)
 
@@ -253,13 +253,13 @@ $$
 >
 > Với raw count của ảnh $H=(4,1,5)$ và mẫu $K=(2,1,0)$, phần chung là $2+1+0=3$. Chia cho tổng của mẫu được $3/3=1$. Đảo vai thì chỉ được $3/10=0.3$. Đây là partial match. Mọi màu của mẫu đều có đủ, dù chưa biết chúng nằm ở đâu.
 
-Slide viết measure này ở dạng distance, cho hai histogram $H=(h_i)$ và $K=(k_i)$ có thể là raw count. Đây là dạng của Swain và Ballard (1991), được dùng để tìm vật theo màu.
+Với raw count, Swain và Ballard (1991) dùng tỉ lệ phần mẫu ghép được để tìm vật theo màu. Gọi $H=(h_i)$ là histogram của ảnh và $K=(k_i)$ là histogram của mẫu. Mẫu cần có ít nhất một pixel để tổng của $K$ dương. Lấy 1 trừ tỉ lệ đã ghép, ta được phần mẫu còn thiếu.
 
 $$
 d_\cap(H,K)=1-\frac{\sum_i\min(h_i,k_i)}{\sum_i k_i}
 $$
 
-Mẫu số là tổng của histogram **thứ hai**, tức mẫu cần tìm. Với ví dụ count ở trên, $d_\cap(H,K)=1-3/3=0$ vì mẫu nằm trọn trong ảnh. Đổi vai thì $d_\cap(K,H)=1-3/10=0.7$. Khi hai tổng khác nhau, công thức thiếu symmetry. Đó là ý "good for partial matches" của slide. Khi cả hai đã normalize, mẫu số bằng 1 và $d_\cap=1-S_\cap$.
+Mẫu số là tổng của histogram **thứ hai**, tức mẫu cần tìm. Với ví dụ count ở trên, $d_\cap(H,K)=1-3/3=0$ vì ảnh có đủ pixel cho từng bin của mẫu. Đổi vai thì $d_\cap(K,H)=1-3/10=0.7$. Khi hai tổng khác nhau, công thức có thể mất symmetry. Điều này có ích khi tìm áo trong ảnh chụp cả người. Thêm pixel nền vào ảnh không làm giảm số pixel của mẫu đã ghép được. Khi cả hai đã normalize, mẫu số bằng 1 và $d_\cap=1-S_\cap$.
 
 Vì $2\min(a,b)=a+b-|a-b|$, khi hai tổng đều bằng 1 ta có
 
@@ -269,12 +269,12 @@ $$
 
 Dạng này là metric. Similarity $S_\cap$ và dạng chia theo tổng của mẫu thì không. Với A và B, $1-0.7=0.3$ đúng bằng $0.6/2$.
 
-> [!warn] Ground distance trong slide
-> Slide đặt intersection trong nhóm ground distance. **Ground distance** là chi phí chuyển một đơn vị mass từ tâm bin này tới tâm bin kia. Intersection chỉ ghép cùng bin. Với histogram đã normalize, $1-S_\cap$ tương ứng với chi phí 0 nếu cùng bin, 1 nếu khác bin, dù gần hay xa. Vì vậy intersection vẫn là measure kiểu bin-by-bin. Công thức của slide cần mẫu $K$ khác rỗng để mẫu số dương.
+> [!warn] Intersection có phân biệt bin gần và xa không?
+> **Ground distance** là chi phí chuyển một đơn vị mass từ tâm bin này tới tâm bin kia. Với histogram đã normalize, ta có thể xem $1-S_\cap$ là chi phí chuyển mass nếu giữ nguyên bin tốn 0 và đổi bin tốn 1. Phần chung được giữ nguyên. Toàn bộ phần còn lại phải đổi bin, đi xa hay gần đều tốn như nhau. Chuyển từ tối sang xám cũng tốn bằng chuyển cùng lượng đó từ tối sang trắng. Vì vậy chỉ cần so từng cặp cột cùng bin là đủ để tính intersection.
 
 # Quadratic-form distance (QF, mức A)
 
-Nếu một bin mất mass còn bin bên cạnh tăng đúng bấy nhiêu, có thể ảnh chỉ hơi sáng hơn. Ta muốn hai thay đổi ngược dấu này bù bớt cho nhau. Cho mỗi cặp bin một **similarity** $a_{ij}$. Tập hợp các số đó thành matrix $A$ trong slide. Để khỏi lẫn với ảnh A, bài gọi matrix này là $K$.
+Nếu một bin mất mass còn bin bên cạnh tăng đúng bấy nhiêu, có thể ảnh chỉ hơi sáng hơn. Ta muốn hai thay đổi ngược dấu này bù bớt cho nhau. Cho mỗi cặp bin một **similarity** $a_{ij}$. Gom các số đó thành similarity matrix $K$. Ô ở hàng $i$, cột $j$ cho biết hai bin $i$ và $j$ giống nhau đến mức nào.
 
 Đặt $\delta=f_I-f_J$ là column vector. Squared Euclidean distance là $\delta^\top\delta$. Chèn $K$ vào giữa để có thêm các tích chéo $a_{ij}\delta_i\delta_j$. Lấy căn để trở lại đơn vị của vector.
 
@@ -294,14 +294,14 @@ Chọn $K$ thế nào là quyết định của người thiết kế. Một cô
 >
 > Kết quả phụ thuộc vào $K$. Thay $0.6$ bằng $0.5$ thì $K\delta=(0.15,-0.15,-0.15)^\top$ và $D_{QF}(A,B)=\sqrt{0.09}=0.3$, lớn hơn $0.2828$. Khi đó C lại thắng.
 
-> [!warn] Điều kiện “positive matrix” và dấu căn
-> Slide gọi $A$ là "positive matrix such as the correlation matrix". Trong cách dùng cho color histogram, $A$ là matrix similarity giữa các bin như ở trên. Ký hiệu $A\ge0$ trên slide cần hiểu là symmetric positive semidefinite, tức $v^\top A v\ge0$ với mọi $v$. Chỉ kiểm tra từng phần tử không âm là chưa đủ. Ví dụ với hai hàng $(1,2)$ và $(2,1)$, vector $(1,-1)^\top$ cho kết quả $-2$ dưới căn.
+> [!warn] Điều kiện để lấy căn trong QF
+> Muốn lấy căn cho mọi hiệu hai vector, cần bảo đảm biểu thức dưới căn luôn không âm. Với $K$ symmetric, điều kiện này gọi là **positive semidefinite**, tức $v^\top K v\ge0$ với mọi $v$. Một correlation matrix có tính chất này. Chỉ kiểm tra từng phần tử không âm là chưa đủ. Ví dụ với hai hàng $(1,2)$ và $(2,1)$, vector $(1,-1)^\top$ cho kết quả $-2$ dưới căn.
 >
-> Nếu giá trị đó dương với mọi $v\ne0$ thì matrix là positive definite. Với matrix như vậy cố định, dạng có căn là metric vì tương đương $L_2$ sau một phép đổi tọa độ khả nghịch. $K$ ở trên có ba eigenvalue xấp xỉ $0.1515,1,1.8485$, đều dương. Matrix suy biến có thể cho 0 với hai vector khác nhau. Công thức trên slide có dấu căn. Nếu quên căn, $\delta^\top K\delta$ là **bình phương** distance và vi phạm triangle inequality.
+> Nếu giá trị đó dương với mọi $v\ne0$ thì matrix là positive definite. Với matrix như vậy cố định, dạng có căn là metric vì tương đương $L_2$ sau một phép đổi tọa độ khả nghịch. $K$ ở trên có ba eigenvalue xấp xỉ $0.1515,1,1.8485$, đều dương. Matrix suy biến có thể cho 0 với hai vector khác nhau. Dấu căn rất quan trọng. Nếu bỏ căn, $\delta^\top K\delta$ là **bình phương** distance và vi phạm triangle inequality.
 
 # Earth Mover's Distance (EMD, mức A)
 
-QF cho các bin ảnh hưởng lẫn nhau nhưng không nói chính xác bao nhiêu mass đi đâu. Hãy coi mỗi cột của $P$ là một đống đất và mỗi cột của $Q$ là một hố cần lấp. Chuyển 3 đơn vị đất đi 2 bước tốn $3\cdot2=6$ đơn vị **work**. Slide viết ý này là tổng của (distance moved) × (amount moved) trên mọi chuyến. EMD tìm cách lấp được nhiều nhất với tổng work nhỏ nhất, rồi tính work trên mỗi đơn vị đất đã chuyển.
+QF cho các bin ảnh hưởng lẫn nhau nhưng không nói chính xác bao nhiêu mass đi đâu. Hãy coi mỗi cột của $P$ là một đống đất và mỗi cột của $Q$ là một hố cần lấp. Chuyển 3 đơn vị đất đi 2 bước tốn $3\cdot2=6$ đơn vị **work**. Nếu chia đất thành nhiều chuyến, ta nhân lượng đất với quãng đường của từng chuyến rồi cộng các tích lại. EMD tìm cách lấp được nhiều nhất với tổng work nhỏ nhất, rồi tính work trên mỗi đơn vị đất đã chuyển.
 
 ## Linear program và bốn constraint
 
@@ -331,8 +331,8 @@ $$
 =\frac{W(F^*)}{T}
 $$
 
-> [!warn] Hai chỗ lệch index trong slide
-> Dòng khai báo ghi $P$ tới $n$, $Q$ tới $m$, còn hình và các tổng dùng $P$ có $m$ cluster, $Q$ có $n$. Bài theo hình. Dòng khai báo cũng ghi weight của cả hai bên là $w_1,w_2,\ldots$, còn các constraint tách thành $w_{p_i}$ và $w_{q_j}$. Ở constraint 4, tổng thứ hai in thành $\sum_j w_{p_j}$, đúng là $\sum_j w_{q_j}$. Kiểm tra bằng cách đếm hàng và cột của $F$.
+> [!warn] Kiểm tra hàng và cột của flow matrix
+> Vẽ $F$ với $m$ hàng cho các nguồn của $P$ và $n$ cột cho các đích của $Q$. Cộng ngang hàng $i$ để biết nguồn $p_i$ đã gửi bao nhiêu, rồi so với supply $w_{p_i}$. Cộng dọc cột $j$ để biết đích $q_j$ đã nhận bao nhiêu, rồi so với demand $w_{q_j}$. Ở constraint 4, một tổng phải chạy qua $m$ nguồn, tổng kia qua $n$ đích. Nếu hai tổng khác nhau thì bên có tổng nhỏ hơn phải dùng hết capacity.
 
 ## Giải tay một bài transport
 
@@ -368,7 +368,7 @@ Work giảm khi $t$ tăng. Chọn $t=2$ được đúng $F$ trên, nên **EMD b�
 >
 > Vì mọi chuyến đều sang phải hoặc đứng yên, tổng work bằng đúng mức tăng mean, $1-0.7$ và $1.1-0.7$. Đây là lower bound vì tổng các quãng đường có trọng số luôn ít nhất bằng độ lớn của tổng dịch chuyển có dấu. Vậy hai flow đều tối ưu.
 
-Với tổng mass dương bằng nhau cố định và ground distance là metric, EMD là metric trên các distribution. Với tổng khác nhau, công thức partial match trong slide có thể cho 0 dù hai bên khác nhau. Ví dụ $P=\{(0,1)\}$ và $Q=\{(0,1),(2,1)\}$ chỉ cần ghép 1 đơn vị ở 0. Hố tại 2 còn trống nhưng $T=1$ đã đủ.
+Với tổng mass dương bằng nhau cố định và ground distance là metric, EMD là metric trên các distribution. Khi hai tổng khác nhau, ta chỉ phải chuyển hết phần nhỏ hơn. Vì thế EMD với partial match có thể cho 0 dù hai bên khác nhau. Ví dụ $P=\{(0,1)\}$ và $Q=\{(0,1),(2,1)\}$ chỉ cần ghép 1 đơn vị ở 0. Hố tại 2 còn trống nhưng $T=1$ đã đủ.
 
 # Mahalanobis distance (mức A)
 
@@ -384,7 +384,7 @@ D_M=\sqrt{\frac{(\Delta x)^2}{\sigma_{xx}}+
 $$
 
 > [!ex] Tính tay với diagonal covariance
-> Cho mean $(0,0)$ và $S=\operatorname{diag}(4,1)$. Hai standard deviation là 2 và 1. Điểm $(2,0)$ cách mean $2/2=1$, điểm $(0,2)$ cách mean $2/1=2$. Euclidean distance đều bằng 2. Slide tóm tắt đúng ý này: về Euclidean thì $\Delta x=\Delta y$, còn về thống kê thì $\Delta x<\Delta y$.
+> Cho mean $(0,0)$ và $S=\operatorname{diag}(4,1)$. Hai standard deviation là 2 và 1. Điểm $(2,0)$ cách mean $2/2=1$, điểm $(0,2)$ cách mean $2/1=2$. Euclidean distance đều bằng 2. Cùng lệch 2 pixel, theo chiều rộng ta chỉ đi một standard deviation, còn theo chiều cao ta đi tới hai. Vì thế điểm thứ hai xa mean hơn theo Mahalanobis distance.
 
 ## Khi các feature thay đổi cùng nhau
 
@@ -415,12 +415,12 @@ Tổng các bin luôn bằng 1 nên biết hai bin đầu là suy ra bin cuối.
 > [!ex] Tính tay
 > A trừ B còn $(0.3,-0.3)$. Chia cho $(0.1,0.2)$ được $(3,-1.5)$, nên $D_M=\sqrt{9+2.25}\approx3.3541$. A trừ C còn $(0.2,0)$, nên $D_M=2$.
 
-> [!warn] Standard deviation và outlier trong slide
-> Slide nói chia cho variance nhưng công thức đúng là $\Delta x/\sqrt{\sigma_{xx}}$ trước khi bình phương. Bỏ các phần tử ngoài diagonal chỉ chính xác khi chúng bằng 0.
+> [!warn] Standard deviation và outlier
+> Chia độ lệch cho standard deviation trước khi bình phương, tức dùng $\Delta x/\sqrt{\sigma_{xx}}$. Sau khi bình phương, mẫu số mới là variance $\sigma_{xx}$. Bỏ các phần tử ngoài diagonal chỉ chính xác khi chúng bằng 0.
 >
-> Slide cũng yêu cầu các biến phải là metric (interval level), tức hiệu của hai giá trị phải có nghĩa. Ví dụ, gán mã 1, 2, 3 cho ba loại áo không có nghĩa là loại 2 gần loại 1 hơn loại 3.
+> Hiệu của hai giá trị phải có nghĩa thì ta mới đo được độ lệch. Dữ liệu trên interval scale thỏa điều kiện này. Ví dụ, gán mã 1, 2, 3 cho ba loại áo không có nghĩa là loại 2 gần loại 1 hơn loại 3.
 >
-> Với $X$ theo multivariate Gaussian có mean và covariance thật đã biết, $S$ khả nghịch, chính **$D_M^2(X,\mu)$** theo $\chi^2_k$ với $k$ feature. Ta xét probability ở đuôi phải. Ví dụ $k=2$, $D_M^2=14$ cho $P(\chi^2_2\ge14)=e^{-7}\approx0.000912$. Theo threshold $0.001$ của slide, điểm này bị đánh dấu. Đây là lựa chọn threshold. Không tự áp dụng luật đó khi dữ liệu không Gaussian hoặc khi ước lượng tham số từ chính mẫu đang kiểm tra.
+> Với $X$ theo multivariate Gaussian có mean và covariance thật đã biết, $S$ khả nghịch, chính **$D_M^2(X,\mu)$** theo $\chi^2_k$ với $k$ feature. Ta xét probability ở đuôi phải. Ví dụ $k=2$, $D_M^2=14$ cho $P(\chi^2_2\ge14)=e^{-7}\approx0.000912$. Nếu chọn threshold $0.001$, ta đánh dấu điểm này là outlier vì $0.000912<0.001$. Việc chọn threshold tùy vào ứng dụng. Không tự áp dụng luật đó khi dữ liệu không Gaussian hoặc khi ước lượng tham số từ chính mẫu đang kiểm tra.
 
 # Hausdorff distance (mức A)
 
@@ -466,7 +466,7 @@ $$
 
 ## Distortion và sampling
 
-Định nghĩa trên phải thử mọi space $Z$ nên rất khó dùng. Slide đưa một cách nhìn tương đương chỉ cần hai map đi thẳng giữa hai shape, $\varphi:X\to Y$ và $\psi:Y\to X$. Hai map này không cần giữ nguyên distance. Ta đo xem chúng làm sai bao nhiêu. Ba hình cuối slide vẽ ba đại lượng sau. Slide gọi hai shape là $\mathcal S$ và $\mathcal Q$, bài viết $X$ và $Y$.
+Tìm một space $Z$ và hai isometric embedding phù hợp có thể rất khó. Ta có thể so trực tiếp các distance bên trong hai shape mà không cần dựng $Z$. Chọn hai map $\varphi:X\to Y$ và $\psi:Y\to X$. Lần này ta cho phép các map làm thay đổi distance. Ta đo **distortion** của từng map bằng sai lệch lớn nhất mà nó gây ra. Còn phải kiểm tra xem hai cách ghép điểm có nhất quán với nhau không. Đó là vai trò của đại lượng thứ ba dưới đây.
 
 $$
 \operatorname{dis}\varphi=\sup_{x,x'}|d_X(x,x')-d_Y(\varphi(x),\varphi(x'))|
@@ -480,7 +480,7 @@ $$
 \operatorname{dis}(\varphi,\psi)=\sup_{x,y}|d_X(x,\psi(y))-d_Y(y,\varphi(x))|
 $$
 
-Ở đây $\sup$ là upper bound nhỏ nhất, với tập hữu hạn chỉ cần lấy maximum. $\operatorname{dis}\varphi$ là sai lệch lớn nhất giữa một distance trong $X$ và distance của hai ảnh trong $Y$. Slide gọi đó là mức độ $X$ được embed vào $Y$ một cách isometric. $\operatorname{dis}\psi$ làm điều tương tự theo chiều ngược lại. Đại lượng thứ ba đo hai map còn cách việc là inverse của nhau bao xa. Đặt $y=\varphi(x)$ thì nó còn $d_X(x,\psi(\varphi(x)))$, tức độ lệch sau khi đi một vòng. Công thức tương đương là
+Ở đây $\sup$ là upper bound nhỏ nhất, với tập hữu hạn chỉ cần lấy maximum. $\operatorname{dis}\varphi$ so distance giữa hai điểm của $X$ với distance giữa hai ảnh của chúng trong $Y$. Nếu sai lệch lớn nhất bằng 0 thì $\varphi$ là một isometric embedding. $\operatorname{dis}\psi$ kiểm tra chiều ngược lại. Đại lượng thứ ba so hai distance khi ta chọn một điểm ở mỗi tập. Chẳng hạn, đặt $y=\varphi(x)$ thì $d_Y(y,\varphi(x))=0$. Biểu thức bên trong $\sup$ còn $d_X(x,\psi(\varphi(x)))$, tức độ lệch sau khi đi một vòng. Với mỗi cặp map, lấy sai lệch lớn nhất trong ba đại lượng. Tìm infimum qua mọi cặp map rồi chia đôi, ta được cùng distance như khi dùng embedding.
 
 $$
 d_{GH}(X,Y)=\tfrac12\inf_{\varphi,\psi}\max\{\operatorname{dis}\varphi,
@@ -490,14 +490,14 @@ $$
 > [!ex] Tính tay
 > Lấy lại $X=\{0,2\}$ và $Y=\{0,4\}$. Ghép đầu trái với trái, phải với phải, tức $\varphi(0)=0$, $\varphi(2)=4$, $\psi(0)=0$, $\psi(4)=2$. Khi đó $\operatorname{dis}\varphi=|2-4|=2$ và $\operatorname{dis}\psi=|4-2|=2$. Với $x=0,y=4$, hạng thứ ba là $|d_X(0,2)-d_Y(4,0)|=2$, các cặp khác không cho số lớn hơn. Maximum bằng 2, chia đôi được 1, khớp với kết quả tính bằng embedding.
 
-> [!warn] Hệ số 1/2 và các ghi chú trên slide
-> Công thức distortion trên slide **không có** hệ số $\tfrac12$. Dạng chuẩn trong sách của Burago, Burago và Ivanov có $\tfrac12$. Thiếu nó thì hai định nghĩa lệch nhau hai lần, như ví dụ vừa tính: embedding cho 1, maximum của ba distortion là 2. Slide cũng dùng lại hai chữ $\varphi,\psi$ cho hai embedding vào $Z$ ở định nghĩa đầu và cho hai map giữa hai shape ở định nghĩa sau. Đó là hai cặp map khác nhau.
+> [!warn] Vì sao cần hệ số 1/2?
+> Trong định nghĩa bằng embedding, cả hai map đều đi vào $Z$. Trong công thức distortion, hai map đi từ tập này sang tập kia. Xét hai cặp điểm trong $Z$. Nếu mỗi điểm của cặp này cách điểm tương ứng của cặp kia không quá $r$, theo triangle inequality, hai distance đo trong từng cặp có thể lệch tới $r+r=2r$. Ví dụ vừa tính đạt đúng mức này. Mỗi đầu lệch 1, còn độ dài hai đoạn lệch 2. Hệ số $\tfrac12$ trong công thức của Burago, Burago và Ivanov đưa distortion về cùng scale với Hausdorff distance trong $Z$.
 >
-> "Satisfies the metric axioms with $c=2$" không được slide giải thích. Cách hiểu theo sách của Bronstein, Bronstein và Kimmel là: nếu $d_{GH}(X,Y)\le\varepsilon$ thì có một map từ $X$ sang $Y$ với distortion không quá $2\varepsilon$ và ảnh của nó phủ $Y$ tới sai số $2\varepsilon$. Ngược lại, nếu có map như vậy với sai số $\varepsilon$ thì $d_{GH}\le2\varepsilon$. Số 2 chính là $c$.
+> Ta cũng có thể ước lượng $d_{GH}$ bằng một map duy nhất. Nếu $d_{GH}(X,Y)\le\varepsilon$ thì có một map từ $X$ sang $Y$ với distortion không quá $2\varepsilon$, sao cho mỗi điểm của $Y$ cách một điểm trong ảnh của map không quá $2\varepsilon$. Ngược lại, nếu tìm được một map thỏa cả hai điều kiện với sai số $\varepsilon$ thì $d_{GH}\le2\varepsilon$. Ở đây ta kiểm tra cả việc giữ distance giữa các điểm lẫn mức độ phủ kín $Y$.
 >
-> "Computation: intractable" nghĩa là phải tìm trên mọi cặp map. Số cặp tăng rất nhanh theo số điểm nên thực tế chỉ tính xấp xỉ.
+> Với hai tập hữu hạn, mỗi điểm của $X$ có thể ghép với bất kỳ điểm nào của $Y$, và chiều ngược lại cũng vậy. Thêm một điểm là phải xét thêm nhiều cách ghép. Vì thế khi tập điểm lớn, ta thường tìm một cặp map có distortion nhỏ để ước lượng distance thay vì thử hết mọi cặp.
 
-Dòng "consistent to sampling" trên slide là lý do ta được phép thay một bề mặt bằng một tập điểm mẫu. Gọi $X^r\subset X$ là một **$r$-covering**: mọi điểm của $X$ cách $X^r$ không quá $r$, và $X^r$ dùng metric thừa hưởng từ $X$. Chọn ngay $Z=X$ thì $d_{GH}(X,X^r)\le d_H^X(X,X^r)\le r$. Triangle inequality của $d_{GH}$ áp dụng theo hai chiều cho
+Để bớt số điểm phải so, ta có thể thay cả bề mặt bằng một tập điểm mẫu. Để chặn sai số, tìm điểm mẫu gần nhất với từng điểm trên bề mặt rồi lấy distance lớn nhất trong các distance vừa tìm. Gọi $X^r\subset X$ là một **$r$-covering**: mọi điểm của $X$ cách $X^r$ không quá $r$, và $X^r$ dùng metric thừa hưởng từ $X$. Chọn ngay $Z=X$ thì $d_{GH}(X,X^r)\le d_H^X(X,X^r)\le r$. Triangle inequality của $d_{GH}$ áp dụng theo hai chiều cho
 
 $$
 |d_{GH}(Y,X)-d_{GH}(Y,X^r)|\le r.
@@ -545,14 +545,14 @@ Thử đi từ A qua $M=(0.35,0.45,0.2)$ tới B. Nếu là metric thì cột đ
 
 Cả bốn đều vi phạm. Dễ thấy nhất là CvM. Khoảng hở CDF $0.3$ tách thành hai khoảng $0.15$, nên $0.3^2>2\cdot0.15^2$.
 
-# Ví dụ tính tay kiểu đề thi
+# Bài tập tổng hợp có lời giải
 
-> [!ex] Đề mẫu
+> [!ex] Bài tập
 > Two normalized histograms on bins $0,1,2$ are $P=(0.4,0.1,0.5)$ and $Q=(0.1,0.6,0.3)$.
 >
 > (a) Compute $L_1$, $L_2$, $L_\infty$ and histogram intersection. Check the relation between two of the scores.
 >
-> (b) Compute the slide's chi-square score, KS and the unweighted CvM score.
+> (b) Compute the symmetric chi-square score $D_{\chi^2}$ with the factor $1/2$, KS and the unweighted CvM score.
 >
 > (c) Using $d_{ij}=|i-j|$, give an optimal transport matrix from $P$ to $Q$. Compute EMD and justify optimality.
 >
@@ -593,16 +593,16 @@ Các ô không âm, tổng hàng là $P$, tổng cột là $Q$, tổng flow bằ
 > - Dùng chiều cao từng bin cho KS thay vì cộng dồn trước.
 > - Đổi chiều KL, bỏ qua bin có $p_i>0,q_i=0$ hoặc đổi cơ số log giữa chừng.
 > - Chọn intersection nhỏ nhất, hoặc quên hệ số $1/2$ trong chi-square.
-> - Chia phần chung cho tổng của ảnh thay vì tổng của mẫu $K$ trong $d_\cap$ của slide.
+> - Chia phần chung cho tổng của ảnh thay vì tổng của mẫu $K$ trong $d_\cap$.
 > - Chỉ đếm mass đi sang bin khác trong mẫu số EMD. Phần đứng yên vẫn là flow.
 > - Nhân với $S$ thay cho $S^{-1}$, hoặc quên căn khi tính Mahalanobis.
 > - Lấy cặp điểm xa nhau nhất cho Hausdorff. Phải tìm nearest neighbour trước và làm cả hai chiều.
 
 # Năm câu tự kiểm tra
 
-Đề bằng tiếng Anh như đề thi. Tự làm ra giấy trước rồi mới mở lời giải.
+Tự làm ra giấy trước rồi mới mở lời giải.
 
-1. On bins $0,1,2$, let $P=(0.5,0.5,0)$ and $Q=(0.5,0,0.5)$. Find $L_1$, intersection, the slide's chi-square score, KS and CvM. Compute QF using the matrix $K$ from this lesson.
+1. On bins $0,1,2$, let $P=(0.5,0.5,0)$ and $Q=(0.5,0,0.5)$. Find $L_1$, intersection, the symmetric chi-square score $D_{\chi^2}$ with the factor $1/2$, KS and CvM. Compute QF using the matrix $K$ from this lesson.
 2. On bins $0,1,2,3$, compare $P=(1,0,3,0)/4$ and $Q=(0,3,0,1)/4$. Find both means, variances and WMV for any fixed positive scales. What does this show about WMV?
 3. Let $P=(1,0,0)$ and $Q=(0.5,0.5,0)$. Using natural logs, compute both directions of KL, Jeffreys divergence and Rubner's JD. Why do the last two behave differently?
 4. On a line, $P=\{(0,1),(4,3)\}$ and $Q=\{(1,2),(3,1)\}$ list positions and masses. Use absolute distance. Give an optimal flow, check all four constraints and compute EMD. Where is mass left over?
@@ -652,19 +652,16 @@ Các ô không âm, tổng hàng là $P$, tổng cột là $Q$, tổng flow bằ
 | KL | $\sum_i p_i\ln(p_i/q_i)$, có hướng, có thể vô hạn |
 | Jeffrey (Rubner) | Cộng hai KL tới midpoint, bằng $2JS$, không phải metric |
 | Jeffreys | Cộng hai chiều KL trực tiếp, không phải metric |
-| Intersection | Cộng minimum, càng lớn càng giống. Slide: $d_\cap=1-\sum_i\min(h_i,k_i)/\sum_i k_i$. Với tổng 1, $1-S_\cap=L_1/2$ là metric |
+| Intersection | Cộng minimum, càng lớn càng giống. Với mẫu $K$, $d_\cap=1-\sum_i\min(h_i,k_i)/\sum_i k_i$. Với tổng 1, $1-S_\cap=L_1/2$ là metric |
 | Bin-by-bin, cross-bin | Bin-by-bin chỉ so cùng bin. Cross-bin (KS, CvM, QF, EMD) có tính quan hệ giữa các bin |
 | QF | $\sqrt{\delta^\top K\delta}$, metric với $K$ symmetric positive definite cố định |
 | EMD | Min work chia total flow. Metric khi cùng tổng dương cố định và ground distance là metric |
 | Flow | Không âm, không vượt supply, không vượt demand, chuyển hết tổng nhỏ hơn |
 | Mahalanobis | QF với $S^{-1}$, metric khi $S$ positive definite cố định. Tới mean là độ lớn multivariate z-score |
 | Hausdorff | Min rồi max, lấy cả hai chiều. Metric trên tập compact khác rỗng |
-| Gromov-Hausdorff | Infimum của Hausdorff qua isometric embedding, metric trên isometry class của space compact khác rỗng. Dạng distortion chuẩn có hệ số $\tfrac12$, slide không ghi |
+| Gromov-Hausdorff | Infimum của Hausdorff qua isometric embedding, metric trên isometry class của space compact khác rỗng. Hệ số $\tfrac12$ trong công thức distortion tính đến sai lệch ở cả hai đầu |
 
-# Mở rộng: tính EMD trên một trục bằng CDF
-
-> [!tip] Ngoài chương trình của thầy
-> Cách tính nhanh này không có trong slide và không thi.
+# Đi sâu hơn: tính EMD trên một trục bằng CDF
 
 Xét hai histogram tổng 1 trên các tâm $x_0<\ldots<x_{n-1}$, ground distance là absolute difference. Kẻ một vạch giữa $x_i$ và $x_{i+1}$. Bên trái có supply $F_P(i)$ và demand $F_Q(i)$. Nếu dư $0.2$ thì ít nhất $0.2$ phải qua vạch sang phải. Nếu thiếu thì phải chở ngược lại.
 
@@ -675,13 +672,10 @@ $$
 \sum_{i=0}^{n-2}|F_P(i)-F_Q(i)|(x_{i+1}-x_i)
 $$
 
-> [!ex] Tính lại đề mẫu
+> [!ex] Tính lại bài tập tổng hợp
 > Hiệu CDF là $(0.3,-0.2,0)$. Hai khoảng rộng 1 cho $0.3+0.2=0.5$. Nếu giữ chiều cao cột mà dời các tâm thành $(0,1,4)$ thì EMD thành $0.3\cdot1+0.2\cdot3=0.9$. KS và CvM của bài vẫn bằng $0.3$ và $0.13$ vì thứ tự bin không đổi.
 
-# Mở rộng: căn bậc hai của Jensen-Shannon divergence
-
-> [!tip] Ngoài chương trình của thầy
-> Phần này nằm ngoài chương trình và không thi.
+# Đi sâu hơn: căn bậc hai của Jensen-Shannon divergence
 
 Hai distribution có thể không có bin dương chung nào. Ta vẫn muốn một metric hữu hạn dựa trên coding. Với $M=(P+Q)/2$, ta luôn có $m_i\ge p_i/2$ và $m_i\ge q_i/2$. Mỗi tỉ số có tử dương trong JD vì thế không vượt 2. Mỗi KL tới $M$ nhiều nhất là $\ln2$, nên $0\le JS\le\ln2$.
 
@@ -692,7 +686,7 @@ Một kết quả sâu hơn là $\sqrt{JS}$ thỏa triangle inequality và là m
 
 # Đọc thêm
 
-- Rubner và cộng sự, [Empirical Evaluation of Dissimilarity Measures for Color and Texture](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) (2001), về WMV, KS, CvM, chi-square, KL, JD và QF. Phần lớn công thức histogram trên slide lấy từ bài này.
+- Rubner và cộng sự, [Empirical Evaluation of Dissimilarity Measures for Color and Texture](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/rubner-jcviu-01.pdf) (2001), về WMV, KS, CvM, chi-square, KL, JD và QF. Các tác giả so sánh cách những measure này xếp hạng ảnh theo màu và texture.
 - Swain và Ballard, Color Indexing, International Journal of Computer Vision (1991), nguồn gốc của histogram intersection.
 - Rubner, Tomasi và Guibas, [The Earth Mover’s Distance as a Metric for Image Retrieval](https://graphics.stanford.edu/courses/cs164-09-spring/Handouts/rubnerIjcv00.pdf) (2000), mục 2 đến 4 về histogram, signature và transport.
 - Chazal và cộng sự, [Gromov-Hausdorff Stable Signatures for Shapes using Persistence](https://geometrica.saclay.inria.fr/team/Fred.Chazal/papers/ccgmo-ghsss-09/ccgmo-ghsss-09.pdf) (2009), mục 2 về Hausdorff và Gromov-Hausdorff.

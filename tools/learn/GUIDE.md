@@ -1,6 +1,6 @@
 # How a Learn lesson is written
 
-Lessons in `src/learn/lessons/<subject>/` are the public course on the Learn page. Junior students use them as a trusted source, so the bar is high: correct, careful, complete, easy to follow, and led into step by step. Nothing should "fall from the sky": every formula is motivated before it appears, every new term is defined the first time it is used, and every idea gets a concrete example with real numbers.
+Lessons in `src/learn/lessons/<subject>/` are the public course on the Learn page. Junior students use them as a trusted source, so the bar is high: correct, careful, complete, easy to follow, and led into step by step. The site is the author's own textbook: the author has read how the best universities teach each topic and rewrites it in their own way. The page is the source. Never mention slides, a lecturer, a course syllabus, an exam, "the lecture", "thầy", or what is "in" or "outside" any programme. A reader who has never seen any course material must find every page complete on its own. Nothing should "fall from the sky": every formula is motivated before it appears, every new term is defined the first time it is used, and every idea gets a concrete example with real numbers.
 
 Read `src/learn/lessons/cv/2-edges-contours.md` and `cv/1-camera-calibration.md` before writing. They are the reference for tone, depth and layout.
 
@@ -36,11 +36,11 @@ translation: "cv/<N>-<slug>-en"
 
 1. A hook paragraph: a concrete situation that shows why the topic exists (what problem it solves), then one sentence on what the lesson covers.
 2. `> [!key] Bài này cần gì` (EN: `What you need`): earlier lessons it builds on, with links like `[0.3](/learn/cv/0-3-probability-statistics)`, and the A / B / C levels: A = must be able to compute by hand, B = understand and remember, C = read once.
-3. `> [!tip] Lộ trình` (EN: `Roadmap`): the path through the lesson in a few sentences, and which "Mở rộng" sections come after the memory card.
-4. The body, in the lecturer's order, one `#` section per big idea, `##` for steps. For each idea: why we need it, the intuition (often a picture), the definition / formula, then a small hand-worked example with numbers (`> [!ex] Tính tay`). Mark the level in the heading when it matters, for example `(mức C)`.
-5. Where the lecturer's slide has an unusual convention, a typo, a sign flip, or a formula that differs from the textbooks, say so in a `> [!warn]` and give both forms. Students will read the slides in the exam.
-6. `# Ví dụ tính tay kiểu đề thi` (EN: `An exam-style worked example`): one full multi-part problem in English with a full solution, then `> [!warn] Hay sai` (common mistakes).
-7. `# Năm câu tự kiểm tra` (EN: `Five self-check questions`): five questions in English, as in the exam, mostly hand-computable. Then one folded solution per question:
+3. `> [!tip] Lộ trình` (EN: `Roadmap`): the path through the lesson in a few sentences, and which deeper sections ("Đi sâu hơn") come after the memory card.
+4. The body, in the most natural teaching order, one `#` section per big idea, `##` for steps. For each idea: why we need it, the intuition (often a picture), the definition / formula, then a small hand-worked example with numbers (`> [!ex] Tính tay`). Mark the level in the heading when it matters, for example `(mức C)`.
+5. Where sources genuinely use different conventions (sign, normalisation, indexing, a factor 1/2), teach one clearly and add a `> [!warn] Ký hiệu khác nhau` (EN: `Different conventions`) giving the other form, attributed to the books or papers that use it. Never attribute anything to slides or a lecturer.
+6. `# Bài tập tổng hợp có lời giải` (EN: `A full worked problem`): one full multi-part problem in English with a full solution, then `> [!warn] Hay sai` (common mistakes).
+7. `# Năm câu tự kiểm tra` (EN: `Five self-check questions`): five questions in English, mostly hand-computable. Then one folded solution per question:
 
 ```
 > [!sol] Câu 1
@@ -49,7 +49,7 @@ translation: "cv/<N>-<slug>-en"
 
    (EN: `> [!sol] Question 1`). Check every number twice.
 8. `# Thẻ ghi nhớ` (EN: `Memory card`): a two-column table, one line per concept.
-9. `# Mở rộng: ...` (EN: `# Going further: ...`): 1 to 3 sections on material the lecturer does not teach but good courses do (Stanford CS131 / CS231A / CS231n, CMU 16-385 / 16-720, Cornell CS5670, MIT 6.8300, Szeliski "Computer Vision: Algorithms and Applications", Gonzalez and Woods, Prince "Computer Vision: Models, Learning, and Inference", Bishop, the original papers). Start each with one line saying it is outside the course and not examined.
+9. `# Đi sâu hơn: ...` (EN: `# Going deeper: ...`): 1 to 3 sections on related material that good courses teach (Stanford CS131 / CS231A / CS231n, CMU 16-385 / 16-720, Cornell CS5670, MIT 6.8300, Szeliski "Computer Vision: Algorithms and Applications", Gonzalez and Woods, Prince "Computer Vision: Models, Learning, and Inference", Bishop, the original papers). Teach them with the same care as the body; no disclaimer line.
 10. `# Đọc thêm` (EN: `Further reading`): a short list of real, checkable sources (course pages, book chapters, original papers with year). Do not invent titles or links.
 
 ## Callouts
@@ -68,6 +68,6 @@ Lessons need many pictures: a picture for each idea that is spatial, a step-by-s
 
 ## Accuracy
 
-- Follow the lecturer's notation and examples (the slides are the exam). Explain them better, do not replace them.
+- Use the standard notation of the main textbooks, consistent across lessons. Which parts matter for the author's own exam is reported to the author privately, never written on the page.
 - Every number in an example must be recomputed. Every claim about a method (year, authors, what it does) must be something you are sure of; when unsure, leave it out.
-- No content from the slides is copied as images; no slide files go into this repository.
+- Course slides may be read privately as one input among many, but nothing from them is copied (text or images) and no slide files go into this repository.

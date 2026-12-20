@@ -118,12 +118,12 @@ $$
 > [!ex] Parallax by hand
 > Keep the camera orientation and step 1 m right with focal length 100 pixels. Replace $X$ by $X-1$ in $u=100X/Z$ relative to the principal point. The shift is $-100/Z$ pixels with $Z$ in metres. A post at 2 m moves by $-50$, a wall at 10 m by $-10$. Two projections that coincided now lie 40 pixels apart. A function of the old pixel cannot return both answers. This change in relative position is **parallax**.
 
-## The four steps in the slides
+## The four steps of panorama stitching
 
 1. **Detect and describe.** Find keypoints. With SIFT from lesson [4](/learn/cv/4-sift-hog), each neighbourhood gets a vector describing local gradient directions, called a descriptor.
-2. **Match.** Measure Euclidean distances between descriptors. Call the two smallest distances $d_1\le d_2$. The slides reject a match if $d_1/d_2>0.8$. With $3,5$ the ratio is $0.6$, so keep it. With $9,10$ it is $0.9$, so reject it because two windows look almost equally good. If both vanish, discard the ambiguous tie.
+2. **Match.** Measure Euclidean distances between descriptors. Call the two smallest distances $d_1\le d_2$. Reject a match if $d_1/d_2>0.8$. With $3,5$ the ratio is $0.6$, so keep it. With $9,10$ it is $0.9$, so reject it because two windows look almost equally good. If both vanish, discard the ambiguous tie.
 3. **Estimate.** Run DLT on groups of four matches selected by RANSAC. Score by position error in the image.
-4. **Project.** Choose a common surface. For example, use image two as the reference, map image one onto it by $H$, then blend colours in the overlap. To map points of a region from image two back to image one as in the slides, use $H^{-1}$.
+4. **Project.** Choose a common surface. For example, use image two as the reference, map image one onto it by $H$, then blend colours in the overlap. To map points of a region from image two back to image one, use $H^{-1}$.
 
 > [!key] Two different tests
 > The ratio test asks which patch looks closest and how ambiguous the choice is. RANSAC asks whether the proposed position agrees with the common motion. A close descriptor match can still pick the wrong floor.
@@ -132,7 +132,7 @@ $$
 
 ## From one pair to two rows (level A)
 
-We know the pixels and want the nine entries of $H$. Multiply symbolically to see which numbers multiply each unknown. Stack by rows as in the slides, $h=(h_1,\ldots,h_9)^\top$. For $(u,v)\to(u',v')$ we need
+We know the pixels and want the nine entries of $H$. Multiply symbolically to see which numbers multiply each unknown. Stack by rows, $h=(h_1,\ldots,h_9)^\top$. For $(u,v)\to(u',v')$ we need
 
 $$
 Hx=\begin{bmatrix}h_1u+h_2v+h_3\\h_4u+h_5v+h_6\\h_7u+h_8v+h_9\end{bmatrix}
@@ -157,10 +157,10 @@ u&v&1&0&0&0&-uu'&-vu'&-u'\\
 \end{bmatrix}.
 $$
 
-> [!warn] The slides use the opposite signs
-> The slides write the two rows as $[-u,-v,-1,0,0,0,uu',vu',u']$ and $[0,0,0,-u,-v,-1,uv',vv',v']$. These are the rows above multiplied by $-1$. The right side is 0, so $Ah=0$ is unchanged and the same $h$ comes out. Either form is fine as long as you flip the **entire row**. The slides also write $x'=Hx$ with $x'=(w'u',w'v',w')^\top$. If you write $x'=(u',v',1)^\top$, use $x'\sim Hx$, meaning equal after dividing by the last coordinate.
+> [!warn] Course lecture: the opposite signs
+> The lecture writes the two rows as $[-u,-v,-1,0,0,0,uu',vu',u']$ and $[0,0,0,-u,-v,-1,uv',vv',v']$. These are the rows above multiplied by $-1$. The right side is 0, so $Ah=0$ is unchanged and the same $h$ comes out. Either form is fine as long as you flip the **entire row**. The lecture also writes $x'=Hx$ with $x'=(w'u',w'v',w')^\top$. If you write $x'=(u',v',1)^\top$, use $x'\sim Hx$, meaning equal after dividing by the last coordinate.
 
-Stacking $n$ pairs gives a $2n\times9$ matrix $A$ and $Ah=0$. Each pair supplies two equations and $H$ has 8 DoF, so we need at least $8/2=4$ pairs. This is why the slides say “four matched points”. For four pairs to determine a unique homography, each view needs four distinct points with no three collinear. Four points along a roof edge cannot tell us where a point below the roof will go. Near collinearity also makes the fit sensitive to noise.
+Stacking $n$ pairs gives a $2n\times9$ matrix $A$ and $Ah=0$. Each pair supplies two equations and $H$ has 8 DoF, so we need at least $8/2=4$ pairs. This is why a homography needs “four matched points”. For four pairs to determine a unique homography, each view needs four distinct points with no three collinear. Four points along a roof edge cannot tell us where a point below the roof will go. Near collinearity also makes the fit sensitive to noise.
 
 ## Solving all eight rows (level A)
 
@@ -227,9 +227,9 @@ One match off by 100 pixels can contribute $100^2=10000$ to a sum of squared dis
 > $$
 > d_i=\left\|\pi(Hx_i)-(u_i',v_i')^\top\right\|_2.
 > $$
-> Following the slides, $d_i<t$ makes the pair an **inlier** of this $H$, otherwise it is an **outlier**. The inliers form the **consensus set**.
+> If $d_i<t$, the pair is an **inlier** of this $H$, otherwise it is an **outlier**. The inliers form the **consensus set**.
 
-Predict $(20,15)$ and measure $(22,17)$ to get $d=\sqrt8\approx2.83$. With the slide's $t=3$ pixels this counts. Measuring $(23,15)$ gives $d=3$, excluded by strict $<$. Choose $t$ for the expected localisation error at the working resolution. Too small loses good matches, too large lets the wrong floor vote.
+Predict $(20,15)$ and measure $(22,17)$ to get $d=\sqrt8\approx2.83$. With $t=3$ pixels this counts. Measuring $(23,15)$ gives $d=3$, excluded by strict $<$. Choose $t$ for the expected localisation error at the working resolution. Too small loses good matches, too large lets the wrong floor vote.
 
 ## Algorithm (level A)
 
@@ -284,11 +284,11 @@ $$
 > [!warn] What the 99% refers to
 > For a small set, drawing without replacement within each sample from $M$ points with $I$ inliers gives $q=\binom I s/\binom M s$. The example gives $q=6/10$ instead of $(4/5)^2=0.64$. The same sample may recur on later trials. If $q=1$ one draw suffices, and if $q=0$ no finite $N$ works for $p>0$. A clean sample can still be degenerate or fit poorly due to noise. With two competing planes, the most popular one may be the wrong plane for our task.
 
-## The laser example in the slides (level C)
+## Example: steering a laser with a homography (level C)
 
-Homographies are not only for panoramas. Slide 9 photographs a corridor and warps the photo into a view straight from above, where the floor tiles are square again. This works because the floor is **one plane**, the first condition in the earlier section.
+Homographies are not only for panoramas. A photo of a corridor can be warped into a view straight from above, where the floor tiles are square again. This works because the floor is **one plane**, the first condition in the earlier section.
 
-Slide 10 uses the same idea to steer a laser range finder. Six cones stand on the floor. For each cone we know its pixel $(x_1,x_2)$ in the image, measured from the image centre $O$ and therefore possibly negative. We also know its true floor coordinates $(z_3,z_1)$ measured by the laser in mm. Six pairs give 12 equations, more than the 8 unknowns, so we solve for $H$ by DLT with SVD. After that any floor pixel converts to true coordinates, and then to the angle the laser beam must turn to hit that point.
+The same idea can steer a laser range finder. Six cones stand on the floor. For each cone we know its pixel $(x_1,x_2)$ in the image, measured from the image centre $O$ and therefore possibly negative. We also know its true floor coordinates $(z_3,z_1)$ measured by the laser in mm. Six pairs give 12 equations, more than the 8 unknowns, so we solve for $H$ by DLT with SVD. After that any floor pixel converts to true coordinates, and then to the angle the laser beam must turn to hit that point.
 
 $$
 \begin{bmatrix}z_3\\z_1\\1\end{bmatrix}\sim
@@ -301,10 +301,10 @@ $$
 > [!ex] By hand
 > Suppose $H$ times a pixel gives $(2400,1800,2)^\top$. Dividing by 2 gives $(z_3,z_1)=(1200,900)$ mm. The angle is $\arctan(900/1200)=\arctan0.75\approx0.644$ rad, about $36.9°$. If the point lies on the other side of the axis, $z_1=-900$, the angle is $-0.644$ rad.
 
-> [!warn] Reading the laser slide
-> - The slide writes $=$ between the two sides. Read it as $\sim$: multiply, divide by the third coordinate, and only then read $z_3,z_1$.
+> [!warn] Course lecture: the laser example
+> - The lecture writes $=$ between the two sides. Read it as $\sim$: multiply, divide by the third coordinate, and only then read $z_3,z_1$.
 > - The vector order is $(z_3,z_1)$ and the horizontal axis of the plot is $z_3$. Do not swap the numerator and denominator of the arctangent.
-> - The slide says “arctan($z_1/z_3$) or arctan($-z_1/z_3$) + π”. The second form equals $\pi-\theta$, the same ray with the angle measured from the opposite direction of the $z_3$ axis. The example gives $\pi-0.644\approx2.498$ rad. Which form to use depends on where the laser device puts its zero angle.
+> - The lecture says “arctan($z_1/z_3$) or arctan($-z_1/z_3$) + π”. The second form equals $\pi-\theta$, the same ray with the angle measured from the opposite direction of the $z_3$ axis. The example gives $\pi-0.644\approx2.498$ rad. Which form to use depends on where the laser device puts its zero angle.
 > - $\arctan$ only returns angles between $-\pi/2$ and $\pi/2$. If $z_3$ can be negative, use $\operatorname{atan2}(z_1,z_3)$ to keep the quadrant.
 > - The line “$z_2$: distance from the surface to laser device” is the height of the device above the floor. It does not appear in the angle formula.
 
@@ -312,7 +312,7 @@ $$
 
 ## From one face to several hypotheses
 
-In a panorama we ask where the whole wall goes. In the tracking slides the wall stays still while a person turns and walks. Given the position $(x,y)$ and size $(m,n)$ of the face in frame 1, find **that same face** in frame 2 and then frame 3. This is single-object tracking.
+In a panorama we ask where the whole wall goes. Now take a video in which the wall stays still while a person turns and walks. Given the position $(x,y)$ and size $(m,n)$ of the face in frame 1, find **that same face** in frame 2 and then frame 3. This is single-object tracking.
 
 The **state** $x_t$ contains what we want to know, for example face centre and width $(X,Y,b)$. A **measurement** $z_t$ is evidence in frame $t$, such as image colours. The **motion model** tells us where the object might go from its previous state. The **likelihood** $p(z_t\mid x_t)$ says how well a proposed state explains the observed image.
 
@@ -321,7 +321,7 @@ A person hidden behind a post could emerge on either side. The average of the tw
 > [!def] Particle filter
 > A **particle** is a proposed state $x_t^{(i)}$ with weight $w_t^{(i)}\ge0$. Weights sum to 1. The cloud approximates the **posterior** $p(x_t\mid z_{1:t})$, the state distribution after seeing frames through $t$. Sum weights in a region to estimate the probability of finding the object there.
 
-This is a Monte Carlo method, using random samples to approximate a distribution. It works with nonlinear motion models and non-Gaussian distributions with several peaks. The slides list several names for this one idea: Monte Carlo filter, survival of the fittest, Condensation (Isard and Blake, in vision), bootstrap filter, particle filter. We will compute the **bootstrap filter**, which also uses the motion model to draw new states.
+This is a Monte Carlo method, using random samples to approximate a distribution. It works with nonlinear motion models and non-Gaussian distributions with several peaks. This one idea goes by several names: Monte Carlo filter, survival of the fittest, Condensation (Isard and Blake, in vision), bootstrap filter, particle filter. We will compute the **bootstrap filter**, which also uses the motion model to draw new states.
 
 ## Why multiply by the likelihood?
 
@@ -337,17 +337,17 @@ The right side started less likely and has now taken the lead. The weight and no
 
 ## Initialisation and one cycle (level A)
 
-The slides initialise $N=500$ particles around a known centre $(x_1,y_1)$. For each, draw independent $a,b$ uniformly on $[-1,1]$ and set $(X,Y)=(x_1+da,y_1+db)$. With centre $(40,30)$, $d=10$ and draw $(0.6,-0.2)$ we get $(46,28)$. Each weight is $1/500=0.002$. We can add width to the state and let it change as the person approaches.
+Initialise $N=500$ particles around a known centre $(x_1,y_1)$. For each, draw independent $a,b$ uniformly on $[-1,1]$ and set $(X,Y)=(x_1+da,y_1+db)$. With centre $(40,30)$, $d=10$ and draw $(0.6,-0.2)$ we get $(46,28)$. Each weight is $1/500=0.002$. We can add width to the state and let it change as the person approaches.
 
 1. **Predict.** Draw a new state from $p(x_t\mid x_{t-1}^{(i)},u_{t-1})$ for each old state. Here $u_{t-1}$ is a known control if available. For instance add the expected displacement and a random perturbation.
-2. **Weight.** Compare each patch to a **template**, a reference crop of the face. The slides use distance between mean intensities. Small distances should give high likelihoods, for instance $L_i=\exp(-d_i^2/(2\sigma^2))$. At $d_i=0$ we get $L_i=1$, at $d_i=2\sigma$ only $e^{-2}\approx0.135$. Set $\tilde w_i=w_{t-1}^{(i)}L_i$.
+2. **Weight.** Compare each patch to a **template**, a reference crop of the face. A simple choice is the distance between mean intensities. Small distances should give high likelihoods, for instance $L_i=\exp(-d_i^2/(2\sigma^2))$. At $d_i=0$ we get $L_i=1$, at $d_i=2\sigma$ only $e^{-2}\approx0.135$. Set $\tilde w_i=w_{t-1}^{(i)}L_i$.
 3. **Normalise.** Divide by the total, $w_i=\tilde w_i/\sum_j\tilde w_j$. Read out the result now. For the posterior mean use $\sum_i w_ix_t^{(i)}$. If the sum is zero, check numerical issues or reacquire the object over a wider area before dividing.
 4. **Resample.** Draw $N$ times with replacement according to the weights. One state may get several copies while another disappears. Each copy starts with $1/N$. New process noise can send copies in different directions at the next prediction.
 
-The pseudocode in the slides packs these four jobs into one loop over particles $i$. Line 4 picks a parent particle by the old weights (resample). Line 5 draws a new state from the motion model (predict). Line 6 sets the weight to the likelihood. Line 7 accumulates the weights into $\eta$, and line 10 divides every weight by $\eta$ (normalise). $S_t$ is the set of state and weight pairs at frame $t$.
+The usual pseudocode packs these four jobs into one loop over particles $i$. First pick a parent particle by the old weights (resample). Next draw a new state from the motion model (predict). Then set the weight to the likelihood and accumulate the weights into $\eta$. After the loop, divide every weight by $\eta$ (normalise). $S_t$ is the set of state and weight pairs at frame $t$.
 
-> [!warn] Why do the slides show two weight formulas?
-> The first pseudocode **resamples before prediction** from the old weights. Parent selection already accounts for them, so $\tilde w_i=L_i$ suffices. Sequential Importance Sampling (SIS) also covers the case without resampling, which needs $\tilde w_i=w_{t-1}^{(i)}L_i$ when sampling from the motion model. Moving the end-of-frame resampling to the start of the next frame is the same draw. Do not multiply by the parent's weight again after selecting by that weight. Read “ISI” in the tactics list alongside SIS. On the Particle Calculation page the slide says “Draw … by distribution $u_{t-1}$” and mixes the indices $k$ and $t$. Read it as drawing from the motion model $p(x_k\mid x_{k-1},u_{k-1})$. The $\approx$ sign before a weight means the weight is not normalised yet.
+> [!warn] Course lecture: why two weight formulas?
+> The lecture's first pseudocode **resamples before prediction** from the old weights. Parent selection already accounts for them, so $\tilde w_i=L_i$ suffices. The Sequential Importance Sampling (SIS) part also covers the case without resampling, which needs $\tilde w_i=w_{t-1}^{(i)}L_i$ when sampling from the motion model. Moving the end-of-frame resampling to the start of the next frame is the same draw. Do not multiply by the parent's weight again after selecting by that weight. Read “ISI” in the tactics list alongside SIS. In the Particle Calculation part the lecture says “Draw … by distribution $u_{t-1}$” and mixes the indices $k$ and $t$. Read it as drawing from the motion model $p(x_k\mid x_{k-1},u_{k-1})$. The $\approx$ sign before a weight means the weight is not normalised yet.
 
 ## Four particles along a pixel row
 
@@ -369,13 +369,13 @@ $$
 
 ![Prediction moves the four positions right. Dot area shows weight. Three draws land in the interval for 4 and one in the interval for 6.](figures/cv17g-particles-en.svg)
 
-**CSW** means cumulative sum of weights, $C_k=\sum_{i=1}^k w_i$. Divide a unit ruler into four intervals of lengths equal to the weights. Draw $u$ uniformly in $[0,1)$ and take the first index with $C_k>u$. For instance $u=0.66$ passes $0.1$ but falls short of $0.7$, selecting $k=2$ at position 4. The slides write this rule as $t=\arg\min_k\{CSW(k)>u_i\}$. That $t$ is the index of the chosen particle, not time.
+**CSW** means cumulative sum of weights, $C_k=\sum_{i=1}^k w_i$. Divide a unit ruler into four intervals of lengths equal to the weights. Draw $u$ uniformly in $[0,1)$ and take the first index with $C_k>u$. For instance $u=0.66$ passes $0.1$ but falls short of $0.7$, selecting $k=2$ at position 4. This rule is also written as $t=\arg\min_k\{CSW(k)>u_i\}$. That $t$ is the index of the chosen particle, not time.
 
 For $0.14,0.40,0.66,0.84$ the indices are $2,2,2,3$. The new cloud is $4,4,4,6$, each weight $0.25$. Its mean is $4.5$. Random sampling caused the change from $4.6$, which is why we usually read the mean before resampling.
 
 ## Adaptive templates and background detection (level B)
 
-As the head turns from $23°$ to $45°$ in the slides, one cheek can disappear. If every particle is compared with one frontal view, adding particles cannot fix a poor template.
+As the head turns from $23°$ to $45°$, one cheek can disappear. If every particle is compared with one frontal view, adding particles cannot fix a poor template.
 
 - **Adaptive template.** Try the main template first. If the match is weak, test sub-templates A, B, C storing other poses. Promote B if it fits well and the motion makes sense. Register new templates only when localisation is reliable, or the tracker can learn the background and wander off (**drift**).
 - **Background detection.** For a fixed camera build a histogram over time at each pixel $(i,j)$. Use the most frequent level $f_1$ as the background. Compare the new frame with this background to limit the search region. A stationary face-like texture gets lower priority than a newly changed region.
@@ -395,7 +395,7 @@ With a Gaussian initial state, linear models and independent Gaussian noises, th
 
 ## State and measurement (level A)
 
-Let $x_t$ be the true state and $z_t$ the measurement. Two things can go wrong between frames. The ball may depart from steady motion. Even for perfectly steady motion, finite resolution or an ambiguous background can mislead the detector. The slides sort them into two groups: errors in the **measurement** (imprecise instruments, ambiguity, finite resolution) and errors in the **model** (imprecise modelling, and a previous state that was already uncertain). Their answer is “tolerate the noise”: do not try to remove the noise, describe it with covariances and compute with it. Write the two effects as two separate equations.
+Let $x_t$ be the true state and $z_t$ the measurement. Two things can go wrong between frames. The ball may depart from steady motion. Even for perfectly steady motion, finite resolution or an ambiguous background can mislead the detector. They fall into two groups: errors in the **measurement** (imprecise instruments, ambiguity, finite resolution) and errors in the **model** (imprecise modelling, and a previous state that was already uncertain). The answer is to “tolerate the noise”: do not try to remove the noise, describe it with covariances and compute with it. Write the two effects as two separate equations.
 
 $$
 \begin{aligned}
@@ -413,8 +413,8 @@ $$
 | $R=\operatorname{cov}(v_t)$ | Measurement noise covariance, uncertainty in a reading |
 | $P$ | Estimation error covariance of the current state estimate |
 
-> [!warn] Translating the notation in the slides
-> The slides write $a_i=Aa_{i-1}+Bu_{i-1}+w_{i-1}$ and $x_i=Ha_i+v_i$. Thus slide $a_i$ is our state $x_t$, **slide $x_i$ is our measurement $z_t$**, and $A=F$. The slides merge $C=Bu_{i-1}$ and treat it as a constant. They use an overbar for the prior, $\bar a_i=\hat x_t^-$ and $\bar P_i=P_t^-$, while $\hat a_i$ and $P_i$ are the posterior. From here on $H$ is a possibly rectangular measurement matrix. The earlier homography has served its purpose.
+> [!warn] Course lecture: Kalman notation
+> The lecture writes $a_i=Aa_{i-1}+Bu_{i-1}+w_{i-1}$ and $x_i=Ha_i+v_i$. Thus lecture $a_i$ is our state $x_t$, **lecture $x_i$ is our measurement $z_t$**, and $A=F$. The lecture merges $C=Bu_{i-1}$ and treats it as a constant. It uses an overbar for the prior, $\bar a_i=\hat x_t^-$ and $\bar P_i=P_t^-$, while $\hat a_i$ and $P_i$ are the posterior. From here on $H$ is a possibly rectangular measurement matrix. The earlier homography has served its purpose.
 
 Assume zero-mean noises independent over time, of each other and of the initial state. Initialise $\hat x_0,P_0$ from prior knowledge. If position is fairly certain but speed unknown, use a large velocity variance. Obtain $Q,R$ from modelling or data. For example, a detector with standard deviation 2 pixels gives $R=4$ square pixels for a scalar reading. These statistics can be revised as suitable data arrive.
 
@@ -452,7 +452,7 @@ $$
 > [!key] Check the dimensions
 > With $n$ state components and $m$ measurements, $F,P,Q$ are $n\times n$, $H$ is $m\times n$, $S,R$ are $m\times m$ and $K$ is $n\times m$. Every $P$ on the right side of the gain and update formulas is the **prior** $P_t^-$.
 
-The slides write the same five formulas in their own notation, the first two lines as the “Prediction Phase” and the last three as the “Correction Phase”. You should recognise both forms.
+The course lecture writes the same five formulas in its own notation, the first two lines as the “Prediction Phase” and the last three as the “Correction Phase”. You should recognise both forms.
 
 $$
 \begin{aligned}
@@ -466,12 +466,12 @@ $$
 
 ![The Kalman filter loop. Predict uses the model and Q to produce the prior. Update uses the measurement z and R to produce the posterior. The posterior returns as the starting point for the next frame.](figures/cv17o-loop-en.svg)
 
-The startup order in the slides: define $A,H,C$, set $P_0$ and $\hat a_0$, define $Q,R$. The first computation is $\bar P_1=AP_0A^\top+Q$, then $K_1$, then the update, then the same again for frame 2.
+The startup order: define $A,H,C$, set $P_0$ and $\hat a_0$, define $Q,R$. The first computation is $\bar P_1=AP_0A^\top+Q$, then $K_1$, then the update, then the same again for frame 2.
 
-> [!warn] Three places to watch on the Kalman slides
-> - In the gain formula the slides write $H_i^\top$ in one place and $H^\top$ in another. Both are the same matrix $H$.
+> [!warn] Course lecture: three places to watch in the Kalman part
+> - In the gain formula the lecture writes $H_i^\top$ in one place and $H^\top$ in another. Both are the same matrix $H$.
 > - “Startup of recursion” says “Initialize $\bar a_0$”. What we initialise is the first estimate $\hat a_0$ together with $P_0$, because no prediction exists at step 0. That list also uses the number 3 twice.
-> - The slides write $P_i=E[(a_i-\hat a_i)(a_i-\hat a_i)^\top]$ and say the equations “are found by optimizing $P_i$”. This means choosing $K_i$ so that the sum of the variances on the diagonal of $P_i$ is smallest. The next section does that optimisation for the scalar case.
+> - The lecture writes $P_i=E[(a_i-\hat a_i)(a_i-\hat a_i)^\top]$ and says the equations “are found by optimizing $P_i$”. This means choosing $K_i$ so that the sum of the variances on the diagonal of $P_i$ is smallest. The next section does that optimisation for the scalar case.
 
 ## Why this gain? (level B)
 
@@ -485,8 +485,8 @@ Setting the derivative $-2(1-k)P^-+2kR=0$ gives $k=P^-/(P^-+R)$, exactly the sca
 
 ![Same prediction at 10 and observation at 12. Raising R from 1 to 9 shifts the posterior from 11.5 to 10.5 and broadens it.](figures/cv17i-gain-en.svg)
 
-> [!warn] “Optimal” in the slides
-> The slides call the Kalman filter “optimal” because it uses three sources of information: knowledge of the system and the measuring device ($F$, $H$), the statistical description of noises and uncertainty ($Q$, $R$), and the initial conditions ($\hat x_0$, $P_0$). More precisely: under the linear Gaussian assumptions above with correct statistics, the filter gives the conditional mean, optimal in mean squared error. With only first and second moments and the appropriate uncorrelated errors, the usual optimality claim is within affine estimators. A detector locking onto the wrong object does not automatically produce small Gaussian noise.
+> [!warn] Course lecture: the word “optimal”
+> The lecture calls the Kalman filter “optimal” because it uses three sources of information: knowledge of the system and the measuring device ($F$, $H$), the statistical description of noises and uncertainty ($Q$, $R$), and the initial conditions ($\hat x_0$, $P_0$). More precisely: under the linear Gaussian assumptions above with correct statistics, the filter gives the conditional mean, optimal in mean squared error. With only first and second moments and the appropriate uncorrelated errors, the usual optimality claim is within affine estimators. A detector locking onto the wrong object does not automatically produce small Gaussian noise.
 
 ## Constant velocity in 1D, two complete steps (level A)
 
@@ -559,11 +559,11 @@ $$
 
 Check the top left entry. After update it equals $(1-K_{t,1})P_{t,11}^-$ in this example, giving $0.25(3)=0.75$ and $0.2(4)=0.8$. Both covariances remain symmetric. If frame 3 has no reliable measurement, predict only. Position is $14.1$ and position variance rises to $0.8+2(0.4)+1.95+1=4.55$. Never substitute an invented zero measurement.
 
-## The 2D Ball Tracking slides (level B)
+## The 2D Ball Tracking example (level B)
 
-The slides end the Kalman part with a concrete problem: given a time-ordered image sequence and the ball's position in one image, track the ball. The image is 2D but the slides assume the ball is always visible and moves horizontally in one direction, so one coordinate is enough. To use a Kalman filter we must answer two questions: what goes into the state, and where the measurement comes from. The slides choose the state $a=(x,r,\dot x,\ddot x)^\top$ for horizontal centre, radius, velocity and acceleration. The measurement comes from matching the ball near its predicted position.
+We end the Kalman part with a concrete problem: given a time-ordered image sequence and the ball's position in one image, track the ball. The image is 2D but we assume the ball is always visible and moves horizontally in one direction, so one coordinate is enough. To use a Kalman filter we must answer two questions: what goes into the state, and where the measurement comes from. Choose the state $a=(x,r,\dot x,\ddot x)^\top$ for horizontal centre, radius, velocity and acceleration. The measurement comes from matching the ball near its predicted position.
 
-Read the slide's one-frame matrix row by row. Row one is $x'=x+\dot x$. Row two keeps the radius. Row three is $\dot x'=\dot x+\ddot x$. Row four keeps the acceleration.
+Read the one-frame matrix row by row. Row one is $x'=x+\dot x$. Row two keeps the radius. Row three is $\dot x'=\dot x+\ddot x$. Row four keeps the acceleration.
 
 $$
 A=\begin{bmatrix}
@@ -571,12 +571,12 @@ A=\begin{bmatrix}
 \end{bmatrix},\qquad \bar a_i=A\hat a_{i-1}+C.
 $$
 
-For example $\hat a=(10,3,2,1)^\top$ gives $(12,3,3,1)^\top$ before adding $C$. The slides give $C=(0,0,0,6)^\top$. Adding that column makes the new acceleration $1+6=7$, and it grows by 6 at every frame.
+For example $\hat a=(10,3,2,1)^\top$ gives $(12,3,3,1)^\top$ before adding $C$. The example uses $C=(0,0,0,6)^\top$. Adding that column makes the new acceleration $1+6=7$, and it grows by 6 at every frame.
 
-> [!warn] Three checks on the ball slides
-> - The Problem Abstraction page describes the state as “position (center), radius, and maximum movement acceleration”, while the next page says “[x-center, radius, speed, acceleration]”. Use the four-component version because it matches the $4\times4$ matrix $A$. The 6 in $C$ probably stands for the “maximum acceleration”, but adding 6 to the acceleration at every frame makes it grow without limit. In a hand calculation, simply follow the $A$ and $C$ you are given.
+> [!warn] Course lecture: three checks on the ball example
+> - The Problem Abstraction part describes the state as “position (center), radius, and maximum movement acceleration”, while the detailed description says “[x-center, radius, speed, acceleration]”. Use the four-component version because it matches the $4\times4$ matrix $A$. The 6 in $C$ probably stands for the “maximum acceleration”, but adding 6 to the acceleration at every frame makes it grow without limit. In a hand calculation, simply follow the $A$ and $C$ you are given.
 > - Row one uses $x'=x+\dot x$ (Euler with unit step). For acceleration held constant throughout the interval, exact kinematics give $x'=x+\dot x+\ddot x/2$, first row $[1,0,1,1/2]$. The example would give $12.5$.
-> - The slides give $P_0=100I_4$, $Q=0.01I_4$ and draw $H$ as a $4\times4$ matrix whose only nonzero entry is the top left 1, while $R$ is $2\times2$. A $4\times4$ matrix $HP^-H^\top$ cannot be added to a $2\times2$ matrix $R$. If horizontal centre and radius are measured, **one consistent choice under that assumption** is
+> - The lecture gives $P_0=100I_4$, $Q=0.01I_4$ and draw $H$ as a $4\times4$ matrix whose only nonzero entry is the top left 1, while $R$ is $2\times2$. A $4\times4$ matrix $HP^-H^\top$ cannot be added to a $2\times2$ matrix $R$. If horizontal centre and radius are measured, **one consistent choice under that assumption** is
 > $$
 > H=\begin{bmatrix}1&0&0&0\\0&1&0&0\end{bmatrix},
 > \quad R=\begin{bmatrix}0.28&0.0045\\0.0045&0.0045\end{bmatrix}.
@@ -591,7 +591,7 @@ In lesson [12](/learn/cv/12-multi-object-tracking), SORT keeps a Kalman filter p
 
 ## Moving towards the crowd (level A)
 
-A Kalman filter needs a measurement. Suppose we are tracking a red shirt. In the new frame we see many red pixels but have no centre yet. Place a window around the old position. If red pixels cluster on the right, move the centre right, then **recompute in the new window**. Repeat until the window stops moving. That is mean-shift. The slides describe it as an iterative algorithm that shifts a point to the average of the data points in its neighbourhood, useful for clustering, mode seeking, density estimation and tracking.
+A Kalman filter needs a measurement. Suppose we are tracking a red shirt. In the new frame we see many red pixels but have no centre yet. Place a window around the old position. If red pixels cluster on the right, move the centre right, then **recompute in the new window**. Repeat until the window stops moving. That is mean-shift. In general, mean-shift is an iterative algorithm that shifts a point to the average of the data points in its neighbourhood, useful for clustering, mode seeking, density estimation and tracking.
 
 First ignore colour and keep only positions. We have $n$ data points $x_i$ in $d$ dimensions. We stand at $x$ and want the average of the nearby points. We need a function that says how much each point counts depending on how far it is from $x$. That function is the **kernel** $K$.
 
@@ -603,7 +603,7 @@ First ignore colour and keep only positions. We have $n$ data points $x_i$ in $d
 
 The simplest kernel is the **flat kernel**: $K=1$ if the data point lies within $h$ of $x$, and 0 otherwise. Then $m(x)$ is the ordinary mean of the points inside the window. The radius $h$ is the **bandwidth**. An empty window makes the denominator zero and leaves no direction to follow, so widen the window or search again.
 
-The slides add one more idea: if sample means are computed at several points, each iteration updates all of them simultaneously. That is how mean-shift does clustering. Let every point move, and the points that stop at the same place belong to the same cluster.
+One more idea: if sample means are computed at several points, each iteration updates all of them simultaneously. That is how mean-shift does clustering. Let every point move, and the points that stop at the same place belong to the same cluster.
 
 ## Mean-shift in 1D (level A)
 
@@ -623,13 +623,13 @@ At $x=2$ the right endpoint is $4.4$, so both 4s have just entered. The sum $14$
 
 ## Kernels and profiles (level B)
 
-The flat kernel treats every point in the window alike. We may want points near the centre to count more than points at the rim. The usual kernels depend only on the distance to the centre, so the slides write
+The flat kernel treats every point in the window alike. We may want points near the centre to count more than points at the rim. The usual kernels depend only on the distance to the centre, so we write
 
 $$
 K(x)=k(\|x\|^2).
 $$
 
-The one-variable function $k$ is the **profile** of $K$. The slides require $k$ to be nonnegative, nonincreasing (a farther point must not count more), piecewise continuous and of finite integral. With a bandwidth $h$, replace $x$ by $(x-x_i)/h$. Let $r$ be the squared distance divided by $h^2$. The three kernels in the slides are
+The one-variable function $k$ is the **profile** of $K$. We require $k$ to be nonnegative, nonincreasing (a farther point must not count more), piecewise continuous and of finite integral. With a bandwidth $h$, replace $x$ by $(x-x_i)/h$. Let $r$ be the squared distance divided by $h^2$. The three common kernels are
 
 | Kernel | $K(x)$ | Profile $k(r)$ |
 |---|---|---|
@@ -639,7 +639,7 @@ The one-variable function $k$ is the **profile** of $K$. The slides require $k$ 
 
 $C_d$ is the volume of the unit sphere in $d$ dimensions. In 1D that is the length of $[-1,1]$, so $C_1=2$ and $K_E(x)=\frac34(1-x^2)$. In 2D, $C_2=\pi$ and $K_E(x)=\frac2\pi(1-\|x\|^2)$. These constants give the kernel unit mass.
 
-Finally the slides define a second kernel $G(x)=g(\|x\|^2)$ with
+Finally, define a second kernel $G(x)=g(\|x\|^2)$ with
 
 $$
 g(r)=-\frac{dk(r)}{dr}.
@@ -651,7 +651,7 @@ The minus sign makes $g\ge0$, because $k$ is nonincreasing. The Epanechnikov pro
 
 ## Why does averaging climb to a peak? (level B)
 
-Why do the slides need $g$? Because it tells us what mean-shift is climbing. To see where points crowd together, put a small bump shaped like the kernel $K$ on each data point and add them up. This is the **kernel density estimate** (KDE)
+Why do we need $g$? Because it tells us what mean-shift is climbing. To see where points crowd together, put a small bump shaped like the kernel $K$ on each data point and add them up. This is the **kernel density estimate** (KDE)
 
 $$
 \hat f(x)=\frac{1}{nh^d}\sum_{i=1}^n
@@ -683,14 +683,14 @@ $$
 
 The same calculation at $1.5$, $2$ and $2.8$ gives $0.1314$, $0.1700$ and $0.1989$. The density rises at every step, and $2.8$ is indeed the peak of the curve in the figure. Starting at 9 we stay on the lower peak, $\hat f(9)\approx0.0521$.
 
-> [!warn] The word kernel plays two roles in the slides
-> The definition page writes $m(x)$ with $K(x-x_i)$. The Tracking Algorithm page writes the shift with $g$. The two pages agree once you read them this way: the kernel inside the **averaging** is $G$, while the kernel that builds the **density** (and the colour histograms in the next section) is $K$ with profile $k$. If a problem gives Epanechnikov as $k$, the average is the plain mean inside the window. If a problem gives the flat kernel directly in the formula for $m(x)$, the computation is the same. The slides also note that the Epanechnikov kernel minimises the mean square error of the density estimate, while the Gaussian is the more commonly used kernel.
+> [!warn] Course lecture: the word kernel plays two roles
+> The definition part writes $m(x)$ with $K(x-x_i)$. The Tracking Algorithm part writes the shift with $g$. The two parts agree once you read them this way: the kernel inside the **averaging** is $G$, while the kernel that builds the **density** (and the colour histograms in the next section) is $K$ with profile $k$. If a problem gives Epanechnikov as $k$, the average is the plain mean inside the window. If a problem gives the flat kernel directly in the formula for $m(x)$, the computation is the same. The lecture also notes that the Epanechnikov kernel minimises the mean square error of the density estimate, while the Gaussian is the more commonly used kernel.
 
 ## Mean-shift tracking with colour histograms (level A)
 
-Back to the red shirt. The method of Comaniciu, Ramesh and Meer that the slides summarise has three ideas: model the object by its colour distribution, find the object in a new frame by matching colour distributions, and use mean-shift to move the window to the best match. So we need three things: the histogram of the model, the histogram at the position being tested, and a similarity measure between two histograms.
+Back to the red shirt. The method of Comaniciu, Ramesh and Meer has three ideas: model the object by its colour distribution, find the object in a new frame by matching colour distributions, and use mean-shift to move the window to the best match. So we need three things: the histogram of the model, the histogram at the position being tested, and a similarity measure between two histograms.
 
-**Object model.** In the first frame take the object's pixels, put the origin at the object centre and rescale so the radius is 1 (the slides write $h=1$). Call the pixel locations $x_i$ for $i=1,\ldots,n$. Divide colours into $m$ bins, with $b(x_i)$ the bin of the colour at pixel $x_i$. Pixels at the rim are likely to be background, so each pixel contributes $k(\|x_i\|^2)$ instead of a full vote, more near the centre. The probability of colour $u$ in the model is
+**Object model.** In the first frame take the object's pixels, put the origin at the object centre and rescale so the radius is 1 (that is, $h=1$). Call the pixel locations $x_i$ for $i=1,\ldots,n$. Divide colours into $m$ bins, with $b(x_i)$ the bin of the colour at pixel $x_i$. Pixels at the rim are likely to be background, so each pixel contributes $k(\|x_i\|^2)$ instead of a full vote, more near the centre. The probability of colour $u$ in the model is
 
 $$
 q_u=C\sum_{i=1}^n k(\|x_i\|^2)\,\delta(b(x_i)-u),
@@ -708,7 +708,7 @@ $$
 
 $C_h$ is the reciprocal of the sum of those $k$ values.
 
-**Similarity.** The slides use the **Bhattacharyya coefficient**
+**Similarity.** Use the **Bhattacharyya coefficient**
 
 $$
 \rho(p(y),q)=\sum_{u=1}^m\sqrt{p_u(y)\,q_u}.
@@ -724,7 +724,7 @@ $$
 
 The part of $\rho$ that can change then looks like a KDE over pixel positions, where pixel $i$ carries weight $w_i$. We climb this KDE by mean-shift with $g$ as in the previous section.
 
-**Tracking algorithm.** Given the model $\{q_u\}$ and the target location $y$ in the previous frame, the slides list six steps.
+**Tracking algorithm.** Given the model $\{q_u\}$ and the target location $y$ in the previous frame, the algorithm has six steps.
 
 1. Use $y$ as the initial location in the current frame.
 2. Compute $\{p_u(y)\}$ and $\rho(p(y),q)$.
@@ -739,10 +739,10 @@ z=\frac{\sum_{i=1}^{n_h} w_i\,g(r_i)\,y_i}
 \qquad r_i=\left\|\frac{y-y_i}{h}\right\|^2.
 $$
 
-> [!warn] The step 3 formula in the slides has no weights
-> The slides write $z=\sum_i g(r_i)\,y_i\big/\sum_i g(r_i)$, without $w_i$. Computed literally, colour plays no part in the shift. With a flat $g$ and a window symmetric about $y$, the mean pixel position is $y$ itself and the window never moves. The original paper by Comaniciu, Ramesh and Meer has $w_i=\sqrt{q_u/p_u(y)}$ in both numerator and denominator, as in the formula above. In the exam, write the slide formula and add $w_i$ if the question asks how colour affects the shift.
+> [!warn] Course lecture: the step 3 formula has no weights
+> The lecture writes $z=\sum_i g(r_i)\,y_i\big/\sum_i g(r_i)$, without $w_i$. Computed literally, colour plays no part in the shift. With a flat $g$ and a window symmetric about $y$, the mean pixel position is $y$ itself and the window never moves. The original paper by Comaniciu, Ramesh and Meer has $w_i=\sqrt{q_u/p_u(y)}$ in both numerator and denominator, as in the formula above. In the exam, write the lecture's formula and add $w_i$ if the question asks how colour affects the shift.
 
-The slides add some practical remarks. Step 3 only considers the pixels in a window whose size follows $h$. Step 5 validates that the new location really matches better, and tests show it is needed only about 0.1% of the time. Steps 5 and 6 can stop when $y$ and $z$ round to the same pixel. To track an object that changes size, vary the radius $h$. The original paper reruns with $h$ larger and smaller by 10% and keeps the value with the largest $\rho$.
+Some practical remarks. Step 3 only considers the pixels in a window whose size follows $h$. Step 5 validates that the new location really matches better, and tests show it is needed only about 0.1% of the time. Steps 5 and 6 can stop when $y$ and $z$ round to the same pixel. To track an object that changes size, vary the radius $h$. The original paper reruns with $h$ larger and smaller by 10% and keeps the value with the largest $\rho$.
 
 ![Three blue pixels and one red. The target histogram favours red, so the red pixel has weight 2 and the blue ones 0.5. The red pixel at 3 pulls the centre from y equal to 1.5 to z near 2.143.](figures/cv17l-colour-en.svg)
 
@@ -758,7 +758,7 @@ The slides add some practical remarks. Step 3 only considers the pixels in a win
 > $$
 > **Steps 4 and 5.** Recomputing the histogram at $z$ with the same four pixels, the red fraction rises to about $0.301$ and $\rho\approx0.864>0.8$. No backing off.
 > 
-> **Step 6.** $\|z-y\|\approx0.64$ pixels, not small enough yet. Set $y\leftarrow2.143$ and iterate. Dropping $w_i$ as in the slide formula would give $z=(0+1+2+3)/4=1.5$, and the window would not move at all.
+> **Step 6.** $\|z-y\|\approx0.64$ pixels, not small enough yet. Set $y\leftarrow2.143$ and iterate. Dropping $w_i$ as in the weightless formula above would give $z=(0+1+2+3)/4=1.5$, and the window would not move at all.
 
 > [!key] Choose by what is unknown
 > Mean-shift searches nearby by appearance and can lose a target that jumps outside the window or passes a similar background. A Kalman filter combines measurements with a motion model. A particle filter can keep several hypotheses, but resampling cannot recover a region missed by the entire cloud. One can centre a window on a Kalman prediction and use a reliable mean-shift centre as a measurement.
@@ -878,7 +878,7 @@ Work on paper before opening the solutions.
 | Innovation | $y=z-H\hat x^-$, $S=HP^-H^\top+R$ |
 | Gain | $K=P^-H^\top S^{-1}$ |
 | Update | $\hat x=\hat x^-+Ky$, $P=(I-KH)P^-$ |
-| Slide Kalman | $\bar a,\bar P$ are the prior, $\hat a,P$ the posterior, $x_i$ the measurement |
+| Kalman notation of the course lecture | $\bar a,\bar P$ are the prior, $\hat a,P$ the posterior, $x_i$ the measurement |
 | Mean-shift | $m(x)$ is the mean weighted by $K(x-x_i)$. Iterate $x\leftarrow m(x)$ until $m(x)=x$ |
 | Kernel | $K(x)=k(\lVert x\rVert^2)$, $g=-k'$. Epanechnikov gives a flat $g$ |
 | Colour model | $q_u$ and $p_u(y)$ are histograms weighted by $k$. $\rho=\sum_u\sqrt{p_uq_u}$ |

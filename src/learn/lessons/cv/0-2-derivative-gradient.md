@@ -200,9 +200,9 @@ Cách hiểu: $x$ nhích 1 thì $u$ nhích $\frac{du}{dx}$, $u$ nhích 1 thì $y
 > [!ex] Một biến
 > $y = (3x + 1)^2$. Đặt $u = 3x + 1$ thì $y = u^2$, $\frac{dy}{du} = 2u$, $\frac{du}{dx} = 3$, nên $\frac{dy}{dx} = 6(3x + 1)$. Tại $x = 1$ ra 24. Khai triển $y = 9x^2 + 6x + 1$ thì $y' = 18x + 6$, cũng ra 24.
 
-## Ví dụ trong slide: f = (x + y) · z
+## Ví dụ: f = (x + y) × z
 
-Slide Generic Features dùng $x = -2$, $y = 5$, $z = -4$. Đặt $q = x + y$ thì $f = q z$.
+Lấy $x = -2$, $y = 5$, $z = -4$. Đặt $q = x + y$ thì $f = q z$.
 
 | Bước | Phép tính | Giá trị |
 |---|---|---|
@@ -231,9 +231,9 @@ $$
 | 2 | 0.881 | 0.105 |
 | 5 | 0.993 | 0.007 |
 
-Derivative của sigmoid lớn nhất chỉ là 0.25 và tụt về gần 0 khi $|net|$ lớn. Nhân nhiều số nhỏ như vậy qua nhiều layer thì gradient gần như biến mất, slide gọi là *saturated neurons kill the gradients*.
+Derivative của sigmoid lớn nhất chỉ là 0.25 và tụt về gần 0 khi $|net|$ lớn. Nhân nhiều số nhỏ như vậy qua nhiều layer thì gradient gần như biến mất: *saturated neurons kill the gradients*.
 
-ReLU là $\max(0, x)$: derivative bằng 1 khi $x > 0$ và bằng 0 khi $x < 0$. Phía dương không bị tụt gradient, nhưng neuron có đầu vào luôn âm thì không bao giờ được cập nhật, slide gọi là *ReLU units can die*.
+ReLU là $\max(0, x)$: derivative bằng 1 khi $x > 0$ và bằng 0 khi $x < 0$. Phía dương không bị tụt gradient, nhưng neuron có đầu vào luôn âm thì không bao giờ được cập nhật: *ReLU units can die*.
 
 # Gradient descent
 
@@ -268,11 +268,11 @@ Derivative âm nghĩa là tăng $w$ thì $E$ giảm, nên $w$ được cộng th
 | 1 | 0, 6, 0, 6, ... | Nhảy qua lại, không bao giờ tới |
 | 1.5 | 0, 9, −9, 27, ... | Càng lúc càng xa, diverge |
 
-Learning rate quá nhỏ thì tốn thời gian, quá lớn thì không hội tụ. Ví dụ backpropagation trong slide dùng $\eta = 0.1$.
+Learning rate quá nhỏ thì tốn thời gian, quá lớn thì không hội tụ. Các ví dụ backpropagation trong bài giảng trên lớp dùng $\eta = 0.1$.
 
 # Backpropagation trên một neuron
 
-Backpropagation ghép hai phần trước: dùng chain rule để tính $\frac{\partial E}{\partial w}$ cho từng weight, rồi dùng gradient descent để cập nhật. Ký hiệu theo slide Generic Features: $net$ là tổng có trọng số, $o$ là output, $t$ là target, $E$ là error.
+Backpropagation ghép hai phần trước: dùng chain rule để tính $\frac{\partial E}{\partial w}$ cho từng weight, rồi dùng gradient descent để cập nhật. Ký hiệu: $net$ là tổng có trọng số, $o$ là output, $t$ là target, $E$ là error.
 
 $$
 net = w_1 x_1 + w_2 x_2, \qquad o = \sigma(net), \qquad E = \tfrac{1}{2}(t - o)^2
@@ -297,7 +297,7 @@ Cho $x = (2, 1)$, $w = (0.5, -1)$, $t = 1$, $\eta = 1$.
 
 Kiểm tra bằng một lượt forward với weight mới: $net = 0.625$, $o \approx 0.651$, $E \approx 0.061$. Error giảm từ 0.125 xuống 0.061, output nhích về phía target 1.
 
-## Cách viết gọn trong slide
+## Cách viết gọn bằng δ
 
 $$
 \delta = (t - o)\, o\,(1 - o), \qquad \Delta w_i = \eta \, \delta \, x_i, \qquad w_i \leftarrow w_i + \Delta w_i
@@ -305,7 +305,7 @@ $$
 
 Với ví dụ trên: $\delta = 0.125$, $\Delta w_1 = 0.25$, $\Delta w_2 = 0.125$, giống hệt. Dấu trừ của gradient descent đã nằm sẵn trong $(t - o)$ nên công thức cập nhật dùng dấu cộng.
 
-Với neuron ở hidden layer, $\delta$ của nó lấy từ $\delta$ của các neuron phía sau nhân với weight nối tới chúng. Phần đó học ở bài Generic Features.
+Với neuron ở hidden layer, $\delta$ của nó lấy từ $\delta$ của các neuron phía sau nhân với weight nối tới chúng. Phần đó học ở Phần 8 (neural network và CNN).
 
 # Ví dụ tính tay đầy đủ
 

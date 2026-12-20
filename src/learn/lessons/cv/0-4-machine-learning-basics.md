@@ -73,7 +73,7 @@ Sau thêm 4 epoch nữa thì không còn điểm nào sai, perceptron dừng ở
 
 ![AND tách được, XOR thì không](figures/cv04-xor.svg)
 
-Với XOR thì không đường thẳng nào tách được hai điểm xanh nằm chéo nhau. Đây chính là giới hạn của perceptron một lớp, và là lý do cần **multilayer network**: slide gọi perceptron là linear classifier, còn mạng nhiều lớp là nonlinear classifier.
+Với XOR thì không đường thẳng nào tách được hai điểm xanh nằm chéo nhau. Đây chính là giới hạn của perceptron một lớp, và là lý do cần **multilayer network**: perceptron là linear classifier, còn mạng nhiều lớp là nonlinear classifier.
 
 # Activation function
 
@@ -97,7 +97,7 @@ Derivative của sigmoid đáng nhớ vì nó xuất hiện trong mọi bài bac
 
 Một **multilayer network** (MLP) xếp các lớp neuron nối tiếp: input, một hay nhiều **hidden layer**, rồi output. Mỗi neuron nhận output của mọi neuron lớp trước (**fully connected**).
 
-**Forward pass** tính từ trái qua phải. **Backpropagation** tính gradient từ phải qua trái bằng chain rule (bài 0.2). Với sigmoid và loss $E = \frac{1}{2}\sum (t - o)^2$, slide viết gọn bằng đại lượng $\delta$:
+**Forward pass** tính từ trái qua phải. **Backpropagation** tính gradient từ phải qua trái bằng chain rule (bài 0.2). Với sigmoid và loss $E = \frac{1}{2}\sum (t - o)^2$, ta viết gọn bằng đại lượng $\delta$:
 
 $$
 \delta_k = o_k(1 - o_k)(t_k - o_k) \quad \text{(neuron output } k\text{)}
@@ -152,7 +152,7 @@ Tính tay với score $s = (2, 1, 0)$:
 2. $p = (0.665, 0.245, 0.090)$.
 3. Nếu lớp đúng là lớp đầu: $L = -\ln 0.665 \approx 0.408$. Nếu lớp đúng là lớp cuối: $L = -\ln 0.090 \approx 2.408$.
 
-Đoán đúng và tự tin thì loss gần 0; tự tin mà sai thì loss lớn. Với hai lớp, softmax thu về sigmoid và loss là **binary cross-entropy** $-[t\ln o + (1 - t)\ln(1 - o)]$: với $o = 0.8$, đáp án 1 cho $0.223$, đáp án 0 cho $1.609$. "Softmax loss" trong slide R-CNN chính là softmax kèm cross-entropy.
+Đoán đúng và tự tin thì loss gần 0; tự tin mà sai thì loss lớn. Với hai lớp, softmax thu về sigmoid và loss là **binary cross-entropy** $-[t\ln o + (1 - t)\ln(1 - o)]$: với $o = 0.8$, đáp án 1 cho $0.223$, đáp án 0 cho $1.609$. "Softmax loss" của R-CNN (Phần 9) chính là softmax kèm cross-entropy.
 
 > [!warn] Score không phải xác suất
 > Score có thể âm hay lớn tuỳ ý. Chỉ sau softmax (hoặc sigmoid) mới đọc được như xác suất. Cộng cùng một hằng số vào mọi score thì softmax không đổi.

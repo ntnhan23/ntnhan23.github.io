@@ -22,7 +22,7 @@ Thử cách đơn giản nhất để chụp ảnh: dựng một tấm film tr�
 
 Cách sửa: chắn một tấm bìa (barrier) giữa cây và film, chỉ chừa một lỗ rất nhỏ. Lỗ đó gọi là **aperture**. Giờ ánh sáng từ mỗi điểm của cây chỉ lọt qua lỗ theo đúng một tia và rơi vào đúng một chỗ trên film. Hết nhòe, có ảnh. Đó là pinhole camera, chiếc camera đầu tiên, Aristotle đã biết tới.
 
-Mặt hứng ảnh là image plane, lỗ là camera centre (còn gọi optical centre, slide gọi là centre of projection, viết tắt COP), khoảng cách từ lỗ tới image plane là focal length $f$.
+Mặt hứng ảnh là image plane, lỗ là camera centre (còn gọi optical centre hay centre of projection, viết tắt COP), khoảng cách từ lỗ tới image plane là focal length $f$.
 
 ![Pinhole camera: tia sáng từ đỉnh cây đi qua lỗ kim, rơi xuống dưới image plane, nên ảnh bị lộn ngược.](figures/cv11-pinhole.svg)
 
@@ -33,7 +33,7 @@ Ba điều thấy ngay từ hình:
 - Mọi điểm nằm trên cùng một tia qua lỗ đều rơi vào cùng một pixel. Ảnh làm **mất độ sâu** $Z$.
 
 > [!def] Virtual image plane
-> Để khỏi phải lo chuyện lộn ngược, sách vở đặt một image plane ảo ở **phía trước** lỗ, cách lỗ đúng $f$. Ảnh trên đó cùng chiều với vật, công thức gọn hơn mà kết quả hình học y hệt. Từ đây trở đi ta dùng image plane ảo. Slide gọi nó là projection plane (PP) và cũng đặt nó trước COP.
+> Để khỏi phải lo chuyện lộn ngược, sách vở đặt một image plane ảo ở **phía trước** lỗ, cách lỗ đúng $f$. Ảnh trên đó cùng chiều với vật, công thức gọn hơn mà kết quả hình học y hệt. Từ đây trở đi ta dùng image plane ảo. Mặt phẳng ảo này còn gọi là projection plane (PP), nằm trước COP.
 
 > [!tip] Mắt người cũng là một camera
 > Con ngươi là aperture, thủy tinh thể là lens, **retina** (võng mạc) đóng vai film. Retina gồm hai loại tế bào: **rods** nhạy với ánh sáng (nhìn được lúc tối), **cones** lo cảm nhận màu. Film hóa học ghi ảnh bằng phản ứng của tinh thể silver-halide khi gặp ánh sáng.
@@ -67,7 +67,7 @@ Lens gom **cả một chùm tia** từ một điểm của vật về lại đú
 
 ![Thin lens: hai tia từ đỉnh vật, một tia song song đi qua focal point, một tia qua tâm lens, gặp nhau tại ảnh nét. Sensor đặt lệch thì điểm thành đốm tròn, gọi là circle of confusion.](figures/cv11-lens.svg)
 
-Vài ý slide nhắc thêm về lens:
+Vài điều nên biết thêm về lens:
 
 - $f$ phụ thuộc **hình dạng** lens và **index of refraction** (chiết suất) của vật liệu. Đổi hình dạng lens là đổi focal length.
 - Aperture đường kính $D$ giới hạn chùm tia được đi qua. Nó nằm trước hay sau lens đều được.
@@ -92,7 +92,7 @@ Ví dụ trên cho thấy mỗi khoảng cách vật $z_o$ đòi một $z_i$ ri�
 > [!def] Depth of field
 > Khoảng độ sâu mà vật trong đó vẫn trông nét (circle of confusion đủ nhỏ). Aperture **nhỏ** thì chùm tia hẹp, đốm nhỏ, nên depth of field **rộng**.
 
-F-number $N = f / D$ ($D$ là đường kính aperture). Trong slide: f/5.6 là lỗ to, chỉ người được focus là nét, nền mờ. f/32 là lỗ rất nhỏ, gần như cả cảnh đều nét nhưng cần nhiều ánh sáng hơn.
+F-number $N = f / D$ ($D$ là đường kính aperture). Ví dụ: f/5.6 là lỗ to, chỉ người được focus là nét, nền mờ. f/32 là lỗ rất nhỏ, gần như cả cảnh đều nét nhưng cần nhiều ánh sáng hơn.
 
 Thử với lens 50 mm. Ở f/5.6 lỗ rộng $50 / 5.6 \approx 8.9$ mm. Ở f/32 lỗ chỉ còn $50 / 32 \approx 1.6$ mm. Lượng ánh sáng lọt vào tỉ lệ với diện tích lỗ, tức với $D^2$, nên f/32 nhận ít hơn f/5.6 khoảng $(32 / 5.6)^2 \approx 33$ lần. Muốn ảnh sáng như cũ thì phải mở shutter lâu hơn 33 lần.
 
@@ -146,7 +146,7 @@ Với $f = 2$:
 
 # Homogeneous coordinates cho phép chiếu
 
-Slide hỏi thẳng: phép chiếu $x = fX/Z$ có phải linear transformation không? Không, vì có phép chia cho $Z$. Mà đã không tuyến tính thì không viết được thành phép nhân ma trận, và không gộp được nhiều bước liên tiếp thành một ma trận duy nhất. Homogeneous coordinates gỡ chuyện đó: thêm một tọa độ và **để dành phép chia tới bước cuối cùng**.
+Câu hỏi đặt ra: phép chiếu $x = fX/Z$ có phải linear transformation không? Không, vì có phép chia cho $Z$. Mà đã không tuyến tính thì không viết được thành phép nhân ma trận, và không gộp được nhiều bước liên tiếp thành một ma trận duy nhất. Homogeneous coordinates gỡ chuyện đó: thêm một tọa độ và **để dành phép chia tới bước cuối cùng**.
 
 - Điểm ảnh $(x, y)$ viết thành $(x, y, 1)$. Ngược lại $(x, y, w)$ ứng với $(x/w,$ $y/w)$.
 - Điểm 3D $(X, Y, Z)$ viết thành $(X, Y, Z, 1)$.
@@ -187,7 +187,7 @@ $$
 
 ![Bên trái perspective: tia hội tụ về camera centre, khối gần to hơn khối xa. Bên phải orthographic: tia song song, hai khối bằng nhau trên ảnh.](figures/cv11-ortho.svg)
 
-Slide coi orthographic là trường hợp đặc biệt của perspective khi khoảng cách từ COP tới PP là vô cùng. Tên khác là **parallel projection**: $(x, y, z) \to (x, y)$. Nó là xấp xỉ tốt cho **telephoto optics** (lens tele chụp vật ở xa). Lens **telecentric** thì được thiết kế để chiếu orthographic thật sự.
+Có thể coi orthographic là trường hợp đặc biệt của perspective khi khoảng cách từ COP tới PP là vô cùng. Tên khác là **parallel projection**: $(x, y, z) \to (x, y)$. Nó là xấp xỉ tốt cho **telephoto optics** (lens tele chụp vật ở xa). Lens **telecentric** thì được thiết kế để chiếu orthographic thật sự.
 
 | | Perspective | Orthographic |
 |---|---|---|
@@ -210,15 +210,15 @@ Công thức $x = fX/Z$ cho tọa độ trên image plane, đo bằng mm, gốc 
 
 Đi từng bước, mỗi bước sửa một chỗ lệch giữa image plane lý tưởng và ảnh số. Lấy luôn một camera cụ thể: $f = 4$ mm, mỗi pixel rộng $0.005$ mm, ảnh $640 \times 480$.
 
-1. **Principal point offset**. Principal point là chỗ optical axis (slide gọi là principal axis) xuyên qua image plane. Hệ tọa độ có gốc ở camera centre và lấy principal axis làm trục $Z$ thì slide gọi là normalized (camera) coordinate system. Tọa độ $x = fX/Z$ lấy nó làm gốc, còn ảnh lấy **góc** làm gốc. Gọi vị trí của principal point tính từ góc ảnh là $(p_x, p_y)$, đo bằng mm như $f$. Dời gốc là cộng thêm:
+1. **Principal point offset**. Principal point là chỗ optical axis (còn gọi là principal axis) xuyên qua image plane. Hệ tọa độ có gốc ở camera centre và lấy principal axis làm trục $Z$ gọi là normalized (camera) coordinate system. Tọa độ $x = fX/Z$ lấy nó làm gốc, còn ảnh lấy **góc** làm gốc. Gọi vị trí của principal point tính từ góc ảnh là $(p_x, p_y)$, đo bằng mm như $f$. Dời gốc là cộng thêm:
 $$
 x = f\frac{X}{Z} + p_x, \quad y = f\frac{Y}{Z} + p_y
 $$
 Camera ví dụ: sensor rộng $640 \cdot 0.005 = 3.2$ mm, cao $2.4$ mm, principal point ở giữa nên $(p_x, p_y) = (1.6, 1.2)$ mm.
-2. **Pixel magnification** $m_x, m_y$: số pixel trên mỗi mm theo hai trục (slide ghi pixels per metre, chỉ khác đơn vị). Một pixel có kích thước $\frac{1}{m_x} \times \frac{1}{m_y}$. Nhân vào để đổi mm sang pixel: $u = m_x x$, $v = m_y y$. Gom lại được $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$ (focal length tính bằng pixel) và $x_0 = m_x p_x$, $y_0 = m_y p_y$ (principal point tính bằng pixel). Camera ví dụ: $m_x = m_y = 1/0.005 = 200$ pixel/mm, nên $\alpha_x = 4 \cdot 200 = 800$, $x_0 = 200 \cdot 1.6 = 320$, $y_0 = 200 \cdot 1.2 = 240$. Pixel không vuông thì $m_x \ne m_y$, kéo theo $\alpha_x \ne \alpha_y$.
+2. **Pixel magnification** $m_x, m_y$: số pixel trên mỗi mm theo hai trục (cũng có thể tính theo pixels per metre, chỉ khác đơn vị). Một pixel có kích thước $\frac{1}{m_x} \times \frac{1}{m_y}$. Nhân vào để đổi mm sang pixel: $u = m_x x$, $v = m_y y$. Gom lại được $\alpha_x = f\,m_x$, $\alpha_y = f\,m_y$ (focal length tính bằng pixel) và $x_0 = m_x p_x$, $y_0 = m_y p_y$ (principal point tính bằng pixel). Camera ví dụ: $m_x = m_y = 1/0.005 = 200$ pixel/mm, nên $\alpha_x = 4 \cdot 200 = 800$, $x_0 = 200 \cdot 1.6 = 320$, $y_0 = 200 \cdot 1.2 = 240$. Pixel không vuông thì $m_x \ne m_y$, kéo theo $\alpha_x \ne \alpha_y$.
 3. **Skew** $s$: do lỗi chế tạo, hai trục của sensor không vuông góc, pixel thành hình bình hành. Camera hiện đại gần như luôn có $s = 0$.
 
-Slide viết đúng hai bước đầu thành tích hai ma trận:
+Hai bước đầu viết được thành tích hai ma trận:
 
 $$
 K =
@@ -228,7 +228,7 @@ K =
 \begin{bmatrix} \alpha_x & 0 & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
 $$
 
-Slide ký hiệu $x_0, y_0$ là $\beta_x, \beta_y$. Đơn vị: $m$ là pixel/mm, $f$ và $p$ là mm, nên mọi số trong $K$ đều là pixel. Thêm skew vào ô còn trống ở hàng đầu, được **intrinsic matrix** (camera calibration matrix) đầy đủ:
+Bài giảng trên lớp ký hiệu $x_0, y_0$ là $\beta_x, \beta_y$. Đơn vị: $m$ là pixel/mm, $f$ và $p$ là mm, nên mọi số trong $K$ đều là pixel. Thêm skew vào ô còn trống ở hàng đầu, được **intrinsic matrix** (camera calibration matrix) đầy đủ:
 
 $$
 K =
@@ -238,10 +238,10 @@ $$
 > [!key] 5 intrinsic parameters
 > $\alpha_x, \alpha_y, s, x_0, y_0$. Camera lý tưởng (pixel vuông, không skew) chỉ còn 3: $f, x_0, y_0$, với $K = \begin{bmatrix} f & 0 & x_0 \\ 0 & f & y_0 \\ 0 & 0 & 1 \end{bmatrix}$.
 
-> [!warn] Ba chỗ slide dễ gây rối
-> - Trang principal point offset ghi hàng thứ hai của kết quả là $fY + Zp_x$. Đó là lỗi đánh máy, đúng phải là $fY + Zp_y$.
-> - Ở phần intrinsic, slide dùng chữ $P$ cho **điểm 3D** và $p$ cho điểm ảnh, viết $p = \frac{1}{z}(K \;\; 0)\,P$. Chữ $\frac{1}{z}$ chính là bước chia cho số cuối. Bài này để dành $P$ cho projection matrix.
-> - Slide theo Forsyth và Ponce nên đo skew bằng **góc** $\theta$ giữa hai trục pixel chứ không dùng $s$. Khi đó hàng đầu của $K$ là $(\alpha,\; -\alpha\cot\theta,\; u_0)$ và hàng hai là $(0,\; \beta / \sin\theta,\; v_0)$. Hai trục vuông góc thì $\theta = 90°$, $\cot\theta = 0$, $\sin\theta = 1$, ta về lại $K$ không skew. Câu "skew angle is 90" ở phần calibration nghĩa là vậy. Năm tham số theo cách viết này là $\alpha, \beta, \theta, u_0, v_0$.
+> [!warn] Bài giảng trên lớp: ba chỗ dễ gây rối
+> - Ở phần principal point offset, hàng thứ hai của kết quả được ghi là $fY + Zp_x$. Đó là lỗi đánh máy, đúng phải là $fY + Zp_y$.
+> - Ở phần intrinsic, bài giảng dùng chữ $P$ cho **điểm 3D** và $p$ cho điểm ảnh, viết $p = \frac{1}{z}(K \;\; 0)\,P$. Chữ $\frac{1}{z}$ chính là bước chia cho số cuối. Bài này để dành $P$ cho projection matrix.
+> - Bài giảng theo Forsyth và Ponce nên đo skew bằng **góc** $\theta$ giữa hai trục pixel chứ không dùng $s$. Khi đó hàng đầu của $K$ là $(\alpha,\; -\alpha\cot\theta,\; u_0)$ và hàng hai là $(0,\; \beta / \sin\theta,\; v_0)$. Hai trục vuông góc thì $\theta = 90°$, $\cot\theta = 0$, $\sin\theta = 1$, ta về lại $K$ không skew. Câu "skew angle is 90" ở phần calibration nghĩa là vậy. Năm tham số theo cách viết này là $\alpha, \beta, \theta, u_0, v_0$.
 
 Với tọa độ camera $(X, Y, Z)$, pixel là:
 
@@ -284,8 +284,8 @@ $$
 
 $k_1 < 0$ ra barrel, $k_1 > 0$ ra pincushion. Distortion **không tuyến tính** nên **không nằm trong $K$**. Nó được ước lượng riêng khi calibrate, rồi dùng để "nắn thẳng" ảnh (undistort) trước khi áp dụng mô hình pinhole.
 
-> [!warn] Slide xếp radial distortion vào intrinsic parameters
-> Điều đó đúng theo nghĩa nó là tính chất của riêng chiếc camera, không đổi khi dời camera. Nhưng "five intrinsic parameters" trong slide là 5 số của $K$, không tính distortion.
+> [!warn] Bài giảng trên lớp: radial distortion được xếp vào intrinsic parameters
+> Điều đó đúng theo nghĩa nó là tính chất của riêng chiếc camera, không đổi khi dời camera. Nhưng "five intrinsic parameters" trong bài giảng là 5 số của $K$, không tính distortion.
 
 # Extrinsic parameters
 
@@ -310,7 +310,7 @@ $$
 X_{cam} = \begin{bmatrix} R & t \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
 $$
 
-Slide còn viết bản $4 \times 4$, thêm hàng $(0, 0, 0, 1)$ để đầu ra cũng là homogeneous:
+Cũng có thể viết bản $4 \times 4$, thêm hàng $(0, 0, 0, 1)$ để đầu ra cũng là homogeneous:
 
 $$
 X_{cam} = \begin{bmatrix} R & -R\tilde{C} \\ 0 & 1 \end{bmatrix} \begin{bmatrix} \tilde{X} \\ 1 \end{bmatrix}
@@ -379,7 +379,7 @@ Vật mẫu thường là bàn cờ (checkerboard), hoặc hai bàn cờ ghép v
 
 ![Calibration rig: hai bàn cờ ghép vuông góc. Mỗi góc ô cờ có tọa độ 3D (X, Y, Z) đã biết và pixel (u, v) đo trên ảnh, cho 2 phương trình.](figures/cv11-rig.svg)
 
-Về ký hiệu: slide gọi cả ma trận $3 \times 4$ là $M$ và các phần tử là $m_{ij}$. Bài này gọi nó là $P$ với phần tử $p_{ij}$, còn $M$ để dành cho khối $3 \times 3$ bên trái (theo Hartley và Zisserman).
+Về ký hiệu: bài giảng trên lớp gọi cả ma trận $3 \times 4$ là $M$ và các phần tử là $m_{ij}$. Bài này gọi nó là $P$ với phần tử $p_{ij}$, còn $M$ để dành cho khối $3 \times 3$ bên trái (theo Hartley và Zisserman).
 
 ## Mỗi điểm cho 2 phương trình
 
@@ -391,7 +391,7 @@ $$
 u_i = \frac{p_1^{\top} X_i}{p_3^{\top} X_i}, \qquad v_i = \frac{p_2^{\top} X_i}{p_3^{\top} X_i}
 $$
 
-Nhân chéo để bỏ mẫu, được hai phương trình **tuyến tính** theo 12 ẩn của $P$ (slide gọi bước này là "scale and subtract last row from first and second rows"):
+Nhân chéo để bỏ mẫu, được hai phương trình **tuyến tính** theo 12 ẩn của $P$ (bước này hay được tả là "scale and subtract last row from first and second rows"):
 
 $$
 p_1^{\top} X_i - u_i\, p_3^{\top} X_i = 0, \qquad p_2^{\top} X_i - v_i\, p_3^{\top} X_i = 0
@@ -426,7 +426,7 @@ $$
 
 Xếp $n$ điểm lại được $2n$ phương trình, vế phải toàn số 0. Có một nghiệm luôn đúng mà vô dụng: $p = 0$. Thêm nữa, nếu $p$ là nghiệm thì $2p$ cũng là nghiệm, vì $P$ chỉ xác định tới một hệ số scale. Nên trước khi giải phải chốt scale lại. Có hai cách chốt, cả hai đều dẫn về least squares ở bài 0.1:
 
-1. **Cách trong slide**: chốt $p_{34} = 1$ (slide ghi $m_{34} = 1$, được phép vì $P$ chỉ xác định tới một hệ số scale). Còn 11 ẩn. Cột cuối của $A$ giờ nhân với số 1 nên chuyển sang vế phải, được $A' p' = b$ với $A'$ cỡ $2n \times 11$. Với điểm ví dụ ở trên, hàng 1 thành $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ nhân $p'$ bằng $150$, hàng 2 có vế phải $200$. Giải bằng least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
+1. **Cách của bài giảng trên lớp**: chốt $p_{34} = 1$ (bài giảng ghi $m_{34} = 1$, được phép vì $P$ chỉ xác định tới một hệ số scale). Còn 11 ẩn. Cột cuối của $A$ giờ nhân với số 1 nên chuyển sang vế phải, được $A' p' = b$ với $A'$ cỡ $2n \times 11$. Với điểm ví dụ ở trên, hàng 1 thành $(1, 2, 3, 1,$ $0, 0, 0, 0,$ $-150, -300, -450)$ nhân $p'$ bằng $150$, hàng 2 có vế phải $200$. Giải bằng least squares: $p' = (A'^{\top}A')^{-1}A'^{\top}b$.
 2. **Cách chuẩn trong sách**: tìm $p$ với $\|p\| = 1$ làm $\|Ap\|$ nhỏ nhất. Nghiệm là **eigenvector của $A^{\top}A$ ứng với eigenvalue nhỏ nhất** (tương đương singular vector cuối của SVD). Cách này không hỏng khi $p_{34}$ thật sự gần 0.
 
 ## Tách P ra K, R, t
@@ -439,8 +439,8 @@ Ba cột đầu của $P$ là $M = KR$, cột cuối là $p_4 = Kt$.
 - Camera centre: $\tilde{C} = -M^{-1}p_4$.
 - Rồi $t = -R\tilde{C}$.
 
-> [!tip] Công thức tay khi không có skew (slide, theo Forsyth và Ponce)
-> Slide viết "skew angle is 90", tức hai trục pixel vuông góc, $s = 0$. Gọi $a_1, a_2, a_3$ là ba hàng của khối $3 \times 3$ bên trái trong ma trận **vừa giải ra** (đã chốt $p_{34} = 1$), $b$ là cột cuối. Ma trận này lệch với $K[R \mid t]$ thật một hệ số $\rho$: hàng thứ $i$ của $KR$ là $\rho\,a_i$, và $Kt = \rho b$. Hàng cuối của $KR$ là $r_3$, dài đúng 1, nên $\rho = \pm 1/\|a_3\|$. Khi đó:
+> [!tip] Công thức tay khi không có skew (theo Forsyth và Ponce)
+> Giả thiết "skew angle is 90", tức hai trục pixel vuông góc, $s = 0$. Gọi $a_1, a_2, a_3$ là ba hàng của khối $3 \times 3$ bên trái trong ma trận **vừa giải ra** (đã chốt $p_{34} = 1$), $b$ là cột cuối. Ma trận này lệch với $K[R \mid t]$ thật một hệ số $\rho$: hàng thứ $i$ của $KR$ là $\rho\,a_i$, và $Kt = \rho b$. Hàng cuối của $KR$ là $r_3$, dài đúng 1, nên $\rho = \pm 1/\|a_3\|$. Khi đó:
 >
 > $x_0 = \rho^2 (a_1 \cdot a_3)$, $y_0 = \rho^2 (a_2 \cdot a_3)$
 >
@@ -450,9 +450,9 @@ Ba cột đầu của $P$ là $M = KR$, cột cuối là $p_4 = Kt$.
 >
 > $t = \rho K^{-1} b$. Chọn dấu của $\rho$ sao cho $t_z > 0$, tức vật mẫu nằm trước camera.
 
-Vì sao ra được như vậy: khi $s = 0$, ba hàng của $KR$ là $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ và $r_3$. Các hàng $r_i$ của ma trận xoay vuông góc nhau và dài 1. Nên dot product của hàng 1 với hàng 3 chỉ còn $x_0$, còn cross product của chúng có độ dài $\alpha_x$. Đây là ý của dòng "since R is a rotation matrix" trong slide.
+Vì sao ra được như vậy: khi $s = 0$, ba hàng của $KR$ là $\alpha_x r_1 + x_0 r_3$, $\alpha_y r_2 + y_0 r_3$ và $r_3$. Các hàng $r_i$ của ma trận xoay vuông góc nhau và dài 1. Nên dot product của hàng 1 với hàng 3 chỉ còn $x_0$, còn cross product của chúng có độ dài $\alpha_x$. Cụm "since R is a rotation matrix" hay gặp trong cách tách này chính là ý đó.
 
-Thử lại với $P$ của ví dụ đầy đủ ở trên. Chia cả $P$ cho $p_{34} = 5$ để ra đúng thứ mà cách trong slide trả về: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. Vậy $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, nên $\alpha_x = 25 \cdot 32 = 800$. Tương tự $a_2 \times a_3 = (32, 0, 0)$, nên $\alpha_y = 800$. Ra đúng $K$ ban đầu. Cột cuối là $b = (320, 240, 1)$, nên $K^{-1}b = (0, 0, 1)$ và $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, cũng đúng $t$ ban đầu. Đây là chỗ slide nhắc "since we set m34 = 1, we need to take that into account at the end": quên $\rho$ thì mọi số đều sai scale.
+Thử lại với $P$ của ví dụ đầy đủ ở trên. Chia cả $P$ cho $p_{34} = 5$ để ra đúng thứ mà cách thứ nhất ở trên trả về: $a_1 = (160, 0, 64)$, $a_2 = (0, 160, 48)$, $a_3 = (0, 0, 0.2)$. Vậy $\rho = 1/0.2 = 5$, $\rho^2 = 25$. $x_0 = 25 \cdot (64 \cdot 0.2) = 320$, $y_0 = 25 \cdot (48 \cdot 0.2) = 240$. $a_1 \times a_3 = (0, -32, 0)$, nên $\alpha_x = 25 \cdot 32 = 800$. Tương tự $a_2 \times a_3 = (32, 0, 0)$, nên $\alpha_y = 800$. Ra đúng $K$ ban đầu. Cột cuối là $b = (320, 240, 1)$, nên $K^{-1}b = (0, 0, 1)$ và $t = 5 \cdot (0, 0, 1) = (0, 0, 5)$, cũng đúng $t$ ban đầu. Lời nhắc "since we set m34 = 1, we need to take that into account at the end" là để tránh đúng lỗi này: quên $\rho$ thì mọi số đều sai scale.
 
 ## Tinh chỉnh
 
@@ -544,7 +544,7 @@ Kiểm tra theo từng bước: tọa độ camera $= (3 - 2, 1, 4) = (1, 1, 4)$
 # Mở rộng: field of view và vanishing point
 
 > [!tip] Ngoài chương trình của thầy
-> Hai mục này không có trong slide nên không thi. Chúng được dạy ở CMU 16-385, Stanford CS231A và có trong sách của Szeliski, Hartley và Zisserman. Đọc để thấy $K$ dùng được vào việc gì.
+> Hai mục này nằm ngoài chương trình nên không thi. Chúng được dạy ở CMU 16-385, Stanford CS231A và có trong sách của Szeliski, Hartley và Zisserman. Đọc để thấy $K$ dùng được vào việc gì.
 
 ## Focal length và field of view
 
@@ -638,7 +638,7 @@ Thử với hai hướng $(1, 0, 1)$ và $(-1, 0, 1)$, vuông góc vì dot produ
 # Mở rộng: calibrate bằng một bàn cờ phẳng (Zhang)
 
 > [!tip] Ngoài chương trình của thầy
-> Slide dừng ở DLT với vật mẫu 3D. Phần này giải thích ý tưởng đứng sau `cv2.calibrateCamera`, theo paper của Zhang (2000) và CMU 16-385. Không thi.
+> Chương trình dừng ở DLT với vật mẫu 3D. Phần này giải thích ý tưởng đứng sau `cv2.calibrateCamera`, theo paper của Zhang (2000) và CMU 16-385. Không thi.
 
 Ở phần calibration có một câu cảnh báo: DLT hỏng nếu mọi điểm nằm trên một mặt phẳng. Vậy mà ngoài đời ai cũng calibrate bằng một tờ giấy in bàn cờ, rõ ràng là phẳng. Làm sao được?
 
@@ -680,7 +680,7 @@ Hai phương trình này **tuyến tính** theo các số của $\omega$. Gom t�
 
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), mục 2.1 (geometric primitives và camera) và chương 11.1 (calibration). Sách miễn phí trên trang của tác giả.
 - Hartley và Zisserman, *Multiple View Geometry in Computer Vision*, chương 6 (camera models) và chương 7 (computation of the camera matrix, DLT). Đây là nguồn gốc của ký hiệu $P = K[R \mid t]$ và $\tilde{C}$.
-- Forsyth và Ponce, *Computer Vision: A Modern Approach*, chương 1, nguồn của công thức tách intrinsic trong slide.
+- Forsyth và Ponce, *Computer Vision: A Modern Approach*, chương 1, nguồn của công thức tách intrinsic ở trên.
 - CMU 16-385 Computer Vision, các bài Camera models và Camera calibration.
 - Stanford CS231A, course notes 1: Camera models, và course notes 2: Single view metrology (vanishing point, calibrate từ một ảnh).
 - Torralba, Isola và Freeman, *Foundations of Computer Vision* (MIT Press, 2024), sách của khóa MIT 6.8300, các chương về imaging và camera models.

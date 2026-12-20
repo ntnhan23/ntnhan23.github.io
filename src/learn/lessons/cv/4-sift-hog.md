@@ -8,7 +8,7 @@ lang: "vi"
 translation: "cv/4-sift-hog-en"
 ---
 
-Phần 3 tìm được những điểm đáng chọn trên ảnh: corner, blob, kèm cả kích thước $\sigma$ của chúng. Nhưng biết "ở đây có một điểm" thì chưa ghép được hai ảnh. Ta còn phải trả lời: **điểm này trên ảnh A là điểm nào trên ảnh B?** Slide gọi đây là bài toán **correspondence**. Giải được nó thì ta tìm lại được một vật trong nhiều ảnh, hoặc bám theo vật qua các frame của video để suy ra chuyển động. Muốn vậy, mỗi điểm cần một tấm "chứng minh thư": một vector mô tả vùng quanh nó, sao cho cùng một chỗ trên vật thì cho vector gần giống nhau, dù ảnh bị xoay, phóng to hay đổi sáng. Vector đó gọi là **descriptor**. Bài này học hai descriptor nổi tiếng nhất trước thời deep learning: **SIFT** (Lowe, bản đầy đủ năm 2004) để ghép điểm, và **HOG** (Dalal và Triggs, 2005) để mô tả cả một khung hình khi dò người.
+Phần 3 tìm được những điểm đáng chọn trên ảnh: corner, blob, kèm cả kích thước $\sigma$ của chúng. Nhưng biết "ở đây có một điểm" thì chưa ghép được hai ảnh. Ta còn phải trả lời: **điểm này trên ảnh A là điểm nào trên ảnh B?** Đây là bài toán **correspondence**. Giải được nó thì ta tìm lại được một vật trong nhiều ảnh, hoặc bám theo vật qua các frame của video để suy ra chuyển động. Muốn vậy, mỗi điểm cần một tấm "chứng minh thư": một vector mô tả vùng quanh nó, sao cho cùng một chỗ trên vật thì cho vector gần giống nhau, dù ảnh bị xoay, phóng to hay đổi sáng. Vector đó gọi là **descriptor**. Bài này học hai descriptor nổi tiếng nhất trước thời deep learning: **SIFT** (Lowe, bản đầy đủ năm 2004) để ghép điểm, và **HOG** (Dalal và Triggs, 2005) để mô tả cả một khung hình khi dò người.
 
 > [!key] Bài này cần gì
 > Phần [3](/learn/cv/3-corners-blobs) (scale space, LoG, DoG, ma trận $M$ của Harris), bài [0.2](/learn/cv/0-2-derivative-gradient) (gradient, Taylor), bài [0.5](/learn/cv/0-5-digital-images-convolution) (Gaussian blur), Phần [5](/learn/cv/5-similarity-measures) (khoảng cách giữa hai vector, $L_1$, $L_2$). Mức A là phải tính tay được, B là hiểu và nhớ, C là đọc qua.
@@ -31,16 +31,16 @@ Cách ngây thơ nhất: lấy một patch 16 nhân 16 pixel quanh mỗi điểm
 
 ## SIFT hứa gì (mức B)
 
-Theo slide, SIFT (Scale Invariant Feature Transform) chọn feature:
+SIFT (Scale Invariant Feature Transform) chọn feature:
 
 - **bất biến** với scale và rotation,
 - **bất biến một phần** với thay đổi ánh sáng và góc nhìn 3D,
 - định vị tốt cả trong không gian lẫn tần số, nên chịu được noise, nền rối và bị che một phần,
 - **rất đặc trưng**: một feature so với cả kho feature lớn vẫn tìm đúng cặp với xác suất cao.
 
-Slide so với các phương pháp trước đó. Harris (Phần 3) tìm những chỗ có gradient lớn theo mọi hướng, nhưng nhạy với scale: phóng to ảnh thì corner biến thành một đường cong thoai thoải và Harris không còn nhận ra. Chưa phương pháp nào bất biến hoàn toàn với affine. SIFT cũng không, nhưng chịu được thay đổi affine và góc nhìn 3D đáng kể.
+Hãy so với các phương pháp trước đó. Harris (Phần 3) tìm những chỗ có gradient lớn theo mọi hướng, nhưng nhạy với scale: phóng to ảnh thì corner biến thành một đường cong thoai thoải và Harris không còn nhận ra. Chưa phương pháp nào bất biến hoàn toàn với affine. SIFT cũng không, nhưng chịu được thay đổi affine và góc nhìn 3D đáng kể.
 
-Slide chia SIFT thành năm bước, và bài này đi đúng thứ tự đó:
+SIFT có năm bước, và bài này đi đúng thứ tự đó:
 
 1. Constructing the scale space: dựng ảnh ở nhiều mức blur.
 2. Laplacian of Gaussian approximation: dùng DoG thay cho LoG, rồi tìm cực trị.
@@ -70,7 +70,7 @@ Blur mãi ở cùng kích thước ảnh thì tốn: $\sigma$ lớn cần kernel
 
 - Muốn chia mỗi octave thành $s$ bước đều nhau (theo tỷ lệ), mỗi bước nhân $\sigma$ với $k = 2^{1/s}$.
 - Mỗi octave cần $s + 3$ ảnh Gaussian, cho ra $s + 2$ ảnh DoG. Cực trị chỉ tìm ở $s$ tầng DoG giữa, vì mỗi tầng cần một tầng trên và một tầng dưới để so.
-- Lowe dùng $s = 3$, $\sigma_0 = 1.6$, và **phóng ảnh gốc lên gấp đôi** để làm ảnh đầu của octave thứ nhất (để không mất các chi tiết nhỏ nhất). Slide ghi bước này hai lần: "we double the size of original image to generate the seed of the first octave" và "supersample original image".
+- Lowe dùng $s = 3$, $\sigma_0 = 1.6$, và **phóng ảnh gốc lên gấp đôi** để làm ảnh đầu của octave thứ nhất (để không mất các chi tiết nhỏ nhất). Tài liệu tiếng Anh mô tả bước này là "we double the size of original image to generate the seed of the first octave" hay gọn hơn là "supersample original image".
 
 > [!ex] Tính tay các σ của một octave
 > $s = 3$: $k = 2^{1/3} \approx 1.26$. Sáu ảnh Gaussian có
@@ -79,7 +79,7 @@ Blur mãi ở cùng kích thước ảnh thì tốn: $\sigma$ lớn cần kernel
 
 ![Scale space với s = 3 và σ₀ = 1.6: octave 1 có 6 ảnh Gaussian, trừ ra 5 DoG; ảnh σ = 3.2 lấy mẫu cách một pixel thành ảnh đầu của octave 2, nhỏ bằng một nửa.](figures/cv14-octaves.svg)
 
-Trang "Keypoint Selection" của slide gom hai bước đầu thành một quy trình. Nên thuộc quy trình này vì nó là câu trả lời gọn cho câu hỏi "SIFT tìm keypoint thế nào":
+Hai bước đầu gom lại thành một quy trình chọn keypoint (keypoint selection). Nên thuộc quy trình này vì nó là câu trả lời gọn cho câu hỏi "SIFT tìm keypoint thế nào":
 
 1. Supersample ảnh gốc (phóng gấp đôi).
 2. Tính các ảnh blur với các $\sigma$ khác nhau cho cả octave.
@@ -87,12 +87,12 @@ Trang "Keypoint Selection" của slide gom hai bước đầu thành một quy t
 4. Lấy ảnh có $2\sigma$ của octave hiện tại, subsample, rồi lặp lại bước 2 và 3 cho octave sau.
 5. Ở mỗi octave, tìm cực trị của DoG so với các pixel hàng xóm.
 
-> [!warn] Cách slide ghi
-> Slide ghi "scale-space is generated by a scale of σ for G(x, y, kσ) in one octave" và bước 4 là "subsample image 2σ of current octave". Ý là: trong một octave, ta nhân $\sigma$ dần với $k$. Ảnh được lấy mẫu để sang octave mới là ảnh có $\sigma$ gấp đôi $\sigma$ đầu octave, không phải "lấy mẫu với bước $2\sigma$".
-> Slide cũng viết công thức là $L(x, y, k\sigma) = G(x, y, k\sigma) * I(x, y)$, tức đã thay sẵn $k\sigma$ vào chỗ $\sigma$. Đó vẫn là cùng một định nghĩa.
+> [!warn] Bài giảng trên lớp: cách ghi scale space
+> Bài giảng ghi "scale-space is generated by a scale of σ for G(x, y, kσ) in one octave" và bước 4 là "subsample image 2σ of current octave". Ý là: trong một octave, ta nhân $\sigma$ dần với $k$. Ảnh được lấy mẫu để sang octave mới là ảnh có $\sigma$ gấp đôi $\sigma$ đầu octave, không phải "lấy mẫu với bước $2\sigma$".
+> Bài giảng cũng viết công thức là $L(x, y, k\sigma) = G(x, y, k\sigma) * I(x, y)$, tức đã thay sẵn $k\sigma$ vào chỗ $\sigma$. Đó vẫn là cùng một định nghĩa.
 
-> [!warn] Hình trong slide dùng k = √2
-> Hình "Images of process" của slide ghi các mức $\sigma,\ \sqrt{2}\sigma,\ 2\sigma,\ 2\sqrt{2}\sigma,\ 4\sigma$ cho octave đầu: 5 ảnh Gaussian và 4 ảnh DoG. Đó là trường hợp $s = 2$, $k = \sqrt{2}$ (đúng công thức $s + 3 = 5$, $s + 2 = 4$). Bài báo của Lowe thì chọn $s = 3$ sau khi thử nghiệm. Hai cách không mâu thuẫn. Đề cho $s$ bao nhiêu thì cứ thay vào $k = 2^{1/s}$, $s + 3$ và $s + 2$. Câu 1 ở phần tự kiểm tra làm đúng trường hợp $s = 2$ của hình này.
+> [!warn] Bài giảng trên lớp: hình quá trình dùng k = √2
+> Hình "Images of process" trong bài giảng ghi các mức $\sigma,\ \sqrt{2}\sigma,\ 2\sigma,\ 2\sqrt{2}\sigma,\ 4\sigma$ cho octave đầu: 5 ảnh Gaussian và 4 ảnh DoG. Đó là trường hợp $s = 2$, $k = \sqrt{2}$ (đúng công thức $s + 3 = 5$, $s + 2 = 4$). Bài báo của Lowe thì chọn $s = 3$ sau khi thử nghiệm. Hai cách không mâu thuẫn. Đề cho $s$ bao nhiêu thì cứ thay vào $k = 2^{1/s}$, $s + 3$ và $s + 2$. Câu 1 ở phần tự kiểm tra làm đúng trường hợp $s = 2$ của hình này.
 
 # Bước 2: DoG và cực trị
 
@@ -110,7 +110,7 @@ $$
 
 Dòng hai có được vì convolution phân phối với phép trừ: blur bằng hiệu hai Gaussian cũng là hiệu của hai ảnh đã blur.
 
-Slide nêu hai lý do dùng DoG:
+Có hai lý do dùng DoG:
 
 1. **Rẻ**: các ảnh $L$ đằng nào cũng cần cho các bước sau, nên $D$ chỉ là một phép trừ ảnh.
 2. **Gần đúng scale-normalized LoG** $\sigma^2 \nabla^2 G$, thứ cần cho bất biến scale thật sự (Phần 3).
@@ -139,7 +139,7 @@ Hằng số $(k - 1)$ giống nhau ở mọi scale nên không làm lệch vị 
 
 ## Tìm cực trị (mức A)
 
-Một sample $X$ trong ảnh DoG là **keypoint ứng viên** nếu nó **lớn nhất hoặc nhỏ nhất** so với cả **26 hàng xóm**: 8 pixel quanh nó cùng tầng, 9 pixel tầng $\sigma$ nhỏ hơn và 9 pixel tầng $\sigma$ lớn hơn (xem hình 26 hàng xóm ở Phần 3). Lấy cả cực đại lẫn cực tiểu vì blob sáng cho DoG âm, blob tối cho DoG dương. Slide ghi "in each octave": việc so chỉ diễn ra giữa các tầng DoG của cùng một octave, vì octave khác có kích thước ảnh khác.
+Một sample $X$ trong ảnh DoG là **keypoint ứng viên** nếu nó **lớn nhất hoặc nhỏ nhất** so với cả **26 hàng xóm**: 8 pixel quanh nó cùng tầng, 9 pixel tầng $\sigma$ nhỏ hơn và 9 pixel tầng $\sigma$ lớn hơn (xem hình 26 hàng xóm ở Phần 3). Lấy cả cực đại lẫn cực tiểu vì blob sáng cho DoG âm, blob tối cho DoG dương. Việc so chỉ diễn ra giữa các tầng DoG của cùng một octave ("in each octave"), vì octave khác có kích thước ảnh khác.
 
 Phép kiểm tra này rẻ: đa số sample bị loại sau vài phép so đầu tiên.
 
@@ -147,7 +147,7 @@ Phép kiểm tra này rẻ: đa số sample bị loại sau vài phép so đầu
 
 ## Vấn đề
 
-Cực trị tìm trên lưới cho vị trí chỉ chính xác tới một pixel và một tầng scale, mà ở các octave cao một pixel ứng với 2, 4, 8 pixel ảnh gốc. Hơn nữa, như slide nói, nếu dùng thẳng các cực trị này thì số keypoint trong một ảnh rất lớn, trong đó có nhiều điểm yếu (contrast thấp) hoặc nằm trên edge. Bước này làm hai việc: **tinh chỉnh vị trí** và **lọc bỏ điểm không ổn định**.
+Cực trị tìm trên lưới cho vị trí chỉ chính xác tới một pixel và một tầng scale, mà ở các octave cao một pixel ứng với 2, 4, 8 pixel ảnh gốc. Hơn nữa, nếu dùng thẳng các cực trị này thì số keypoint trong một ảnh rất lớn, trong đó có nhiều điểm yếu (contrast thấp) hoặc nằm trên edge. Bước này làm hai việc: **tinh chỉnh vị trí** và **lọc bỏ điểm không ổn định**.
 
 ## Tinh chỉnh bằng khai triển Taylor (mức A)
 
@@ -165,8 +165,8 @@ $$
 
 Đạo hàm bậc một và bậc hai tính bằng hiệu giữa các sample hàng xóm. Trong 1D, công thức gọn lại thành $\hat{x} = -D' / D''$. Đây chính là bước Newton quen thuộc: xấp xỉ hàm bằng parabola rồi nhảy tới đỉnh parabola.
 
-> [!warn] Ký hiệu của slide
-> Slide viết đỉnh là $\bar{x}$ (gạch ngang), bài báo của Lowe viết $\hat{\mathbf{x}}$ (dấu mũ). Hai ký hiệu là một. Trong công thức, $D$ và các đạo hàm đều lấy **tại sample**, còn $\mathbf{x}$ là độ lệch tính từ sample, không phải tọa độ trong ảnh.
+> [!warn] Bài giảng trên lớp: ký hiệu của đỉnh
+> Bài giảng viết đỉnh là $\bar{x}$ (gạch ngang), bài báo của Lowe viết $\hat{\mathbf{x}}$ (dấu mũ). Hai ký hiệu là một. Trong công thức, $D$ và các đạo hàm đều lấy **tại sample**, còn $\mathbf{x}$ là độ lệch tính từ sample, không phải tọa độ trong ảnh.
 
 > [!ex] Tính tay trong 1D
 > Ba sample DoG liền nhau theo $x$: $D(-1) = 0.20$, $D(0) = 0.30$, $D(+1) = 0.26$.
@@ -186,7 +186,7 @@ $$
 D(\hat{\mathbf{x}}) = D + \frac{1}{2} \frac{\partial D}{\partial \mathbf{x}}^T \hat{\mathbf{x}}
 $$
 
-Nếu $|D(\hat{\mathbf{x}})| < 0.03$ thì điểm quá mờ, dễ bị noise làm sai: **bỏ**. Ngưỡng 0.03 của Lowe giả định độ sáng ảnh đã đưa về khoảng 0 tới 1. Với ảnh 0 tới 255, ngưỡng tương đương là $0.03 \times 255 \approx 7.65$. Slide chỉ ghi "the absolute value of D is less than 0.03" mà không nhắc điều này.
+Nếu $|D(\hat{\mathbf{x}})| < 0.03$ thì điểm quá mờ, dễ bị noise làm sai: **bỏ**. Ngưỡng 0.03 của Lowe giả định độ sáng ảnh đã đưa về khoảng 0 tới 1. Với ảnh 0 tới 255, ngưỡng tương đương là $0.03 \times 255 \approx 7.65$. Vì vậy khi gặp ngưỡng 0.03, cần để ý ảnh đang ở thang nào.
 
 Ví dụ trên: $D(\hat{x}) = 0.30 + \frac{1}{2}(0.03)(0.214) \approx 0.3032 > 0.03$: giữ.
 
@@ -194,8 +194,8 @@ Ví dụ trên: $D(\hat{x}) = 0.30 + \frac{1}{2}(0.03)(0.214) \approx 0.3032 > 0
 
 DoG cho đáp ứng mạnh dọc theo edge, dù vị trí trên edge rất kém xác định: trượt dọc edge thì $D$ gần như không đổi, chỉ cần một chút noise là keypoint chạy đi chỗ khác. Ta nhận ra những điểm này bằng **độ cong chính** (principal curvature): cắt ngang edge thì $D$ cong mạnh, dọc theo edge thì gần như phẳng. Một blob thật thì cong mạnh theo cả hai hướng.
 
-> [!warn] Slide ghi "perpendicular to the edge"
-> Slide viết: "a large principal curvature across the edge but a small principal of curvature perpendicular to the edge". Đọc từng chữ thì vô lý, vì "across the edge" và "perpendicular to the edge" là cùng một hướng. Câu gốc của Lowe là "a large principal curvature across the edge but a small one in the perpendicular direction": độ cong **lớn khi cắt ngang** edge và **nhỏ khi đi dọc** edge.
+> [!warn] Bài giảng trên lớp: câu "perpendicular to the edge"
+> Bài giảng viết: "a large principal curvature across the edge but a small principal of curvature perpendicular to the edge". Đọc từng chữ thì vô lý, vì "across the edge" và "perpendicular to the edge" là cùng một hướng. Câu gốc của Lowe là "a large principal curvature across the edge but a small one in the perpendicular direction": độ cong **lớn khi cắt ngang** edge và **nhỏ khi đi dọc** edge.
 
 Độ cong của $D$ tại điểm đo bằng **Hessian** 2 nhân 2 (các đạo hàm bậc hai, tính bằng hiệu hàng xóm):
 
@@ -203,7 +203,7 @@ $$
 H = \begin{bmatrix} D_{xx} & D_{xy} \\ D_{xy} & D_{yy} \end{bmatrix}
 $$
 
-Hai eigenvalue của $H$ tỷ lệ với hai độ cong chính. Gọi $\alpha$ là eigenvalue lớn hơn, $\beta$ là eigenvalue nhỏ hơn. Giống Harris, ta không cần tính eigenvalue, chỉ cần **tỷ số** $r = \alpha / \beta$ (slide viết $\alpha = r\beta$):
+Hai eigenvalue của $H$ tỷ lệ với hai độ cong chính. Gọi $\alpha$ là eigenvalue lớn hơn, $\beta$ là eigenvalue nhỏ hơn. Giống Harris, ta không cần tính eigenvalue, chỉ cần **tỷ số** $r = \alpha / \beta$ (tức $\alpha = r\beta$):
 
 $$
 \text{Tr}(H) = D_{xx} + D_{yy} = \alpha + \beta
@@ -229,18 +229,18 @@ và bỏ nếu vượt. Nếu $\text{Det}(H) < 0$ thì hai độ cong trái dấ
 
 ![Tr(H) bình phương chia Det(H) theo tỷ số r: nhỏ nhất 4 khi r = 1, ngưỡng 12.1 khi r = 10. Trên ngưỡng giống edge, bỏ.](figures/cv14-edge.svg)
 
-> [!warn] Slide ghi ngược dấu bất đẳng thức
-> Slide viết "In practice, we utilize r = 10 to **reject** keypoints if" rồi tới bất đẳng thức
+> [!warn] Bài giảng trên lớp: bất đẳng thức bị ghi ngược
+> Bài giảng viết "In practice, we utilize r = 10 to **reject** keypoints if" rồi tới bất đẳng thức
 > $$
 > \frac{\text{Tr}(H)^2}{\text{Det}(H)} \le \frac{(r+1)^2}{r}
 > $$
-> Bất đẳng thức này thật ra là điều kiện để **giữ**. Bài báo của Lowe (mục 4.1) viết: kiểm tra xem tỷ số có **nhỏ hơn** ngưỡng không, nhỏ hơn thì giữ, lớn hơn thì bỏ. Tự kiểm chứng được: tỷ số nhỏ nhất (bằng 4) là khi hai độ cong bằng nhau, tức điểm tốt nhất. Nếu "bỏ khi nhỏ hơn" thì ta bỏ đúng những điểm tốt nhất. Đi thi cứ ghi "giữ nếu nhỏ hơn 12.1, bỏ nếu lớn hơn", và có thể chú thêm rằng slide ghi ngược.
+> Bất đẳng thức này thật ra là điều kiện để **giữ**. Bài báo của Lowe (mục 4.1) viết: kiểm tra xem tỷ số có **nhỏ hơn** ngưỡng không, nhỏ hơn thì giữ, lớn hơn thì bỏ. Tự kiểm chứng được: tỷ số nhỏ nhất (bằng 4) là khi hai độ cong bằng nhau, tức điểm tốt nhất. Nếu "bỏ khi nhỏ hơn" thì ta bỏ đúng những điểm tốt nhất. Đi thi cứ ghi "giữ nếu nhỏ hơn 12.1, bỏ nếu lớn hơn", và có thể chú thêm rằng bài giảng ghi ngược.
 
 > [!ex] Tính tay phép thử edge
 > $H = \begin{bmatrix} 1 & 0.1 \\ 0.1 & 0.8 \end{bmatrix}$: $\text{Tr} = 1.8$, $\text{Det} = 0.8 - 0.01 = 0.79$, tỷ số $= 3.24 / 0.79 \approx 4.10 < 12.1$. Giữ.
 > $H = \begin{bmatrix} 1.2 & 0.1 \\ 0.1 & 0.05 \end{bmatrix}$: $\text{Tr} = 1.25$, $\text{Det} = 0.06 - 0.01 = 0.05$, tỷ số $= 1.5625 / 0.05 = 31.25 > 12.1$. Bỏ, đây là edge.
 
-Trang "Example" của slide (ảnh Einstein) cho thấy ba giai đoạn: mọi cực trị của DoG, sau khi bỏ điểm contrast thấp, và sau khi bỏ điểm trên edge. Mỗi lần lọc số điểm giảm rõ. Trong ví dụ của chính Lowe trên một ảnh $233 \times 189$ pixel: 832 cực trị ban đầu, còn 729 sau phép thử contrast, còn 536 sau phép thử edge.
+Vẽ keypoint lên một ảnh chân dung (chẳng hạn ảnh Einstein) sẽ thấy ba giai đoạn: mọi cực trị của DoG, sau khi bỏ điểm contrast thấp, và sau khi bỏ điểm trên edge. Mỗi lần lọc số điểm giảm rõ. Trong ví dụ của chính Lowe trên một ảnh $233 \times 189$ pixel: 832 cực trị ban đầu, còn 729 sau phép thử contrast, còn 536 sau phép thử edge.
 
 > [!tip] Giống và khác Harris
 > Cùng ý "hai hướng đều phải đổi mạnh", cùng mẹo dùng trace và det thay cho eigenvalue. Khác ở ma trận: Harris dùng $M$ gồm **tích các đạo hàm bậc một** cộng trong cửa sổ, SIFT dùng Hessian gồm **đạo hàm bậc hai** của $D$ tại một điểm.
@@ -249,7 +249,7 @@ Trang "Example" của slide (ảnh Einstein) cho thấy ba giai đoạn: mọi c
 
 ## Vì sao cần hướng (mức A)
 
-Đến đây mỗi keypoint có vị trí $(x, y)$ và scale $\sigma$. Nếu ta gán thêm cho nó một **hướng** $\theta$, rồi đo mọi thứ ở bước sau **tương đối với hướng đó**, thì xoay ảnh sẽ xoay cả hướng lẫn vùng đo theo, và descriptor không đổi. Đó là cách SIFT có bất biến rotation. Slide ghi hai công dụng của hướng: làm matching bất biến với rotation, và giúp quyết định ảnh mẫu (training image) có thật sự nằm trong ảnh cần kiểm tra (test image) hay không.
+Đến đây mỗi keypoint có vị trí $(x, y)$ và scale $\sigma$. Nếu ta gán thêm cho nó một **hướng** $\theta$, rồi đo mọi thứ ở bước sau **tương đối với hướng đó**, thì xoay ảnh sẽ xoay cả hướng lẫn vùng đo theo, và descriptor không đổi. Đó là cách SIFT có bất biến rotation. Hướng có hai công dụng: làm matching bất biến với rotation, và giúp quyết định ảnh mẫu (training image) có thật sự nằm trong ảnh cần kiểm tra (test image) hay không.
 
 Hướng phải là thứ **đo được từ chính ảnh** và xoay theo ảnh. Lựa chọn tự nhiên là hướng gradient chiếm ưu thế quanh keypoint.
 
@@ -280,7 +280,7 @@ $$
 3. **Đỉnh cao nhất** cho hướng của keypoint.
 4. Mọi đỉnh khác cao **từ 80% đỉnh chính trở lên** sinh thêm một keypoint cùng vị trí và scale nhưng với hướng đó. Lowe cho biết chỉ khoảng 15% điểm có nhiều hướng, nhưng chúng giúp matching ổn định hơn hẳn.
 
-"Đỉnh" ở đây là **đỉnh cục bộ**: bin cao hơn cả hai bin kề nó. Bin nằm ngay cạnh đỉnh chính thường cũng cao trên 80%, nhưng nó chỉ là sườn của đỉnh chính nên không sinh keypoint mới. Bước 4 là phần của Lowe, slide không ghi.
+"Đỉnh" ở đây là **đỉnh cục bộ**: bin cao hơn cả hai bin kề nó. Bin nằm ngay cạnh đỉnh chính thường cũng cao trên 80%, nhưng nó chỉ là sườn của đỉnh chính nên không sinh keypoint mới. Bước 4 lấy từ bài báo của Lowe, bài giảng trên lớp không ghi.
 
 Lowe còn khớp một parabola qua đỉnh và hai bin hai bên để lấy hướng chính xác hơn $10°$, giống ý tinh chỉnh bằng Taylor ở bước 3.
 
@@ -296,7 +296,7 @@ Bốn con số trên cho biết keypoint ở đâu, to cỡ nào, quay hướng 
 
 1. Lấy một cửa sổ **16 nhân 16** sample quanh keypoint, trên ảnh $L$ ở scale của keypoint.
 2. **Xoay** tọa độ của cửa sổ và mọi hướng gradient **tương đối với hướng của keypoint** (trừ $\theta$ của keypoint khỏi hướng mỗi gradient). Đây là chỗ bất biến rotation được thực hiện.
-3. Nhân magnitude của mỗi sample với một Gaussian có $\sigma$ bằng **một nửa bề rộng cửa sổ**. Slide nêu hai lý do: cửa sổ dịch đi một chút thì descriptor không nhảy đột ngột, và gradient xa keypoint (dễ thuộc vật khác) bị giảm trọng số.
+3. Nhân magnitude của mỗi sample với một Gaussian có $\sigma$ bằng **một nửa bề rộng cửa sổ**. Có hai lý do: cửa sổ dịch đi một chút thì descriptor không nhảy đột ngột, và gradient xa keypoint (dễ thuộc vật khác) bị giảm trọng số.
 4. Chia cửa sổ thành **4 nhân 4 subregion**, mỗi subregion 4 nhân 4 sample.
 5. Mỗi subregion đếm một histogram **8 hướng** (mỗi bin $45°$), có trọng số magnitude.
 6. Ghép lại: $4 \times 4 \times 8 = 128$ số.
@@ -316,16 +316,16 @@ Vì sao lại là histogram trên các ô nhỏ: một gradient lệch đi 1 t�
 > Nếu ảnh có contrast gấp đôi, $v = (6, 8, 0, 0)$ cho đúng kết quả đó.
 > Với vector 128 số thật, các thành phần thường nhỏ hơn nhiều, nên phép cắt chỉ chạm tới vài thành phần đặc biệt lớn.
 
-> [!warn] Slide không ghi bước chuẩn hóa
-> Trang "Keypoint Descriptor" của slide nói descriptor "provide invariance to changes in illumination and 3D camera viewpoint" nhưng không ghi cách làm. Bất biến ánh sáng đến từ bước chuẩn hóa ở trên. Còn chịu được góc nhìn 3D là nhờ histogram trên ô nhỏ chịu được biến dạng nhỏ, không phải bất biến thật.
+> [!warn] Bài giảng trên lớp: không ghi bước chuẩn hóa
+> Phần "Keypoint Descriptor" của bài giảng nói descriptor "provide invariance to changes in illumination and 3D camera viewpoint" nhưng không ghi cách làm. Bất biến ánh sáng đến từ bước chuẩn hóa ở trên. Còn chịu được góc nhìn 3D là nhờ histogram trên ô nhỏ chịu được biến dạng nhỏ, không phải bất biến thật.
 
-Slide tổng kết ở trang "We now have features". Tới đây ta đã: tìm vị trí thô của feature bằng DoG, định vị keypoint chính xác hơn, lọc bỏ keypoint kém, xác định hướng, và tính một vector 128 số cho mỗi keypoint. Việc còn lại là dùng các vector đó.
+Tổng kết lại, tới đây ta đã: tìm vị trí thô của feature bằng DoG, định vị keypoint chính xác hơn, lọc bỏ keypoint kém, xác định hướng, và tính một vector 128 số cho mỗi keypoint. Việc còn lại là dùng các vector đó.
 
 # Matching keypoint giữa hai ảnh
 
 ## Nearest neighbour (mức A)
 
-Một ảnh là mẫu chứa vật cần tìm (slide gọi là training sample). Ảnh kia là cảnh có thể chứa vật đó (slide gọi là world picture). Cả hai ảnh đều đã có keypoint và descriptor ở nhiều octave. Với mỗi keypoint của ảnh mẫu, tìm keypoint của ảnh cảnh có descriptor **gần nhất** theo khoảng cách Euclid ($L_2$, Phần 5) giữa hai vector 128 số. So keypoint ở **mọi octave** với nhau, vì cùng một chỗ có thể nằm ở octave khác nhau trên hai ảnh.
+Một ảnh là mẫu chứa vật cần tìm (training sample). Ảnh kia là cảnh có thể chứa vật đó (world picture). Cả hai ảnh đều đã có keypoint và descriptor ở nhiều octave. Với mỗi keypoint của ảnh mẫu, tìm keypoint của ảnh cảnh có descriptor **gần nhất** theo khoảng cách Euclid ($L_2$, Phần 5) giữa hai vector 128 số. So keypoint ở **mọi octave** với nhau, vì cùng một chỗ có thể nằm ở octave khác nhau trên hai ảnh.
 
 Vấn đề: nhiều keypoint của ảnh mẫu **không có cặp đúng** trong ảnh cảnh (thuộc nền, bị che). Nearest neighbour vẫn trả về một điểm nào đó, sai hoàn toàn. Đặt ngưỡng tuyệt đối cho khoảng cách cũng không ổn, vì có descriptor đặc trưng hơn descriptor khác.
 
@@ -337,13 +337,13 @@ $$
 \frac{d_1}{d_2} < 0.8
 $$
 
-thì nhận cặp, ngược lại thì bỏ. Slide chỉ nêu ý "lấy tỷ số khoảng cách gần nhất trên gần nhì" mà không ghi ngưỡng. Con số 0.8 là của Lowe.
+thì nhận cặp, ngược lại thì bỏ. Ý chính là lấy tỷ số khoảng cách gần nhất trên gần nhì; con số 0.8 là ngưỡng Lowe chọn.
 
 Ý: một cặp đúng thì nổi bật hẳn so với mọi ứng viên khác. Nếu ứng viên thứ nhì gần như ngang ứng viên thứ nhất, cặp đó mơ hồ, dễ sai. Trong bài báo, ngưỡng 0.8 loại khoảng 90% cặp sai mà chỉ mất chưa tới 5% cặp đúng.
 
 ![Trên: d₁ = 0.30, d₂ = 0.45, tỷ số 0.67 nhỏ hơn 0.8, nhận. Dưới: 0.40 và 0.44, tỷ số 0.91, bỏ.](figures/cv14-ratio.svg)
 
-Trang "Example" của slide vẽ kết quả: các đường nối keypoint của ảnh mẫu với keypoint tương ứng trong ảnh cảnh, dù vật bị xoay, đổi kích thước và bị che một phần.
+Kết quả thường được vẽ thành các đường nối keypoint của ảnh mẫu với keypoint tương ứng trong ảnh cảnh: cặp ghép vẫn đúng dù vật bị xoay, đổi kích thước và bị che một phần.
 
 Với hàng nghìn keypoint, so từng cặp thì chậm. Lowe dùng một biến thể xấp xỉ của k-d tree tên Best-Bin-First (mức C). Sau matching, các cặp còn lại được kiểm tra hình học, ví dụ bằng RANSAC và homography ở Phần 7.
 
@@ -364,12 +364,12 @@ Với hàng nghìn keypoint, so từng cặp thì chậm. Lowe dùng một biế
 
 SIFT mô tả vùng nhỏ quanh **từng keypoint** để ghép điểm. Dalal và Triggs (2005) muốn trả lời câu hỏi khác: **khung hình này có chứa một người không?** Họ không dò keypoint mà phủ **lưới dày đặc** lên cả khung, đếm histogram hướng gradient trên từng ô, rồi ghép tất cả thành một vector dài, đưa vào bộ phân loại. Người thường đứng thẳng, nên HOG **không** cần bất biến rotation. Hình dáng người được thể hiện bởi phân bố hướng của các cạnh: vai, đầu, hai chân.
 
-Slide vẽ lại sơ đồ của bài báo, với mũi tên chỉ lần lượt vào từng khối: normalize gamma and colour, compute gradients, weighted vote into spatial and orientation cells, contrast normalize over overlapping spatial blocks, collect HOGs over detection window, linear SVM, rồi kết luận person hay non-person.
+Sơ đồ của bài báo gồm các khối nối tiếp nhau: normalize gamma and colour, compute gradients, weighted vote into spatial and orientation cells, contrast normalize over overlapping spatial blocks, collect HOGs over detection window, linear SVM, rồi kết luận person hay non-person.
 
 ![Chuỗi HOG: chuẩn hóa gamma và màu, gradient [−1, 0, 1], vote vào cell 8 × 8 pixel 9 bin, chuẩn hóa block 2 × 2 cell, gom cả window 64 × 128 thành 3780 số, linear SVM.](figures/cv14-hogpipe.svg)
 
-> [!warn] Slide phần HOG gần như chỉ có hình
-> Các trang HOG của slide chỉ có sơ đồ, các mask gradient, hình R-HOG và C-HOG, và bốn công thức chuẩn hóa. Các con số như cell $8 \times 8$, 9 bin, block $2 \times 2$ cell, window $64 \times 128$ đều lấy từ bài báo của Dalal và Triggs mà slide dẫn ở trang cuối.
+> [!warn] Bài giảng trên lớp: phần HOG gần như chỉ có hình
+> Phần HOG của bài giảng chỉ có sơ đồ, các mask gradient, hình R-HOG và C-HOG, và bốn công thức chuẩn hóa. Các con số như cell $8 \times 8$, 9 bin, block $2 \times 2$ cell, window $64 \times 128$ đều lấy từ bài báo của Dalal và Triggs mà bài giảng dẫn nguồn.
 
 ## Bước 1: Chuẩn hóa gamma và màu (mức B)
 
@@ -377,7 +377,7 @@ Slide vẽ lại sơ đồ của bài báo, với mũi tên chỉ lần lượt 
 
 ## Bước 2: Gradient (mức A)
 
-Slide liệt kê các mask đã được thử:
+Bài báo của Dalal và Triggs đã thử các mask sau:
 
 | Tên | Mask |
 |---|---|
@@ -389,7 +389,7 @@ Slide liệt kê các mask đã được thử:
 
 Kết quả bất ngờ của bài báo: mask **đơn giản nhất** $[-1, 0, 1]$, **không làm mượt trước**, cho kết quả tốt nhất. Làm mượt hay mask to làm mờ đi chính những cạnh mảnh mà ta cần. Mask này áp theo chiều ngang để có $G_x$ và theo chiều dọc để có $G_y$.
 
-Giữa các mask, slide đặt một hình mờ có dáng người. Đó là **ảnh gradient trung bình** của các ảnh người trong tập huấn luyện: gradient mạnh tập trung ở đường viền đầu, vai và hai bên thân.
+Bài báo còn vẽ một hình mờ có dáng người. Đó là **ảnh gradient trung bình** của các ảnh người trong tập huấn luyện: gradient mạnh tập trung ở đường viền đầu, vai và hai bên thân.
 
 > [!ex] Tính tay gradient cho HOG
 > Một pixel có hàng xóm trái 50, phải 80, trên 60, dưới 20 (trục $y$ chỉ xuống).
@@ -412,8 +412,8 @@ Một quy ước thường dùng: đặt 9 bin ở $0°, 20°, \dots, 160°$. G�
 > $\theta = 126.87°$, $m = 50$, nằm giữa bin $120°$ và $140°$, cách bin 120 là 6.87.
 > Bin 120 nhận $50 \cdot \frac{140 - 126.87}{20} \approx 32.83$, bin 140 nhận $50 - 32.83 = 17.17$.
 
-> [!warn] Hình trong slide vẽ 8 hướng có dấu
-> Hình "Histogram of gradient orientations" trong slide vẽ vòng tròn $0°$ tới $315°$ (8 hướng có dấu, cách nhau $45°$), cạnh một lưới ô cho "position", và ghi "weighted by magnitude". Hình chỉ minh họa ý "đếm theo hướng và theo vị trí". Bài báo thử cả hai kiểu hướng: với người, 9 bin không dấu trên $0°$ tới $180°$ tốt nhất; hướng có dấu có ích hơn cho một số vật khác như xe. Hỏi về cấu hình chuẩn của Dalal và Triggs thì trả lời 9 bin không dấu.
+> [!warn] Bài giảng trên lớp: hình vẽ 8 hướng có dấu
+> Hình "Histogram of gradient orientations" trong bài giảng vẽ vòng tròn $0°$ tới $315°$ (8 hướng có dấu, cách nhau $45°$), cạnh một lưới ô cho "position", và ghi "weighted by magnitude". Hình chỉ minh họa ý "đếm theo hướng và theo vị trí". Bài báo thử cả hai kiểu hướng: với người, 9 bin không dấu trên $0°$ tới $180°$ tốt nhất; hướng có dấu có ích hơn cho một số vật khác như xe. Hỏi về cấu hình chuẩn của Dalal và Triggs thì trả lời 9 bin không dấu.
 
 ## Bước 4: Chuẩn hóa theo block (mức A)
 
@@ -421,7 +421,7 @@ Histogram của cell tỷ lệ với magnitude, mà magnitude tỷ lệ với co
 
 - Gom $2 \times 2$ cell thành một **block** ($16 \times 16$ pixel). Vector của block có $4 \times 9 = 36$ số.
 - Block trượt mỗi lần **một cell** (8 pixel), nên các block **chồng lên nhau** 50%. Mỗi cell có mặt trong tới 4 block, mỗi lần được chuẩn hóa theo một vùng lân cận khác. Nghe như thừa, nhưng bài báo cho thấy sự chồng lặp này cải thiện kết quả rõ rệt.
-- Mỗi vector block $v$ được chuẩn hóa bằng một trong các cách slide liệt kê ($\epsilon$ là số nhỏ để tránh chia 0):
+- Mỗi vector block $v$ được chuẩn hóa bằng một trong các cách sau ($\epsilon$ là số nhỏ để tránh chia 0):
 
 | Tên | Công thức |
 |---|---|
@@ -439,7 +439,7 @@ L2-Hys chính là cách SIFT chuẩn hóa descriptor. Trong bài báo, L2-Hys, L
 > L1-sqrt: lấy căn từng số của L1, được $(0.667, 0.471, 0.333, 0.471)$.
 > Ảnh có contrast gấp đôi cho $v = (8, 4, 2, 4)$ và cả ba kết quả không đổi.
 
-Slide còn so hai hình dạng block: **R-HOG** (block vuông gồm các cell vuông, cách làm chính ở trên) và **C-HOG** (block tròn, chia theo bán kính và góc, giống shape context). Hai cách cho kết quả gần nhau. R-HOG phổ biến hơn vì đơn giản (mức B). Với R-HOG, bài báo còn nhân phiếu của mỗi pixel với một Gaussian đặt ở tâm block để giảm trọng số pixel ở rìa block (mức C), giống cửa sổ Gaussian của SIFT.
+Có hai hình dạng block: **R-HOG** (block vuông gồm các cell vuông, cách làm chính ở trên) và **C-HOG** (block tròn, chia theo bán kính và góc, giống shape context). Hai cách cho kết quả gần nhau. R-HOG phổ biến hơn vì đơn giản (mức B). Với R-HOG, bài báo còn nhân phiếu của mỗi pixel với một Gaussian đặt ở tâm block để giảm trọng số pixel ở rìa block (mức C), giống cửa sổ Gaussian của SIFT.
 
 ## Bước 5: Vector của window và SVM (mức A)
 
@@ -453,7 +453,7 @@ Window chuẩn cho người là $64 \times 128$ pixel:
 
 Vector này đưa vào một **linear SVM** đã học từ ảnh người và ảnh không phải người: điểm số là $\mathbf{w}^T \mathbf{x} + b$, dương thì kết luận "có người". Để dò người trong một ảnh lớn, trượt window qua mọi vị trí và qua nhiều scale của ảnh (sliding window, Phần 9 bàn tiếp).
 
-Hai trang HOG của slide có một hình nền đen với các nét trắng ngắn. Đó là descriptor HOG của một window vẽ ra: mỗi cell một chùm nét theo các hướng, hướng nào có histogram lớn thì nét sáng hơn. Nhìn hình thấy được dáng người: đầu, vai, hai bên thân và chân. Bài báo cho thấy SVM gán trọng số dương lớn nhất cho chính các vùng đường viền đó: bộ phân loại học được "hình dáng một người" từ hướng của các cạnh.
+HOG thường được minh họa bằng một hình nền đen với các nét trắng ngắn. Đó là descriptor HOG của một window vẽ ra: mỗi cell một chùm nét theo các hướng, hướng nào có histogram lớn thì nét sáng hơn. Nhìn hình thấy được dáng người: đầu, vai, hai bên thân và chân. Bài báo cho thấy SVM gán trọng số dương lớn nhất cho chính các vùng đường viền đó: bộ phân loại học được "hình dáng một người" từ hướng của các cạnh.
 
 ## SIFT và HOG khác nhau thế nào
 
