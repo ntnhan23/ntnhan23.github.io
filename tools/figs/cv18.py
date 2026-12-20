@@ -135,7 +135,7 @@ label(360, 275, '(1,0) và (0,1) cùng thành (1,0)', 'Both (1,0) and (0,1) map 
 finish('c-xor', 295, 'Hidden layer đưa hai điểm dương của XOR về cùng một điểm.',
        'The hidden layer maps both XOR positives to one point.')
 
-# The lecturer's full-precision example.
+# Forward and backward passes through the 3–2–2 network.
 def sigmoid(x):
     return 1/(1+math.exp(-x))
 
@@ -339,10 +339,10 @@ for x in (350, 543, 653):
 go(653, 241, 543, 241, RED)
 go(543, 241, 350, 241, RED)
 label(502, 281, 'Backward:  ∂E/∂h = −0.0625', color=RED)
-finish('l-exam', 307, 'Ví dụ thi. Patch dưới phải cho 5 và nhận gradient qua max.',
-       'Exam example. The lower right patch gives 5 and receives the gradient through max.')
+finish('l-exam', 307, 'Patch dưới phải cho 5. Max pooling gửi gradient về ô này.',
+       'The lower right patch gives 5. Max pooling sends the gradient back to this cell.')
 
-# CS231n pattern example from the slides: f = 2(xy + max(z, w)).
+# Gradient flow through three types of gate in f = 2(xy + max(z, w)).
 label(200, 27, 'Forward: giá trị', 'Forward: values', color=BLUE)
 label(510, 27, 'Backward: gradient', color=RED)
 for name, value, grad, y in [('x', '3', '−8', 70), ('y', '−4', '6', 130),
