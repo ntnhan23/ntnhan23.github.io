@@ -12,10 +12,10 @@ twin: "yes"
 Turn your phone to photograph the two halves of the street from lesson 3. The detector finds a hundred good corners, but the matcher pairs a third-floor window in one photo with a second-floor window in the other. Average all the displacements and even the roof slips out of place. This lesson uses **homography** and **RANSAC** to align two photos despite bad matches, then turns to video, where we have to find an object again in each frame despite noisy measurements.
 
 > [!key] What you need
-> See [0.1](/learn/cv/0-1-vectors-matrices) for matrices, vectors and least squares, [0.3](/learn/cv/0-3-probability-statistics) for probability, Gaussians and covariance, [1](/learn/cv/1-camera-calibration) for cameras and DLT, and [3](/learn/cv/3-corners-blobs) for keypoints. At **level A**, you should be able to do the calculations by hand. At **level B**, understand and remember the method. At **level C**, read for the main idea.
+> See [0.1](/learn/cv/0-1-vectors-matrices) for matrices, vectors and least squares, [0.3](/learn/cv/0-3-probability-statistics) for probability, Gaussians and covariance, [1](/learn/cv/1-camera-calibration) for cameras and DLT, and [3](/learn/cv/3-corners-blobs) for keypoints. Level A means compute by hand, B means understand and remember, C means read once.
 
 > [!tip] Roadmap
-> Follow a square through five transformations. Use four corner pairs to recover a homography, then use RANSAC to find reliable pairs. For tracking, keep several hypotheses with a particle filter, work through two frames with a Kalman filter, then move a colour window with mean-shift. After the memory card, four sections go deeper. We fill gaps in the panorama with inverse warping, adjust the trial budget with adaptive RANSAC, derive the Kalman update by multiplying two Gaussians and decide when to resample particles.
+> Follow a square through five transformations. Use four corner pairs to recover a homography, then use RANSAC to find reliable pairs. For tracking, keep several hypotheses with a particle filter, work through two frames with a Kalman filter, then move a colour window with mean-shift. A full worked problem ties the four tools together. After the memory card, four **Going deeper** sections show how to fill pixels when warping an image (inverse warping), how RANSAC can estimate its own outlier ratio (adaptive RANSAC), why the Kalman filter is exactly a product of two Gaussians, and when to resample.
 
 # 2D transformations
 
@@ -23,7 +23,7 @@ Turn your phone to photograph the two halves of the street from lesson 3. The de
 
 In the overlap, a corner has coordinates $(u,v)$ in the first image and $(u',v')$ in the second. This pair is a **correspondence**. We want one rule that takes *every* point of the window from the first image to the second, even pixels with no descriptor.
 
-Put a sheet of squared paper on a desk. Move it across the desk without turning it and the edges keep their directions. Turn it and the directions change but the lengths stay the same. View it at an angle and opposite edges can converge. Each extra change we allow costs us parameters to estimate. The number of independent continuous parameters is the number of **degrees of freedom** (DoF).
+Put a sheet of squared paper on a desk. Slide it and the edges keep their directions. Turn it and the directions change but the lengths stay the same. View it at an angle and opposite edges can converge. Each extra change we allow costs us parameters to estimate. The number of independent continuous parameters is the number of **degrees of freedom** (DoF).
 
 ![The same grid with one corner marked. From translation to projective, we allow rotation, resizing, shear and finally converging edges.](figures/cv17a-transforms-en.svg)
 
@@ -69,7 +69,7 @@ $$
 
 Both forms use rotation and exclude mirror flips. Allowing a reflection adds a discrete choice, leaving the continuous DoF unchanged. With image coordinate $v$ pointing down, a positive angle in these matrices looks clockwise.
 
-**Affine** frees all four entries of the top left block, subject to $ad-bc\ne0$. Add two translations for **6 DoF**. We can stretch each axis separately or shift lower rows sideways more than upper rows (**shear**).
+**Affine** frees all four entries of the top left block, subject to $ad-bc\ne0$. Add two translations for **6 DoF**. We can stretch each axis separately or slide lower rows sideways more than upper rows (**shear**).
 
 $$
 M=\begin{bmatrix}a&b&t_u\\c&d&t_v\\0&0&1\end{bmatrix}.
@@ -158,13 +158,11 @@ u&v&1&0&0&0&-uu'&-vu'&-u'\\
 $$
 
 > [!warn] Different conventions
-> We wrote the equation for $u'$ first and the one for $v'$ second. In section 4.1 of *Multiple View Geometry in Computer Vision*, Hartley and Zisserman start from the cross product $x'\times Hx=0$. For $x'=(u',v',1)^\top$, their first row is our second row with its sign reversed. Their second row is our first row.
->
-> Try multiplying both of our rows by $-1$. This gives $[-u,-v,-1,0,0,0,uu',vu',u']$ and $[0,0,0,-u,-v,-1,uv',vv',v']$. Since the right side is zero, reversing the sign of an **entire row** or swapping the rows preserves the solutions of $Ah=0$. Reversing only the last three signs changes the equation.
->
-> The destination point also has two useful representations. Writing $x'=Hx$ keeps the scale in $x'=(w'u',w'v',w')^\top$. Once we divide by $w'\ne0$ to write $x'=(u',v',1)^\top$, the relation is $x'\sim Hx$.
+> - Many texts move everything to the other side and write the two rows as $[-u,-v,-1,0,0,0,uu',vu',u']$ and $[0,0,0,-u,-v,-1,uv',vv',v']$. These are the rows above multiplied by $-1$. The right side is 0, so $Ah=0$ is unchanged and the same $h$ comes out. Either form is fine as long as you flip the **entire row**.
+> - Hartley and Zisserman (*Multiple View Geometry*, chapter 4) derive the rows from the cross product condition $x'\times Hx=0$. With the last coordinate of $x'$ equal to 1, their first row is $[0,0,0,-u,-v,-1,uv',vv',v']$ and their second row is our first row. Two rows swap and one changes sign, so the solution set is the same. The cross product also gives a third row, but it is a combination of the other two and is dropped.
+> - Some books write an equals sign, $x'=Hx$. Then $x'$ must be read as $(w'u',w'v',w')^\top$ as above. If you write $x'=(u',v',1)^\top$, use $x'\sim Hx$, meaning equal after dividing by the last coordinate.
 
-Stacking $n$ pairs gives a $2n\times9$ matrix $A$ and $Ah=0$. Each pair supplies two equations and $H$ has 8 DoF, so we need at least $8/2=4$ pairs. Each pair must identify the same scene point in both images. For four pairs to determine a unique homography, each view needs four distinct points with no three collinear. Four points along a roof edge cannot tell us where a point below the roof will go. Near collinearity also makes the fit sensitive to noise.
+Stacking $n$ pairs gives a $2n\times9$ matrix $A$ and $Ah=0$. Each pair supplies two equations and $H$ has 8 DoF, so we need at least $8/2=4$ pairs. This is why a homography needs “four matched points”. For four pairs to determine a unique homography, each view needs four distinct points with no three collinear. Four points along a roof edge cannot tell us where a point below the roof will go. Near collinearity also makes the fit sensitive to noise.
 
 ## Solving all eight rows (level A)
 
@@ -292,7 +290,7 @@ $$
 
 Homographies are not only for panoramas. A photo of a corridor can be warped into a view straight from above, where the floor tiles are square again. This works because the floor is **one plane**, the first condition in the earlier section.
 
-The same idea can steer a laser range finder. Six cones stand on the floor. For each cone we know its pixel $(x_1,x_2)$ in the image, measured from the image centre $O$ and therefore possibly negative. We also know its true floor coordinates $(z_3,z_1)$ measured by the laser in mm. Six pairs give 12 equations, more than the 8 unknowns, so we solve for $H$ by DLT with SVD. After that any floor pixel converts to true coordinates, and then to the angle the laser beam must turn to hit that point. First take the positive $z_3$ axis as the zero direction and assume the point lies ahead of the laser, with $z_3>0$.
+The same idea can steer a laser range finder. Six cones stand on the floor. For each cone we know its pixel $(x_1,x_2)$ in the image, measured from the image centre $O$ and therefore possibly negative. We also know its true floor coordinates $(z_3,z_1)$ measured by the laser in mm. Six pairs give 12 equations, more than the 8 unknowns, so we solve for $H$ by DLT with SVD. After that any floor pixel converts to true coordinates, and then to the angle the laser beam must turn to hit that point.
 
 $$
 \begin{bmatrix}z_3\\z_1\\1\end{bmatrix}\sim
@@ -305,12 +303,13 @@ $$
 > [!ex] By hand
 > Suppose $H$ times a pixel gives $(2400,1800,2)^\top$. Dividing by 2 gives $(z_3,z_1)=(1200,900)$ mm. The angle is $\arctan(900/1200)=\arctan0.75\approx0.644$ rad, about $36.9°$. If the point lies on the other side of the axis, $z_1=-900$, the angle is $-0.644$ rad.
 
-> [!warn] From floor coordinates to the steering angle
-> - The symbol $\sim$ reminds us to divide by the third coordinate before reading $z_3,z_1$. Skipping the division here gives the right ratio but doubles both distances.
+> [!warn] Four easy mistakes in the laser example
+> - The two sides are equal **after division**. If you see an equals sign, still read it as $\sim$: multiply, divide by the third coordinate, and only then read $z_3,z_1$.
 > - The vector order is $(z_3,z_1)$ and the horizontal axis of the plot is $z_3$. Do not swap the numerator and denominator of the arctangent.
-> - Suppose the device starts at the negative $z_3$ axis and counts turns towards positive $z_1$ as positive. The same ray now has angle $\arctan(-z_1/z_3)+\pi=\pi-\theta$. Here that gives $\pi-0.644\approx2.498$ rad. Check both the zero direction and the positive sense of rotation.
+> - The angle depends on the device's zero direction. If the device measures angles from the opposite direction of the $z_3$ axis, the same ray has angle $\arctan(-z_1/z_3)+\pi$. This expression equals $\pi-\theta$. The example gives $\pi-0.644\approx2.498$ rad.
 > - $\arctan$ only returns angles between $-\pi/2$ and $\pi/2$. If $z_3$ can be negative, use $\operatorname{atan2}(z_1,z_3)$ to keep the quadrant.
-> - The height $z_2$ of the device above the floor affects the tilt of the beam. Its angle in the horizontal plane depends only on $z_3$ and $z_1$.
+> 
+> The remaining axis, $z_2$, is the height of the laser device above the floor. That is why the two floor coordinates are called $z_3$ and $z_1$. The height does not appear in the angle formula.
 
 # Tracking and the particle filter
 
@@ -350,10 +349,8 @@ Initialise $N=500$ particles around a known centre $(x_1,y_1)$. For each, draw i
 
 The usual pseudocode packs these four jobs into one loop over particles $i$. First pick a parent particle by the old weights (resample). Next draw a new state from the motion model (predict). Then set the weight to the likelihood and accumulate the weights into $\eta$. After the loop, divide every weight by $\eta$ (normalise). $S_t$ is the set of state and weight pairs at frame $t$.
 
-> [!warn] When do we multiply by the old weight?
-> Follow a particle across two frames. If we **resample before prediction**, a particle with a larger weight is more likely to become a parent. Each copy starts with weight $1/N$. Multiplying by its likelihood gives $L_i/N$. The common factor $1/N$ cancels during normalisation, so we can use $\tilde w_i=L_i$ directly. Multiplying by the parent's weight again would count the same information twice.
->
-> If we skip resampling, each particle keeps its own weight. In **Sequential Importance Sampling** (SIS), drawing from the motion model then gives $\tilde w_i=w_{t-1}^{(i)}L_i$. Using $k$ as the frame index, we draw from $p(x_k\mid x_{k-1},u_{k-1})$. The control is just one input to the model. In both cases the tilde in $\tilde w_i$ marks a weight before normalisation. Resampling at the end of this frame or at the start of the next is the same draw.
+> [!warn] Why two weight formulas?
+> The pseudocode above **resamples before prediction** from the old weights. Parent selection already accounts for them, so $\tilde w_i=L_i$ suffices. Without resampling, each particle keeps its own parent and carries the old weight along. This is called Sequential Importance Sampling (SIS), and it needs $\tilde w_i=w_{t-1}^{(i)}L_i$ as in step 2 when the new state is drawn from the motion model. Moving the end-of-frame resampling to the start of the next frame is the same draw. The general rule: the old weight is used **exactly once**. After selecting the parent by that weight, do not multiply by the parent's weight again.
 
 ## Four particles along a pixel row
 
@@ -401,7 +398,7 @@ With a Gaussian initial state, linear models and independent Gaussian noises, th
 
 ## State and measurement (level A)
 
-Let $x_t$ be the true state and $z_t$ the measurement. Two things can go wrong between frames. The ball may depart from steady motion. Even for perfectly steady motion, finite resolution or an ambiguous background can mislead the detector. The motion **model** carries forward the uncertainty in the previous state and adds process noise $w_{t-1}$. A separate noise term $v_t$ describes errors in the **measurement**. Keeping these sources separate lets us tell the filter how uncertain each one is. Write one equation for the motion and one for the detector.
+Let $x_t$ be the true state and $z_t$ the measurement. Two things can go wrong between frames. The ball may depart from steady motion. Even for perfectly steady motion, finite resolution or an ambiguous background can mislead the detector. They fall into two groups: errors in the **measurement** (imprecise instruments, ambiguity, finite resolution) and errors in the **model** (imprecise modelling, and a previous state that was already uncertain). The answer is to tolerate the noise: do not try to remove the noise, describe it with covariances and compute with it. Write the two effects as two separate equations.
 
 $$
 \begin{aligned}
@@ -419,10 +416,8 @@ $$
 | $R=\operatorname{cov}(v_t)$ | Measurement noise covariance, uncertainty in a reading |
 | $P$ | Estimation error covariance of the current state estimate |
 
-> [!warn] Different conventions
-> In *An Introduction to the Kalman Filter*, Welch and Bishop also use $x$ for the state, $z$ for the measurement and $H$ for the measurement matrix. They call the state transition matrix $A$ where we use $F$. Unlike the homography earlier in this lesson, the Kalman measurement matrix $H$ can be rectangular. Each row specifies one quantity the detector measures.
->
-> To prepare for the ball tracker, rewrite the two equations with state $a_i$ and measurement $x_i$. They become $a_i=Aa_{i-1}+Bu_{i-1}+w_{i-1}$ and $x_i=Ha_i+v_i$. Match the variables by their roles. Here $a_i$ corresponds to $x_t$, **$x_i$ corresponds to $z_t$** and $A=F$. If the control has the same effect in every frame, write $C=Bu_{i-1}$.
+> [!tip] The letter H changes meaning
+> From here on $H$ is a possibly rectangular measurement matrix. The earlier homography has served its purpose. When the control does not change between frames, the whole term $Bu_{t-1}$ can be merged into one known constant vector.
 
 Assume zero-mean noises independent over time, of each other and of the initial state. Initialise $\hat x_0,P_0$ from prior knowledge. If position is fairly certain but speed unknown, use a large velocity variance. Obtain $Q,R$ from modelling or data. For example, a detector with standard deviation 2 pixels gives $R=4$ square pixels for a scalar reading. These statistics can be revised as suitable data arrive.
 
@@ -460,26 +455,26 @@ $$
 > [!key] Check the dimensions
 > With $n$ state components and $m$ measurements, $F,P,Q$ are $n\times n$, $H$ is $m\times n$, $S,R$ are $m\times m$ and $K$ is $n\times m$. Every $P$ on the right side of the gain and update formulas is the **prior** $P_t^-$.
 
-Now write the loop for state $a_i$. Use a bar for the prior, so $\bar a_i=\hat x_t^-$ and $\bar P_i=P_t^-$. After observing $x_i$ we have a posterior with mean $\hat a_i$ and covariance $P_i$. Substituting the expressions for $S_t$ and $y_t$ into the gain and update leaves five lines. The first two give the prediction and the last three give the correction.
-
-$$
-\begin{aligned}
-\bar a_i&=A\hat a_{i-1}+C,\\
-\bar P_i&=AP_{i-1}A^\top+Q,\\
-K_i&=\bar P_iH^\top(H\bar P_iH^\top+R)^{-1},\\
-\hat a_i&=\bar a_i+K_i(x_i-H\bar a_i),\\
-P_i&=\bar P_i-K_iH\bar P_i.
-\end{aligned}
-$$
+Together, the first two formulas form the **prediction phase** (Welch and Bishop call it the time update) and the last three form the **correction phase** (the measurement update). Each frame runs one pass of the two phases, and the result of this frame is the starting point of the next.
 
 ![The Kalman filter loop. Predict uses the model and Q to produce the prior. Update uses the measurement z and R to produce the posterior. The posterior returns as the starting point for the next frame.](figures/cv17o-loop-en.svg)
 
-To start, choose $A,H,C$ to describe how the object moves and what the detector measures. Set $\hat a_0,P_0$ and choose $Q,R$. In frame 1 predict both the mean and the covariance. Once we have $\bar P_1=AP_0A^\top+Q$, we can compute $K_1$ even before the detector returns $x_1$. When $x_1$ arrives, update and carry the result into frame 2.
+The startup order: define $F,H$ and the control $Bu$ if any, set $\hat x_0$ and $P_0$, define $Q,R$. No prediction exists at step 0, so what we initialise is the first **estimate** $\hat x_0$ together with its covariance $P_0$, not a prior. The first computation is $P_1^-=FP_0F^\top+Q$, then $K_1$, then the update, then the same again for frame 2.
 
-> [!warn] Three checks on the recursion
-> - If the detector always measures the same quantities in the same way, one fixed $H$ suffices. If the measurement model changes with time, use $H_i$ and $H_i^\top$ from the **same frame** throughout the gain and update.
-> - Initialise the pair $\hat a_0,P_0$. A bar marks the result of applying the motion model. Starting from $\hat a_0$, predict $\bar a_1$, then use the first measurement to obtain $\hat a_1$.
-> - For an unbiased estimate, $P_i=E[(a_i-\hat a_i)(a_i-\hat a_i)^\top]$. Each diagonal entry is the error variance for one state component. Their sum is the mean squared error of the whole vector. Choose $K_i$ to minimise this sum. For a single state component, we can find the gain with one derivative.
+> [!warn] Different conventions
+> This lesson writes the prior with a minus sign, $\hat x_t^-$ and $P_t^-$, as Welch and Bishop do (*An Introduction to the Kalman Filter*). They call the state transition matrix $A$ instead of $F$ and index time by $k$. Thrun, Burgard and Fox (*Probabilistic Robotics*, chapter 3) write the prior with an **overbar**, call the mean $\mu$, the covariance $\Sigma$ and the measurement matrix $C$, and **swap the letters $Q$ and $R$**: there $R_t$ is the process noise and $Q_t$ the measurement noise. Some other books write $\hat x_{t\mid t-1}$ for the prior and $\hat x_{t\mid t}$ for the posterior. Writing the five formulas above with an overbar but keeping this lesson's letters $F,H,Q,R$ gives
+> $$
+> \begin{aligned}
+> \bar x_t&=F\hat x_{t-1}+Bu_{t-1},\\
+> \bar P_t&=FP_{t-1}F^\top+Q,\\
+> K_t&=\bar P_tH^\top(H\bar P_tH^\top+R)^{-1},\\
+> \hat x_t&=\bar x_t+K_t(z_t-H\bar x_t),\\
+> P_t&=\bar P_t-K_tH\bar P_t.
+> \end{aligned}
+> $$
+> The last line is just $(I-K_tH)P_t^-$ from above, expanded. When you meet an unfamiliar notation, find out which letter is the state, which is the measurement, and which noise belongs to which step before substituting numbers.
+
+One question remains: by what criterion is $K_t$ chosen? The covariance after the update is $P_t=E[(x_t-\hat x_t)(x_t-\hat x_t)^\top]$. Its diagonal entries are the error variances of the state components. The Kalman gain is the matrix $K_t$ that makes **the sum of those variances smallest**. The next section does this optimisation for the scalar case.
 
 ## Why this gain? (level B)
 
@@ -493,10 +488,8 @@ Setting the derivative $-2(1-k)P^-+2kR=0$ gives $k=P^-/(P^-+R)$, exactly the sca
 
 ![Same prediction at 10 and observation at 12. Raising R from 1 to 9 shifts the posterior from 11.5 to 10.5 and broadens it.](figures/cv17i-gain-en.svg)
 
-> [!warn] What does the Kalman filter minimise?
-> The filter needs the motion and measurement models ($F$, $H$), their noise covariances ($Q$, $R$) and the initial conditions ($\hat x_0$, $P_0$). Under the linear Gaussian assumptions above with correct statistics, the update gives the **conditional mean** of the state given all measurements through the current frame. This estimate minimises mean squared error.
->
-> With only first and second moments and the appropriate uncorrelated errors, the guarantee holds within the class of affine estimators. For instance, if the detector locks onto a different ball, its errors may be large and point the same way for several frames. Increasing $R$ reduces the influence of a reading in the scalar calculation, but we still need to check which ball the detector found.
+> [!warn] In what sense is the Kalman filter “optimal”?
+> The Kalman filter is often called optimal because it uses all three sources of information: knowledge of the system and the measuring device ($F$, $H$), the statistical description of noises and uncertainty ($Q$, $R$), and the initial conditions ($\hat x_0$, $P_0$). More precisely: under the linear Gaussian assumptions above with correct statistics, the filter gives the conditional mean, optimal in mean squared error. With only first and second moments and the appropriate uncorrelated errors, the usual optimality claim is within affine estimators. A detector locking onto the wrong object does not automatically produce small Gaussian noise.
 
 ## Constant velocity in 1D, two complete steps (level A)
 
@@ -571,29 +564,31 @@ Check the top left entry. After update it equals $(1-K_{t,1})P_{t,11}^-$ in this
 
 ## The 2D Ball Tracking example (level B)
 
-We end the Kalman part with a concrete problem: given a time-ordered image sequence and the ball's position in one image, track the ball. The image is 2D but we assume the ball is always visible and moves horizontally in one direction, so one coordinate is enough. To use a Kalman filter we must answer two questions: what goes into the state, and where the measurement comes from. Choose the state $a=(x,r,\dot x,\ddot x)^\top$ for horizontal centre, radius, velocity and acceleration. The measurement comes from matching the ball near its predicted position.
+We end the Kalman part with a concrete problem: given a time-ordered image sequence and the ball's position in one image, track the ball. The image is 2D but we assume the ball is always visible and moves horizontally in one direction, so one coordinate is enough. To use a Kalman filter we must answer two questions: what goes into the state, and where the measurement comes from. Choose the state $a=(x,r,\dot x,\ddot x)^\top$ for horizontal centre, radius, velocity and acceleration. In this example we call the state $a$ so that the letter $x$ stays free for the centre coordinate. The measurement comes from matching the ball near its predicted position.
 
 Read the one-frame matrix row by row. Row one is $x'=x+\dot x$. Row two keeps the radius. Row three is $\dot x'=\dot x+\ddot x$. Row four keeps the acceleration.
 
 $$
-A=\begin{bmatrix}
+F=\begin{bmatrix}
 1&0&1&0\\0&1&0&0\\0&0&1&1\\0&0&0&1
-\end{bmatrix},\qquad \bar a_i=A\hat a_{i-1}+C.
+\end{bmatrix},\qquad \hat a_t^-=F\hat a_{t-1}+Bu.
 $$
 
-For example $\hat a=(10,3,2,1)^\top$ gives $(12,3,3,1)^\top$ before adding $C$. The example uses $C=(0,0,0,6)^\top$. Adding that column makes the new acceleration $1+6=7$, and it grows by 6 at every frame.
+For example $\hat a=(10,3,2,1)^\top$ gives $(12,3,3,1)^\top$ before adding the control. This example also has a known input, $Bu=(0,0,0,6)^\top$, added at every prediction. Adding that column makes the new acceleration $1+6=7$, and the acceleration grows by 6 again at every frame.
 
-> [!warn] Check the state, time step and measurement
-> - **State.** The $4\times4$ matrix $A$ needs all four components in the right order. Without velocity, the first row could no longer tell us how far the centre moves. Read the last row after adding $C$ to get $\ddot x'=\ddot x+6$. The 6 is an increment per frame. If it were an upper bound on acceleration, the very first result of 7 would violate it.
-> - **Time step.** Row one uses $x'=x+\dot x$, a unit Euler step with the velocity at the start of the frame. If acceleration stays constant throughout the interval, the average velocity is $\dot x+\ddot x/2$. Exact kinematics then give $x'=x+\dot x+\ddot x/2$, with first row $[1,0,1,1/2]$. The centre would reach $12.5$ instead of 12.
-> - **Measurement.** Set $P_0=100I_4$ and $Q=0.01I_4$ for the four state components. The number of rows of $H$ depends on how many quantities we measure. A $4\times4$ matrix $H$ would give a $4\times4$ product $HP^-H^\top$, which cannot be added to a $2\times2$ matrix $R$. When the detector measures horizontal centre and radius, the two rows of $H$ pick out the first two state components. One possible choice is
-> $$
-> H=\begin{bmatrix}1&0&0&0\\0&1&0&0\end{bmatrix},
-> \quad R=\begin{bmatrix}0.28&0.0045\\0.0045&0.0045\end{bmatrix}.
-> $$
-> If only horizontal position is observed, use $H=[1,0,0,0]$ and $R=[0.28]$.
+> [!tip] Euler step or exact kinematics?
+> Row one uses $x'=x+\dot x$, one Euler step with $\Delta t=1$: velocity is treated as constant during the frame. For acceleration held constant throughout the interval, exact kinematics give $x'=x+\dot x+\ddot x/2$, first row $[1,0,1,1/2]$. The example would then give $12.5$ instead of 12. Both are linear models, so the Kalman filter works the same way with either. Whichever you choose, keep it for every frame.
 
-$P_0=100I_4$ is far larger than $R$, meaning we start out knowing almost nothing about the state and will trust the first reading almost completely. Try it with $H=[1,0,0,0]$. Row one of $A$ is $[1,0,1,0]$, so the top left entry of $\bar P_1$ is $100(1^2+1^2)+0.01=200.01$. The position gain is $200.01/(200.01+0.28)\approx0.9986$, almost a jump straight to the measurement. After a few frames $P$ shrinks and the gain falls.
+**Measurement and noise.** The detector returns the horizontal centre and the radius of the ball. So $H$ picks the first two state components, and $R$ is the covariance of those two readings.
+
+$$
+H=\begin{bmatrix}1&0&0&0\\0&1&0&0\end{bmatrix},
+\quad R=\begin{bmatrix}0.28&0.0045\\0.0045&0.0045\end{bmatrix}.
+$$
+
+If only horizontal position is observed, use $H=[1,0,0,0]$ and $R=[0.28]$. Always check the sizes as in the dimension box above: $HP^-H^\top$ and $R$ have as many rows as $H$, otherwise they cannot be added. Initialise with $P_0=100I_4$ and $Q=0.01I_4$.
+
+$P_0=100I_4$ is far larger than $R$, meaning we start out knowing almost nothing about the state and will trust the first reading almost completely. Try it with $H=[1,0,0,0]$. Row one of $F$ is $[1,0,1,0]$, so the top left entry of $P_1^-$ is $100(1^2+1^2)+0.01=200.01$. The position gain is $200.01/(200.01+0.28)\approx0.9986$, almost a jump straight to the measurement. After a few frames $P$ shrinks and the gain falls.
 
 In lesson [12](/learn/cv/12-multi-object-tracking), SORT keeps a Kalman filter per bounding box. Our $(p,\dot p)$ becomes several such pairs for centre coordinates and area. Frame 1 above gives exactly that lesson's correction $10+0.75(12-10)=11.5$. With several people one also has to decide which detection belongs to which track before updating.
 
@@ -693,12 +688,8 @@ $$
 
 The same calculation at $1.5$, $2$ and $2.8$ gives $0.1314$, $0.1700$ and $0.1989$. The density rises at every step, and $2.8$ is indeed the peak of the curve in the figure. Starting at 9 we stay on the lower peak, $\hat f(9)\approx0.0521$.
 
-> [!warn] Which kernel goes into the average?
-> In the definition of $m(x)$, $K(x-x_i)$ stands for the weight used in the average. When we start from a KDE, there are two jobs to distinguish. The kernel $K$ with profile $k$ determines how much each point contributes to the **density**. To find the **direction of motion** we differentiate, so the weights in the average come from the kernel $G$ with profile $g=-k'$.
->
-> With Epanechnikov, a point near the centre contributes more to the density than one near the rim. Yet the slope of $k$ is the same at both locations inside the window. The two points therefore get equal weights in $m_g(x)$, just as if we had used a flat kernel directly in $m(x)$. For a Gaussian, $g$ is proportional to $k$, so the nearer point carries more weight in both calculations.
->
-> The Gaussian is a popular choice for KDE. Epanechnikov has an optimality property in one dimension. For a sufficiently smooth density and a bandwidth optimised for each kernel, it minimises asymptotic mean integrated squared error among nonnegative second-order kernels. This criterion integrates the expected squared error over the whole domain in the large-sample limit.
+> [!warn] Different conventions
+> At the start of this part we wrote $m(x)$ with $K(x-x_i)$, as Cheng (1995) defines the sample mean with an arbitrary kernel. Comaniciu and Meer (2002) instead write the shift with $g$ and keep the letter $K$ for the kernel that builds the density. The two agree once you remember: the kernel inside the **averaging** is $G$, while the kernel that builds the **density** (and the colour histograms in the next section) is $K$ with profile $k$. Cheng calls $K$ the **shadow** of $G$: mean shift computed with $G$ climbs the KDE built with its shadow. So choosing Epanechnikov as $k$ makes the average the plain mean inside the window, exactly the computation obtained by putting the flat kernel directly into $m(x)$. For density estimation, Epanechnikov is the kernel with the smallest asymptotic mean integrated squared error (AMISE). Even so, the Gaussian is the more commonly used kernel in practice, partly because it is smooth everywhere.
 
 ## Mean-shift tracking with colour histograms (level A)
 
@@ -736,7 +727,7 @@ $$
 w_i=\sqrt{\frac{q_u}{p_u(y)}}.
 $$
 
-Near the current centre, use the derivative above to approximate the change in $\rho$ as the histogram changes. The part that depends on the new position looks like a KDE over pixel locations, each pixel carrying weight $w_i$. We climb this KDE by mean-shift with $g$. Since this step uses an approximation, we will check the actual value of $\rho$ at the new centre.
+The part of $\rho$ that can change then looks like a KDE over pixel positions, where pixel $i$ carries weight $w_i$. We climb this KDE by mean-shift with $g$ as in the previous section.
 
 **Tracking algorithm.** Given the model $\{q_u\}$ and the target location $y$ in the previous frame, the algorithm has six steps.
 
@@ -753,12 +744,10 @@ z=\frac{\sum_{i=1}^{n_h} w_i\,g(r_i)\,y_i}
 \qquad r_i=\left\|\frac{y-y_i}{h}\right\|^2.
 $$
 
-> [!warn] Why does step 3 need both weights?
-> Imagine changing the pixel colours while keeping their positions fixed. The distances to the centre stay the same, so $g(r_i)$ stays the same. If we computed only $z=\sum_i g(r_i)\,y_i\big/\sum_i g(r_i)$, even changing the shirt colour would leave $z$ unchanged. With a flat $g$ and pixels arranged symmetrically around $y$, each pixel on the left has a partner equally far to the right. Their mean position is still $y$.
->
-> In *Kernel-Based Object Tracking*, Comaniciu, Ramesh and Meer also use the colour weight $w_i=\sqrt{q_u/p_u(y)}$. Two pixels equally far from the centre can now pull with different strengths. The numerator multiplies each position by $w_i g(r_i)$ and the denominator sums those same weights to give a weighted mean.
+> [!warn] Do not forget $w_i$
+> Without the weights the shift becomes $z=\sum_i g(r_i)\,y_i\big/\sum_i g(r_i)$, and colour plays no part in it. With a flat $g$ and a window symmetric about $y$, the mean pixel position is $y$ itself and the window never moves. In the original paper by Comaniciu, Ramesh and Meer, $w_i=\sqrt{q_u/p_u(y)}$ appears in both numerator and denominator, as in the formula above. The weight $w_i$ is exactly where the colour histogram of the model pulls the window.
 
-Step 3 only considers the pixels in a window whose size follows $h$. Step 5 checks whether the match improved. In the authors’ tests, the coefficient failed to increase in only about 0.1% of the cases. Steps 5 and 6 can stop when $y$ and $z$ round to the same pixel. To track an object that changes size, vary the radius $h$. The original paper reruns with $h$ larger and smaller by 10% and keeps the value with the largest $\rho$.
+Some practical remarks. Step 3 only considers the pixels in a window whose size follows $h$. Step 5 validates that the new location really matches better, and tests show it is needed only about 0.1% of the time. Steps 5 and 6 can stop when $y$ and $z$ round to the same pixel. To track an object that changes size, vary the radius $h$. The original paper reruns with $h$ larger and smaller by 10% and keeps the value with the largest $\rho$.
 
 ![Three blue pixels and one red. The target histogram favours red, so the red pixel has weight 2 and the blue ones 0.5. The red pixel at 3 pulls the centre from y equal to 1.5 to z near 2.143.](figures/cv17l-colour-en.svg)
 
@@ -774,7 +763,7 @@ Step 3 only considers the pixels in a window whose size follows $h$. Step 5 chec
 > $$
 > **Steps 4 and 5.** Recomputing the histogram at $z$ with the same four pixels, the red fraction rises to about $0.301$ and $\rho\approx0.864>0.8$. No backing off.
 > 
-> **Step 6.** $\|z-y\|\approx0.64$ pixels, not small enough yet. Set $y\leftarrow2.143$ and iterate. Giving all four pixels equal colour weights would give $z=(0+1+2+3)/4=1.5$, and the window would not move at all.
+> **Step 6.** $\|z-y\|\approx0.64$ pixels, not small enough yet. Set $y\leftarrow2.143$ and iterate. Dropping $w_i$ as in the warning above would give $z=(0+1+2+3)/4=1.5$, and the window would not move at all.
 
 > [!key] Choose by what is unknown
 > Mean-shift searches nearby by appearance and can lose a target that jumps outside the window or passes a similar background. A Kalman filter combines measurements with a motion model. A particle filter can keep several hypotheses, but resampling cannot recover a region missed by the entire cloud. One can centre a window on a Kalman prediction and use a reliable mean-shift centre as a measurement.
@@ -894,7 +883,7 @@ Work on paper before opening the solutions.
 | Innovation | $y=z-H\hat x^-$, $S=HP^-H^\top+R$ |
 | Gain | $K=P^-H^\top S^{-1}$ |
 | Update | $\hat x=\hat x^-+Ky$, $P=(I-KH)P^-$ |
-| Kalman filter with state $a_i$ | $\bar a,\bar P$ are the prior, $\hat a,P$ the posterior, $x_i$ the measurement |
+| Overbar notation | $\bar x,\bar P$ are the prior, the same as $\hat x^-,P^-$. $\hat x,P$ are the posterior |
 | Mean-shift | $m(x)$ is the mean weighted by $K(x-x_i)$. Iterate $x\leftarrow m(x)$ until $m(x)=x$ |
 | Kernel | $K(x)=k(\lVert x\rVert^2)$, $g=-k'$. Epanechnikov gives a flat $g$ |
 | Colour model | $q_u$ and $p_u(y)$ are histograms weighted by $k$. $\rho=\sum_u\sqrt{p_uq_u}$ |
@@ -903,13 +892,17 @@ Work on paper before opening the solutions.
 
 # Going deeper: inverse warping
 
-After estimating $H$ we still need to **fill pixels**. Pushing each source pixel through $H$ and rounding can leave holes in an enlarged region. For instance $u'=2u$ sends columns $0,1,2$ to $0,2,4$. Nobody colours columns 1 and 3.
+The panorama part only answered which point goes where. To actually build the stitched image, every pixel of the result needs a colour. That sounds simple, but working in the “natural” direction leaves holes.
 
-Visit each **destination** pixel $x'$ and ask which source should colour it, $x\sim H^{-1}x'$. Column 3 samples $u=1.5$. If columns 1 and 2 have intensities 60 and 100, linear interpolation gives $0.5(60)+0.5(100)=80$. In 2D, **bilinear interpolation** does this along rows then columns using four neighbours. Mark out-of-image samples separately to avoid blending them as black pixels.
+The natural way is **forward warping**: push each source pixel through $H$ and round to copy its colour. An enlarged region then gets holes. For instance $u'=2u$ sends columns $0,1,2$ to $0,2,4$. Nobody colours columns 1 and 3.
+
+The fix is **inverse warping**: visit each **destination** pixel $x'$ and ask which source should colour it, $x\sim H^{-1}x'$. Column 3 samples $u=1.5$. If columns 1 and 2 have intensities 60 and 100, linear interpolation gives $0.5(60)+0.5(100)=80$. In 2D, **bilinear interpolation** does this along rows then columns using four neighbours. Mark out-of-image samples separately to avoid blending them as black pixels.
 
 # Going deeper: adaptive RANSAC
 
-The formula for $N$ needs the outlier fraction $e$, but we rarely know $e$ before running. Hartley and Zisserman's book lets RANSAC estimate it. Start pessimistically with $N=\infty$. Whenever a model beats the inlier record, set $e$ to 1 minus the inlier fraction just reached and recompute $N$. Stop when the number of trials done reaches the current $N$.
+The 72 trials above assumed we knew in advance that half the matches are outliers. For a new image pair nobody gives us that number. This section shows how RANSAC can learn $e$ while it runs, then a scoring rule that does better than counting votes.
+
+Hartley and Zisserman's book lets RANSAC estimate $e$ itself. Start pessimistically with $N=\infty$. Whenever a model beats the inlier record, set $e$ to 1 minus the inlier fraction just reached and recompute $N$. Stop when the number of trials done reaches the current $N$.
 
 Take 100 matches, $s=4$, $p=0.99$. Trial 3 finds 40 inliers, so $e=0.6$, $q=0.4^4=0.0256$ and $N=\lceil177.6\rceil=178$. Trial 12 finds 70 inliers, so $e=0.3$, $q=0.7^4=0.2401$ and $N=\lceil16.8\rceil=17$. We stop at trial 17. The inlier record can only rise, so $N$ can only fall, and we never had to guess $e$ in advance.
 
@@ -917,7 +910,9 @@ Another improvement changes the scoring. Plain RANSAC only counts votes, so a ma
 
 # Going deeper: the Kalman filter is a Bayes filter with Gaussians
 
-The particle filter and the Kalman filter look different but both do the two jobs of a **Bayes filter** (Thrun, Burgard and Fox, *Probabilistic Robotics*). Predict pushes the old distribution through the motion model. Update multiplies by the likelihood and normalises, the same computation as $0.12/0.20$ in the particle section. A particle filter stores the distribution as samples. A Kalman filter stores it as one Gaussian, and with linear models both jobs return a new Gaussian.
+In the particle filter we multiplied probabilities by likelihoods and normalised. In the Kalman filter we computed a gain. The two tools look like separate worlds. This section shows that they do the same job and differ only in how they store the distribution.
+
+Both do the two jobs of a **Bayes filter** (Thrun, Burgard and Fox, *Probabilistic Robotics*). Predict pushes the old distribution through the motion model. Update multiplies by the likelihood and normalises, the same computation as $0.12/0.20$ in the particle section. A particle filter stores the distribution as samples. A Kalman filter stores it as one Gaussian, and with linear models both jobs return a new Gaussian.
 
 Return to the scalar example. The prior is a Gaussian with mean 10 and variance 3. The likelihood of the reading 12 is a Gaussian around 12 with variance $R=1$. The product of two Gaussians is a Gaussian. The easiest way to remember it uses **precision**, the reciprocal of variance. Precisions add, and the new mean is the average of the two means weighted by precision.
 
@@ -934,6 +929,8 @@ With nonlinear models the predicted distribution is no longer Gaussian. The exte
 
 # Going deeper: when should we resample?
 
+In the four-particle example we resampled after every frame. That is the simplest choice but not always the best. This section measures how far the weight has piled onto a few particles before deciding whether to redraw.
+
 If four particles already have equal weights, resampling may simply discard useful positions. If one carries almost all the weight, we spend predictions on many positions that contribute little. One way to measure concentration is the **effective sample size** estimated from normalised weights.
 
 $$
@@ -948,7 +945,7 @@ Two failures sit at the two extremes. Without resampling, after a few frames alm
 
 - R. Hartley, A. Zisserman. *Multiple View Geometry in Computer Vision*, second edition, chapters 2 and 4 on projective geometry, DLT and robust estimation. See also their [Multiple View Geometry tutorial](https://www.robots.ox.ac.uk/~az/tutorials/tutoriala.pdf).
 - D. Lowe. [Distinctive Image Features from Scale-Invariant Keypoints](https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf), 2004. Ratio test.
-- M. A. Fischler, R. C. Bolles. *Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography*, 1981. [CMU](https://graphics.cs.cmu.edu/courses/15-463/2005_fall/www/Lectures/RANSAC.pdf) illustrates how to use RANSAC for panoramas.
+- M. A. Fischler, R. C. Bolles. *Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography*, 1981. The [RANSAC](https://graphics.cs.cmu.edu/courses/15-463/2005_fall/www/Lectures/RANSAC.pdf) notes of CMU 15-463 (Computational Photography, 2005) illustrate RANSAC for panoramas.
 - M. S. Arulampalam et al. [A Tutorial on Particle Filters for Online Nonlinear/Non-Gaussian Bayesian Tracking](https://abbeel.berkeley.edu/cs287-fa12/optreadings/Arulampalam_etal_2002.pdf), 2002.
 - M. Isard, A. Blake. *CONDENSATION: Conditional Density Propagation for Visual Tracking*, 1998.
 - S. Thrun, W. Burgard, D. Fox. *Probabilistic Robotics*, 2005. The chapters on Bayes filters, Gaussian filters and particle filters.

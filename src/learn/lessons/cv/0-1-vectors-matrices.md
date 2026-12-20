@@ -8,15 +8,10 @@ lang: "vi"
 translation: "cv/0-1-vectors-matrices-en"
 ---
 
-Giả sử bạn biết vị trí một góc cửa sổ trong ảnh. Sau khi xoay ảnh rồi dời ảnh sang phải, góc cửa sổ ấy nằm ở đâu? Với máy tính, ảnh là một bảng số. Ta có thể lưu vị trí của góc cửa sổ bằng một vector và gộp cả hai bước di chuyển vào một matrix. Bài này giới thiệu 6 công cụ thường dùng trong Computer Vision, mỗi công cụ có một ví dụ nhỏ để bạn tự tính lại bằng tay.
+Ảnh là một bảng số, nên gần như mọi thuật toán trong Computer Vision đều là phép tính trên vector và matrix. Bài này dạy 6 công cụ mà cả khoá học dùng đi dùng lại, mỗi công cụ có một ví dụ số nhỏ để tự tính lại bằng tay.
 
-> [!key] Bài này cần gì
-> Bạn chỉ cần biết đọc tọa độ một điểm trên mặt phẳng, tính căn bậc hai và giải phương trình bậc hai. Bài này giới thiệu vector và matrix từ đầu. Ở **mức A**, bạn nên tự tính được bằng tay. Ở **mức B**, bạn cần hiểu và nhớ. Với **mức C**, đọc để nắm ý chính.
-
-> [!tip] Lộ trình
-> Ta bắt đầu bằng cách đo độ dài từng vector và góc giữa hai vector. Tiếp đó, ta xem một matrix di chuyển các điểm ra sao và tìm những vector vẫn nằm trên cùng một đường thẳng qua gốc sau khi nhân với matrix. Homogeneous coordinates giúp ta gộp rotation và translation để tìm lại góc cửa sổ. Cuối cùng, ta dùng least squares để tìm đường thẳng khớp nhất với các điểm đo.
->
-> Bạn có thể thử trước với bốn notebook có hình kéo thả gồm [Dot product](/learn/cv/0-1-dot-product/), [Matrix là một transformation](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) và [Least squares](/learn/cv/0-1-least-squares/). Sau đó, tự tính lại từng bước rồi đối chiếu với hình.
+> [!tip] Học bằng hình kéo thả trước
+> Bài này có bốn trang notebook để kéo thả: [Dot product](/learn/cv/0-1-dot-product/), [Matrix là phép biến đổi](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) và [Least squares](/learn/cv/0-1-least-squares/). Bài đọc dưới đây đi kỹ hơn, có ví dụ tính tay và bài tập có lời giải.
 
 # Vector
 
@@ -63,7 +58,7 @@ Vế đầu là cách tính, vế sau là ý nghĩa hình học: $\theta$ là g�
 
 ![Hình 1. Cộng hai vector là đặt đuôi b vào đầu a, mũi tên đen là tổng. Góc giữa a và b là 45° như vừa tính.](figures/cv01-vector.svg)
 
-![Kéo đầu mũi tên a hoặc b để xem dot product, norm và góc thay đổi. Thử kéo sao cho dot product bằng 0 rồi nhìn góc giữa hai mũi tên.](figures/dot-product.fig)
+![Hình kéo thả. Kéo đầu mũi tên a hoặc b: dot product, norm và góc tính lại ngay. Thử làm cho a · b = 0.](figures/dot-product.fig)
 
 ## Đọc dấu của dot product
 
@@ -73,7 +68,7 @@ Vế đầu là cách tính, vế sau là ý nghĩa hình học: $\theta$ là g�
 | Bằng 0 | Đúng 90° | **Orthogonal** (perpendicular) |
 | Âm | Lớn hơn 90° | Ngược phía |
 
-Vẽ một **unit square**, tức hình vuông có cạnh dài 1, với các cạnh song song với hai trục tọa độ. Hai đường chéo cắt nhau ở góc vuông. Ta có thể kiểm tra bằng dot product của hai vector dọc theo hai đường chéo ấy. Kết quả là $(1, 1) \cdot (1, -1) = 0$. Ta sẽ gặp lại cặp vector này ở phần eigenvector.
+Ví dụ orthogonal: $(1, 1) \cdot (1, -1) = 0$. Cặp này gặp lại ở phần eigenvector.
 
 ## Cosine similarity
 
@@ -191,7 +186,7 @@ $$
 
 ![Hình 2. Unit square trước và sau khi nhân M. Hướng (1, 1) dài gấp 3, hướng (1, −1) không đổi. Diện tích từ 1 thành 3, đúng bằng det M.](figures/cv01-eigen.svg)
 
-- Eigenvector không có độ dài cố định. Cả $(1, 1)$ và $(2, 2)$ đều là eigenvector ứng với cùng một eigenvalue. Chia mỗi vector cho norm của chính nó, ta được cùng một **unit eigenvector** có độ dài bằng 1.
+- Eigenvector không có độ dài cố định: $(1, 1)$, $(2, 2)$ đều được. Khi cần **unit eigenvector** (vector có độ dài 1) thì chia cho norm.
 - Symmetric matrix luôn có eigenvalue thực và các eigenvector orthogonal với nhau: $(1, 1) \cdot (1, -1) = 0$.
 
 # Homogeneous coordinates
@@ -204,7 +199,7 @@ Homogeneous coordinates viết một điểm 2 chiều bằng 3 số, thêm số
 | Homogeneous về thường | $(x, y, w) \to (x/w, y/w)$ | $(4, 6, 2) \to (2, 3)$ |
 
 > [!key]
-> $(2, 3, 1)$, $(4, 6, 2)$ và $(20, 30, 10)$ đều biểu diễn cùng một điểm. Thử chia hai số đầu của mỗi bộ cho số cuối. Cả ba lần đều được $(2, 3)$. Khi nhân cả ba số với cùng một hằng số khác 0, ta nhân cả tử và mẫu của mỗi tỉ số với hằng số đó, nên tọa độ của điểm không đổi.
+> $(2, 3, 1)$, $(4, 6, 2)$ và $(20, 30, 10)$ là cùng một điểm. Nhân cả ba số với cùng một hằng số khác 0 thì điểm không đổi. Tính chất này sẽ gặp lại liên tục, nhất là ở Phần 1 (camera) và Phần 7 (homography).
 
 ## Vì sao phải thêm một số
 
@@ -255,13 +250,11 @@ $$
 
 ## Điểm yếu: outlier
 
-Một điểm nằm xa xu hướng chung của các điểm còn lại gọi là **outlier**. Least squares rất nhạy với outlier vì mỗi residual đều được bình phương. Chỉ một residual bằng 4 đã góp 16 vào tổng, lớn hơn nhiều so với tổng của cả ba hàng trong bảng trên. Vì vậy, đường thẳng có thể nghiêng về phía outlier dù khi đó nó khớp kém hơn với các điểm còn lại.
+Least squares rất nhạy với một điểm sai hẳn (**outlier**), vì sai số bị bình phương: một residual bằng 4 góp 16 vào tổng, át hết mấy residual nhỏ, nên cả đường bị kéo lệch về phía nó. Trang [Least squares](/learn/cv/0-1-least-squares/) cho kéo thử. Các phần sau của khoá học có cách khớp mô hình mà vẫn chịu được outlier.
 
-Trong notebook [Least squares](/learn/cv/0-1-least-squares/), mở mục **Outlier** và so đường mới với đường cũ vẽ bằng nét đứt. Diện tích mỗi ô vuông bằng bình phương residual của một điểm. Khi đường thẳng nghiêng về phía outlier, ô nào nhỏ đi và ô nào lớn lên?
+# Ví dụ tính tay đầy đủ
 
-# Bài tập tổng hợp có lời giải
-
-> [!ex] Rotation và translation
+> [!ex] Bài tập
 > A point $P = (2, 1)$ is first rotated by 90° counter-clockwise about the origin, then translated by $(3, 2)$. (a) Write a single 3 × 3 matrix $H$ that performs both steps in homogeneous coordinates. (b) Find the new point $P'$. (c) Show that applying the two steps in the opposite order gives a different point.
 
 ## Lời giải
@@ -278,11 +271,11 @@ $$
 ![Hình 5. Cùng hai phép nhưng đổi thứ tự thì ra hai điểm khác nhau.](figures/cv01-thu-tu.svg)
 
 > [!warn] Hay sai
-> Dễ viết nhầm thứ tự matrix khi đọc các bước từ trái sang phải. Matrix của phép làm trước đứng sát vector, tức là ở bên phải. Khi đổi về tọa độ 2D, nếu số cuối khác 0 và khác 1, nhớ chia cả hai số đầu cho nó.
+> Viết nhầm thứ tự matrix. Phép làm trước thì matrix của nó đứng sát vector, tức là bên phải. Khi số cuối của kết quả khác 1 thì phải chia cho nó trước khi trả lời.
 
 # Năm câu tự kiểm tra
 
-Tự làm ra giấy trước rồi mới mở từng lời giải. Nếu làm đúng 4 trên 5 câu, hãy tìm bước đầu tiên mình làm khác ở câu còn lại rồi thử lại trước khi sang bài 0.2.
+Câu hỏi viết bằng tiếng Anh để bạn quen với thuật ngữ gốc. Làm ra giấy, không nhìn lại bài. Đúng 4 trên 5 câu thì sang bài 0.2.
 
 1. Given $a = (1, 2, 2)$ and $b = (2, 0, 1)$. Compute $a \cdot b$, the norms $\lVert a \rVert$ and $\lVert b \rVert$, and the cosine similarity between $a$ and $b$.
 2. Let $A$ have rows $(1, 2)$ and $(0, 1)$, and $B$ have rows $(3, 0)$ and $(1, 2)$. Compute $AB$ and $BA$. Are they equal?
@@ -343,6 +336,6 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Vector và Dot prod
 # Đọc thêm
 
 - Zico Kolter và các tác giả, *Linear Algebra Review and Reference*, tài liệu ôn của Stanford CS229: gọn, đủ mọi thứ bài này dùng.
-- Gilbert Strang, *Linear Algebra* (MIT 18.06). Xem phần eigenvalue và least squares để hiểu cách dùng hình học giải thích các phép tính trên matrix.
+- Gilbert Strang, MIT 18.06 Linear Algebra (MIT OpenCourseWare): trọn khóa học gốc (video và bài tập) nếu muốn học kỹ eigenvalue và least squares.
 - 3Blue1Brown, *Essence of linear algebra*: video trực quan về matrix là transformation, determinant là diện tích.
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), chương 2 (homogeneous coordinates, camera) và Appendix A (linear algebra, least squares).

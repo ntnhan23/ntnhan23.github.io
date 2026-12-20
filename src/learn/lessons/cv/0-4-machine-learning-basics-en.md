@@ -3,37 +3,34 @@ title: "CV 0.4: Machine learning basics"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "This lesson covers the perceptron, activation functions, multilayer networks, backpropagation, losses, overfitting and how to calculate accuracy, precision, recall and F1 by hand."
+summary: "The perceptron, activation functions, multilayer networks and backpropagation, losses, overfitting, then how to score a classifier with accuracy, precision, recall and F1, with hand-worked examples."
 lang: "en"
 translation: "cv/0-4-machine-learning-basics"
 twin: "yes"
 ---
 
-In a photo of a face in profile, you may see only one eye. A machine that looks for two eyes and a nose will miss that face. We can choose which **features** to measure by hand, such as the distance between the eyes, or let the machine learn to recognise faces from photos taken at many angles. This lesson explains how a model learns from its mistakes and how we measure its performance on new images.
+There are two ways to make a machine see: people design by hand what to measure in an image, or the machine learns it from examples. The second half of the course takes the second road. This lesson explains how a model learns, how it goes wrong, and how we score it.
 
-> [!key] What you need
-> You need the dot product from lesson 0.1 and the chain rule and gradient descent from lesson 0.2. At **level A**, you should be able to do the calculations by hand. At **level B**, understand and remember how to use each formula. At **level C**, read for the main idea.
-
-> [!tip] Roadmap
-> We start by teaching a perceptron the AND gate. XOR shows why a straight line cannot always separate two classes. We then add a hidden layer and an activation function and use backpropagation to find how each weight affects the loss. After learning how to train a model and spot overfitting, we use a confusion matrix to count false alarms and missed objects. The worked problem takes us through one update of every weight in a 2-2-1 network.
+> [!key] What this lesson needs
+> Lesson 0.1 (dot product) and lesson 0.2 (chain rule, gradient descent). Level A means you must compute it by hand, B means understand it and know the formula.
 
 # What machine learning is
 
-To teach a machine to recognise faces, we collect images with and without faces. Each image carries a **label** that gives the correct answer. The machine makes a prediction for each image, compares it with the label and adjusts how it predicts. Learning from labelled data is called **supervised learning**. It has four main ingredients.
+Instead of writing rules ourselves ("two eyes and a nose make a face"), we show the machine many examples with answers and let it tune its parameters to match. Four parts are always there:
 
-1. **Data** consists of pairs (input $x$, answer $t$). In computer vision, $x$ is an image or a list of numbers describing it (a feature vector). The answer $t$ might be a class label or a bounding box around an object.
-2. A **model** is a function $f(x; w)$ that uses weights $w$ to make a prediction from $x$. It can be as simple as $w \cdot x + b$, where $b$ is a bias, or as complex as a whole convolutional neural network (CNN).
+1. **Data**: pairs (input $x$, answer $t$). In vision, $x$ is an image or a feature vector, $t$ a class label or a box.
+2. **Model**: a function $f(x; w)$ with parameters $w$ (weights). For example $w \cdot x + b$, or a whole CNN.
 3. **Loss**: a number saying how wrong $f(x; w)$ is compared with $t$.
 4. **Optimization**: change $w$ so the loss goes down, usually by gradient descent (lesson 0.2).
 
 Words that come up often:
 
-- In **supervised learning**, choosing a class (cat or dog) is a **classification** problem. Predicting a real number, such as one coordinate of a bounding box, is a **regression** problem.
-- In **unsupervised learning**, the machine finds structure in unlabelled data. One such method, **clustering**, groups similar images together.
-- **Train, validation, test** are three parts of the data with different jobs. The model learns its weights on the **training set**. We use the **validation set** to choose hyperparameters such as the learning rate and the number of layers. We reserve the **test set** for the final evaluation.
+- **Supervised learning**: every example has an answer. **Classification** when the answer is a class (cat, dog), **regression** when it is a real number (a box coordinate).
+- **Unsupervised learning**: no answers; the machine finds structure itself, such as clusters.
+- **Train, validation, test**: split the data in three. Learn on the **train set**, choose hyperparameters (learning rate, number of layers) on the **validation set**, and report the final score only on the **test set**, never used before.
 
 > [!warn] Do not touch the test set
-> If you use test results to choose a model, the images you use to judge it have already influenced your choice. Test accuracy may then overstate how well it will perform on new images. Use the validation set to choose the model and save the test set for one final evaluation.
+> Tuning the model on test results and then reporting those results fools yourself: the number looks better than reality. The test set is used once, at the end.
 
 # The perceptron and linear classifiers
 
@@ -47,24 +44,24 @@ The points where $w \cdot x + b = 0$ form a line (in 2D) or a **hyperplane** (in
 
 ## The update rule
 
-For each input $x$, compare the output $o$ with the target $t$. The difference $t - o$ tells us whether to raise or lower $net$ for that input. We use it to update both $w$ and $b$.
+For each example, if the guess is wrong, pull $w$ towards the right answer:
 
 $$
 w \leftarrow w + \eta\,(t - o)\,x, \qquad b \leftarrow b + \eta\,(t - o)
 $$
 
-$\eta$ is the **learning rate**. It sets the size of each update. A correct guess gives $t - o = 0$, leaving the weights and bias unchanged. If we predict 0 when the answer is 1, we add $\eta x$ to $w$ and $\eta$ to $b$. Computing $net$ again for the same input now gives a larger value. If we predict 1 when the answer is 0, both changes reverse sign and $net$ decreases.
+$\eta$ is the **learning rate**. A correct guess gives $t - o = 0$ and changes nothing. Guessing 0 when the answer is 1 adds $x$ to $w$, so next time $w \cdot x$ is larger.
 
 > [!key] Perceptron convergence
 > If the two classes can be split by a straight line (**linearly separable**), the rule is guaranteed to stop after finitely many steps with a correct boundary. If they cannot, it loops forever.
 
-The interactive figure uses the labels $t = +1$ and $t = -1$. Whenever a point is on the wrong side of the decision boundary or exactly on it, we update $w \leftarrow w + \eta\,t\,x$ and add $\eta t$ to the bias. Leave the initial settings unchanged and keep pressing "Fix one mistake". After 9 updates the boundary separates all 8 points.
+Try it below. The classes use the labels $t = +1$ and $t = -1$, so the rule reads $w \leftarrow w + \eta\,t\,x$ for each misclassified point (the same rule, only the labels differ). Keep pressing "Fix one mistake": after 9 fixes the boundary separates all 8 points.
 
 ![A perceptron on 8 points](figures/perceptron.fig)
 
 ## By hand: a perceptron learns AND
 
-Return to labels 0 and 1. For inputs $(x_1, x_2) \in \{0, 1\}^2$, the answer is $x_1$ AND $x_2$. Start with $w = (0, 0)$, $b = 0$, $\eta = 0.5$. One pass through all the inputs is an **epoch**. The table shows the first epoch. Each row uses the weights and bias from the previous row.
+Inputs $(x_1, x_2) \in \{0, 1\}^2$, the answer is $x_1$ AND $x_2$. Start from $w = (0, 0)$, $b = 0$, $\eta = 0.5$. First epoch:
 
 | $x$ | $t$ | $net$ | $o$ | Update | $w$, $b$ afterwards |
 |---|---|---|---|---|---|
@@ -77,11 +74,11 @@ After 4 more epochs no point is wrong and the perceptron stops at $w = (1, 0.5)$
 
 ![AND can be split, XOR cannot](figures/cv04-xor.svg)
 
-For AND, a straight line separates the single point with output 1 from the rest. For XOR, the two blue points sit at opposite corners. The segment joining them crosses the segment joining the red points, so no straight line can put the two groups on opposite sides. A perceptron can only draw a straight decision boundary. To make the boundary bend, we can combine neurons in a **multilayer network** and give each neuron a nonlinear transformation.
+For XOR no straight line separates the two blue points on the diagonal. This is the limit of a single-layer perceptron and the reason we need a **multilayer network**: the perceptron is a linear classifier and the multilayer network a nonlinear classifier.
 
 # Activation functions
 
-Each neuron computes $net = w \cdot x + b$ and applies an **activation function** to produce $o = \varphi(net)$. With the perceptron's step function, a small change in $net$ usually leaves the output unchanged. The derivative is zero on both sides of the threshold and undefined at the threshold itself. That leaves the gradient unable to guide a weight update. Look at the slopes of the four functions below, especially for negative inputs.
+A neuron in a multilayer network computes $net = w \cdot x + b$ and passes it through an **activation function** $o = \varphi(net)$. The perceptron's step has no useful derivative, so real networks use smooth functions.
 
 ![Four activation functions](figures/cv04-activation.svg)
 
@@ -89,19 +86,19 @@ Each neuron computes $net = w \cdot x + b$ and applies an **activation function*
 |---|---|---|---|
 | Sigmoid | $\sigma(x) = \frac{1}{1 + e^{-x}}$ | $\sigma(x)(1 - \sigma(x))$ | Outputs 0 to 1, reads like a probability. Saturates at both ends so the gradient is near 0 (**vanishing gradient**); output not centred at 0 |
 | Tanh | $\tanh(x)$ | $1 - \tanh^2(x)$ | Outputs −1 to 1, centred at 0. Still saturates |
-| ReLU | $\max(0, x)$ | 1 if $x > 0$, 0 if $x < 0$ | Cheap to compute, with no saturation on the positive side. A neuron can "die" if its input always satisfies $x < 0$ because both the output and the derivative are zero |
+| ReLU | $\max(0, x)$ | 1 if $x > 0$, 0 if $x < 0$ | Very cheap, no saturation on the positive side, usually trains several times faster than sigmoid. A neuron can "die" if its input is always negative |
 | Leaky ReLU | $\max(0.1x, x)$ | 1 or 0.1 | Like ReLU but keeps a small gradient for negative inputs, so it does not die |
 
 > [!tip] Why an activation is needed
 > Without activations, two stacked linear layers $W_2(W_1 x)$ are still one linear map $(W_2 W_1)x$. However deep, the network could only draw straight lines. The nonlinear activation is what lets it bend the boundary.
 
-In backpropagation with sigmoid, we can compute the derivative directly from the output we already have. At $\sigma = 0.5$ the derivative is $0.25$, its largest value. Each time the gradient passes back through a sigmoid, it picks up a factor of at most 0.25. Unless the weights offset this reduction, the gradient reaching the first few layers can be very small.
+The sigmoid derivative is worth remembering because it appears in every hand-computed backprop: at $\sigma = 0.5$ it is $0.25$, its largest value. Each sigmoid layer multiplies the gradient by at most 0.25, so after many layers the gradient fades away.
 
 # Multilayer networks and backpropagation
 
-A **multilayer perceptron** (MLP) has an input layer, one or more **hidden layers** and an output layer. The hidden layers sit between the input and the output. Each neuron in a hidden or output layer takes the outputs of all the neurons in the preceding layer. This arrangement is called **fully connected**.
+A **multilayer network** (MLP) stacks layers of neurons: input, one or more **hidden layers**, then output. Each neuron takes the outputs of every neuron in the previous layer (**fully connected**).
 
-The **forward pass** computes outputs one layer at a time from input to output. To adjust a weight, we need to know how changing it affects the loss. **Backpropagation** applies the chain rule (lesson 0.2) to trace that effect backwards from the loss to each weight. With sigmoid and the loss $E = \frac{1}{2}\sum (t - o)^2$, we use $\delta$ to track the effect of each neuron's $net$ on the loss. At an output neuron we multiply the sigmoid derivative by the difference between target and output.
+The **forward pass** computes left to right. **Backpropagation** computes gradients right to left with the chain rule (lesson 0.2). With sigmoid and the loss $E = \frac{1}{2}\sum (t - o)^2$, we write it compactly with a quantity $\delta$:
 
 $$
 \delta_k = o_k(1 - o_k)(t_k - o_k) \quad \text{(output neuron } k\text{)}
@@ -118,9 +115,9 @@ $$
 where $x_{ji}$ is input $i$ into neuron $j$. $\delta_j$ is exactly $-\frac{\partial E}{\partial net_j}$, so $w \leftarrow w + \eta\,\delta\,x$ is the same as $w \leftarrow w - \eta\,\frac{\partial E}{\partial w}$ from lesson 0.2.
 
 > [!key] The delta of a hidden neuron
-> A hidden neuron has no target of its own. Follow each connection from neuron $h$ to an output neuron $k$. Each connection sends back $\delta_k$ multiplied by its weight $w_{kh}$. Add these contributions and multiply the sum by the sigmoid derivative at $h$.
+> A hidden neuron has no answer of its own. It receives the "error" sent back from the output neurons, each share weighted by the connecting weight. That is the whole idea of backpropagation.
 
-In **A full worked problem**, we will trace these steps through a 2-2-1 network, from its first prediction to a second prediction with the updated weights.
+The full worked example at the end of this lesson does one complete round on a 2-2-1 network.
 
 # Loss functions
 
@@ -134,7 +131,7 @@ $$
 \text{MSE} = \frac{1}{N}\sum_{i=1}^{N} (y_i - t_i)^2
 $$
 
-Suppose the model predicts $2, 4, 5$ for targets $3, 4, 7$. Subtracting each target from its prediction gives $-1, 0, -2$. Squaring gives $1, 0, 4$, and taking the mean gives MSE $= 5/3 \approx 1.667$. This is a form of **L2 loss**.
+Example: predictions $2, 4, 5$, answers $3, 4, 7$. Errors $-1, 0, -2$, squares $1, 0, 4$, MSE $= 5/3 \approx 1.667$. It is also called the **L2 loss**.
 
 ## Softmax and cross-entropy
 
@@ -144,7 +141,7 @@ $$
 p_k = \frac{e^{s_k}}{\sum_j e^{s_j}}
 $$
 
-For the correct class $y$, we want a small loss when $p_y$ is close to 1 and a steep penalty when $p_y$ approaches 0. The **cross-entropy loss** has exactly this property.
+and the **cross-entropy loss** punishes the probability of the correct class $y$:
 
 $$
 L = -\ln p_y
@@ -164,9 +161,9 @@ A confident correct guess has a loss near 0; a confident wrong guess has a large
 # Training: SGD, batches, epochs
 
 - **Gradient descent** uses the gradient of the loss over the whole train set: exact but slow with millions of images.
-- **Stochastic gradient descent** (SGD) can estimate the gradient from a small group of images called a **mini-batch**, say 128 images. We update the weights after each mini-batch. The estimate is noisier, but each update takes less computation.
+- **Stochastic gradient descent** (SGD) estimates the gradient on a small **mini-batch** (for example 128 images), updates, then takes the next batch. Noisier but far faster.
 - An **epoch** is one pass over the train set. With 50,000 images and batches of 128, one epoch is $\lceil 50000 / 128 \rceil = 391$ updates.
-- A **learning rate** that is too large can make the loss oscillate or shoot up. If it is too small, learning is slow. One strategy is to start at $10^{-2}$ and divide by 10 whenever validation accuracy stops improving.
+- A **learning rate** that is too large makes the loss jump around or explode; too small and learning is very slow. It usually starts large and decays (for example start at $10^{-2}$ and divide by 10 whenever validation accuracy stops improving).
 
 # Overfitting and how to fight it
 
@@ -179,7 +176,7 @@ Ways to fight overfitting:
 
 | Method | What it does |
 |---|---|
-| More data, **data augmentation** | Create more training images by flipping, cropping, rotating or recolouring images in ways that preserve the label |
+| More data, **data augmentation** | Flip, crop, rotate, recolour images to get "new" examples for free |
 | **Weight decay** (L2 regularization) | Add $\lambda\lVert w \rVert^2$ to the loss so weights do not grow large |
 | **Dropout** | During training, switch off each neuron at random with probability $p$ (often 0.5), so the network cannot lean on a few neurons |
 | **Early stopping** | Stop at the epoch with the lowest validation loss |
@@ -187,7 +184,7 @@ Ways to fight overfitting:
 
 # Scoring a classifier
 
-Return to the task of deciding whether an image contains a face. The classifier might report a face in an empty scene or miss a face in profile. Both mistakes count equally towards **accuracy**, the fraction of images classified correctly. To distinguish the two kinds of error, we use a **confusion matrix**. Each row gives the prediction and each column gives the true label.
+For a two-class problem (object present or not), every prediction falls into one of the four cells of the **confusion matrix**:
 
 | | Actually present | Actually absent |
 |---|---|---|
@@ -202,15 +199,15 @@ $$
 - **Recall**: of all real objects, what fraction we caught.
 - **F1**: the harmonic mean of the two, low if either is low.
 
-Suppose a classifier processes 100 images and gives $TP = 40$, $FP = 10$, $FN = 20$, $TN = 30$. This gives accuracy $= 70/100 = 0.7$, precision $= 40/50 = 0.8$, recall $= 40/60 \approx 0.667$, $F_1 = \frac{2 \cdot 0.8 \cdot 0.667}{1.467} \approx 0.727$.
+Example with 100 images, $TP = 40$, $FP = 10$, $FN = 20$, $TN = 30$: accuracy $= 70/100 = 0.7$, precision $= 40/50 = 0.8$, recall $= 40/60 \approx 0.667$, $F_1 = \frac{2 \cdot 0.8 \cdot 0.667}{1.467} \approx 0.727$.
 
 > [!warn] Accuracy can mislead
 > If 99% of images have no cat, a model that always answers "no" gets 99% accuracy with a recall of 0. With skewed data (as in detection, where most positions are background), always look at precision and recall.
 
-# A full worked problem
+# A full worked example
 
 > [!ex] Problem
-> A 2-2-1 network uses sigmoid in every neuron and has no biases. The input is $x = (1, 1)$, the target is $t = 1$ and the learning rate is $\eta = 0.5$. The incoming weights are $(0.5, -0.5)$ for H1 and $(1, 1)$ for H2. The weights from H1 and H2 to the output neuron O are $(1, -1)$, respectively. Run a forward pass and compute the loss $E = \frac{1}{2}(t - o)^2$. Then use backpropagation to update every weight.
+> A 2-2-1 network uses sigmoid in every neuron and no biases. Input $x = (1, 1)$, target $t = 1$, learning rate $\eta = 0.5$. Weights: into H1 $(0.5, -0.5)$, into H2 $(1, 1)$, from H1 and H2 into the output O $(1, -1)$. Do one forward pass, compute the loss $E = \frac{1}{2}(t - o)^2$, then backpropagate and update every weight.
 
 ![The 2-2-1 network](figures/cv04-mlp.svg)
 
@@ -244,7 +241,7 @@ Steps 6 and 7 use the **old** output-layer weights. Compute every $\delta$ first
 
 # Five self-check questions
 
-Work through all five questions on paper before opening the solutions. Compare your steps with the solutions to find where any mistake first occurred. If you get at least 4 out of 5 right, you can move on to lesson 0.5.
+Work on paper without looking back at the lesson. Pass with 4 out of 5, then go on to lesson 0.5.
 
 1. A perceptron has $w = (1, -1)$, $b = 0.5$, step activation ($o = 1$ if $net > 0$, else 0) and learning rate $\eta = 0.5$. It sees $x = (1, 2)$ with target $t = 1$. Compute $net$ and $o$, then the updated $w$ and $b$.
 2. A classifier outputs scores $(1, 3, 0)$ for three classes and the correct class is the second one. Compute the softmax probabilities and the cross-entropy loss.
@@ -268,7 +265,7 @@ Work through all five questions on paper before opening the solutions. Compare y
 > $F_1 = \frac{2 \cdot 0.75 \cdot 0.6}{1.35} \approx 0.667$.
 
 > [!sol] Question 4
-> Reversing a subtraction changes the sign of the difference but leaves its square unchanged. Try subtracting the prediction from the target for the first two pairs and reversing the order for the last pair. The differences are $0.5, -0.2, -0.1$. Their squares are $0.25, 0.04, 0.01$, totalling $0.30$. MSE $= 0.30 / 3 = 0.1$.
+> Errors $0.5, -0.2, -0.1$, squares $0.25, 0.04, 0.01$, total $0.30$. MSE $= 0.30 / 3 = 0.1$.
 >
 > The first prediction ($0.5$ for target 1) adds $0.25$ of the $0.30$, the most by far.
 

@@ -488,7 +488,6 @@ label(575, 36, L('noise R', 'noise R'), 16, GOLD, 'start')
 path([(694, 162), (694, 246), (225, 246)], INK, 1.8)
 point((225, 246), (225, 200))
 label(432, 270, L('frame sau: posterior thành điểm xuất phát', 'next frame: the posterior becomes the start'), 16)
-label(360, 310, L('Khi viết state là a, prior là (ā, P̄) và posterior là (â, P).',
-                  'For state a, the prior is (ā, P̄) and the posterior is (â, P).'), 16, muted=True)
+label(360, 310, L('Cách viết khác: x̄, P̄ là prior. x̂, P là posterior.', 'Other notation: x̄, P̄ are the prior. x̂, P are the posterior.'), 16, muted=True)
 finish('o-loop', 330, 'Vòng lặp predict rồi update của Kalman filter.',
        'The predict then update loop of the Kalman filter.')

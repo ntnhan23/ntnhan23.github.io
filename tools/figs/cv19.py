@@ -303,7 +303,7 @@ for k in range(2):
 finish('j-attention', 352, 'Mỗi điểm trong dải chỉ so với 16 vị trí cùng dải.',
        'Each point in a strip compares with 16 positions in its strip.')
 
-# Worked problem: same y interval for every box. Use one common scale in both axes.
+# Exam: same y interval for every box. Use one common scale in both axes.
 for x1, x2, name, color, ty in [(90, 130, 'A', OK, 68), (94, 134, 'B', RED, 34),
                                  (100, 140, 'GT', BLUE, 68)]:
     x = 90+10*(x1-90)
@@ -318,7 +318,7 @@ label(645, 195, 'B  0.54', color=RED)
 label(645, 244, 'GT', color=BLUE)
 line('M190 326H490M190 318V334M490 318V334', BLUE)
 label(340, 359, 'A ∩ GT     30 × 20', color=BLUE)
-finish('k-problem', 381, 'A và B lệch nhau 4 pixel. A và GT giao nhau trên chiều rộng 30.',
+finish('k-exam', 381, 'A và B lệch nhau 4 pixel. A và GT giao nhau trên chiều rộng 30.',
        'A and B differ by four pixels. A and GT overlap over width 30.')
 
 # RPN schematic. Three of the candidate shapes at one location.

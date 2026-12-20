@@ -211,7 +211,7 @@ label(360, 316, 'Số bên mũi tên nhánh là IoU', 'Branch labels give IoU', 
 finish('g-byte', 338, 'Hai lượt association của BYTE, chỉ B cần lượt hai.',
        'Two BYTE passes. Only B needs the second.')
 
-# Exact step functions for three frames. Outline boxes above each plot.
+# Exact step functions for three examples. Outline boxes above each plot.
 for k, delta in enumerate([0, 2, 6]):
     x = 70 + 232*k
     box(x, 23, 70, 70, BLUE, 7)
@@ -245,7 +245,7 @@ for k in range(2):
 finish('h-sot', 439, 'Ba độ lệch và hai đường bậc thang cho SOT.',
        'Three offsets and two step functions for SOT.')
 
-# MOT sequence. Keep the GT rows fixed and colour the reported identities.
+# MOT example. Keep the GT rows fixed and colour the reported identities.
 def timeline(n, x, step, names):
     for t in range(n):
         label(x+step*t, 35, f'Frame {t+1}', size=18, col=MUTE)
@@ -286,7 +286,7 @@ label(360, 231, 'A → 3 cũng đạt 2 lượt', 'A → 3 also gives two matche
 finish('j-identity', 251, 'Chọn một mapping ID cho cả video.',
        'Choose one identity mapping for the entire video.')
 
-# Per-match Jaccard scores. No ID has any FPAs in this sequence.
+# Per-match Jaccard scores. No ID has any FPAs in this particular example.
 for t in range(4):
     label(168+98*t, 34, f'Frame {t+1}', size=16, col=MUTE)
 label(605, 34, 'A(g, p)', col=MUTE)
@@ -302,7 +302,7 @@ label(360, 273, 'AssA = (2 × 2/4 + 2 × 2/4 + 3 × 3/4) / 7', col=OK, size=21)
 finish('k-assa', 296, 'Mỗi TPA đóng góp điểm của cặp ID đúng một lần.',
        'Each TPA contributes its identity pair score once.')
 
-# Worked problem. Both people change their reported ID at the same instant.
+# Exam: two different people each change their reported ID at the same instant.
 timeline(3, 193, 196, ['GT A', 'GT B'])
 for i, ids in enumerate([[1, 1, 2], [2, 2, 1]]):
     y = 81+65*i
@@ -312,10 +312,10 @@ for i, ids in enumerate([[1, 1, 2], [2, 2, 1]]):
         if t:
             link(x-130, y, x-67, y, RED if t == 2 else MUTE)
 label(360, 213, 'IoU = 1     TP = 6     IDSW = 2', size=22)
-finish('l-problem', 236, 'Hai ID đổi chỗ ở frame 3 dù IoU hoàn hảo.',
+finish('l-exam', 236, 'Hai ID đổi chỗ ở frame 3 dù IoU hoàn hảo.',
        'The IDs swap in frame 3 despite perfect overlap.')
 
-# DeepSORT track life cycle (three frames, A_max = 30).
+# DeepSORT track life cycle (slide 31 and the paper: three frames, A_max = 30).
 cell(130, 62, 170, 50, 'Tentative', GOLD, 21)
 cell(590, 62, 170, 50, 'Confirmed', OK, 21)
 cell(360, 196, 170, 50, 'Deleted', RED, 21)
@@ -330,7 +330,7 @@ label(360, 250, 'Track mới luôn bắt đầu ở Tentative', 'A new track alw
 finish('m-lifecycle', 270, 'Ba trạng thái của track trong DeepSORT.',
        'The three states of a DeepSORT track.')
 
-# Tracking-by-detection pipeline.
+# Tracking-by-detection pipeline (slide 13).
 stages = [('Detection', L('box, score', 'boxes, scores'), BLUE),
           ('Feature extraction', L('vị trí, embedding', 'position, embedding'), BLUE),
           ('Affinity', 'cost matrix', OK),

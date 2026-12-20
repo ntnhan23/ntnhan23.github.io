@@ -321,7 +321,7 @@ finish('k-windows', 313, 'Dịch ranh giới hai ô đưa A và B vào cùng m�
        'Moving the boundaries by two cells puts A and B in the same window.')
 
 
-# l. Keep both denominators visible in the worked problem.
+# l. Keep both denominators visible for the exam solution.
 label(121, 41, 'Ảnh 4 × 8', '4 × 8 image', 20)
 cell(22, 67, 99, 99, SKY, 'Trái', 'Left')
 cell(122, 67, 99, 99, MINT, 'Phải', 'Right')
@@ -338,7 +338,7 @@ for i, (vi,en,vals) in enumerate([
     for j,v in enumerate(vals):
         label(442+104*j, y+5, v, col=RED if i == j == 2 else INK)
 label(360, 260, 'Mẫu số đổi từ e + 1 + 1/e thành e + 1.', 'The divisor changes from e + 1 + 1/e to e + 1.')
-finish('l-problem', 282, 'Hai patch và một class token. Mask loại key phải và chuẩn hóa lại.',
+finish('l-exam', 282, 'Hai patch và một class token. Mask loại key phải và chuẩn hóa lại.',
        'Two patches and a class token. Mask out the right key and renormalize.')
 
 

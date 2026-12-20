@@ -3,21 +3,16 @@ title: "CV 0.1: Vectors and matrices"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "Vectors, the dot product, matrices, determinants, eigenvalues, homogeneous coordinates and least squares, each with a short calculation to do by hand."
+summary: "Vectors, the dot product, matrices, determinants, eigenvalues, homogeneous coordinates and least squares, each with a small example to work by hand."
 lang: "en"
 translation: "cv/0-1-vectors-matrices"
 twin: "yes"
 ---
 
-Suppose you know the position of a window corner in a photograph. If you rotate the photograph and then move it to the right, where does that corner end up? A computer represents the image as a table of numbers. We can store the corner's position in a vector and combine both movements in a single matrix. This lesson introduces six tools used throughout Computer Vision, each with a short calculation you can repeat by hand.
+An image is a table of numbers, so almost every algorithm in Computer Vision is arithmetic on vectors and matrices. This lesson covers the six tools the whole course keeps reusing, each with a small numeric example you can redo by hand.
 
-> [!key] What you need
-> You only need to know how to read the coordinates of a point in the plane, take a square root and solve a quadratic equation. This lesson introduces vectors and matrices from scratch. At **level A**, you should be able to do the calculations by hand. At **level B**, understand and remember the material. At **level C**, read for the main idea.
-
-> [!tip] Roadmap
-> Start by measuring the lengths of two vectors and the angle between them. Then see how a matrix moves points and look for vectors that stay on the same line through the origin after multiplication. Homogeneous coordinates let us combine rotation and translation to find the window corner again. Finally, use least squares to fit a line to measured points.
->
-> You can try the four interactive notebooks first. Explore [Dot product](/learn/cv/0-1-dot-product/), [A matrix is a transformation](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) and [Least squares](/learn/cv/0-1-least-squares/). Then work through each step by hand and compare your results with the diagrams.
+> [!tip] Start with the drag-along pages
+> This lesson has four notebook pages to play with: [Dot product](/learn/cv/0-1-dot-product/), [A matrix is a transformation](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) and [Least squares](/learn/cv/0-1-least-squares/). The notes below go deeper, with worked examples and exercises with solutions.
 
 # Vectors
 
@@ -25,7 +20,7 @@ A vector is an ordered list of numbers. A pixel at column 3, row 4 is the 2D vec
 
 The whole lesson uses two sample vectors, $a = (3, 1)$ and $b = (1, 2)$.
 
-| Operation | Keyword | How | Calculation |
+| Operation | Keyword | How | Example |
 |---|---|---|---|
 | Add | vector addition | Add position by position | $a + b = (4, 3)$ |
 | Subtract | subtraction | Subtract position by position | $a - b = (2, -1)$ |
@@ -64,7 +59,7 @@ The left side is how you compute it; the right side is what it means: $\theta$ i
 
 ![Figure 1. Adding two vectors puts the tail of b on the head of a; the black arrow is the sum. The angle between a and b is 45°, as computed.](figures/cv01-vector-en.svg)
 
-![Drag the tip of a or b to see the dot product, norms and angle change. Try to make the dot product equal to 0, then check the angle between the arrows.](figures/dot-product.fig)
+![Drag the head of a or b: the dot product, norms and angle update at once. Try to make a · b = 0.](figures/dot-product.fig)
 
 ## Reading the sign
 
@@ -74,14 +69,14 @@ The left side is how you compute it; the right side is what it means: $\theta$ i
 | Zero | Exactly 90° | **Orthogonal** (perpendicular) |
 | Negative | More than 90° | Opposite sides |
 
-Draw a **unit square**, a square with sides of length 1, with its sides parallel to the coordinate axes. The diagonals meet at a right angle. We can check this by taking the dot product of two vectors along the diagonals. We get $(1, 1) \cdot (1, -1) = 0$. We will use this pair again when we look at eigenvectors.
+Orthogonal example: $(1, 1) \cdot (1, -1) = 0$. This pair comes back in the eigenvector part.
 
 ## Cosine similarity
 
 > [!def] Cosine similarity
 > $\frac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}$: only the direction matters, not the length.
 
-Consider two histograms $h_1 = (2, 4)$ and $h_2 = (1, 2)$. The first image has twice as many pixels but exactly the same colour ratios. Cosine similarity $= 10 / (\sqrt{20} \cdot \sqrt{5}) = 1$, identical in direction, while the L2 distance is $\sqrt{5} \approx 2.236$. That is why cosine is chosen when size does not matter.
+Example: two histograms $h_1 = (2, 4)$ and $h_2 = (1, 2)$. The first image has twice as many pixels but exactly the same colour ratios. Cosine similarity $= 10 / (\sqrt{20} \cdot \sqrt{5}) = 1$, identical in direction, while the L2 distance is $\sqrt{5} \approx 2.236$. That is why cosine is chosen when size does not matter.
 
 ## Where the dot product appears
 
@@ -124,7 +119,7 @@ The transpose turns rows into columns: $P^T = \begin{bmatrix} 1 & 3 \\ 2 & 4 \en
 
 Multiplying a point by a 2×2 matrix moves it somewhere else, so every matrix is a transformation of the whole plane.
 
-| Transformation | Matrix | Point before and after |
+| Transformation | Matrix | Example |
 |---|---|---|
 | Scaling by 2 along x | $\begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$ | $(1, 1) \to (2, 1)$ |
 | Rotation by 90° counter-clockwise | $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ | $(1, 0) \to (0, 1)$ |
@@ -192,20 +187,20 @@ $$
 
 ![Figure 2. The unit square before and after multiplying by M. The direction (1, 1) becomes 3 times longer, the direction (1, −1) is unchanged. The area goes from 1 to 3, which is det M.](figures/cv01-eigen-en.svg)
 
-- An eigenvector has no fixed length. Both $(1, 1)$ and $(2, 2)$ are eigenvectors for the same eigenvalue. Dividing each vector by its own norm gives the same **unit eigenvector** of length 1.
+- An eigenvector has no fixed length: $(1, 1)$ and $(2, 2)$ both work. When you need a **unit eigenvector** (a vector of length 1), divide by the norm.
 - A symmetric matrix always has real eigenvalues and orthogonal eigenvectors: $(1, 1) \cdot (1, -1) = 0$.
 
 # Homogeneous coordinates
 
 Homogeneous coordinates write a 2D point with 3 numbers by appending a 1. Translation (shifting) then becomes a matrix multiplication too, just like rotation and scaling.
 
-| Direction | Rule | Coordinates before and after |
+| Direction | Rule | Example |
 |---|---|---|
 | Ordinary to homogeneous | $(x, y) \to (x, y, 1)$ | $(2, 3) \to (2, 3, 1)$ |
 | Homogeneous to ordinary | $(x, y, w) \to (x/w, y/w)$ | $(4, 6, 2) \to (2, 3)$ |
 
 > [!key]
-> $(2, 3, 1)$, $(4, 6, 2)$ and $(20, 30, 10)$ all represent the same point. Divide the first two numbers in each triple by the last. All three give $(2, 3)$. Multiplying all three numbers by the same non-zero constant scales the numerator and denominator of each ratio equally, so the coordinates stay the same.
+> $(2, 3, 1)$, $(4, 6, 2)$ and $(20, 30, 10)$ are the same point. Multiplying all three numbers by the same non-zero constant leaves the point unchanged. This fact comes back again and again, above all in Part 1 (cameras) and Part 7 (homography).
 
 ## Why the extra number
 
@@ -221,7 +216,7 @@ Rotation, scaling and translation are now all 3×3 matrices, so chaining several
 
 ## When the last number is not 1
 
-After a few multiplications the last number may no longer be 1. Suppose the result is $(8, 12, 4)$. To read off the ordinary point, divide the first two numbers by the last: $(8/4, \; 12/4) = (2, 3)$. In part 1 (cameras) this same division explains why distant things look small.
+After a few multiplications the last number may no longer be 1, for example $(8, 12, 4)$. To read off the ordinary point, divide the first two numbers by the last: $(8/4, \; 12/4) = (2, 3)$. In part 1 (cameras) this same division explains why distant things look small.
 
 # Least squares
 
@@ -256,13 +251,11 @@ $$
 
 ## Weak spot: outliers
 
-A point that lies far from the pattern formed by the other points is an **outlier**. Least squares is sensitive to outliers because it squares each residual. A single residual of 4 adds 16 to the total, far more than all three rows in the table above combined. The fitted line can therefore tilt towards the outlier even if that makes the fit worse for the other points.
+Least squares is very sensitive to a single point that is plainly wrong (an **outlier**), because errors are squared: a residual of 4 adds 16 to the total and drowns out the small residuals, so the whole line tilts towards it. The [Least squares](/learn/cv/0-1-least-squares/) page lets you try it. Later parts of the course show how to fit a model that survives outliers.
 
-Open **Outlier** in the [Least squares](/learn/cv/0-1-least-squares/) notebook and compare the new line with the original dashed line. The area of each square equals the squared residual for one point. As the line tilts towards the outlier, which squares shrink and which grow?
+# A full worked example
 
-# A full worked problem
-
-> [!ex] Rotation and translation
+> [!ex] Problem
 > A point $P = (2, 1)$ is first rotated by 90° counter-clockwise about the origin, then translated by $(3, 2)$. (a) Write a single 3 × 3 matrix $H$ that performs both steps in homogeneous coordinates. (b) Find the new point $P'$. (c) Show that applying the two steps in the opposite order gives a different point.
 
 ## Solution
@@ -279,11 +272,11 @@ $$
 ![Figure 5. The same two steps in a different order land on two different points.](figures/cv01-thu-tu-en.svg)
 
 > [!warn] Common mistakes
-> Reading the steps from left to right can lead you to write the matrices in the wrong order. The matrix for the first step sits next to the vector, on the right. When converting back to 2D, if the last number is neither 0 nor 1, remember to divide both of the first two numbers by it.
+> Writing the matrices in the wrong order. The step done first sits next to the vector, on the right. When the last number of the result is not 1, divide by it before answering.
 
 # Five self-check questions
 
-Work on paper before opening each solution. If you get 4 out of 5 right, find the first step where your work differed on the remaining question and try it again before moving on to lesson 0.2.
+Work on paper without looking back at the lesson. Pass with 4 out of 5, then go on to lesson 0.2.
 
 1. Given $a = (1, 2, 2)$ and $b = (2, 0, 1)$. Compute $a \cdot b$, the norms $\lVert a \rVert$ and $\lVert b \rVert$, and the cosine similarity between $a$ and $b$.
 2. Let $A$ have rows $(1, 2)$ and $(0, 1)$, and $B$ have rows $(3, 0)$ and $(1, 2)$. Compute $AB$ and $BA$. Are they equal?
@@ -344,6 +337,6 @@ If you miss one, reread the matching part: question 1 Vectors and Dot product, 2
 # Further reading
 
 - Zico Kolter et al., *Linear Algebra Review and Reference*, the Stanford CS229 review notes: short and covers everything used here.
-- Gilbert Strang, *Linear Algebra* (MIT 18.06). The sections on eigenvalues and least squares show how geometry helps explain matrix calculations.
+- Gilbert Strang, MIT 18.06 Linear Algebra (MIT OpenCourseWare): the full course if you want eigenvalues and least squares in depth.
 - 3Blue1Brown, *Essence of linear algebra*: visual videos on matrices as transformations and the determinant as area.
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), chapter 2 (homogeneous coordinates, cameras) and Appendix A (linear algebra, least squares).
