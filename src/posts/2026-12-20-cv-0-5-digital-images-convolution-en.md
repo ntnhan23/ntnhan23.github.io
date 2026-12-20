@@ -3,27 +3,16 @@ title: "CV 0.5: Digital images and convolution"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "Pixels, sampling, quantization, colour spaces, point operations, histogram equalization, then convolution: kernels, padding, stride, the usual filters, the median filter, and the convolution layer of a CNN, with hand-worked examples."
+summary: "Pixels, sampling, quantization, colour spaces, point operations, histogram equalization, then convolution: kernels, padding, stride, the usual filters, and the median filter, with hand-worked examples."
 lang: "en"
 translation: "2026-12-20-cv-0-5-digital-images-convolution"
 twin: "yes"
 ---
 
-A machine does not see "a cat", only a table of numbers. This lesson explains where that table comes from and the most important computation done on it: convolution. From Gaussian blur, Sobel and Canny to every layer of a CNN, it is all "put a small kernel on the image, multiply, add".
+A machine does not see "a cat", only a table of numbers. This lesson explains where that table comes from and the most important computation done on it: convolution. Blurring, sharpening, finding where brightness changes, and later every neural network that looks at images: it is all "put a small kernel on the image, multiply, add".
 
-# Where this shows up in the exam
-
-| Concept | Where the slides use it | Level |
-|---|---|---|
-| Pixels, coordinates, grey and colour images | Every lecture; Week 6 (colour histogram, colour moments per channel) | A |
-| Colour spaces RGB, HSV, grayscale | Week 6 global features | B |
-| Convolution, correlation, kernels | Week 2 (Gaussian, Sobel, LoG), Week 3 (Harris), Week 5 (HOG, SIFT) | A |
-| Padding, stride, output size | Generic Features (CNN, AlexNet), Object Detection | A |
-| Box, Gaussian, Laplacian, sharpen, median | Week 2 (smoothing before edge detection) | A |
-| Convolution layers, parameter count, pooling | Generic Features (CNN, AlexNet), Object Detection (feature maps) | A |
-| Separable kernels, receptive field | Week 2, Generic Features | B |
-
-Level A means you must compute it by hand, B means understand it and remember the formula, C means skim.
+> [!tip] Start with the drag-along pages
+> Two notebook pages go with this lesson: [Convolution on a row of pixels](/learn/cv/0-5-conv-1d/) and [Convolution on an image](/learn/cv/0-5-conv-2d/). The notes below go deeper, with worked examples and exercises with solutions. You only need lesson 0.1 (dot product) first.
 
 # What a digital image is
 
@@ -40,7 +29,7 @@ Too coarse a grid loses detail (blocky images); too few levels show colour bands
 
 ![Pixel coordinates and the three colour channels](figures/cv05-coords.svg)
 
-- A grey image is an $H \times W$ matrix ($H$ rows, $W$ columns). Pixel $I[r, c]$ is at row $r$, column $c$. The origin is at the **top-left**, $x$ goes right along columns, $y$ goes **down** along rows (which is why the $y$ axis of Sobel in lesson 0.2 points down).
+- A grey image is an $H \times W$ matrix ($H$ rows, $W$ columns). Pixel $I[r, c]$ is at row $r$, column $c$. The origin is at the **top-left**, $x$ goes right along columns, $y$ goes **down** along rows (which is why the image $y$ axis in lesson 0.2 points down).
 - A colour image has three **channels** R, G, B, so it is an $H \times W \times 3$ block. Deep learning calls it a **tensor**.
 - Size: a $640 \times 480$ 8-bit colour image needs $640 \cdot 480 \cdot 3 = 921{,}600$ bytes, almost 1 MB.
 
@@ -113,7 +102,7 @@ $$
 ![Correlation and convolution](figures/cv05-flip.svg)
 
 > [!key] When the flip matters
-> For symmetric kernels (box, Gaussian, Laplacian) flipping changes nothing. For an asymmetric kernel like Sobel, convolution gives the opposite sign to correlation. CNN libraries actually compute correlation but still call it convolution; since the kernel is learned, the flip makes no difference.
+> For symmetric kernels (box, Gaussian, Laplacian) flipping changes nothing. For an asymmetric kernel like $[-1, 0, 1]$, convolution gives the opposite sign to correlation. Neural network libraries actually compute correlation but still call it convolution; since their kernels are learned, the flip makes no difference.
 
 Drag the gold window below and change the kernel to see each computation:
 
@@ -143,7 +132,7 @@ A large negative value surrounded by a positive ring: the Laplacian reacts stron
 
 At pixels near the edge, the kernel sticks out of the image. Three ways to handle it:
 
-- **Zero padding**: treat everything outside as 0. Simple and common in CNNs, but darkens the border when blurring.
+- **Zero padding**: treat everything outside as 0. Simple and very common, but darkens the border when blurring.
 - **Replicate**: repeat the edge pixel.
 - **Reflect**: mirror the image across the edge.
 
@@ -162,12 +151,12 @@ Image 5, kernel 3: no padding gives 3, padding 1 gives 5 (same size, called **sa
 | Filter | Kernel | Effect |
 |---|---|---|
 | Box (mean) | $\frac{1}{9}$ in every cell | Blurs and reduces noise, but leaves square artefacts |
-| Gaussian | $\frac{1}{16}[1, 2, 1]^T[1, 2, 1]$ | Smooth blur; first step of Canny, LoG, SIFT |
-| Sobel | Lesson 0.2 | Gradient along $x$, $y$ |
+| Gaussian | $\frac{1}{16}[1, 2, 1]^T[1, 2, 1]$ | Smooth blur, removes noise before differentiating |
+| Difference | $[-1, 0, 1]$ (lesson 0.2) | Change of brightness along $x$ |
 | Laplacian | $[0, 1, 0; 1, -4, 1; 0, 1, 0]$ | Second derivative, sensitive to edges and noise |
 | Sharpen | $[0, -1, 0; -1, 5, -1; 0, -1, 0]$ | The image minus its Laplacian: sharpens |
 
-Box, Gaussian, Laplacian and sharpen all have cells summing to 1 or 0. A sum of 1 keeps flat areas at the same brightness; a sum of 0 (Sobel, Laplacian) turns flat areas to 0, so only changes have a value.
+Box, Gaussian, Laplacian and sharpen all have cells summing to 1 or 0. A sum of 1 keeps flat areas at the same brightness; a sum of 0 (difference, Laplacian) turns flat areas to 0, so only changes have a value.
 
 ## The median filter
 
@@ -185,65 +174,29 @@ The **median filter** is not a convolution: it takes the **median** of the 9 pix
 - **Linear**: $K * (aI_1 + bI_2) = a(K * I_1) + b(K * I_2)$.
 - **Shift-invariant**: shift the image and the result shifts with it; the kernel works the same everywhere.
 - **Associative**: $K_2 * (K_1 * I) = (K_2 * K_1) * I$. Blurring twice with a Gaussian of $\sigma$ equals blurring once with a Gaussian of $\sigma\sqrt{2}$.
-- **Separable**: a $K \times K$ kernel that is a column times a row (like Gaussian, Sobel) can be applied as two 1D passes, costing $2K$ multiplications per pixel instead of $K^2$. For $K = 7$: 14 instead of 49.
-
-# Convolution in a CNN
-
-A **convolutional layer** is a set of learned kernels, each covering **all channels** of the input:
-
-- Input $H \times W \times C_{\text{in}}$; each filter has size $F \times F \times C_{\text{in}}$ plus a bias.
-- Each filter slides over the input and produces one 2D **feature map** (activation map).
-- $C_{\text{out}}$ filters give an output of $H_{\text{out}} \times W_{\text{out}} \times C_{\text{out}}$.
-
-$$
-\text{Parameters} = F \cdot F \cdot C_{\text{in}} \cdot C_{\text{out}} + C_{\text{out}}
-$$
-
-![The CONV1 layer of AlexNet](figures/cv05-layer.svg)
-
-> [!ex] AlexNet CONV1
-> Input $227 \times 227 \times 3$, 96 filters of $11 \times 11$, stride 4, padding 0.
->
-> Output: $\frac{227 - 11}{4} + 1 = 55$, so $55 \times 55 \times 96$.
->
-> Parameters: $11 \cdot 11 \cdot 3 \cdot 96 + 96 = 34{,}848 + 96 = 34{,}944$.
->
-> A fully connected layer joining every input to every output would need $154{,}587 \cdot 290{,}400 \approx 4.5 \times 10^{10}$ weights. Convolution is millions of times cheaper thanks to two ideas: each output looks only at a small region (**local connectivity**) and every position uses the same kernel (**weight sharing**).
-
-## Pooling
-
-**Pooling** shrinks a feature map and has no parameters to learn. **Max pooling** $2 \times 2$ with stride 2 keeps the largest number in each $2 \times 2$ block:
-
-![Max pooling](figures/cv05-pool.svg)
-
-The result is $\begin{bmatrix} 6 & 5 \\ 3 & 7 \end{bmatrix}$. **Average pooling** takes the mean: $\begin{bmatrix} 3.5 & 2 \\ 1.5 & 3.5 \end{bmatrix}$. Pooling cuts the number of values by 4 and makes the network less sensitive to small shifts.
-
-## Receptive field
-
-The **receptive field** of a neuron is the region of the original image that affects it. Two stacked $3 \times 3$ layers see $5 \times 5$; three see $7 \times 7$. With $C$ channels in and out, three $3 \times 3$ layers cost $3 \cdot 9C^2 = 27C^2$ parameters, fewer than one $7 \times 7$ layer ($49C^2$), and add two extra ReLUs. That is why VGG and later networks use only $3 \times 3$ kernels.
+- **Separable**: a $K \times K$ kernel that is a column times a row (like the Gaussian) can be applied as two 1D passes, costing $2K$ multiplications per pixel instead of $K^2$. For $K = 7$: 14 instead of 49.
 
 # A full worked example
 
-> [!ex] Problem
-> A $4 \times 4$ input:
+> [!ex] Question
+> A $4 \times 4$ image has a bright vertical band in the middle. Kernel $D$ takes the right column minus the left column.
 > $$
-> I = \begin{bmatrix} 1 & 8 & 8 & 1 \\ 2 & 9 & 8 & 1 \\ 1 & 8 & 9 & 2 \\ 1 & 7 & 8 & 1 \end{bmatrix}
+> I = \begin{bmatrix} 1 & 8 & 8 & 1 \\ 2 & 9 & 8 & 1 \\ 1 & 8 & 9 & 2 \\ 1 & 7 & 8 & 1 \end{bmatrix}, \qquad D = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
 > $$
-> A convolution layer has one filter, Sobel $x$ $\begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}$ (correlation, as in a CNN), bias $b = -2$, stride 1, no padding. It is followed by ReLU and $2 \times 2$ max pooling. Give the size and the values at each step, and the number of parameters of the layer.
+> (a) Apply $D$ (correlation, stride 1, no padding). What is the output size? Compute every value and explain the signs. (b) Apply the $3 \times 3$ box filter, also without padding. (c) What padding keeps the output at $4 \times 4$?
 
 ## Solution
 
-1. **Size**: $\frac{4 - 3 + 0}{1} + 1 = 2$, a $2 \times 2$ output.
-2. **Position (0, 0)**, the first 3 rows and 3 columns. In each row take right column minus left column: $8 - 1 = 7$, $8 - 2 = 6$, $9 - 1 = 8$. The middle row counts twice: $7 + 2 \cdot 6 + 8 = 27$.
-3. **Position (0, 1)**: $1 - 8 = -7$, $1 - 9 = -8$, $2 - 8 = -6$. Total $-7 - 16 - 6 = -29$.
-4. **Position (1, 0)**: $8 - 2 = 6$, $9 - 1 = 8$, $8 - 1 = 7$. Total $6 + 16 + 7 = 29$.
-5. **Position (1, 1)**: $1 - 9 = -8$, $2 - 8 = -6$, $1 - 7 = -6$. Total $-8 - 12 - 6 = -26$.
-6. **Add the bias** $-2$: $\begin{bmatrix} 25 & -31 \\ 27 & -28 \end{bmatrix}$.
-7. **ReLU**: $\begin{bmatrix} 25 & 0 \\ 27 & 0 \end{bmatrix}$.
-8. **Max pooling** $2 \times 2$: $\max(25, 0, 27, 0) = 27$.
-9. **Parameters**: $3 \cdot 3 \cdot 1 \cdot 1 + 1 = 10$.
+1. **Size**: $\frac{4 - 3 + 0}{1} + 1 = 2$, output $2 \times 2$.
+2. **Position (0, 0)**, first three rows and columns: right column $8 + 8 + 9 = 25$, left column $1 + 2 + 1 = 4$, result $25 - 4 = 21$.
+3. **Position (0, 1)**: right column $1 + 1 + 2 = 4$, left column $8 + 9 + 8 = 25$, result $-21$.
+4. **Position (1, 0)**: $(8 + 9 + 8) - (2 + 1 + 1) = 25 - 4 = 21$.
+5. **Position (1, 1)**: $(1 + 2 + 1) - (9 + 8 + 7) = 4 - 24 = -20$.
+6. Output of $D$: $\begin{bmatrix} 21 & -21 \\ 21 & -20 \end{bmatrix}$. The left column is positive because it goes from dark to bright (the left border of the band), the right column negative because it goes from bright to dark (the right border).
+7. **Box** (b): $(0, 0)$: $54/9 = 6$; $(0, 1)$: $54/9 = 6$; $(1, 0)$: $53/9 \approx 5.89$; $(1, 1)$: $53/9 \approx 5.89$. The band is spread out evenly and its borders vanish.
+8. **Padding** (c): we need $\frac{4 - 3 + 2P}{1} + 1 = 4$, so $P = 1$.
 
-The left column of the output is positive (dark to bright, the left edge of the bright band), the right column is negative (bright to dark) and ReLU removes it. One filter "sees" only one kind of edge; catching both directions takes another filter.
+On the same image the averaging kernel wipes out detail while the difference kernel makes detail (changes in brightness) stand out. The notebook page [Convolution on an image](/learn/cv/0-5-conv-2d/) lets you drag both kinds of kernel.
 
 # Five self-check questions
 
@@ -252,8 +205,8 @@ Work on paper without looking back at the lesson. Pass with 4 out of 5 and the f
 1. Convert the RGB pixel $(100, 150, 200)$ to grayscale with $Y = 0.299R + 0.587G + 0.114B$. How many bytes does an uncompressed $1920 \times 1080$ 8-bit RGB image take?
 2. Apply the 3 × 3 Gaussian kernel $\frac{1}{16}[1, 2, 1; 2, 4, 2; 1, 2, 1]$ and the 3 × 3 box filter to the centre of the patch with rows $(10, 20, 30)$, $(20, 40, 20)$, $(30, 20, 10)$.
 3. A 3 × 3 patch has values $5, 7, 6, 255, 6, 5, 7, 6, 0$. Compute the mean and the median. Which filter is better for salt-and-pepper noise, and why?
-4. A convolution layer takes a $32 \times 32 \times 3$ input and has 10 filters of size $5 \times 5$, stride 1, padding 2. Give the output size and the number of parameters (with biases).
-5. Apply $2 \times 2$ max pooling with stride 2 to the $4 \times 4$ map with rows $(1, 0, 2, 3)$, $(4, 6, 6, 8)$, $(3, 1, 1, 0)$, $(1, 2, 2, 4)$. How many parameters does a pooling layer learn?
+4. A $7 \times 7$ image is filtered with a $3 \times 3$ kernel, stride 2. What is the output size with padding 1? With padding 0?
+5. Filtering with the row kernel $\frac{1}{4}[1, 2, 1]$ and then with the same kernel as a column is the same as one $3 \times 3$ kernel. Write that kernel. How many multiplications per pixel does each way cost?
 
 > [!sol] Question 1
 > $Y = 0.299 \cdot 100 + 0.587 \cdot 150 + 0.114 \cdot 200 = 29.9 + 88.05 + 22.8 = 140.75 \approx 141$.
@@ -271,16 +224,16 @@ Work on paper without looking back at the lesson. Pass with 4 out of 5 and the f
 > The median is better: the noisy 0 and 255 sit at the two ends of the sorted list and do not affect the middle value, while the mean is dragged off by the 255.
 
 > [!sol] Question 4
-> $\frac{32 - 5 + 2 \cdot 2}{1} + 1 = 32$, output $32 \times 32 \times 10$.
+> Padding 1: $\frac{7 - 3 + 2}{2} + 1 = 4$, output $4 \times 4$.
 >
-> Parameters: $5 \cdot 5 \cdot 3 \cdot 10 + 10 = 760$.
+> Padding 0: $\frac{7 - 3}{2} + 1 = 3$, output $3 \times 3$.
 
 > [!sol] Question 5
-> The four $2 \times 2$ blocks: $\max(1, 0, 4, 6) = 6$, $\max(2, 3, 6, 8) = 8$, $\max(3, 1, 1, 2) = 3$, $\max(1, 0, 2, 4) = 4$. Result $\begin{bmatrix} 6 & 8 \\ 3 & 4 \end{bmatrix}$.
+> The kernel is the column times the row: $\frac{1}{16}\begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 2 \\ 1 & 2 & 1 \end{bmatrix}$, the 3 × 3 Gaussian.
 >
-> Pooling has no parameters to learn.
+> Two 1D passes cost $3 + 3 = 6$ multiplications per pixel, one 3 × 3 kernel costs 9.
 
-If you miss one, reread the matching part: question 1 Coordinates and Colour spaces, 2 By hand on a single bright dot, 3 The median filter, 4 Convolution in a CNN, 5 Pooling.
+If you miss one, reread the matching part: question 1 Coordinates and Colour spaces, 2 By hand on a single bright dot, 3 The median filter, 4 The image border: padding, 5 Properties of convolution.
 
 # Memory card
 
@@ -299,18 +252,13 @@ If you miss one, reread the matching part: question 1 Coordinates and Colour spa
 | Laplacian | $[0,1,0;1,-4,1;0,1,0]$, sums to 0 |
 | Median filter | The median, not a convolution; cures salt-and-pepper |
 | Separable | $K^2 \to 2K$ multiplications per pixel |
-| Conv layer parameters | $F \cdot F \cdot C_{\text{in}} \cdot C_{\text{out}} + C_{\text{out}}$ |
 | Weight sharing | Every position uses the same kernel |
-| Max pooling | Keep the largest number per block, no parameters |
-| Receptive field | Two $3 \times 3$ layers see $5 \times 5$, three see $7 \times 7$ |
 
 # Further reading
 
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), chapter 3: point operators, linear filtering, the median filter and separable kernels.
 - Rafael Gonzalez and Richard Woods, *Digital Image Processing* (4th ed., 2018), chapters 2 and 3: sampling, quantization, histogram equalization, spatial filtering.
-- Stanford CS231n, the notes *Convolutional Neural Networks*: conv layers, pooling, the size and parameter formulas, with animations.
 - Vincent Dumoulin and Francesco Visin, *A guide to convolution arithmetic for deep learning* (2016): every padding and stride case drawn cell by cell.
 - Simon Prince, *Understanding Deep Learning* (2023), chapter 10: convolutional networks.
-- Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton, *ImageNet Classification with Deep Convolutional Neural Networks* (NeurIPS 2012): the AlexNet paper.
 
 That completes the foundations. From here on come the parts of the course, starting with cameras and calibration.

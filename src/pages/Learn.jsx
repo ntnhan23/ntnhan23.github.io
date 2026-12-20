@@ -314,6 +314,7 @@ function Lesson({ l }) {
       <span className={'lr-state ' + l.state}>{l.slug ? 'read' : STATE[l.state]}</span>
     </>
   );
+  if (l.href) return <a className="lr-ls" href={l.href} data-full="">{inner}</a>;
   return l.slug
     ? <a className="lr-ls" href={`/blog/${l.slug}`}>{inner}</a>
     : <div className="lr-ls soon">{inner}</div>;

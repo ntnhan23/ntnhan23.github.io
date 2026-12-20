@@ -9,22 +9,14 @@ translation: "2026-12-20-cv-0-1-vectors-matrices"
 twin: "yes"
 ---
 
-An image is a table of numbers, so almost every algorithm in Computer Vision is arithmetic on vectors and matrices. This lesson covers the six tools the rest of the course keeps reusing, each with a small numeric example you can redo by hand.
+An image is a table of numbers, so almost every algorithm in Computer Vision is arithmetic on vectors and matrices. This lesson covers the six tools the whole course keeps reusing, each with a small numeric example you can redo by hand.
 
-# Where this shows up
-
-| Tool | Exam keywords | Used in |
-|---|---|---|
-| Vector, norm | vector, norm, L1/L2 distance | Image gradient, HOG and SIFT, similarity measures |
-| Dot product | dot product, cosine similarity | Filtering, perceptron, attention |
-| Matrix multiplication | matrix multiplication, transpose | Camera model, one layer of a neural network |
-| Determinant, trace, eigenvalue | determinant, trace, eigenvalue, eigenvector | Harris corner detector |
-| Homogeneous coordinates | homogeneous coordinates | Camera, homography |
-| Least squares | least squares, residual | Camera calibration, homography and RANSAC, Kalman filter |
+> [!tip] Start with the drag-along pages
+> This lesson has four notebook pages to play with: [Dot product](/learn/cv/0-1-dot-product/), [A matrix is a transformation](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) and [Least squares](/learn/cv/0-1-least-squares/). The notes below go deeper, with worked examples and exercises with solutions.
 
 # Vectors
 
-A vector is an ordered list of numbers. A pixel at column 3, row 4 is the 2D vector $(3, 4)$. The colour of a pixel $(R, G, B) = (200, 120, 40)$ is a 3D vector. A SIFT descriptor is a 128-dimensional vector, but every operation works exactly as in 2D. Picture a 2D vector as an arrow from the origin $(0, 0)$ to that point.
+A vector is an ordered list of numbers. A pixel at column 3, row 4 is the 2D vector $(3, 4)$. The colour of a pixel $(R, G, B) = (200, 120, 40)$ is a 3D vector. A 28×28 grey image laid out in one row is a 784-dimensional vector, but every operation works exactly as in 2D. Picture a 2D vector as an arrow from the origin $(0, 0)$ to that point.
 
 The whole lesson uses two sample vectors, $a = (3, 1)$ and $b = (1, 2)$.
 
@@ -88,9 +80,8 @@ Example: two histograms $h_1 = (2, 4)$ and $h_2 = (1, 2)$. The first image has t
 
 ## Where the dot product appears
 
-- **Filtering / convolution**: the output at a pixel is the dot product of the kernel and the image patch under it.
-- **Perceptron**: a neuron computes $w \cdot x + b$.
-- **Attention**: the score between a query $q$ and a key $k$ is $q \cdot k$.
+- **Convolution** (lesson 0.5): the output at a pixel is the dot product of the kernel and the image patch under it.
+- **Perceptron** (lesson 0.4): a neuron computes $w \cdot x + b$.
 
 # Matrices
 
@@ -120,7 +111,7 @@ $$
 
 The transpose turns rows into columns: $P^T = \begin{bmatrix} 1 & 3 \\ 2 & 4 \end{bmatrix}$.
 
-- A matrix equal to its transpose is a **symmetric matrix**. $A$ above is symmetric, and so is Harris's matrix $M$.
+- A matrix equal to its transpose is a **symmetric matrix**. $A$ above is symmetric.
 - The dot product in matrix form is $a^T b$.
 - $(PQ)^T = Q^T P^T$.
 
@@ -155,7 +146,7 @@ Meaning: how many times the transformation scales areas.
 
 ## Trace
 
-The trace is the sum of the main diagonal, $a + d$. For $A$ it is 5. Trace and determinant are the two numbers Harris uses directly.
+The trace is the sum of the main diagonal, $a + d$. For $A$ it is 5.
 
 ## Inverse
 
@@ -170,7 +161,7 @@ $$
 
 The inverse solves $Ax = y$: $x = A^{-1}y$. Going back from $y = (4, 7)$: $x_1 = 0.6 \cdot 4 - 0.2 \cdot 7 = 1$, $x_2 = -0.2 \cdot 4 + 0.4 \cdot 7 = 2$. Exactly $(1, 2)$ again.
 
-The inverse of a rotation matrix is its transpose: $R^{-1} = R^T$. Such a matrix is an **orthogonal matrix**, used to switch between world and camera coordinates.
+The inverse of a rotation matrix is its transpose: $R^{-1} = R^T$. Such a matrix is an **orthogonal matrix**. It only turns things, it never distorts them.
 
 # Eigenvalues and eigenvectors
 
@@ -196,32 +187,12 @@ $$
 
 ![Figure 2. The unit square before and after multiplying by M. The direction (1, 1) becomes 3 times longer, the direction (1, −1) is unchanged. The area goes from 1 to 3, which is det M.](figures/cv01-eigen-en.svg)
 
-![The two columns of M are where (1, 0) and (0, 1) land. Dashed lines are the eigenvector directions; the note shows trace, det, both λ and the Harris score R.](figures/eigen.fig)
-
 - An eigenvector has no fixed length: $(1, 1)$ and $(2, 2)$ both work. If asked for a **unit eigenvector**, divide by the norm.
 - A symmetric matrix always has real eigenvalues and orthogonal eigenvectors: $(1, 1) \cdot (1, -1) = 0$.
 
-## Why Harris needs eigenvalues
-
-Each small window of the image gives a 2×2 symmetric matrix $M$. Its two eigenvalues say in how many directions the image changes strongly:
-
-| $\lambda_1$ and $\lambda_2$ | Region |
-|---|---|
-| Both small | Flat region |
-| One large, one small | Edge |
-| Both large | Corner |
-
-To avoid solving the equation at every pixel, Harris uses a score that needs only det and trace (the slides take $\alpha$ between 0.04 and 0.06):
-
-$$
-R = \det(M) - \alpha \, \operatorname{trace}(M)^2 = \lambda_1 \lambda_2 - \alpha (\lambda_1 + \lambda_2)^2
-$$
-
-For $M$ above with $\alpha = 0.04$: $R = 3 - 0.64 = 2.36$. Large positive $R$ means corner, negative $R$ means edge, small $|R|$ means flat.
-
 # Homogeneous coordinates
 
-Homogeneous coordinates write a 2D point with 3 numbers by appending a 1. Translation and the camera projection then both become a single matrix multiplication.
+Homogeneous coordinates write a 2D point with 3 numbers by appending a 1. Translation (shifting) then becomes a matrix multiplication too, just like rotation and scaling.
 
 | Direction | Rule | Example |
 |---|---|---|
@@ -241,22 +212,11 @@ $$
 
 Move $(2, 3)$ by $(5, -1)$: row 1 gives $2 + 5 = 7$, row 2 gives $3 - 1 = 2$, row 3 gives 1. The result is $(7, 2)$.
 
-Rotation, scaling and translation are now all 3×3 matrices, so chaining several of them is just multiplying the matrices. A homography is a 3×3 matrix of this kind.
+Rotation, scaling and translation are now all 3×3 matrices, so chaining several of them is just multiplying the matrices.
 
-## Dividing by w is perspective
+## When the last number is not 1
 
-A pinhole camera with focal length $f$ maps a 3D point $(X, Y, Z)$ to $(fX, fY, Z)$; dividing by the last number gives the image point:
-
-$$
-(X, Y, Z) \;\longrightarrow\; (fX, \; fY, \; Z) \;\longrightarrow\; \left( \frac{fX}{Z}, \; \frac{fY}{Z} \right)
-$$
-
-| 3D point ($f = 2$) | Homogeneous | Image point |
-|---|---|---|
-| $(4, 6, 2)$, near | $(8, 12, 2)$ | $(4, 6)$ |
-| $(4, 6, 4)$, twice as far | $(8, 12, 4)$ | $(2, 3)$ |
-
-![Figure 3. Same X and Y but twice as far gives an image half the size. Distant things look small because of this division by Z.](figures/cv01-pinhole-en.svg)
+After a few multiplications the last number may no longer be 1, for example $(8, 12, 4)$. To read off the ordinary point, divide the first two numbers by the last: $(8/4, \; 12/4) = (2, 3)$. In part 1 (cameras) this same division explains why distant things look small.
 
 # Least squares
 
@@ -289,12 +249,9 @@ $$
 
 ![Figure 4. The best line through three points; red segments are the residuals. No other line gives a sum of squares below 0.167.](figures/cv01-least-squares-en.svg)
 
-## Least squares in this course
+## Weak spot: outliers
 
-- **Camera calibration**: from many pairs of 3D points and image points, find the best camera matrix.
-- **Homography**: from many matching point pairs between two images, find the best 3×3 matrix.
-- **Outliers**: least squares is very sensitive to points that are completely wrong, because errors are squared. RANSAC removes outliers before fitting.
-- When the problem has the form $Ax = 0$, the answer is the eigenvector of $A^TA$ with the smallest eigenvalue.
+Least squares is very sensitive to a single point that is plainly wrong (an **outlier**), because errors are squared: a residual of 4 adds 16 to the total and drowns out the small residuals, so the whole line tilts towards it. The [Least squares](/learn/cv/0-1-least-squares/) page lets you try it. Later parts of the course show how to fit a model that survives outliers.
 
 # A full worked example
 
@@ -315,7 +272,7 @@ $$
 ![Figure 5. The same two steps in a different order land on two different points.](figures/cv01-thu-tu-en.svg)
 
 > [!warn] Common mistakes
-> Writing the matrices in the wrong order. The step done first sits next to the vector, on the right. When the last number of the result is not 1 (camera, homography), divide by it before answering.
+> Writing the matrices in the wrong order. The step done first sits next to the vector, on the right. When the last number of the result is not 1, divide by it before answering.
 
 # Five self-check questions
 
@@ -323,7 +280,7 @@ Work on paper without looking back at the lesson. Pass with 4 out of 5, then go 
 
 1. Given $a = (1, 2, 2)$ and $b = (2, 0, 1)$. Compute $a \cdot b$, the norms $\lVert a \rVert$ and $\lVert b \rVert$, and the cosine similarity between $a$ and $b$.
 2. Let $A$ have rows $(1, 2)$ and $(0, 1)$, and $B$ have rows $(3, 0)$ and $(1, 2)$. Compute $AB$ and $BA$. Are they equal?
-3. Let $M$ have rows $(4, 2)$ and $(2, 1)$. Compute $\det(M)$, $\operatorname{trace}(M)$ and both eigenvalues. Is $M$ invertible? Using the Harris response $R$ with $\alpha = 0.04$, is this window a flat region, an edge or a corner?
+3. Let $M$ have rows $(4, 2)$ and $(2, 1)$. Compute $\det(M)$, $\operatorname{trace}(M)$ and both eigenvalues. Is $M$ invertible? What does $M$ do to the unit square?
 4. Which 2D point does the homogeneous vector $(6, 9, 3)$ represent? Translate that point by $(-1, 4)$ using a 3 × 3 matrix and give the result as a 2D point.
 5. In one or two sentences, explain when we need least squares instead of solving $Ax = b$ exactly. Then fit the line $y = mx$ (no intercept) to the two points $(1, 2)$ and $(2, 3)$ and give $m$.
 
@@ -342,7 +299,7 @@ If you miss one, reread the matching part: question 1 Vectors and Dot product, 2
 > [!sol] Question 3
 > $\det(M) = 4 \cdot 1 - 2 \cdot 2 = 0$, $\operatorname{trace}(M) = 5$. The equation $\lambda^2 - 5\lambda + 0 = 0$ gives $\lambda_1 = 5$, $\lambda_2 = 0$.
 >
-> $\det = 0$, so $M$ is singular and has no inverse. $R = 0 - 0.04 \cdot 5^2 = -1 < 0$: one large eigenvalue and one zero, so the window is an **edge**.
+> $\det = 0$, so $M$ is singular and has no inverse. The columns $(4, 2)$ and $(2, 1)$ lie on one line, so the unit square is squashed flat into a segment of area 0.
 
 > [!sol] Question 4
 > $(6, 9, 3) \to (6/3, 9/3) = (2, 3)$.
@@ -372,7 +329,6 @@ If you miss one, reread the matching part: question 1 Vectors and Dot product, 2
 | Inverse | Swap $a$ and $d$, negate $b$ and $c$, divide by det |
 | Rotation matrix | $\det = 1$, $R^{-1} = R^T$ |
 | Eigenvalue, eigenvector | $Mv = \lambda v$, $\lambda^2 - \text{trace}\,\lambda + \det = 0$ |
-| Harris response | $R = \det - \alpha\,\text{trace}^2$: corner, edge, flat |
 | Homogeneous coordinates | $(x, y) \to (x, y, 1)$, $(x, y, w) \to (x/w, y/w)$ |
 | Translation | 3×3 matrix with $(t_x, t_y)$ in the last column |
 | Least squares | $x = (A^TA)^{-1}A^Tb$, smallest sum of squared residuals |

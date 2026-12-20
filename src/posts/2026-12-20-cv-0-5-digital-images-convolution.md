@@ -3,26 +3,15 @@ title: "CV 0.5: Ảnh số và convolution"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "Pixel, sampling, quantization, không gian màu, phép biến đổi điểm, histogram equalization, rồi convolution: kernel, padding, stride, các filter quen thuộc, median filter, và lớp convolution trong CNN, kèm ví dụ tính tay."
+summary: "Pixel, sampling, quantization, không gian màu, phép biến đổi điểm, histogram equalization, rồi convolution: kernel, padding, stride, các filter quen thuộc và median filter, kèm ví dụ tính tay."
 lang: "vi"
 translation: "2026-12-20-cv-0-5-digital-images-convolution-en"
 ---
 
-Máy không nhìn thấy "con mèo", nó chỉ thấy một bảng số. Bài này nói bảng số đó từ đâu ra, và phép tính quan trọng nhất làm trên nó: convolution. Từ Gaussian blur, Sobel, Canny tới mọi lớp của CNN, tất cả đều là "đặt một kernel nhỏ lên ảnh, nhân rồi cộng".
+Máy không nhìn thấy "con mèo", nó chỉ thấy một bảng số. Bài này nói bảng số đó từ đâu ra, và phép tính quan trọng nhất làm trên nó: convolution. Làm mờ, làm nét, tìm chỗ độ sáng đổi, và về sau cả những mạng neural nhìn ảnh, tất cả đều là "đặt một kernel nhỏ lên ảnh, nhân rồi cộng".
 
-# Bài này dùng ở đâu
-
-| Khái niệm | Slide nào dùng | Mức |
-|---|---|---|
-| Pixel, toạ độ, ảnh xám và ảnh màu | Mọi bài; Week 6 (color histogram, color moment theo channel) | A |
-| Không gian màu RGB, HSV, grayscale | Week 6 global features | B |
-| Convolution, correlation, kernel | Week 2 (Gaussian, Sobel, LoG), Week 3 (Harris), Week 5 (HOG, SIFT) | A |
-| Padding, stride, kích thước output | Generic Features (CNN, AlexNet), Object Detection | A |
-| Box, Gaussian, Laplacian, sharpen, median | Week 2 (smoothing trước khi tìm edge) | A |
-| Lớp convolution, số tham số, pooling | Generic Features (CNN, AlexNet), Object Detection (feature map) | A |
-| Separable kernel, receptive field | Week 2, Generic Features | B |
-
-Mức A là phải tính tay được, B là hiểu và nhớ công thức, C là đọc lướt.
+> [!tip] Học bằng hình kéo thả trước
+> Bài này có hai trang notebook: [Convolution trên một hàng pixel](/learn/cv/0-5-conv-1d/) và [Convolution trên ảnh](/learn/cv/0-5-conv-2d/). Bài đọc dưới đây đi kỹ hơn, có ví dụ tính tay và bài tập có lời giải. Chỉ cần học bài 0.1 (dot product) trước.
 
 # Ảnh số là gì
 
@@ -39,7 +28,7 @@ Lưới thưa quá thì mất chi tiết (ảnh bị vỡ ô), ít mức quá th
 
 ![Toạ độ pixel và ba channel màu](figures/cv05-coords.svg)
 
-- Ảnh xám là một matrix $H \times W$ ($H$ hàng, $W$ cột). Pixel $I[r, c]$ nằm ở hàng $r$, cột $c$. Gốc toạ độ ở **góc trên trái**, $x$ đi sang phải theo cột, $y$ đi **xuống** theo hàng (vì thế trong bài 0.2 trục $y$ của Sobel chỉ xuống).
+- Ảnh xám là một matrix $H \times W$ ($H$ hàng, $W$ cột). Pixel $I[r, c]$ nằm ở hàng $r$, cột $c$. Gốc toạ độ ở **góc trên trái**, $x$ đi sang phải theo cột, $y$ đi **xuống** theo hàng (vì thế trong bài 0.2 trục $y$ của ảnh chỉ xuống).
 - Ảnh màu có ba **channel** R, G, B, nên là một khối $H \times W \times 3$. Trong deep learning gọi là một **tensor**.
 - Dung lượng: ảnh $640 \times 480$ màu 8-bit cần $640 \cdot 480 \cdot 3 = 921\,600$ byte, gần 1 MB.
 
@@ -112,7 +101,7 @@ $$
 ![Correlation và convolution](figures/cv05-flip.svg)
 
 > [!key] Khi nào lật quan trọng
-> Kernel đối xứng (box, Gaussian, Laplacian) thì lật hay không cũng vậy. Kernel không đối xứng như Sobel thì convolution cho kết quả đổi dấu so với correlation. Các thư viện CNN thật ra tính correlation nhưng vẫn gọi là convolution; vì kernel là học ra nên chuyện lật không ảnh hưởng gì.
+> Kernel đối xứng (box, Gaussian, Laplacian) thì lật hay không cũng vậy. Kernel không đối xứng như $[-1, 0, 1]$ thì convolution cho kết quả đổi dấu so với correlation. Các thư viện mạng neural thật ra tính correlation nhưng vẫn gọi là convolution; vì kernel của chúng là học ra nên chuyện lật không ảnh hưởng gì.
 
 Kéo khung vàng dưới đây và đổi kernel để thấy từng phép tính:
 
@@ -142,7 +131,7 @@ Một giá trị âm lớn bao quanh bởi vòng dương: Laplacian phản ứng
 
 Ở pixel sát mép, kernel thò ra ngoài ảnh. Ba cách xử lý:
 
-- **Zero padding**: coi ngoài ảnh là 0. Đơn giản, CNN hay dùng, nhưng làm viền tối đi khi blur.
+- **Zero padding**: coi ngoài ảnh là 0. Đơn giản, rất hay dùng, nhưng làm viền tối đi khi blur.
 - **Replicate**: lặp lại pixel mép.
 - **Reflect**: soi gương ảnh qua mép.
 
@@ -161,12 +150,12 @@ $$
 | Filter | Kernel | Tác dụng |
 |---|---|---|
 | Box (mean) | $\frac{1}{9}$ mọi ô | Làm mờ, giảm nhiễu, nhưng tạo viền vuông |
-| Gaussian | $\frac{1}{16}[1, 2, 1]^T[1, 2, 1]$ | Làm mờ mượt; bước đầu của Canny, LoG, SIFT |
-| Sobel | Bài 0.2 | Gradient theo $x$, $y$ |
+| Gaussian | $\frac{1}{16}[1, 2, 1]^T[1, 2, 1]$ | Làm mờ mượt, bớt noise trước khi lấy đạo hàm |
+| Difference | $[-1, 0, 1]$ (bài 0.2) | Độ sáng đổi theo $x$ |
 | Laplacian | $[0, 1, 0; 1, -4, 1; 0, 1, 0]$ | Second derivative, nhạy với edge và nhiễu |
 | Sharpen | $[0, -1, 0; -1, 5, -1; 0, -1, 0]$ | Ảnh gốc trừ Laplacian: làm nét |
 
-Box, Gaussian, Laplacian, sharpen đều có tổng các ô bằng 1 hoặc 0. Tổng bằng 1 thì vùng phẳng giữ nguyên độ sáng; tổng bằng 0 (Sobel, Laplacian) thì vùng phẳng ra 0, chỉ chỗ thay đổi mới có giá trị.
+Box, Gaussian, Laplacian, sharpen đều có tổng các ô bằng 1 hoặc 0. Tổng bằng 1 thì vùng phẳng giữ nguyên độ sáng; tổng bằng 0 (difference, Laplacian) thì vùng phẳng ra 0, chỉ chỗ thay đổi mới có giá trị.
 
 ## Median filter
 
@@ -184,65 +173,29 @@ Box, Gaussian, Laplacian, sharpen đều có tổng các ô bằng 1 hoặc 0. T
 - **Linear**: $K * (aI_1 + bI_2) = a(K * I_1) + b(K * I_2)$.
 - **Shift-invariant**: dịch ảnh thì kết quả dịch theo, kernel làm việc giống nhau ở mọi chỗ.
 - **Associative**: $K_2 * (K_1 * I) = (K_2 * K_1) * I$. Blur hai lần bằng Gaussian $\sigma$ tương đương blur một lần bằng Gaussian $\sigma\sqrt{2}$.
-- **Separable**: kernel $K \times K$ viết được thành tích một cột và một hàng (như Gaussian, Sobel) thì làm hai lần 1D, tốn $2K$ phép nhân mỗi pixel thay vì $K^2$. Với $K = 7$: 14 thay vì 49.
-
-# Convolution trong CNN
-
-Một **convolutional layer** là nhiều kernel học được, mỗi kernel phủ **hết mọi channel** của input:
-
-- Input $H \times W \times C_{\text{in}}$, mỗi filter có kích thước $F \times F \times C_{\text{in}}$ và một bias.
-- Mỗi filter trượt trên input, cho ra một **feature map** (activation map) 2D.
-- $C_{\text{out}}$ filter cho output $H_{\text{out}} \times W_{\text{out}} \times C_{\text{out}}$.
-
-$$
-\text{Số tham số} = F \cdot F \cdot C_{\text{in}} \cdot C_{\text{out}} + C_{\text{out}}
-$$
-
-![Lớp CONV1 của AlexNet](figures/cv05-layer.svg)
-
-> [!ex] AlexNet CONV1
-> Input $227 \times 227 \times 3$, 96 filter $11 \times 11$, stride 4, padding 0.
->
-> Output: $\frac{227 - 11}{4} + 1 = 55$, tức $55 \times 55 \times 96$.
->
-> Tham số: $11 \cdot 11 \cdot 3 \cdot 96 + 96 = 34\,848 + 96 = 34\,944$.
->
-> Nếu thay bằng fully connected nối mọi input với mọi output thì cần $154\,587 \cdot 290\,400 \approx 4.5 \times 10^{10}$ weight. Convolution rẻ hơn hàng triệu lần nhờ hai ý: mỗi output chỉ nhìn một vùng nhỏ (**local connectivity**) và mọi vị trí dùng chung một kernel (**weight sharing**).
-
-## Pooling
-
-**Pooling** thu nhỏ feature map, không có tham số nào để học. **Max pooling** $2 \times 2$, stride 2 giữ số lớn nhất trong mỗi ô $2 \times 2$:
-
-![Max pooling](figures/cv05-pool.svg)
-
-Kết quả $\begin{bmatrix} 6 & 5 \\ 3 & 7 \end{bmatrix}$. **Average pooling** lấy trung bình: $\begin{bmatrix} 3.5 & 2 \\ 1.5 & 3.5 \end{bmatrix}$. Pooling giảm 4 lần số giá trị, và làm mạng ít nhạy hơn với những dịch chuyển nhỏ.
-
-## Receptive field
-
-**Receptive field** của một neuron là vùng ảnh gốc ảnh hưởng tới nó. Hai lớp $3 \times 3$ chồng lên nhau nhìn được $5 \times 5$; ba lớp nhìn được $7 \times 7$. Với $C$ channel vào và ra, ba lớp $3 \times 3$ tốn $3 \cdot 9C^2 = 27C^2$ tham số, ít hơn một lớp $7 \times 7$ ($49C^2$) mà lại có thêm hai lần ReLU. Đó là lý do VGG và các mạng sau chỉ dùng kernel $3 \times 3$.
+- **Separable**: kernel $K \times K$ viết được thành tích một cột và một hàng (như Gaussian) thì làm hai lần 1D, tốn $2K$ phép nhân mỗi pixel thay vì $K^2$. Với $K = 7$: 14 thay vì 49.
 
 # Ví dụ tính tay đầy đủ
 
 > [!ex] Đề
-> Input $4 \times 4$:
+> Ảnh $4 \times 4$ có một dải sáng dọc ở giữa. Kernel $D$ lấy cột phải trừ cột trái.
 > $$
-> I = \begin{bmatrix} 1 & 8 & 8 & 1 \\ 2 & 9 & 8 & 1 \\ 1 & 8 & 9 & 2 \\ 1 & 7 & 8 & 1 \end{bmatrix}
+> I = \begin{bmatrix} 1 & 8 & 8 & 1 \\ 2 & 9 & 8 & 1 \\ 1 & 8 & 9 & 2 \\ 1 & 7 & 8 & 1 \end{bmatrix}, \qquad D = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
 > $$
-> Một lớp convolution có một filter là Sobel $x$ $\begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}$ (correlation, như CNN), bias $b = -2$, stride 1, không padding. Sau đó là ReLU rồi max pooling $2 \times 2$. Tính kích thước và giá trị ở mỗi bước, và số tham số của lớp.
+> (a) Áp $D$ (correlation, stride 1, không padding). Output kích thước bao nhiêu? Tính hết các giá trị và giải thích dấu. (b) Áp box filter $3 \times 3$ cũng không padding. (c) Muốn output vẫn $4 \times 4$ thì padding bao nhiêu?
 
 ## Lời giải
 
 1. **Kích thước**: $\frac{4 - 3 + 0}{1} + 1 = 2$, output $2 \times 2$.
-2. **Vị trí (0, 0)**, vùng 3 cột đầu, 3 hàng đầu. Mỗi hàng lấy cột phải trừ cột trái: $8 - 1 = 7$, $8 - 2 = 6$, $9 - 1 = 8$. Hàng giữa nhân 2: $7 + 2 \cdot 6 + 8 = 27$.
-3. **Vị trí (0, 1)**: $1 - 8 = -7$, $1 - 9 = -8$, $2 - 8 = -6$. Tổng $-7 - 16 - 6 = -29$.
-4. **Vị trí (1, 0)**: $8 - 2 = 6$, $9 - 1 = 8$, $8 - 1 = 7$. Tổng $6 + 16 + 7 = 29$.
-5. **Vị trí (1, 1)**: $1 - 9 = -8$, $2 - 8 = -6$, $1 - 7 = -6$. Tổng $-8 - 12 - 6 = -26$.
-6. **Cộng bias** $-2$: $\begin{bmatrix} 25 & -31 \\ 27 & -28 \end{bmatrix}$.
-7. **ReLU**: $\begin{bmatrix} 25 & 0 \\ 27 & 0 \end{bmatrix}$.
-8. **Max pooling** $2 \times 2$: $\max(25, 0, 27, 0) = 27$.
-9. **Số tham số**: $3 \cdot 3 \cdot 1 \cdot 1 + 1 = 10$.
+2. **Vị trí (0, 0)**, ba hàng đầu, ba cột đầu: cột phải $8 + 8 + 9 = 25$, cột trái $1 + 2 + 1 = 4$, kết quả $25 - 4 = 21$.
+3. **Vị trí (0, 1)**: cột phải $1 + 1 + 2 = 4$, cột trái $8 + 9 + 8 = 25$, kết quả $-21$.
+4. **Vị trí (1, 0)**: $(8 + 9 + 8) - (2 + 1 + 1) = 25 - 4 = 21$.
+5. **Vị trí (1, 1)**: $(1 + 2 + 1) - (9 + 8 + 7) = 4 - 24 = -20$.
+6. Output $D$: $\begin{bmatrix} 21 & -21 \\ 21 & -20 \end{bmatrix}$. Cột trái dương vì đi từ tối sang sáng (mép trái của dải sáng), cột phải âm vì đi từ sáng sang tối (mép phải).
+7. **Box** (b): $(0, 0)$: $54/9 = 6$; $(0, 1)$: $54/9 = 6$; $(1, 0)$: $53/9 \approx 5.89$; $(1, 1)$: $53/9 \approx 5.89$. Dải sáng bị san đều ra, không còn thấy mép.
+8. **Padding** (c): cần $\frac{4 - 3 + 2P}{1} + 1 = 4$, nên $P = 1$.
 
-Cột trái của output dương (tối sang sáng, edge bên trái dải sáng), cột phải âm (sáng sang tối) và bị ReLU xoá. Một filter chỉ "thấy" một loại edge; muốn bắt cả hai chiều thì cần thêm filter.
+Cùng một ảnh, kernel trung bình xoá chi tiết còn kernel hiệu làm chi tiết (chỗ đổi độ sáng) nổi lên. Trang notebook [Convolution trên ảnh](/learn/cv/0-5-conv-2d/) cho kéo thử đúng hai loại kernel này.
 
 # Năm câu tự kiểm tra
 
@@ -251,8 +204,8 @@ Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhì
 1. Convert the RGB pixel $(100, 150, 200)$ to grayscale with $Y = 0.299R + 0.587G + 0.114B$. How many bytes does an uncompressed $1920 \times 1080$ 8-bit RGB image take?
 2. Apply the 3 × 3 Gaussian kernel $\frac{1}{16}[1, 2, 1; 2, 4, 2; 1, 2, 1]$ and the 3 × 3 box filter to the centre of the patch with rows $(10, 20, 30)$, $(20, 40, 20)$, $(30, 20, 10)$.
 3. A 3 × 3 patch has values $5, 7, 6, 255, 6, 5, 7, 6, 0$. Compute the mean and the median. Which filter is better for salt-and-pepper noise, and why?
-4. A convolution layer takes a $32 \times 32 \times 3$ input and has 10 filters of size $5 \times 5$, stride 1, padding 2. Give the output size and the number of parameters (with biases).
-5. Apply $2 \times 2$ max pooling with stride 2 to the $4 \times 4$ map with rows $(1, 0, 2, 3)$, $(4, 6, 6, 8)$, $(3, 1, 1, 0)$, $(1, 2, 2, 4)$. How many parameters does a pooling layer learn?
+4. A $7 \times 7$ image is filtered with a $3 \times 3$ kernel, stride 2. What is the output size with padding 1? With padding 0?
+5. Filtering with the row kernel $\frac{1}{4}[1, 2, 1]$ and then with the same kernel as a column is the same as one $3 \times 3$ kernel. Write that kernel. How many multiplications per pixel does each way cost?
 
 > [!sol] Câu 1
 > $Y = 0.299 \cdot 100 + 0.587 \cdot 150 + 0.114 \cdot 200 = 29.9 + 88.05 + 22.8 = 140.75 \approx 141$.
@@ -270,16 +223,16 @@ Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhì
 > Median tốt hơn: pixel nhiễu 0 và 255 nằm ở hai đầu dãy đã sắp nên không ảnh hưởng tới trung vị, còn mean bị 255 kéo lệch.
 
 > [!sol] Câu 4
-> $\frac{32 - 5 + 2 \cdot 2}{1} + 1 = 32$, output $32 \times 32 \times 10$.
+> Padding 1: $\frac{7 - 3 + 2}{2} + 1 = 4$, output $4 \times 4$.
 >
-> Tham số: $5 \cdot 5 \cdot 3 \cdot 10 + 10 = 760$.
+> Padding 0: $\frac{7 - 3}{2} + 1 = 3$, output $3 \times 3$.
 
 > [!sol] Câu 5
-> Bốn ô $2 \times 2$: $\max(1, 0, 4, 6) = 6$, $\max(2, 3, 6, 8) = 8$, $\max(3, 1, 1, 2) = 3$, $\max(1, 0, 2, 4) = 4$. Kết quả $\begin{bmatrix} 6 & 8 \\ 3 & 4 \end{bmatrix}$.
+> Kernel là cột nhân hàng: $\frac{1}{16}\begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 2 \\ 1 & 2 & 1 \end{bmatrix}$, chính là Gaussian 3 × 3.
 >
-> Pooling không có tham số nào để học.
+> Hai lần 1D tốn $3 + 3 = 6$ phép nhân mỗi pixel, một kernel 3 × 3 tốn 9.
 
-Sai câu nào thì đọc lại phần tương ứng: câu 1 Toạ độ và Không gian màu, câu 2 Tính tay trên một chấm sáng, câu 3 Median filter, câu 4 Convolution trong CNN, câu 5 Pooling.
+Sai câu nào thì đọc lại phần tương ứng: câu 1 Toạ độ và Không gian màu, câu 2 Tính tay trên một chấm sáng, câu 3 Median filter, câu 4 Viền ảnh: padding, câu 5 Tính chất của convolution.
 
 # Thẻ ghi nhớ
 
@@ -300,16 +253,12 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Toạ độ và Kh�
 | Separable | $K^2 \to 2K$ phép nhân mỗi pixel |
 | Conv layer params | $F \cdot F \cdot C_{\text{in}} \cdot C_{\text{out}} + C_{\text{out}}$ |
 | Weight sharing | Mọi vị trí dùng chung một kernel |
-| Max pooling | Giữ số lớn nhất mỗi ô, không có tham số |
-| Receptive field | Hai lớp $3 \times 3$ nhìn $5 \times 5$, ba lớp nhìn $7 \times 7$ |
 
 # Đọc thêm
 
 - Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), chương 3: point operator, linear filtering, median filter và separable kernel.
 - Rafael Gonzalez và Richard Woods, *Digital Image Processing* (bản 4, 2018), chương 2 và 3: sampling, quantization, histogram equalization, spatial filtering.
-- Stanford CS231n, ghi chú *Convolutional Neural Networks*: conv layer, pooling, công thức kích thước và số tham số, kèm hình động.
 - Vincent Dumoulin và Francesco Visin, *A guide to convolution arithmetic for deep learning* (2016): mọi trường hợp padding và stride vẽ ra từng ô.
 - Simon Prince, *Understanding Deep Learning* (2023), chương 10: convolutional network.
-- Alex Krizhevsky, Ilya Sutskever và Geoffrey Hinton, *ImageNet Classification with Deep Convolutional Neural Networks* (NeurIPS 2012): bài báo AlexNet.
 
 Hết phần nền tảng. Từ đây là các phần của môn, bắt đầu với camera và calibration.

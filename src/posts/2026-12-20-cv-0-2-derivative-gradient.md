@@ -3,26 +3,15 @@ title: "CV 0.2: Derivative, gradient và chain rule"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "Derivative trên hàng pixel, image gradient với Sobel, chain rule, gradient descent và backpropagation trên một neuron, kèm ví dụ tính tay."
+summary: "Derivative trên hàng pixel, image gradient, chain rule, gradient descent và backpropagation trên một neuron, kèm ví dụ tính tay."
 lang: "vi"
 translation: "2026-12-20-cv-0-2-derivative-gradient-en"
 ---
 
 Derivative đo một giá trị đổi nhanh cỡ nào khi ta nhích đầu vào một chút. Trong ảnh, chỗ độ sáng đổi nhanh chính là edge. Trong neural network, derivative của loss cho biết phải chỉnh weight theo hướng nào. Cả bài chỉ xoay quanh hai việc đó.
 
-# Bài này dùng ở đâu
-
-| Khái niệm | Slide nào dùng | Mức |
-|---|---|---|
-| Derivative, finite difference | Week 2 (image gradient, Canny), Week 5 (HOG) | A |
-| Gradient, magnitude, orientation | Week 2 (Canny), Week 3 (Harris dùng $I_x$, $I_y$), Week 5 (SIFT, HOG) | A |
-| Sobel mask | Week 2 (bước Gradient Computation của Canny) | A |
-| Second derivative, Laplacian | Week 2 (Laplacian of Gaussian), Week 3 (blob detection) | B |
-| Hessian matrix | Week 5 (SIFT, chỉ nhắc tên) | C |
-| Chain rule | Generic Features (backpropagation) | A |
-| Gradient descent, learning rate | Generic Features (perceptron, backpropagation) | A |
-
-Mức A là phải tính tay được, B là hiểu và nhớ công thức, C là đọc lướt. Gradient là một vector, nên magnitude và góc của nó tính y như vector ở bài 0.1.
+> [!key] Bài này cần gì
+> Chỉ cần bài 0.1 (vector, norm, góc). Gradient là một vector, nên magnitude và góc của nó tính y như ở đó. Mức A là phải tính tay được, B là hiểu và nhớ công thức.
 
 # Derivative
 
@@ -70,7 +59,7 @@ Ví dụ: $f(x) = 3x^2 + 2x - 5$ thì $f'(x) = 6x + 2$, và $f'(1) = 8$.
 
 # Finite difference trên một hàng pixel
 
-Ảnh không phải hàm liên tục, nó chỉ có giá trị tại từng pixel, nên không cho $h$ tiến về 0 được. Bước nhỏ nhất là 1 pixel. Thay $h = 1$ vào định nghĩa ta được ==finite difference==, slide Week 2 gọi là discrete derivative.
+Ảnh không phải hàm liên tục, nó chỉ có giá trị tại từng pixel, nên không cho $h$ tiến về 0 được. Bước nhỏ nhất là 1 pixel. Thay $h = 1$ vào định nghĩa ta được ==finite difference==, còn gọi là discrete derivative.
 
 | Tên | Công thức | Mask |
 |---|---|---|
@@ -100,11 +89,11 @@ Hai ô ở biên ($x = 0$ và $x = 6$) để trống vì thiếu hàng xóm mộ
 ![Hình 1. Hàng pixel, first derivative và second derivative xếp thẳng cột theo x. Chỗ I(x) dốc nhất là chỗ first derivative đạt đỉnh và second derivative đi qua 0.](figures/cv02-hang-pixel.svg)
 
 - First derivative đạt đỉnh (40) tại $x = 3$. ==Đỉnh của first derivative là vị trí edge.==
-- Second derivative đổi dấu từ +40 sang −40 và đi qua 0 đúng tại $x = 3$. Chỗ đổi dấu đó gọi là **zero-crossing**, cũng là vị trí edge. Laplacian of Gaussian ở Week 2 tìm edge theo cách này.
+- Second derivative đổi dấu từ +40 sang −40 và đi qua 0 đúng tại $x = 3$. Chỗ đổi dấu đó gọi là **zero-crossing**, cũng là vị trí edge.
 - Vùng phẳng ($x = 1$, $x = 5$) cho derivative bằng 0.
 
 > [!warn] Vì sao phải làm mượt trước
-> Derivative là phép trừ hai pixel cạnh nhau, nên noise nhỏ cũng bị khuếch đại thành đỉnh giả. Vì vậy Canny luôn làm mượt ảnh bằng Gaussian rồi mới tính gradient. Sobel mask gộp sẵn hai việc: lấy difference theo một chiều và lấy trung bình có trọng số theo chiều kia.
+> Derivative là phép trừ hai pixel cạnh nhau, nên noise nhỏ cũng bị khuếch đại thành đỉnh giả. Vì vậy trong thực tế người ta luôn làm mượt ảnh trước (bài 0.5 có kernel làm mượt) rồi mới lấy derivative.
 
 # Partial derivative và gradient
 
@@ -130,7 +119,7 @@ Với $\nabla f = (8, 3)$: magnitude $= \sqrt{73} \approx 8.54$, $\theta = \tan^
 
 ## Ba điều phải nhớ
 
-1. Gradient chỉ về hướng $f$ tăng nhanh nhất. Slide Week 2 viết: *the gradient points in the direction of most rapid change in intensity*.
+1. Gradient chỉ về hướng $f$ tăng nhanh nhất. Nói bằng tiếng Anh: *the gradient points in the direction of most rapid change in intensity*.
 2. Magnitude của gradient là tốc độ tăng theo hướng đó. Trong ảnh nó là **edge strength**.
 3. Gradient vuông góc với đường mà $f$ không đổi. Trong ảnh, đường đó chính là edge, nên gradient luôn vuông góc với edge và chỉ từ phía tối sang phía sáng.
 
@@ -139,18 +128,11 @@ Với $\nabla f = (8, 3)$: magnitude $= \sqrt{73} \approx 8.54$, $\theta = \tan^
 
 # Image gradient tính tay
 
-Image gradient tại một pixel là vector $(G_x, G_y)$: $G_x$ là derivative theo chiều ngang, $G_y$ theo chiều dọc. Trong ảnh, trục $x$ chỉ sang phải và trục $y$ chỉ **xuống dưới**.
-
-Cách áp một mask 3×3: đặt mask chồng lên patch 3×3 quanh pixel, nhân từng ô với ô tương ứng rồi cộng hết lại. Đây chính là dot product của bài 0.1, chỉ là hai vector được xếp thành hình vuông.
-
-## Sobel mask
+Image gradient tại một pixel là vector $(I_x, I_y)$: $I_x$ là derivative theo chiều ngang, $I_y$ theo chiều dọc. Trong ảnh, trục $x$ chỉ sang phải và trục $y$ chỉ **xuống dưới**. Mỗi thành phần tính bằng central difference như trên hàng pixel:
 
 $$
-S_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}, \qquad S_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}
+I_x = \frac{\text{pixel bên phải} - \text{pixel bên trái}}{2}, \qquad I_y = \frac{\text{pixel bên dưới} - \text{pixel bên trên}}{2}
 $$
-
-> [!tip] Cách nhớ
-> $S_x$ là cột phải trừ cột trái, $S_y$ là hàng dưới trừ hàng trên. Hàng hoặc cột ở giữa được nhân đôi vì nó gần pixel đang xét nhất.
 
 ## Patch có edge dọc
 
@@ -158,28 +140,23 @@ $$
 P = \begin{bmatrix} 10 & 10 & 80 \\ 10 & 10 & 80 \\ 10 & 10 & 80 \end{bmatrix}
 $$
 
-1. $G_x$ theo từng hàng: hàng 1 cho $-10 + 80 = 70$, hàng 2 cho $2(-10 + 80) = 140$, hàng 3 cho 70. Tổng $G_x = 280$.
-2. $G_y$: hàng trên cho $-(10 + 2 \cdot 10 + 80) = -110$, hàng dưới cho $110$. Tổng $G_y = 0$.
-3. Magnitude $= \sqrt{280^2 + 0^2} = 280$, orientation $\theta = 0°$.
+1. Tại pixel giữa: $I_x = (80 - 10)/2 = 35$.
+2. $I_y = (10 - 10)/2 = 0$, vì trên và dưới bằng nhau.
+3. Magnitude $= \sqrt{35^2 + 0^2} = 35$, orientation $\theta = 0°$.
 
 Gradient chỉ sang phải, từ vùng tối sang vùng sáng. Edge vuông góc với gradient nên chạy dọc.
 
-Nếu dùng central difference tại pixel giữa thì $I_x = (80 - 10)/2 = 35$. Sobel ra số lớn gấp 8 lần vì nó cộng ba hàng với trọng số 1, 2, 1 và không chia 2. Hướng giống hệt, và khi tìm edge ta chỉ so magnitude với threshold nên độ lớn tuyệt đối không quan trọng.
+> [!tip] Viết thành kernel
+> $I_x$ chính là đặt kernel $[-\tfrac12, \; 0, \; \tfrac12]$ lên ảnh, nhân từng ô rồi cộng: đây là dot product của bài 0.1 và cũng là convolution của bài 0.5. Phần 2 của khoá học dùng những kernel 3×3 tinh hơn theo đúng ý này.
 
 ## Hai công thức magnitude
 
 | Công thức | Khi nào dùng |
 |---|---|
-| $\sqrt{G_x^2 + G_y^2}$ | Định nghĩa chuẩn, dùng khi đề không nói gì thêm |
-| $\lvert G_x \rvert + \lvert G_y \rvert$ | Bản xấp xỉ tính nhanh, slide Canny viết theo kiểu này |
+| $\sqrt{I_x^2 + I_y^2}$ | Định nghĩa chuẩn, dùng khi đề không nói gì thêm |
+| $\lvert I_x \rvert + \lvert I_y \rvert$ | Bản xấp xỉ tính nhanh, không cần căn |
 
 Khi làm bài, ghi rõ mình dùng công thức nào.
-
-## Gradient này đi đâu tiếp
-
-- **Canny**: lấy magnitude và $\theta$ ở mọi pixel, giữ lại pixel có magnitude lớn nhất dọc theo hướng gradient, rồi áp hai threshold.
-- **Harris** (Week 3): ghép $I_x^2$, $I_y^2$, $I_x I_y$ trong một cửa sổ thành ma trận $M$ 2×2 rồi xét eigenvalue, đúng phần cuối bài 0.1.
-- **HOG và SIFT** (Week 5): lập histogram của $\theta$, mỗi pixel góp phiếu nặng theo magnitude.
 
 # Second derivative, Laplacian, Hessian
 
@@ -198,8 +175,7 @@ $$
 
 Vùng phẳng cho 0, đốm sáng cho giá trị âm lớn. Vì vậy Laplacian dùng cho hai việc:
 
-- Tìm edge bằng zero-crossing (Week 2). Laplacian rất nhạy noise nên luôn làm mượt bằng Gaussian trước, gộp lại thành **Laplacian of Gaussian (LoG)**.
-- Tìm blob (Week 3): áp LoG ở nhiều scale, blob nằm ở chỗ response đạt cực trị.
+- Tìm edge bằng zero-crossing, như trên hàng pixel ở trên. Nó rất nhạy noise nên phải làm mượt ảnh trước.
 
 Khác với gradient, Laplacian là một con số chứ không phải vector, nên nó không cho biết hướng của edge.
 
@@ -209,7 +185,7 @@ $$
 H = \begin{bmatrix} f_{xx} & f_{xy} \\ f_{xy} & f_{yy} \end{bmatrix}
 $$
 
-Với $f(x, y) = x^2 + 3xy$: $f_{xx} = 2$, $f_{xy} = 3$, $f_{yy} = 0$. Trace của $H$ chính là Laplacian, ở đây bằng 2. Slide Week 5 chỉ nhắc tên Hessian trong phần SIFT.
+Với $f(x, y) = x^2 + 3xy$: $f_{xx} = 2$, $f_{xy} = 3$, $f_{yy} = 0$. Trace của $H$ chính là Laplacian, ở đây bằng 2.
 
 # Chain rule
 
@@ -334,7 +310,7 @@ Với neuron ở hidden layer, $\delta$ của nó lấy từ $\delta$ của các
 # Ví dụ tính tay đầy đủ
 
 > [!ex] Đề mẫu
-> Given the 3×3 image patch $P$ below, use the Sobel masks to compute $G_x$ and $G_y$ at the centre pixel. Then compute the gradient magnitude and orientation. With threshold $T = 200$, is the centre pixel an edge pixel? In which direction does the edge run?
+> Given the 3×3 image patch $P$ below, use central differences to compute $I_x$ and $I_y$ at the centre pixel. Then compute the gradient magnitude and orientation. With threshold $T = 30$, is the centre pixel an edge pixel? In which direction does the edge run?
 
 $$
 P = \begin{bmatrix} 20 & 20 & 60 \\ 20 & 60 & 100 \\ 60 & 100 & 100 \end{bmatrix}
@@ -342,20 +318,20 @@ $$
 
 ## Lời giải
 
-1. $G_x$, cột phải trừ cột trái, hàng giữa nhân đôi: $40 + 160 + 40 = 240$.
-2. $G_y$, hàng dưới trừ hàng trên, cột giữa nhân đôi: $-(20 + 40 + 60) + (60 + 200 + 100) = -120 + 360 = 240$.
-3. Magnitude $= \sqrt{240^2 + 240^2} = 240\sqrt{2} \approx 339.4$.
-4. Orientation $\theta = \tan^{-1}(240/240) = 45°$.
-5. $339.4 > 200$ nên pixel giữa là edge pixel.
+1. $I_x$, pixel phải trừ pixel trái ở hàng giữa, chia 2: $(100 - 20)/2 = 40$.
+2. $I_y$, pixel dưới trừ pixel trên ở cột giữa, chia 2: $(100 - 20)/2 = 40$.
+3. Magnitude $= \sqrt{40^2 + 40^2} = 40\sqrt{2} \approx 56.6$.
+4. Orientation $\theta = \tan^{-1}(40/40) = 45°$.
+5. $56.6 > 30$ nên pixel giữa là edge pixel.
 6. Gradient chỉ sang phải và xuống dưới, về phía góc sáng nhất. Edge vuông góc với gradient nên chạy từ góc dưới trái lên góc trên phải.
 
-![Hình 4. Patch có edge chéo: gradient chỉ xuống phải 45°, edge chạy chéo lên, vuông góc với gradient.](figures/cv02-sobel-cheo.svg)
+![Hình 4. Patch có edge chéo: gradient chỉ xuống phải 45°, edge chạy chéo lên, vuông góc với gradient.](figures/cv02-cheo.svg)
 
 - Kiểm tra nhanh bằng mắt: ba ô trên đường chéo từ dưới trái lên trên phải đều bằng 60. Độ sáng không đổi dọc đường đó, nên đó là hướng của edge.
-- Nếu đề yêu cầu công thức xấp xỉ thì magnitude $= 240 + 240 = 480$. Kết luận không đổi, nhưng con số khác.
+- Nếu đề yêu cầu công thức xấp xỉ thì magnitude $= 40 + 40 = 80$. Kết luận không đổi, nhưng con số khác.
 
 > [!warn] Hay sai
-> Quên nhân đôi hàng hoặc cột giữa, và nhầm hướng gradient với hướng edge. Hai hướng này luôn lệch nhau 90°.
+> Quên chia 2, lấy nhầm trên trừ dưới (trục $y$ của ảnh chỉ xuống), và nhầm hướng gradient với hướng edge. Hai hướng này luôn lệch nhau 90°.
 
 # Năm câu tự kiểm tra
 
@@ -364,7 +340,7 @@ Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhì
 1. Let $f(x) = 2x^3 - 4x + 1$. Find $f'(x)$ and $f'(2)$. Is $f$ increasing or decreasing at $x = 0$?
 2. A row of pixels has intensities $I = [10, 10, 50, 90, 90]$ at $x = 0, 1, 2, 3, 4$. Compute the central difference and the second derivative at $x = 1, 2, 3$. Where is the edge, and how do the two results show it?
 3. Let $f(x, y) = x^2 y + y^2$. Compute the gradient at the point $(1, 2)$, then its magnitude and its orientation in degrees.
-4. Apply the Sobel masks at the centre of the patch whose rows are $[10, 10, 10]$, $[10, 10, 10]$, $[90, 90, 90]$. Give $G_x$, $G_y$, the gradient magnitude, the orientation, and say whether the edge is horizontal or vertical.
+4. Use central differences at the centre of the patch whose rows are $[10, 10, 10]$, $[10, 10, 10]$, $[90, 90, 90]$. Give $I_x$, $I_y$, the gradient magnitude, the orientation, and say whether the edge is horizontal or vertical.
 5. A sigmoid neuron has inputs $x = (1, 2)$, weights $w = (2, -1)$, target $t = 0$ and learning rate $\eta = 2$, with $E = \frac{1}{2}(t - o)^2$. Compute $net$, $o$, $\frac{\partial E}{\partial w_1}$, $\frac{\partial E}{\partial w_2}$ and the two updated weights.
 
 Sai câu nào thì đọc lại phần tương ứng: câu 1 phần Derivative, câu 2 phần Finite difference, câu 3 phần Gradient, câu 4 phần Image gradient và Ví dụ đầy đủ, câu 5 phần Backpropagation.
@@ -385,9 +361,9 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 phần Derivative, 
 > Magnitude $= \sqrt{16 + 25} = \sqrt{41} \approx 6.40$, orientation $= \arctan(5/4) \approx 51.3°$.
 
 > [!sol] Câu 4
-> Ba cột giống nhau nên $G_x = 0$. $G_y$ = hàng dưới trừ hàng trên $= (90 + 2 \cdot 90 + 90) - (10 + 2 \cdot 10 + 10) = 360 - 40 = 320$.
+> Trái và phải của pixel giữa bằng nhau nên $I_x = 0$. $I_y$ = (dưới − trên)/2 $= (90 - 10)/2 = 40$.
 >
-> Magnitude $= 320$, $\theta = 90°$ (gradient chỉ xuống, từ tối sang sáng). Edge vuông góc với gradient nên là edge **ngang**.
+> Magnitude $= 40$, $\theta = 90°$ (gradient chỉ xuống, từ tối sang sáng). Edge vuông góc với gradient nên là edge **ngang**.
 
 > [!sol] Câu 5
 > $net = 2 \cdot 1 + (-1) \cdot 2 = 0$, $o = \sigma(0) = 0.5$.
@@ -403,13 +379,13 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 phần Derivative, 
 | Derivative | Độ dốc tại một điểm, $(x^n)' = n x^{n-1}$ | Mọi chỗ |
 | Central difference | $\frac{I(x+1) - I(x-1)}{2}$, mask `[−1, 0, 1]` | Image gradient |
 | Second derivative | $I(x+1) - 2I(x) + I(x-1)$, mask `[1, −2, 1]` | Zero-crossing |
-| Edge trong 1D | Đỉnh của first derivative, zero-crossing của second derivative | Week 2 |
-| Gradient | $\nabla f = (f_x, f_y)$, chỉ hướng tăng nhanh nhất | Week 2, 3, 5 |
-| Magnitude | $\sqrt{G_x^2 + G_y^2}$, xấp xỉ $\lvert G_x \rvert + \lvert G_y \rvert$ | Edge strength |
-| Orientation | $\theta = \tan^{-1}(G_y / G_x)$, edge vuông góc với gradient | Canny, HOG, SIFT |
-| Sobel | $S_x$: cột phải trừ cột trái; $S_y$: hàng dưới trừ hàng trên; giữa nhân 2 | Canny |
-| Laplacian | $f_{xx} + f_{yy}$, mask `[0,1,0; 1,−4,1; 0,1,0]` | LoG, blob |
-| Hessian | Ma trận 2×2 của second partial derivative | SIFT |
+| Edge trong 1D | Đỉnh của first derivative, zero-crossing của second derivative | Tìm edge |
+| Gradient | $\nabla f = (f_x, f_y)$, chỉ hướng tăng nhanh nhất | Tìm edge, huấn luyện |
+| Magnitude | $\sqrt{I_x^2 + I_y^2}$, xấp xỉ $\lvert I_x \rvert + \lvert I_y \rvert$ | Edge strength |
+| Orientation | $\theta = \tan^{-1}(I_y / I_x)$, edge vuông góc với gradient | Hướng của edge |
+| Image gradient | $I_x$ = (phải − trái)/2, $I_y$ = (dưới − trên)/2 | Tìm edge |
+| Laplacian | $f_{xx} + f_{yy}$, mask `[0,1,0; 1,−4,1; 0,1,0]` | Zero-crossing |
+| Hessian | Ma trận 2×2 của second partial derivative | Độ cong |
 | Chain rule | $\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}$ | Backpropagation |
 | Sigmoid | $\sigma' = \sigma(1 - \sigma)$, lớn nhất 0.25 tại $net = 0$ | Neuron |
 | ReLU | $\max(0, x)$, derivative 1 khi $x > 0$, 0 khi $x < 0$ | CNN |

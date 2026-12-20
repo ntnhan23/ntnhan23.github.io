@@ -8,22 +8,14 @@ lang: "vi"
 translation: "2026-12-20-cv-0-1-vectors-matrices-en"
 ---
 
-Ảnh là một bảng số, nên gần như mọi thuật toán trong Computer Vision đều là phép tính trên vector và matrix. Bài này dạy đúng 6 công cụ mà các phần sau dùng đi dùng lại, mỗi công cụ có một ví dụ số nhỏ để tự tính lại bằng tay.
+Ảnh là một bảng số, nên gần như mọi thuật toán trong Computer Vision đều là phép tính trên vector và matrix. Bài này dạy 6 công cụ mà cả khoá học dùng đi dùng lại, mỗi công cụ có một ví dụ số nhỏ để tự tính lại bằng tay.
 
-# Bài này dùng ở đâu
-
-| Công cụ | Keyword trong đề | Dùng ở phần nào |
-|---|---|---|
-| Vector, norm | vector, norm, L1/L2 distance | Image gradient, HOG và SIFT, similarity measures |
-| Dot product | dot product, cosine similarity | Filtering, perceptron, attention |
-| Matrix multiplication | matrix multiplication, transpose | Camera model, một layer của neural network |
-| Determinant, trace, eigenvalue | determinant, trace, eigenvalue, eigenvector | Harris corner detector |
-| Homogeneous coordinates | homogeneous coordinates | Camera, homography |
-| Least squares | least squares, residual | Camera calibration, homography và RANSAC, Kalman filter |
+> [!tip] Học bằng hình kéo thả trước
+> Bài này có bốn trang notebook để kéo thả: [Dot product](/learn/cv/0-1-dot-product/), [Matrix là phép biến đổi](/learn/cv/0-1-matrix/), [Eigenvector](/learn/cv/0-1-eigen/) và [Least squares](/learn/cv/0-1-least-squares/). Bài đọc dưới đây đi kỹ hơn, có ví dụ tính tay và bài tập có lời giải.
 
 # Vector
 
-Vector là một dãy số xếp theo thứ tự. Một pixel ở cột 3, hàng 4 là vector 2 chiều $(3, 4)$. Màu của một pixel $(R, G, B) = (200, 120, 40)$ là vector 3 chiều. Một SIFT descriptor là vector 128 chiều, nhưng mọi phép tính vẫn y hệt trường hợp 2 chiều. Với vector 2 chiều, cứ hình dung nó là một mũi tên đi từ gốc $(0, 0)$ tới điểm đó.
+Vector là một dãy số xếp theo thứ tự. Một pixel ở cột 3, hàng 4 là vector 2 chiều $(3, 4)$. Màu của một pixel $(R, G, B) = (200, 120, 40)$ là vector 3 chiều. Một ảnh xám 28×28 xếp thành một hàng là vector 784 chiều, nhưng mọi phép tính vẫn y hệt trường hợp 2 chiều. Với vector 2 chiều, cứ hình dung nó là một mũi tên đi từ gốc $(0, 0)$ tới điểm đó.
 
 Cả bài dùng hai vector mẫu $a = (3, 1)$ và $b = (1, 2)$.
 
@@ -87,9 +79,8 @@ Ví dụ: hai histogram $h_1 = (2, 4)$ và $h_2 = (1, 2)$. Ảnh thứ nhất c�
 
 ## Dot product xuất hiện ở đâu
 
-- **Filtering / convolution**: đầu ra tại một pixel là dot product giữa kernel và vùng ảnh dưới kernel.
-- **Perceptron**: neuron tính $w \cdot x + b$.
-- **Attention**: điểm giữa query $q$ và key $k$ là $q \cdot k$.
+- **Convolution** (bài 0.5): đầu ra tại một pixel là dot product giữa kernel và vùng ảnh dưới kernel.
+- **Perceptron** (bài 0.4): neuron tính $w \cdot x + b$.
 
 # Matrix
 
@@ -119,7 +110,7 @@ $$
 
 Transpose đổi rows thành columns: $P^T = \begin{bmatrix} 1 & 3 \\ 2 & 4 \end{bmatrix}$.
 
-- Matrix bằng transpose của nó là **symmetric matrix**. $A$ ở trên là symmetric, matrix $M$ của Harris cũng vậy.
+- Matrix bằng transpose của nó là **symmetric matrix**. $A$ ở trên là symmetric.
 - Dot product viết theo kiểu matrix là $a^T b$.
 - $(PQ)^T = Q^T P^T$.
 
@@ -154,7 +145,7 @@ $$
 
 ## Trace
 
-Trace là tổng đường chéo chính: $a + d$. Với $A$, trace $= 5$. Trace và determinant là hai con số Harris dùng trực tiếp.
+Trace là tổng đường chéo chính: $a + d$. Với $A$, trace $= 5$.
 
 ## Inverse
 
@@ -169,7 +160,7 @@ $$
 
 Inverse giải hệ $Ax = y$: $x = A^{-1}y$. Đi ngược từ $y = (4, 7)$: $x_1 = 0.6 \cdot 4 - 0.2 \cdot 7 = 1$, $x_2 = -0.2 \cdot 4 + 0.4 \cdot 7 = 2$. Ra đúng $(1, 2)$.
 
-Inverse của rotation matrix chính là transpose của nó: $R^{-1} = R^T$. Matrix như vậy gọi là **orthogonal matrix**, dùng khi đổi giữa world coordinates và camera coordinates.
+Inverse của rotation matrix chính là transpose của nó: $R^{-1} = R^T$. Matrix như vậy gọi là **orthogonal matrix**. Nó chỉ xoay, không làm méo hình.
 
 # Eigenvalue và eigenvector
 
@@ -195,32 +186,12 @@ $$
 
 ![Hình 2. Unit square trước và sau khi nhân M. Hướng (1, 1) dài gấp 3, hướng (1, −1) không đổi. Diện tích từ 1 thành 3, đúng bằng det M.](figures/cv01-eigen.svg)
 
-![Hình kéo thả. Hai cột của M là chỗ (1, 0) và (0, 1) đi tới. Đường nét đứt là hướng eigenvector; số trên giấy note là trace, det, hai λ và điểm Harris R.](figures/eigen.fig)
-
 - Eigenvector không có độ dài cố định: $(1, 1)$, $(2, 2)$ đều được. Đề hỏi **unit eigenvector** thì chia cho norm.
 - Symmetric matrix luôn có eigenvalue thực và các eigenvector orthogonal với nhau: $(1, 1) \cdot (1, -1) = 0$.
 
-## Vì sao Harris cần eigenvalue
-
-Mỗi cửa sổ nhỏ trên ảnh cho ra một symmetric matrix $M$ 2×2. Hai eigenvalue cho biết ảnh đổi mạnh theo mấy hướng:
-
-| $\lambda_1$ và $\lambda_2$ | Vùng ảnh |
-|---|---|
-| Cả hai nhỏ | Flat region |
-| Một lớn, một nhỏ | Edge |
-| Cả hai lớn | Corner |
-
-Để khỏi giải phương trình ở mọi pixel, Harris dùng điểm số chỉ cần det và trace (slide lấy $\alpha$ từ 0.04 đến 0.06):
-
-$$
-R = \det(M) - \alpha \, \operatorname{trace}(M)^2 = \lambda_1 \lambda_2 - \alpha (\lambda_1 + \lambda_2)^2
-$$
-
-Với $M$ ở trên và $\alpha = 0.04$: $R = 3 - 0.64 = 2.36$. $R$ dương và lớn là corner, $R$ âm là edge, $|R|$ nhỏ là flat.
-
 # Homogeneous coordinates
 
-Homogeneous coordinates viết một điểm 2 chiều bằng 3 số, thêm số 1 vào cuối. Nhờ vậy translation và phép chiếu của camera đều thành một phép nhân matrix.
+Homogeneous coordinates viết một điểm 2 chiều bằng 3 số, thêm số 1 vào cuối. Nhờ vậy translation (dời chỗ) cũng thành một phép nhân matrix, giống rotation và scaling.
 
 | Chiều đổi | Quy tắc | Ví dụ |
 |---|---|---|
@@ -240,22 +211,11 @@ $$
 
 Dời $(2, 3)$ đi $(5, -1)$: row 1 cho $2 + 5 = 7$, row 2 cho $3 - 1 = 2$, row 3 cho 1. Kết quả $(7, 2)$.
 
-Rotation, scaling, translation giờ đều là matrix 3×3, muốn ghép nhiều phép chỉ cần nhân các matrix lại. Homography cũng là một matrix 3×3 kiểu này.
+Rotation, scaling, translation giờ đều là matrix 3×3, muốn ghép nhiều phép chỉ cần nhân các matrix lại.
 
-## Chia cho w chính là perspective
+## Khi số cuối khác 1
 
-Pinhole camera với focal length $f$ chiếu điểm 3D $(X, Y, Z)$ thành $(fX, fY, Z)$, chia cho số cuối ra điểm trên ảnh:
-
-$$
-(X, Y, Z) \;\longrightarrow\; (fX, \; fY, \; Z) \;\longrightarrow\; \left( \frac{fX}{Z}, \; \frac{fY}{Z} \right)
-$$
-
-| Điểm 3D ($f = 2$) | Homogeneous | Trên ảnh |
-|---|---|---|
-| $(4, 6, 2)$, ở gần | $(8, 12, 2)$ | $(4, 6)$ |
-| $(4, 6, 4)$, xa gấp đôi | $(8, 12, 4)$ | $(2, 3)$ |
-
-![Hình 3. Cùng X và Y nhưng xa gấp đôi thì ảnh nhỏ một nửa. Vật ở xa trông nhỏ chính là do phép chia cho Z.](figures/cv01-pinhole.svg)
+Sau vài phép nhân, số cuối có thể không còn là 1, ví dụ $(8, 12, 4)$. Muốn đọc ra điểm thường thì chia hai số đầu cho số cuối: $(8/4, \; 12/4) = (2, 3)$. Đến phần 1 (camera), chính phép chia này giải thích vì sao vật ở xa trông nhỏ.
 
 # Least squares
 
@@ -288,12 +248,9 @@ $$
 
 ![Hình 4. Đường khớp nhất qua ba điểm, đoạn đỏ là residual. Không đường nào khác cho tổng bình phương nhỏ hơn 0.167.](figures/cv01-least-squares.svg)
 
-## Least squares trong môn này
+## Điểm yếu: outlier
 
-- **Camera calibration**: biết nhiều cặp điểm 3D và điểm ảnh, tìm camera matrix khớp nhất.
-- **Homography**: biết nhiều cặp điểm tương ứng giữa hai ảnh, tìm matrix 3×3 khớp nhất.
-- **Outlier**: least squares rất nhạy với điểm sai hẳn vì sai số bị bình phương. RANSAC loại outlier trước khi khớp.
-- Khi bài toán có dạng $Ax = 0$, nghiệm là eigenvector ứng với eigenvalue nhỏ nhất của $A^TA$.
+Least squares rất nhạy với một điểm sai hẳn (**outlier**), vì sai số bị bình phương: một residual bằng 4 góp 16 vào tổng, át hết mấy residual nhỏ, nên cả đường bị kéo lệch về phía nó. Trang [Least squares](/learn/cv/0-1-least-squares/) cho kéo thử. Các phần sau của khoá học có cách khớp mô hình mà vẫn chịu được outlier.
 
 # Ví dụ tính tay đầy đủ
 
@@ -314,7 +271,7 @@ $$
 ![Hình 5. Cùng hai phép nhưng đổi thứ tự thì ra hai điểm khác nhau.](figures/cv01-thu-tu.svg)
 
 > [!warn] Hay sai
-> Viết nhầm thứ tự matrix. Phép làm trước thì matrix của nó đứng sát vector, tức là bên phải. Khi số cuối của kết quả khác 1 (camera, homography) thì phải chia cho nó trước khi trả lời.
+> Viết nhầm thứ tự matrix. Phép làm trước thì matrix của nó đứng sát vector, tức là bên phải. Khi số cuối của kết quả khác 1 thì phải chia cho nó trước khi trả lời.
 
 # Năm câu tự kiểm tra
 
@@ -322,7 +279,7 @@ Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhì
 
 1. Given $a = (1, 2, 2)$ and $b = (2, 0, 1)$. Compute $a \cdot b$, the norms $\lVert a \rVert$ and $\lVert b \rVert$, and the cosine similarity between $a$ and $b$.
 2. Let $A$ have rows $(1, 2)$ and $(0, 1)$, and $B$ have rows $(3, 0)$ and $(1, 2)$. Compute $AB$ and $BA$. Are they equal?
-3. Let $M$ have rows $(4, 2)$ and $(2, 1)$. Compute $\det(M)$, $\operatorname{trace}(M)$ and both eigenvalues. Is $M$ invertible? Using the Harris response $R$ with $\alpha = 0.04$, is this window a flat region, an edge or a corner?
+3. Let $M$ have rows $(4, 2)$ and $(2, 1)$. Compute $\det(M)$, $\operatorname{trace}(M)$ and both eigenvalues. Is $M$ invertible? What does $M$ do to the unit square?
 4. Which 2D point does the homogeneous vector $(6, 9, 3)$ represent? Translate that point by $(-1, 4)$ using a 3 × 3 matrix and give the result as a 2D point.
 5. In one or two sentences, explain when we need least squares instead of solving $Ax = b$ exactly. Then fit the line $y = mx$ (no intercept) to the two points $(1, 2)$ and $(2, 3)$ and give $m$.
 
@@ -341,7 +298,7 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Vector và Dot prod
 > [!sol] Câu 3
 > $\det(M) = 4 \cdot 1 - 2 \cdot 2 = 0$, $\operatorname{trace}(M) = 5$. Phương trình $\lambda^2 - 5\lambda + 0 = 0$ cho $\lambda_1 = 5$, $\lambda_2 = 0$.
 >
-> $\det = 0$ nên $M$ singular, không có inverse. $R = 0 - 0.04 \cdot 5^2 = -1 < 0$: một eigenvalue lớn, một bằng 0, nên đây là **edge**.
+> $\det = 0$ nên $M$ singular, không có inverse. Hai cột $(4, 2)$ và $(2, 1)$ nằm trên cùng một đường thẳng, nên unit square bị ép dẹp thành một đoạn thẳng, diện tích 0.
 
 > [!sol] Câu 4
 > $(6, 9, 3) \to (6/3, 9/3) = (2, 3)$.
@@ -371,7 +328,6 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 Vector và Dot prod
 | Inverse | Đổi chỗ $a$, $d$, đổi dấu $b$, $c$, chia cho det |
 | Rotation matrix | $\det = 1$, $R^{-1} = R^T$ |
 | Eigenvalue, eigenvector | $Mv = \lambda v$, $\lambda^2 - \text{trace}\,\lambda + \det = 0$ |
-| Harris response | $R = \det - \alpha\,\text{trace}^2$: corner, edge, flat |
 | Homogeneous coordinates | $(x, y) \to (x, y, 1)$, $(x, y, w) \to (x/w, y/w)$ |
 | Translation | Matrix 3×3 có $(t_x, t_y)$ ở column cuối |
 | Least squares | $x = (A^TA)^{-1}A^Tb$, tổng bình phương residual nhỏ nhất |

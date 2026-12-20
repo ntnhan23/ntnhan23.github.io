@@ -408,7 +408,7 @@ export function initSite(navigate) {
     const a = e.target.closest('a[href]');
     if (!a || a.target || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const href = a.getAttribute('href');
-    if (!href.startsWith('/') || href.startsWith('//')) return;
+    if (!href.startsWith('/') || href.startsWith('//') || a.hasAttribute('data-full') || href.startsWith('/learn/cv/')) return;
     e.preventDefault();
     const url = new URL(href, location.href);
     if (url.pathname === location.pathname && url.hash === location.hash) {

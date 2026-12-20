@@ -136,7 +136,9 @@ export default function BlogPost() {
         remarkPlugins={[remarkGfm, remarkMath, [remarkNotebook, { lang: langOf(post) }]]}
         rehypePlugins={[rehypeKatex]}
         components={{
-          a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />, // eslint-disable-line no-unused-vars
+          a: ({ node, ...props }) => (props.href && props.href.startsWith('/') && !props.href.startsWith('//')) // eslint-disable-line no-unused-vars
+            ? <a {...props} />
+            : <a {...props} target="_blank" rel="noopener noreferrer" />,
           h1: heading('h2'), // the page title is the only h1
           h2: heading('h3'),
           h3: heading('h4'),

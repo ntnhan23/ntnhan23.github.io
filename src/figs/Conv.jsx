@@ -20,8 +20,8 @@ const IMG = [
 const KERNELS = [
   { id: 'box', name: 'Box', k: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], s: 9 },
   { id: 'gauss', name: 'Gaussian', k: [[1, 2, 1], [2, 4, 2], [1, 2, 1]], s: 16 },
-  { id: 'sx', name: 'Sobel x', k: [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], s: 1 },
-  { id: 'sy', name: 'Sobel y', k: [[-1, -2, -1], [0, 0, 0], [1, 2, 1]], s: 1 },
+  { id: 'sx', name: 'Edge x', k: [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], s: 1 },
+  { id: 'sy', name: 'Edge y', k: [[-1, -2, -1], [0, 0, 0], [1, 2, 1]], s: 1 },
   { id: 'lap', name: 'Laplacian', k: [[0, 1, 0], [1, -4, 1], [0, 1, 0]], s: 1 },
   { id: 'sharp', name: 'Sharpen', k: [[0, -1, 0], [-1, 5, -1], [0, -1, 0]], s: 1 },
 ];

@@ -3,29 +3,16 @@ title: "CV 0.4: Machine learning basics"
 date: "2026-12-20"
 author: "Thanh Nhan"
 tags: "Computer Vision, Foundations"
-summary: "The perceptron, activation functions, multilayer networks and backpropagation, losses, overfitting, then how to score a classifier and a detector: precision, recall, IoU, NMS and AP, with hand-worked examples."
+summary: "The perceptron, activation functions, multilayer networks and backpropagation, losses, overfitting, then how to score a classifier with accuracy, precision, recall and F1, with hand-worked examples."
 lang: "en"
 translation: "2026-12-20-cv-0-4-machine-learning-basics"
 twin: "yes"
 ---
 
-The first half of a Computer Vision course uses features designed by people: Sobel, Harris, SIFT, HOG. The second half lets the machine learn features from data: CNNs, detectors, Transformers, GANs. This lesson is the bridge between the two: how a model learns, how it goes wrong, and how we score it.
+There are two ways to make a machine see: people design by hand what to measure in an image, or the machine learns it from examples. The second half of the course takes the second road. This lesson explains how a model learns, how it goes wrong, and how we score it.
 
-# Where this shows up in the exam
-
-| Concept | Where the slides use it | Level |
-|---|---|---|
-| Perceptron, linear classifier, weight update | Generic Features | A |
-| Activation functions: sigmoid, tanh, ReLU | Generic Features | A |
-| Multilayer networks, backpropagation with deltas | Generic Features (the 3-2-2 network example) | A |
-| Losses: MSE, softmax, cross-entropy | Object Detection (softmax loss, L2 loss), Transformer | A |
-| SGD, epoch, batch, learning rate | Generic Features (AlexNet), Object Detection | B |
-| Overfitting, dropout, data augmentation | Generic Features (AlexNet uses dropout 0.5) | B |
-| Precision, recall, F1 | Object Detection, Object Tracking | A |
-| IoU, NMS | Object Detection (YOLO) | A |
-| AP, mAP | Object Detection | B |
-
-Level A means you must compute it by hand, B means understand it and remember the formula, C means skim.
+> [!key] What this lesson needs
+> Lesson 0.1 (dot product) and lesson 0.2 (chain rule, gradient descent). Level A means you must compute it by hand, B means understand it and know the formula.
 
 # What machine learning is
 
@@ -99,7 +86,7 @@ A neuron in a multilayer network computes $net = w \cdot x + b$ and passes it th
 |---|---|---|---|
 | Sigmoid | $\sigma(x) = \frac{1}{1 + e^{-x}}$ | $\sigma(x)(1 - \sigma(x))$ | Outputs 0 to 1, reads like a probability. Saturates at both ends so the gradient is near 0 (**vanishing gradient**); output not centred at 0 |
 | Tanh | $\tanh(x)$ | $1 - \tanh^2(x)$ | Outputs −1 to 1, centred at 0. Still saturates |
-| ReLU | $\max(0, x)$ | 1 if $x > 0$, 0 if $x < 0$ | Very cheap, no saturation on the positive side, converges several times faster than sigmoid (AlexNet). A neuron can "die" if its input is always negative |
+| ReLU | $\max(0, x)$ | 1 if $x > 0$, 0 if $x < 0$ | Very cheap, no saturation on the positive side, usually trains several times faster than sigmoid. A neuron can "die" if its input is always negative |
 | Leaky ReLU | $\max(0.1x, x)$ | 1 or 0.1 | Like ReLU but keeps a small gradient for negative inputs, so it does not die |
 
 > [!tip] Why an activation is needed
@@ -144,7 +131,7 @@ $$
 \text{MSE} = \frac{1}{N}\sum_{i=1}^{N} (y_i - t_i)^2
 $$
 
-Example: predictions $2, 4, 5$, answers $3, 4, 7$. Errors $-1, 0, -2$, squares $1, 0, 4$, MSE $= 5/3 \approx 1.667$. The detection slides call this the **L2 loss** when used for boxes.
+Example: predictions $2, 4, 5$, answers $3, 4, 7$. Errors $-1, 0, -2$, squares $1, 0, 4$, MSE $= 5/3 \approx 1.667$. It is also called the **L2 loss**.
 
 ## Softmax and cross-entropy
 
@@ -174,9 +161,9 @@ A confident correct guess has a loss near 0; a confident wrong guess has a large
 # Training: SGD, batches, epochs
 
 - **Gradient descent** uses the gradient of the loss over the whole train set: exact but slow with millions of images.
-- **Stochastic gradient descent** (SGD) estimates the gradient on a small **mini-batch** (for example 128 images, as in AlexNet), updates, then takes the next batch. Noisier but far faster.
+- **Stochastic gradient descent** (SGD) estimates the gradient on a small **mini-batch** (for example 128 images), updates, then takes the next batch. Noisier but far faster.
 - An **epoch** is one pass over the train set. With 50,000 images and batches of 128, one epoch is $\lceil 50000 / 128 \rceil = 391$ updates.
-- A **learning rate** that is too large makes the loss jump around or explode; too small and learning is very slow. It usually starts large and decays (AlexNet: start at $10^{-2}$, divide by 10 whenever validation accuracy stops improving).
+- A **learning rate** that is too large makes the loss jump around or explode; too small and learning is very slow. It usually starts large and decays (for example start at $10^{-2}$ and divide by 10 whenever validation accuracy stops improving).
 
 # Overfitting and how to fight it
 
@@ -191,7 +178,7 @@ Ways to fight overfitting:
 |---|---|
 | More data, **data augmentation** | Flip, crop, rotate, recolour images to get "new" examples for free |
 | **Weight decay** (L2 regularization) | Add $\lambda\lVert w \rVert^2$ to the loss so weights do not grow large |
-| **Dropout** | During training, switch off each neuron at random with probability $p$ (AlexNet uses 0.5), so the network cannot lean on a few neurons |
+| **Dropout** | During training, switch off each neuron at random with probability $p$ (often 0.5), so the network cannot lean on a few neurons |
 | **Early stopping** | Stop at the epoch with the lowest validation loss |
 | A smaller model | Fewer parameters are harder to memorise with |
 
@@ -216,64 +203,6 @@ Example with 100 images, $TP = 40$, $FP = 10$, $FN = 20$, $TN = 30$: accuracy $=
 
 > [!warn] Accuracy can mislead
 > If 99% of images have no cat, a model that always answers "no" gets 99% accuracy with a recall of 0. With skewed data (as in detection, where most positions are background), always look at precision and recall.
-
-# Scoring a detector
-
-A detector returns boxes with scores. To decide which boxes are right, we need to measure how much two boxes overlap.
-
-## IoU
-
-The **Intersection over Union** of two boxes $A$, $B$:
-
-$$
-\text{IoU}(A, B) = \frac{\text{area}(A \cap B)}{\text{area}(A \cup B)} = \frac{|A \cap B|}{|A| + |B| - |A \cap B|}
-$$
-
-![The IoU of two boxes](figures/cv04-iou.svg)
-
-With boxes written as $(x_1, y_1, x_2, y_2)$, the intersection is $(\max x_1, \max y_1, \min x_2, \min y_2)$; if either side comes out negative, the intersection is 0. Ground truth $(1, 1, 5, 4)$ and prediction $(2, 2, 6, 5)$:
-
-1. Intersection: $(2, 2, 5, 4)$, width 3, height 2, area 6.
-2. Each box has area $4 \times 3 = 12$, union $= 12 + 12 - 6 = 18$.
-3. IoU $= 6/18 \approx 0.33$.
-
-The usual rule (PASCAL VOC): a prediction of the right class with IoU $\geq 0.5$ to a ground truth not yet matched is a TP, otherwise an FP. Here $0.33 < 0.5$, so it is an FP.
-
-## Non-maximum suppression
-
-Detectors often return several boxes on the same object. **NMS** keeps the best box and removes the boxes overlapping it:
-
-1. Sort the boxes by score, highest first.
-2. Take the highest-scoring box and put it in the result.
-3. Remove every remaining box whose IoU with it exceeds a threshold (for example 0.5).
-4. Repeat step 2 with what is left, until nothing remains.
-
-> [!ex] NMS by hand
-> Four boxes: A (score 0.9), B (0.8), C (0.7), D (0.6). IoU: A with B is 0.7, A with C is 0.1, A with D is 0.2, C with D is 0.6. Threshold 0.5.
->
-> Keep A, remove B (0.7 > 0.5); C and D stay. The highest box left is C: keep C, remove D (0.6 > 0.5). Result: A and C.
-
-## AP and mAP
-
-Sort all detections of one class by score, mark each as TP or FP, then compute the cumulative precision and recall after each detection. **Average precision** (AP) is the area under the precision-recall curve.
-
-Example: there are 3 real objects and the detector returns 5 boxes, in score order TP, TP, FP, TP, FP.
-
-| After box | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| TP or FP | TP | TP | FP | TP | FP |
-| Precision | 1/1 | 2/2 | 2/3 | 3/4 | 3/5 |
-| Recall | 1/3 | 2/3 | 2/3 | 3/3 | 3/3 |
-
-Before taking the area we **interpolate**: the precision at recall $r$ is the largest precision at any point with recall $\geq r$. The curve becomes a staircase: 1 up to recall $2/3$, then 0.75 up to recall 1.
-
-![The precision-recall curve](figures/cv04-pr.svg)
-
-$$
-\text{AP} = \tfrac{1}{3} \cdot 1 + \tfrac{1}{3} \cdot 1 + \tfrac{1}{3} \cdot 0.75 \approx 0.917
-$$
-
-**mAP** is the mean AP over all classes. COCO also averages over several IoU thresholds from 0.5 to 0.95, so "mAP@0.5" and "mAP@[.5:.95]" are different numbers.
 
 # A full worked example
 
@@ -316,8 +245,8 @@ Work on paper without looking back at the lesson. Pass with 4 out of 5, then go 
 
 1. A perceptron has $w = (1, -1)$, $b = 0.5$, step activation ($o = 1$ if $net > 0$, else 0) and learning rate $\eta = 0.5$. It sees $x = (1, 2)$ with target $t = 1$. Compute $net$ and $o$, then the updated $w$ and $b$.
 2. A classifier outputs scores $(1, 3, 0)$ for three classes and the correct class is the second one. Compute the softmax probabilities and the cross-entropy loss.
-3. On 200 test images a detector gives $TP = 60$, $FP = 20$, $FN = 40$, $TN = 80$. Compute accuracy, precision, recall and F1.
-4. A ground-truth box is $(0, 0, 4, 4)$ and a predicted box is $(1, 1, 5, 5)$, written as $(x_1, y_1, x_2, y_2)$. Compute the IoU. With the threshold 0.5, is the prediction a true positive?
+3. On 200 test images a classifier gives $TP = 60$, $FP = 20$, $FN = 40$, $TN = 80$. Compute accuracy, precision, recall and F1.
+4. A model predicts $o = (0.5, 0.2, 0.9)$ for the targets $t = (1, 0, 1)$. Compute the mean squared error. Which prediction adds the most to it?
 5. A network reaches 99% accuracy on the training set but only 70% on the validation set. Name the problem and give three ways to reduce it.
 
 > [!sol] Question 1
@@ -336,16 +265,16 @@ Work on paper without looking back at the lesson. Pass with 4 out of 5, then go 
 > $F_1 = \frac{2 \cdot 0.75 \cdot 0.6}{1.35} \approx 0.667$.
 
 > [!sol] Question 4
-> Intersection $(1, 1, 4, 4)$: $3 \times 3 = 9$. Union $= 16 + 16 - 9 = 23$. IoU $= 9/23 \approx 0.391$.
+> Errors $0.5, -0.2, -0.1$, squares $0.25, 0.04, 0.01$, total $0.30$. MSE $= 0.30 / 3 = 0.1$.
 >
-> $0.391 < 0.5$, so it is not a TP but an FP.
+> The first prediction ($0.5$ for target 1) adds $0.25$ of the $0.30$, the most by far.
 
 > [!sol] Question 5
 > **Overfitting**: the model memorised the train set and does poorly on new data.
 >
 > Ways to reduce it (any three): more data or data augmentation, weight decay (L2), dropout, early stopping, a smaller model.
 
-If you miss one, reread the matching part: question 1 Perceptron, 2 Softmax and cross-entropy, 3 Scoring a classifier, 4 IoU, 5 Overfitting.
+If you miss one, reread the matching part: question 1 Perceptron, 2 Softmax and cross-entropy, 3 Scoring a classifier, 4 Mean squared error, 5 Overfitting.
 
 # Memory card
 
@@ -367,9 +296,6 @@ If you miss one, reread the matching part: question 1 Perceptron, 2 Softmax and 
 | Overfitting | Good on train, bad on validation; augmentation, weight decay, dropout, early stopping |
 | Precision, recall | $\frac{TP}{TP + FP}$, $\frac{TP}{TP + FN}$ |
 | F1 | $\frac{2PR}{P + R}$ |
-| IoU | Intersection over union; TP when $\geq 0.5$ |
-| NMS | Keep the top box, remove boxes overlapping it above the threshold, repeat |
-| AP, mAP | Area under the interpolated precision-recall curve; mean over classes |
 
 # Further reading
 
@@ -377,6 +303,5 @@ If you miss one, reread the matching part: question 1 Perceptron, 2 Softmax and 
 - Simon Prince, *Understanding Deep Learning* (2023, free at udlbook.github.io), chapters 2 to 5 (supervised learning, shallow and deep networks, loss functions), chapter 8 (measuring performance) and chapter 9 (regularization).
 - Ian Goodfellow, Yoshua Bengio and Aaron Courville, *Deep Learning* (2016), chapter 5: machine learning basics, overfitting, train and test.
 - David Rumelhart, Geoffrey Hinton and Ronald Williams, *Learning representations by back-propagating errors* (Nature, 1986): the paper that made backpropagation popular.
-- Mark Everingham et al., *The PASCAL Visual Object Classes (VOC) Challenge* (IJCV 2010): defines the IoU 0.5 rule and AP used in detection.
 
 Next is lesson 0.5: digital images and convolution, the base of every filter and every CNN that follows.
