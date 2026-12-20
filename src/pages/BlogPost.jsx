@@ -14,6 +14,7 @@ import { getPostBySlug } from '../utils/markdownParser';
 import { formatDate, outline } from '../utils/text';
 import { titleIsMorphing } from '../lib/site';
 import { langOf } from '../lib/seo';
+import { FIGS } from '../figs';
 
 // Hand-drawn figures: an image whose path is figures/<name>.svg is drawn inline from
 // src/posts/figures, so its colours follow the night / day theme. The alt text is the caption.
@@ -22,7 +23,10 @@ const figureOf = (node) => {
   const img = node.children.length === 1 && node.children[0].tagName === 'img' ? node.children[0] : null;
   const m = img && /^figures\/([\w-]+)\.svg$/.exec(img.properties.src || '');
   const svg = m && figures[`../posts/figures/${m[1]}.svg`];
-  return svg ? { svg, caption: img.properties.alt || '' } : null;
+  if (svg) return { svg, caption: img.properties.alt || '' };
+  // figures/<name>.fig: a figure the reader can drag (src/figs)
+  const f = img && /^figures\/([\w-]+)\.fig$/.exec(img.properties.src || '');
+  return f && FIGS[f[1]] ? { Live: FIGS[f[1]], caption: img.properties.alt || '' } : null;
 };
 
 // "**ĐPT**: O(...)" / "**Complexity**: ..." lines get their own highlighted look.
@@ -109,8 +113,8 @@ export default function BlogPost() {
               return <p className={cx ? 'cx' : undefined}>{children}</p>;
             }
             return (
-              <figure className="fig">
-                <Raw html={fig.svg} />
+              <figure className={fig.Live ? 'fig live' : 'fig'}>
+                {fig.Live ? <fig.Live lang={langOf(post)} /> : <Raw html={fig.svg} />}
                 {fig.caption && <figcaption>{fig.caption}</figcaption>}
               </figure>
             );

@@ -369,6 +369,33 @@ Câu hỏi viết bằng tiếng Anh như đề thi. Làm ra giấy, không nhì
 
 Sai câu nào thì đọc lại phần tương ứng: câu 1 phần Derivative, câu 2 phần Finite difference, câu 3 phần Gradient, câu 4 phần Image gradient và Ví dụ đầy đủ, câu 5 phần Backpropagation.
 
+> [!sol] Câu 1
+> $f'(x) = 6x^2 - 4$, nên $f'(2) = 24 - 4 = 20$. Tại $x = 0$: $f'(0) = -4 < 0$, $f$ đang **giảm**.
+
+> [!sol] Câu 2
+> Central difference $\frac{I(x + 1) - I(x - 1)}{2}$: tại $x = 1$ là $\frac{50 - 10}{2} = 20$, tại $x = 2$ là $\frac{90 - 10}{2} = 40$, tại $x = 3$ là $\frac{90 - 50}{2} = 20$.
+>
+> Second derivative $I(x + 1) - 2I(x) + I(x - 1)$: tại $x = 1$ là $50 - 20 + 10 = 40$, tại $x = 2$ là $90 - 100 + 10 = 0$, tại $x = 3$ là $90 - 180 + 50 = -40$.
+>
+> Edge ở $x = 2$: first derivative đạt đỉnh (40) và second derivative đổi dấu từ $+40$ sang $-40$ (zero-crossing).
+
+> [!sol] Câu 3
+> $\frac{\partial f}{\partial x} = 2xy = 4$, $\frac{\partial f}{\partial y} = x^2 + 2y = 5$, nên $\nabla f(1, 2) = (4, 5)$.
+>
+> Magnitude $= \sqrt{16 + 25} = \sqrt{41} \approx 6.40$, orientation $= \arctan(5/4) \approx 51.3°$.
+
+> [!sol] Câu 4
+> Ba cột giống nhau nên $G_x = 0$. $G_y$ = hàng dưới trừ hàng trên $= (90 + 2 \cdot 90 + 90) - (10 + 2 \cdot 10 + 10) = 360 - 40 = 320$.
+>
+> Magnitude $= 320$, $\theta = 90°$ (gradient chỉ xuống, từ tối sang sáng). Edge vuông góc với gradient nên là edge **ngang**.
+
+> [!sol] Câu 5
+> $net = 2 \cdot 1 + (-1) \cdot 2 = 0$, $o = \sigma(0) = 0.5$.
+>
+> $\frac{\partial E}{\partial net} = -(t - o) \cdot o(1 - o) = 0.5 \cdot 0.25 = 0.125$, nên $\frac{\partial E}{\partial w_1} = 0.125 \cdot 1 = 0.125$ và $\frac{\partial E}{\partial w_2} = 0.125 \cdot 2 = 0.25$.
+>
+> $w_1 = 2 - 2 \cdot 0.125 = 1.75$, $w_2 = -1 - 2 \cdot 0.25 = -1.5$.
+
 # Thẻ ghi nhớ
 
 | Khái niệm | Công thức hoặc ý chính | Dùng ở đâu |
@@ -388,5 +415,11 @@ Sai câu nào thì đọc lại phần tương ứng: câu 1 phần Derivative, 
 | ReLU | $\max(0, x)$, derivative 1 khi $x > 0$, 0 khi $x < 0$ | CNN |
 | Gradient descent | $w \leftarrow w - \eta \frac{\partial E}{\partial w}$ | Training |
 | Delta rule | $\delta = (t - o) o (1 - o)$, $\Delta w = \eta \delta x$ | Backpropagation |
+
+# Đọc thêm
+
+- Stanford CS231n, ghi chú *Backpropagation, Intuitions*: chain rule trên computational graph, đúng kiểu phần Backpropagation ở trên.
+- Simon Prince, *Understanding Deep Learning* (2023, đọc miễn phí tại udlbook.github.io), chương 6 (gradient descent) và chương 7 (backpropagation).
+- Richard Szeliski, *Computer Vision: Algorithms and Applications* (bản 2, 2022), chương 3 (linear filtering) và chương 7 (edge detection).
 
 Bài tiếp theo là 0.3: probability và statistics, nền cho Gaussian, histogram, RANSAC và Kalman filter.

@@ -19,11 +19,12 @@ const KINDS = {
   warn: 'warn', warning: 'warn', caution: 'warn', 'cẩn thận': 'warn',
   ex: 'ex', example: 'ex', 'ví dụ': 'ex',
   key: 'key', important: 'key', 'ý chính': 'key',
+  sol: 'sol', solution: 'sol', 'lời giải': 'sol',
 };
-const KIND_COLOR = { def: 'purple', note: 'blue', idea: 'green', tip: 'teal', warn: 'red', ex: 'orange', key: 'yellow' };
+const KIND_COLOR = { def: 'purple', note: 'blue', idea: 'green', tip: 'teal', warn: 'red', ex: 'orange', key: 'yellow', sol: 'green' };
 const LABELS = {
-  vi: { def: 'Định nghĩa', note: 'Ghi chú', idea: 'Ý tưởng', tip: 'Mẹo', warn: 'Cẩn thận', ex: 'Ví dụ', key: 'Ý chính' },
-  en: { def: 'Definition', note: 'Note', idea: 'Idea', tip: 'Tip', warn: 'Careful', ex: 'Example', key: 'Key idea' },
+  vi: { def: 'Định nghĩa', note: 'Ghi chú', idea: 'Ý tưởng', tip: 'Mẹo', warn: 'Cẩn thận', ex: 'Ví dụ', key: 'Ý chính', sol: 'Lời giải', open: 'Bấm để xem lời giải' },
+  en: { def: 'Definition', note: 'Note', idea: 'Idea', tip: 'Tip', warn: 'Careful', ex: 'Example', key: 'Key idea', sol: 'Solution', open: 'Click to show the solution' },
 };
 const MARKER = /^\[!([^\]\n|]+)(?:\|\s*([a-z]+)\s*)?\][ \t]*([^\n]*)\n?/;
 const MARK = /==(?:\{([a-z]+)\})?(?=\S)([^\n]*?\S)==/g;
@@ -55,6 +56,13 @@ function callout(node, labels) {
     if (!text.value) first.children.shift();
     if (first.children[0] && first.children[0].type === 'break') first.children.shift();
     if (!first.children.length) node.children.shift();
+  }
+  if (kind === 'sol') {
+    // A folded answer: the tab says "Lời giải", the summary line names the question.
+    const summary = m && m[3].trim() ? label : labels.open;
+    node.children.unshift({ type: 'solSummary', data: { hName: 'summary' }, children: [{ type: 'text', value: summary }] });
+    node.data = { ...node.data, hName: 'details', hProperties: { className: ['callout', 'sol', `c-${color(tint, 'green')}`], dataLabel: labels.sol } };
+    return;
   }
   node.data = { ...node.data, hProperties: { className: ['callout', `c-${color(tint, KIND_COLOR[kind])}`], dataLabel: label || labels[kind] } };
 }

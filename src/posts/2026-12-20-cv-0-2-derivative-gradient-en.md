@@ -370,6 +370,33 @@ Work on paper without looking back at the lesson. Pass with 4 out of 5, then go 
 
 If you miss one, reread the matching part: question 1 Derivative, 2 Finite differences, 3 Gradient, 4 Image gradient and the worked example, 5 Backpropagation.
 
+> [!sol] Question 1
+> $f'(x) = 6x^2 - 4$, so $f'(2) = 24 - 4 = 20$. At $x = 0$: $f'(0) = -4 < 0$, so $f$ is **decreasing**.
+
+> [!sol] Question 2
+> Central difference $\frac{I(x + 1) - I(x - 1)}{2}$: at $x = 1$ it is $\frac{50 - 10}{2} = 20$, at $x = 2$ it is $\frac{90 - 10}{2} = 40$, at $x = 3$ it is $\frac{90 - 50}{2} = 20$.
+>
+> Second derivative $I(x + 1) - 2I(x) + I(x - 1)$: at $x = 1$ it is $50 - 20 + 10 = 40$, at $x = 2$ it is $90 - 100 + 10 = 0$, at $x = 3$ it is $90 - 180 + 50 = -40$.
+>
+> The edge is at $x = 2$: the first derivative peaks (40) and the second derivative changes sign from $+40$ to $-40$ (a zero-crossing).
+
+> [!sol] Question 3
+> $\frac{\partial f}{\partial x} = 2xy = 4$, $\frac{\partial f}{\partial y} = x^2 + 2y = 5$, so $\nabla f(1, 2) = (4, 5)$.
+>
+> Magnitude $= \sqrt{16 + 25} = \sqrt{41} \approx 6.40$, orientation $= \arctan(5/4) \approx 51.3°$.
+
+> [!sol] Question 4
+> All three columns are equal, so $G_x = 0$. $G_y$ = bottom row minus top row $= (90 + 2 \cdot 90 + 90) - (10 + 2 \cdot 10 + 10) = 360 - 40 = 320$.
+>
+> Magnitude $= 320$, $\theta = 90°$ (the gradient points down, from dark to bright). The edge is perpendicular to the gradient, so it is **horizontal**.
+
+> [!sol] Question 5
+> $net = 2 \cdot 1 + (-1) \cdot 2 = 0$, $o = \sigma(0) = 0.5$.
+>
+> $\frac{\partial E}{\partial net} = -(t - o) \cdot o(1 - o) = 0.5 \cdot 0.25 = 0.125$, so $\frac{\partial E}{\partial w_1} = 0.125 \cdot 1 = 0.125$ and $\frac{\partial E}{\partial w_2} = 0.125 \cdot 2 = 0.25$.
+>
+> $w_1 = 2 - 2 \cdot 0.125 = 1.75$, $w_2 = -1 - 2 \cdot 0.25 = -1.5$.
+
 # Memory card
 
 | Concept | Formula or key idea | Used in |
@@ -389,5 +416,11 @@ If you miss one, reread the matching part: question 1 Derivative, 2 Finite diffe
 | ReLU | $\max(0, x)$, derivative 1 for $x > 0$, 0 for $x < 0$ | CNN |
 | Gradient descent | $w \leftarrow w - \eta \frac{\partial E}{\partial w}$ | Training |
 | Delta rule | $\delta = (t - o) o (1 - o)$, $\Delta w = \eta \delta x$ | Backpropagation |
+
+# Further reading
+
+- Stanford CS231n, the notes *Backpropagation, Intuitions*: the chain rule on a computational graph, the same style as the Backpropagation part above.
+- Simon Prince, *Understanding Deep Learning* (2023, free at udlbook.github.io), chapter 6 (gradient descent) and chapter 7 (backpropagation).
+- Richard Szeliski, *Computer Vision: Algorithms and Applications* (2nd ed., 2022), chapter 3 (linear filtering) and chapter 7 (edge detection).
 
 Next is lesson 0.3: probability and statistics, the base for Gaussians, histograms, RANSAC and the Kalman filter.

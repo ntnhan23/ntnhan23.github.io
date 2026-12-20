@@ -1126,3 +1126,47 @@ html.past-hero body:has(.herosec) .bsky :is(.bs-kite,.bsx-bf){opacity:1}
 .lsw a.on{color:#1B2233}.lsw a:not(.on):hover{color:var(--ink)}
 .lsw a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.lsw::before{transition:none}}
+/* figures the reader can drag (src/figs): squared paper, sticky-note readout */
+.md .fig.live{padding:14px 14px 12px}
+.nf{display:flex;flex-direction:column;gap:10px}
+.nf-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;padding:0 4px}
+.nf-title{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:21px;color:var(--ink)}
+.nf-hint{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:13px;color:var(--mute)}
+.nf-paper{position:relative;border-radius:12px;border:1px solid var(--hair);background-color:color-mix(in srgb,var(--bg) 60%,var(--tile));background-image:linear-gradient(color-mix(in srgb,var(--hair) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--hair) 55%,transparent) 1px,transparent 1px);background-size:22px 22px;overflow:hidden}
+.md .fig .nf-svg{max-width:none;touch-action:none;user-select:none}
+.nf-note{position:absolute;top:12px;right:12px;z-index:1;max-width:42%;padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55;color:#1B2233;background:#F6E6AE;border:1px solid #D9B54A;border-radius:4px;rotate:-1deg;box-shadow:0 3px 8px -4px rgba(0,0,0,.35)}
+.t-night .nf-note{background:#5E4708;color:#F6E6AE;border-color:#E8B84A}
+.nf-note b{font-weight:700}
+.nf-tag{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.55);font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:15px}
+.t-night .nf-tag{background:rgba(0,0,0,.25)}
+.nf-g{stroke:color-mix(in srgb,var(--hair) 80%,transparent);stroke-width:1}
+.nf-ax{stroke:var(--art);stroke-width:1.6}
+.nf-t{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:14px;fill:var(--mute);text-anchor:middle}
+.nf-lab{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:18px;paint-order:stroke;stroke:var(--tile);stroke-width:4px;stroke-linejoin:round}
+.nf-c1{stroke:var(--a-blue);fill:var(--a-blue);color:var(--a-blue)}.nf-c2{stroke:var(--a-red);fill:var(--a-red);color:var(--a-red)}
+.nf-c3{stroke:var(--a-yellow);fill:var(--a-yellow)}.nf-c4{stroke:var(--a-green);fill:var(--a-green)}
+text.nf-c1,text.nf-c2,text.nf-c3{stroke:var(--tile)}
+.nf-c1 line,.nf-c2 line,.nf-c1 path,.nf-c2 path{stroke-linecap:round;stroke-linejoin:round}
+.nf-arc{fill:none;stroke:var(--a-yellow);stroke-width:2.4}
+.nf-eig{stroke-width:2;stroke-dasharray:7 6;fill:none}
+.nf-sq0{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 5}
+.nf-sq{fill:color-mix(in srgb,var(--a-blue) 18%,transparent);stroke:var(--a-blue);stroke-width:2}
+.nf-h{cursor:grab;outline:none}.nf-h:active{cursor:grabbing}
+.nf-hit{fill:transparent;stroke:none}
+.nf-dot{stroke:var(--tile);stroke-width:3;transition:r .15s}
+.nf-h:hover .nf-dot,.nf-h:focus-visible .nf-dot{r:11}
+.nf-h:focus-visible .nf-hit{stroke:var(--gold);stroke-width:2;stroke-dasharray:4 3}
+.nf-ctl{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px}
+.nf-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--art);background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;cursor:pointer;box-shadow:0 2px 0 var(--art)}
+.nf-btn:hover{transform:translateY(-1px)}.nf-btn:active{transform:translateY(1px);box-shadow:none}
+.nf-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:640px){.nf-note{position:static;max-width:none;margin:10px;rotate:0deg}}
+/* folded solutions: > [!sol] */
+.md details.callout.sol{padding:22px 24px 4px}
+.md details.callout.sol>summary{cursor:pointer;list-style:none;font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:19px;color:var(--ink);padding:2px 0 14px;display:flex;align-items:center;gap:10px}
+.md details.callout.sol>summary::-webkit-details-marker{display:none}
+.md details.callout.sol>summary::before{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1);flex:none}
+.md details.callout.sol[open]>summary::before{transform:rotate(45deg)}
+.md details.callout.sol:not([open]){padding-bottom:0}
+.md details.callout.sol:not([open])>summary{padding-bottom:16px}
+.md details.callout.sol>summary:focus-visible{outline:2px dashed var(--bx-line);outline-offset:4px;border-radius:6px}
