@@ -38,10 +38,11 @@ Fig.create({
      key: {vi:'Least squares rất nhạy với outlier vì residual bị bình phương. Phần sau của khoá học có cách chống lại.', en:'Least squares is very sensitive to outliers because residuals are squared. A later part of the course shows how to resist them.'},
      readout: (s, n) => `y = ${n(s.m)}x + ${n(s.b)}<br>Σr² = ${n(sse(s))}`}
   ],
-  free: {show: ['res', 'sq', 'mean'], set: {out:0}, text: {vi:'Kéo đường tự do. Bật outlier để xem đường tốt nhất đổi ra sao.', en:'Move the line freely. Switch the outlier on to see how the best line changes.'},
+  free: {show: ['res', 'sq', 'mean'], set: {out:0}, text: {vi:'Kéo đường tự do. Bật outlier rồi bấm Đường tốt nhất để xem đường bị kéo lệch ra sao.', en:'Move the line freely. Switch the outlier on, then press Best line to see how far it drags the line.'},
     readout: (s, n) => `m = ${n(s.m)}, b = ${n(s.b)}<br>Σr² = ${n(sse(s))}`,
     controls: [{layer:'sq', label:{vi:'Ô vuông r²', en:'Squares r²'}}, {layer:'mean', label:'(x̄, ȳ)'},
-      {set:{m:F5.m, b:F5.b, out:0}, label:{vi:'Đường tốt nhất', en:'Best line'}}, {set:{out:1}, label:{vi:'Thêm outlier', en:'Add the outlier'}}, {set:{out:0}, label:{vi:'Bỏ outlier', en:'Remove the outlier'}}]},
+      {flag:'out', layer:'out', label:{vi:'Outlier (1, 7)', en:'Outlier (1, 7)'}},
+      {set: s => { const f = fit(pts(s)); return {m:f.m, b:f.b} }, label:{vi:'Đường tốt nhất', en:'Best line'}}]},
 
   draw(p, s) {
     const y = x => s.m*x + s.b, Q = pts(s);
@@ -52,7 +53,7 @@ Fig.create({
     p.line([-2, y(-2)], [6, y(6)], 'blue', {width:3.5});
     p.layer('mean', () => { const f = s.out > .5 ? F6 : F5; p.dot([f.mx, f.my], 'purple', 7); p.text([f.mx, f.my], '(x̄, ȳ)', {dx:-38, dy:-14}) });
     P.forEach(q => p.dot(q, 'ink', 6));
-    p.layer('out', () => { p.dot(OUT, 'red', 7); p.text(OUT, 'outlier', {dx:44}) });
+    p.layer('out', () => { if (s.out > .5) { p.dot(OUT, 'red', 7); p.text(OUT, 'outlier', {dx:44}) } });
     p.handle('h0', {at:[0, y(0)], color:'blue', snap:.05, name:{vi:'Chấm trên đường tại x = 0', en:'Line dot at x = 0'}, move:(u, v) => ({m: (s.m*4 + s.b - v)/4, b: v})});
     p.handle('h4', {at:[4, y(4)], color:'blue', snap:.05, name:{vi:'Chấm trên đường tại x = 4', en:'Line dot at x = 4'}, move:(u, v) => ({m: (v - s.b)/4})});
   },

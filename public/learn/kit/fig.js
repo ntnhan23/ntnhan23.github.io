@@ -181,9 +181,13 @@ function create(cfg) {
         l.querySelector('span span').textContent = t(c.label); l.querySelector('input').oninput = e => { const v = +e.target.value; settle(); user({[c.key]:v}) }; box.append(l) }
       else {
         const b = document.createElement('button'); b.textContent = t(c.label); box.append(b);
-        if (c.layer) { b.className = 'switch'; b.setAttribute('role', 'switch'); const mark = () => b.setAttribute('aria-checked', shown.has(c.layer)); mark();
+        if (c.flag) {                                        // switch on a state key (0 or 1), with its layer when given
+          b.className = 'switch'; b.setAttribute('role', 'switch'); const on = () => ((raf && goal) || s)[c.flag] > .5, mark = () => b.setAttribute('aria-checked', on()); mark();
+          b.onclick = () => { settle(); const v = on() ? 0 : 1; if (c.layer) { if (v) shown.add(c.layer); else shown.delete(c.layer) }
+            tween({[c.flag]: v, ...(typeof c.also === 'function' ? c.also({...s, [c.flag]: v}) : c.also)}); mark() } }
+        else if (c.layer) { b.className = 'switch'; b.setAttribute('role', 'switch'); const mark = () => b.setAttribute('aria-checked', shown.has(c.layer)); mark();
           b.onclick = () => { settle(); if (!shown.delete(c.layer)) shown.add(c.layer); mark(); tween({}, 220) } }
-        else { b.className = 'btn'; b.onclick = () => tween(c.set) } } } }
+        else { b.className = 'btn'; b.onclick = () => { settle(); tween(typeof c.set === 'function' ? c.set({...s}) : c.set) } } } } }
   function words(){
     const u = UI[lang], c = cfg.steps[step], last = step === cfg.steps.length-1, put = (q, v) => { $(q).textContent = v }, aria = (q, n, v) => $(q).setAttribute('aria-'+n, v);
     document.documentElement.lang = lang; document.documentElement.dataset.theme = theme; document.title = t(cfg.title);

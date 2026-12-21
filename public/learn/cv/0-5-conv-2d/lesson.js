@@ -60,7 +60,7 @@ Fig.create({
   ],
   free: {show: ['win', 'all', 'w'], text: {vi:'Dời khung, đổi kernel, bật tắt padding.', en:'Move the frame, change the kernel, switch padding on or off.'},
     readout: (s, n) => { const [r, c] = rc(s); return `${fr(out(s, r, c))}` },
-    controls: [{layer:'pad', label:'Padding P = 1'}, {layer:'w', label:{vi:'Trọng số', en:'Weights'}},
+    controls: [{flag:'pad', layer:'pad', label:'Padding P = 1'}, {layer:'w', label:{vi:'Trọng số', en:'Weights'}},
       {set:{k:0}, label:{vi:'Làm mờ', en:'Blur'}}, {set:{k:1}, label:{vi:'Đổi ngang', en:'Left-right'}}, {set:{k:2}, label:{vi:'Làm nét', en:'Sharpen'}}]},
 
   draw(p, s, {free, step}) {

@@ -4,7 +4,7 @@ import Home from './pages/Home';
 import BlogList from './pages/BlogList';
 import BlogPost from './pages/BlogPost';
 import Learn from './pages/Learn';
-import { initSite, pageChanged } from './lib/site';
+import { initSite, pageChanged, savedTop } from './lib/site';
 import { pageTitle } from './lib/seo';
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -30,7 +30,10 @@ function useSite() {
     // A post switching to its translation keeps its place (BlogPost restores it).
     const keep = !!(state && state.langSwitch);
     if (keep) return pageChanged(false);
-    if (kind !== 'POP') { // back / forward: the browser restores the old position itself
+    if (kind === 'POP') { // back / forward: return to where the reader was on that entry
+      const top = savedTop();
+      window.scrollTo({ top: top == null ? 0 : top, behavior: 'instant' });
+    } else {
       const behavior = samePage ? 'smooth' : 'instant';
       const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
       if (el) el.scrollIntoView({ behavior });

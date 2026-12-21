@@ -114,26 +114,59 @@ const depthOf = (path) => path.split('/').filter(Boolean).length;
 const samePath = (a, b) => a.replace(/\/+$/, '') === b.replace(/\/+$/, '');
 const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 
+// Scroll places by history entry. The page keeps them itself (scrollRestoration manual), so that
+// back and forward can animate: the browser would otherwise jump the old page before its picture is taken.
+const SKEY = 'scrollAt';
+const keyNow = () => (history.state && history.state.key) || 'default';
+let curKey = 'default'; // set in initSite (not at import: the pages are also drawn on the server)
+let lastPath = '/';
+function remember() {
+  try { const m = JSON.parse(sessionStorage.getItem(SKEY) || '{}'); m[curKey] = Math.round(scrollY); sessionStorage.setItem(SKEY, JSON.stringify(m)); } catch { /* private mode */ }
+}
+export function savedTop() {
+  try { const v = JSON.parse(sessionStorage.getItem(SKEY) || '{}')[keyNow()]; return typeof v === 'number' ? v : null; } catch { return null; }
+}
+
 function travel(navigate, url, link) {
   const to = url.pathname + url.hash;
+  remember();
   if (!document.startViewTransition || calm()) return navigate(to);
+  move(() => navigate(to), url.pathname, location.pathname, link);
+}
 
+// Browser back / forward inside the site: hold the router's popstate, take the picture of the
+// old page, then hand the same event to the router inside the transition.
+let replaying = false;
+function onPop(e) {
+  if (replaying) return;
+  const from = lastPath;
+  remember(); // the entry being left (curKey still names it)
+  if (!document.startViewTransition || calm() || routeDone || samePath(location.pathname, from)) return;
+  e.stopImmediatePropagation();
+  const state = e.state;
+  move(() => { replaying = true; try { dispatchEvent(new PopStateEvent('popstate', { state })); } finally { replaying = false; } }, location.pathname, from, null);
+}
+
+// Registered when this file loads, before the router adds its own popstate listener: the browser
+// calls window listeners in the order they were added, and the router re-renders at once.
+if (typeof window !== 'undefined') addEventListener('popstate', onPop);
+
+function move(go, toPath, from, link) {
   const root = document.documentElement.classList;
-  const from = location.pathname;
   const mine = ++trip;
   const named = [];
   const name = (el) => { if (el) { el.style.viewTransitionName = 'post-title'; named.push(el); } };
   const unname = () => { while (named.length) named.pop().style.viewTransitionName = ''; };
 
   // Which title travels: the one on the clicked card, or the post's own on the way back to the list.
-  const card = link.closest('.postrow, .postcard');
-  const backToList = /^\/blog\/[^/]+\/?$/.test(from) && samePath(url.pathname, '/blog');
+  const card = link && link.closest('.postrow, .postcard');
+  const backToList = /^\/blog\/[^/]+\/?$/.test(from) && samePath(toPath, '/blog');
   if (card) name(card.querySelector('h2, h3'));
   else if (backToList) { const h1 = document.querySelector('.art h1'); if (h1 && onScreen(h1)) name(h1); }
   titleMorph = named.length > 0;
 
   root.add('vt-nav');
-  root.toggle('vt-back', depthOf(url.pathname) < depthOf(from));
+  root.toggle('vt-back', depthOf(toPath) < depthOf(from));
 
   const transition = document.startViewTransition(() => new Promise((resolve) => {
     const arrived = () => {
@@ -153,7 +186,7 @@ function travel(navigate, url, link) {
     };
     const timer = setTimeout(arrived, 1500); // never leave the page frozen
     routeDone = arrived;
-    navigate(to);
+    go();
   }));
 
   transition.finished.catch(() => {}).then(() => {
@@ -166,6 +199,8 @@ function travel(navigate, url, link) {
 
 // Called by the app once the router has drawn the new page (and placed the scroll).
 export function pageChanged(newPage) {
+  curKey = keyNow();
+  lastPath = location.pathname;
   const inTransition = !!routeDone;
   if (routeDone) routeDone();
   if (newPage && !inTransition && !calm()) {
@@ -452,6 +487,14 @@ export function initSite(navigate) {
     if (pill && !(e.relatedTarget instanceof Node && pill.contains(e.relatedTarget))) restPill(pill);
   };
 
+  history.scrollRestoration = 'manual';
+  curKey = keyNow();
+  lastPath = location.pathname;
+  // Coming back to the site from another page (a lesson notebook) with back or forward.
+  const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'back_forward') { const top = savedTop(); if (top) requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' })); }
+  const onHide = () => remember();
+  addEventListener('pagehide', onHide);
   document.addEventListener('click', onClick);
   document.addEventListener('mousemove', onMove, { passive: true });
   document.addEventListener('mouseover', onEnter);
@@ -459,6 +502,7 @@ export function initSite(navigate) {
   document.addEventListener('mouseout', onLeave);
   document.addEventListener('focusout', onLeave);
   return () => {
+    removeEventListener('pagehide', onHide);
     document.removeEventListener('click', onClick);
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseover', onEnter);

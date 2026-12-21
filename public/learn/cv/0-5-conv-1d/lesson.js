@@ -53,7 +53,7 @@ Fig.create({
   ],
   free: {show: ['win', 'all'], text: {vi:'Trượt cửa sổ, đổi kernel, bật tắt padding và convolution.', en:'Slide the window, change the kernel, switch padding and convolution on or off.'},
     readout: (s, n) => { const i = pos(s); return `${kern(s).name}, g[${i}] = ${frac(at(s, i))}` },
-    controls: [{layer:'pad', label:'Zero padding'}, {layer:'conv', label:'Convolution'},
+    controls: [{flag:'pad', layer:'pad', label:'Zero padding', also: s => ({p: Math.min(Math.max(s.p, lo(s)), hi(s))})}, {layer:'conv', label:'Convolution'},
       {set:{k:0}, label:{vi:'Làm mờ [⅓ ⅓ ⅓]', en:'Blur [⅓ ⅓ ⅓]'}}, {set:{k:1}, label:{vi:'Độ dốc [−1 0 1]', en:'Slope [−1 0 1]'}}, {set:{k:2}, label:{vi:'Lệch [1 0 0]', en:'Shift [1 0 0]'}}]},
 
   draw(p, s, {free}) {
