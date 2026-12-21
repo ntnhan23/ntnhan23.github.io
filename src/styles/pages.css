@@ -75,6 +75,12 @@ html.vt-nav::view-transition-group(post-title){animation-duration:.72s;animation
 html.vt-nav::view-transition-old(post-title){animation-duration:.18s}
 html.vt-nav::view-transition-new(post-title){animation-duration:.3s}
 html.vt-nav::view-transition-group(site-nav){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* Full page loads to and from the lesson notebooks (cross-document; classes from index.html and learn/kit/head.js) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+html[data-vt=doc]::view-transition-old(root),html[data-vt=doc]::view-transition-old(nb-scene),html[data-vt=doc]::view-transition-old(nb-top),
+html[data-vt=doc]::view-transition-old(nb-menu),html[data-vt=doc]::view-transition-old(nb-book){animation:vt-out-back .32s cubic-bezier(.5,0,.85,.45) both}
+html[data-vt=doc]::view-transition-group(nb-scene),html[data-vt=doc]::view-transition-group(nb-top),html[data-vt=doc]::view-transition-group(nb-menu),html[data-vt=doc]::view-transition-group(nb-book){animation:none}
+html[data-vt=doc]::view-transition-new(root){animation:vt-in-back .62s cubic-bezier(.18,.8,.2,1) .16s both}
 /* Back / forward buttons and browsers without view transitions */
 .pg.pg-enter>*{animation:pg-in .55s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes pg-in{from{opacity:0;transform:translateY(22px)}}
@@ -749,7 +755,10 @@ html:not(.t-winter) :is(.sc .xm,.sc .snw,.sc .sn,.hsn,.bs-fk){display:none!impor
    height of the window" still means the full height. Scripts read it through pageZoom()
    in lib/site.js before they turn a pointer position into a length. */
 :root{--z:1}
-@media (min-width:861px) and (max-height:900px){:root{--z:.9;zoom:.9}}
+/* The factor sits on body, not on the root: a zoomed root changes the size of the picture the browser
+   takes for a page-to-page transition, and a transition to a page with another factor (the lesson
+   notebooks under /learn/, which are not scaled) is then dropped. */
+@media (min-width:861px) and (max-height:900px){:root{--z:.9}body{zoom:.9}}
 .pg{min-height:calc(100vh / var(--z))}
 
 /* ---------- home below the street: the blog's sky goes on, and the rating sketch ---------- */

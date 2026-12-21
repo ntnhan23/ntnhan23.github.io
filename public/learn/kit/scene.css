@@ -840,3 +840,38 @@ html.season-tet .nahn{margin-right:8px}
 @keyframes scBfR{0%{transform:translate(0,0) rotate(8deg)}20%{transform:translate(-80px,-50px) rotate(-14deg)}42%{transform:translate(-30px,-130px) rotate(6deg)}62%{transform:translate(-110px,-90px) rotate(-10deg)}82%{transform:translate(-40px,10px) rotate(12deg)}100%{transform:translate(0,0) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.sc-bf,.sc-bf svg{animation:none!important}}
 .sc-bf.b3{left:1.5vw!important}
+
+/* ── Page-to-page motion (classes set by head.js) ── */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+html.vtx .scene{view-transition-name:nb-scene}
+html.vtx .fig>.top{view-transition-name:nb-top}
+html.vtx .fig>.menu{view-transition-name:nb-menu}
+html.vtx .fig>.book{view-transition-name:nb-book}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* between two pages of one lesson: sky and top bar stay, the page turns */
+html.vtx-fwd::view-transition-old(nb-scene),html.vtx-back::view-transition-old(nb-scene),
+html.vtx-fwd::view-transition-old(nb-top),html.vtx-back::view-transition-old(nb-top){animation:none;opacity:0}
+html.vtx-fwd::view-transition-new(nb-scene),html.vtx-back::view-transition-new(nb-scene),
+html.vtx-fwd::view-transition-new(nb-top),html.vtx-back::view-transition-new(nb-top){animation:none}
+html.vtx-fwd::view-transition-old(nb-book){transform-origin:0 50%;animation:vtxTurnOut .26s cubic-bezier(.55,0,.8,.4) both}
+html.vtx-fwd::view-transition-new(nb-book){transform-origin:100% 50%;animation:vtxTurnIn .56s cubic-bezier(.2,.85,.25,1) .2s both}
+html.vtx-back::view-transition-old(nb-book){transform-origin:100% 50%;animation:vtxTurnOutB .26s cubic-bezier(.55,0,.8,.4) both}
+html.vtx-back::view-transition-new(nb-book){transform-origin:0 50%;animation:vtxTurnInB .56s cubic-bezier(.2,.85,.25,1) .2s both}
+html.vtx-fwd::view-transition-old(nb-menu),html.vtx-back::view-transition-old(nb-menu){animation:vtxFade .18s ease-in both}
+html.vtx-fwd::view-transition-new(nb-menu),html.vtx-back::view-transition-new(nb-menu){animation:vtxTabs .5s cubic-bezier(.2,.85,.25,1) .26s both}
+@keyframes vtxTurnOut{to{opacity:0;transform:perspective(1800px) translateX(-70px) rotateY(9deg) scale(.97)}}
+@keyframes vtxTurnIn{from{opacity:0;transform:perspective(1800px) translateX(90px) rotateY(-9deg) scale(.97)}}
+@keyframes vtxTurnOutB{to{opacity:0;transform:perspective(1800px) translateX(70px) rotateY(-9deg) scale(.97)}}
+@keyframes vtxTurnInB{from{opacity:0;transform:perspective(1800px) translateX(-90px) rotateY(9deg) scale(.97)}}
+@keyframes vtxFade{to{opacity:0}}
+@keyframes vtxTabs{from{opacity:0;transform:translateX(-24px)}}
+/* from an article or the shelf: the old page lifts away, the sky fades in, the book rises */
+html.vtx-in::view-transition-old(root){animation:vtxOut .32s cubic-bezier(.5,0,.85,.45) both}
+html.vtx-in::view-transition-new(root),html.vtx-in::view-transition-new(nb-scene){animation:vtxFadeIn .5s ease-out .12s both}
+html.vtx-in::view-transition-new(nb-top){animation:vtxDrop .55s cubic-bezier(.2,.85,.25,1) .22s both}
+html.vtx-in::view-transition-new(nb-book){animation:vtxRise .7s cubic-bezier(.18,.8,.2,1) .2s both}
+html.vtx-in::view-transition-new(nb-menu){animation:vtxTabs .55s cubic-bezier(.2,.85,.25,1) .42s both}
+@keyframes vtxOut{to{opacity:0;transform:translateY(-34px) scale(.985)}}
+@keyframes vtxFadeIn{from{opacity:0}}
+@keyframes vtxDrop{from{opacity:0;transform:translateY(-16px)}}
+@keyframes vtxRise{from{opacity:0;transform:translateY(80px) scale(.98)}}

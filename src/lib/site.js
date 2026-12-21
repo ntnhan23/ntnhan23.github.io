@@ -19,7 +19,7 @@ function setTheme(day) {
 // style is in page pixels, so divide by this on the way in.
 let zoomed = 0;
 export function pageZoom() {
-  if (!zoomed) zoomed = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  if (!zoomed) zoomed = parseFloat(getComputedStyle(document.body).zoom) || 1;
   return zoomed;
 }
 if (typeof window !== 'undefined') window.addEventListener('resize', () => { zoomed = 0; }, { passive: true });

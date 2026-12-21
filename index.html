@@ -20,6 +20,7 @@
   </head>
   <body>
     <div id="root"><!--app-html--></div>
+    <script>/* cross-document page motion (to and from the lesson notebooks) */(function(){var h=document.documentElement;addEventListener('pageswap',function(e){if(e.viewTransition)try{sessionStorage.setItem('vtFrom',location.pathname)}catch(_){}});addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{sessionStorage.removeItem('vtFrom')}catch(_){}h.setAttribute('data-vt','doc');e.viewTransition.finished.finally(function(){h.removeAttribute('data-vt')})})})()</script>
     <script type="module" src="/src/entry-client.jsx"></script>
   </body>
 </html>
