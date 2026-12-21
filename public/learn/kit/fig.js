@@ -152,9 +152,12 @@ function create(cfg) {
   /* every change made by the reader goes through here, so a TRY task only finishes on their own action */
   function user(patch){ Object.assign(s, patch); const T = !free && cfg.steps[step].task; if (T && !done && T.done(s)) { done = true; words() } else draw() }
   function stop(){ if (!timer) return; clearTimeout(timer); timer = 0; $('.rail').style.removeProperty('--wait'); words() }
-  function go(i){ step = clamp(i, 0, cfg.steps.length-1); free = false; done = false; const c = cfg.steps[step]; shown = new Set(c.show); seen.add(step); if (step === cfg.steps.length-1 && !embed) finish(); words();
+  function go(i){ const was = free ? -1 : step; step = clamp(i, 0, cfg.steps.length-1); free = false; done = false; const c = cfg.steps[step]; shown = new Set(c.show); seen.add(step); if (step === cfg.steps.length-1 && !embed) finish(); words(); if (was !== step) slide(step > was ? 1 : -1);
     const to = {...cfg.state, ...c.set};                     // c.from: the step first glides to this state, then to its own
     return tween(to, c.from ? 1700 : 650, c.from) }
+  /* a new step's words slide in from the side they come from; the figure already glides on its own */
+  function slide(d){ if (calm.matches) return; ['#count', '.panel h2', '#text', '#key', '#try'].forEach((q, n) => { const e = $(q); if (!e || e.hidden) return;
+    e.animate([{opacity:0, transform:`translateX(${18*d}px)`}, {opacity:1, transform:'none'}], {duration:380, delay:n*45, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}) }) }
   const finished = () => { try { return JSON.parse(mem.get('cvfig-done')) || [] } catch { return [] } };
   function finish(){ const d = finished(); if (cfg.id && !d.includes(cfg.id)) { d.push(cfg.id); mem.set('cvfig-done', JSON.stringify(d)) } }
   const place = () => { for (const c of (window.COURSE || {chapters:[]}).chapters) { const i = c.lessons.findIndex(l => l.id === cfg.id); if (i >= 0) return {c, i, next:c.lessons.slice(i+1).find(l => l.ready)} } return null };

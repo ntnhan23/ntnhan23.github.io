@@ -163,3 +163,11 @@ aa
 .again:hover{color:var(--line)}
 .again[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.btn.go.far{animation:none}}
+
+/* page to page (next lesson page, article to lesson and back): the same rise as the blog's own page changes */
+@view-transition{navigation:auto;types:page}
+html:active-view-transition-type(page)::view-transition-old(root){animation:pg-out .32s cubic-bezier(.5,0,.85,.45) both}
+html:active-view-transition-type(page)::view-transition-new(root){animation:pg-rise .68s cubic-bezier(.18,.8,.2,1) .18s both}
+@keyframes pg-out{to{opacity:0;transform:translateY(-34px) scale(.985)}}
+@keyframes pg-rise{from{opacity:0;transform:translateY(70px)}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}

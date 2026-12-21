@@ -75,6 +75,11 @@ html.vt-nav::view-transition-group(post-title){animation-duration:.72s;animation
 html.vt-nav::view-transition-old(post-title){animation-duration:.18s}
 html.vt-nav::view-transition-new(post-title){animation-duration:.3s}
 html.vt-nav::view-transition-group(site-nav){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* Full page loads (into and out of the lesson pages under /learn/): the same motion, by cross-document view transitions */
+@view-transition{navigation:auto;types:page}
+html:active-view-transition-type(page)::view-transition-old(root){animation:vt-out .32s cubic-bezier(.5,0,.85,.45) both}
+html:active-view-transition-type(page)::view-transition-new(root){animation:vt-in .68s cubic-bezier(.18,.8,.2,1) .18s both}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* Back / forward buttons and browsers without view transitions */
 .pg.pg-enter>*{animation:pg-in .55s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes pg-in{from{opacity:0;transform:translateY(22px)}}
