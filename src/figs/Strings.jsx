@@ -63,46 +63,68 @@ export function StrList() {
   );
 }
 
-// ---------- comparing two strings by walking down both trees at once
-const A = 'abacabad', B = 'abacacad';
+// ---------- comparing two strings by walking down both trees at once.
+// `at` is the node both walks stand on, [level, index in its level]; `sign` compares its two left children
+const PAIR = ['abacabad', 'abacacaa'], NAMES = ['x', 'y'], H = 3;
+const cut = (str, h, p) => str.slice(p * 2 ** h, (p + 1) * 2 ** h);
 const cmpSteps = (() => {
-  const out = [{ lo: 0, n: 8, h: 'gốc', text: 'Đứng ở gốc của hai cây, đang xét cả 8 ký tự.' }];
-  let lo = 0, n = 8, h = 'gốc';
-  while (n > 1) {
-    const m = n / 2, x = A.substr(lo, m), y = B.substr(lo, m), same = x === y;
-    out.push({ lo, n, h, left: same ? 'same' : 'diff', text: same
-      ? `Hai con trái đều là ${x} nên cùng hash, chỗ khác nhau nằm bên phải.`
-      : `Hai con trái ${x} và ${y} khác hash, đi xuống bên trái để tìm tiếp.` });
-    if (same) lo += m;
-    n = m; h = n === 1 ? 'lá' : `dài ${n}`;
+  const out = [{ at: [H, 0], tag: 'gốc', text: 'Đứng ở gốc của cả hai cây. Giống như so từ trái sang phải, mình nhìn hai con trái trước.' }];
+  let h = H, p = 0;
+  while (h) {
+    const [x, y] = PAIR.map((t) => cut(t, h - 1, 2 * p)), same = x === y;
+    out.push({ at: [h, p], sign: same ? '=' : '≠', x, y, tag: same ? 'sang phải' : 'sang trái', text: same
+      ? `Hai con trái đều là ${x}, không có gì để so nữa. Cùng đi xuống con phải.`
+      : `${x} khác ${y} nên chỗ khác nhau đầu tiên nằm ở đây, cùng đi xuống con trái. Bên phải có khác nữa cũng kệ.` });
+    h--; p = 2 * p + (same ? 1 : 0);
   }
-  out.push({ lo, n, h, end: true, text: `Tới lá rồi: ${A[lo]} < ${B[lo]} nên xâu ở trên nhỏ hơn.` });
+  const [x, y] = PAIR.map((t) => t[p]);
+  out.push({ at: [0, p], sign: x < y ? '<' : '>', x, y, tag: 'lá', text: `Tới lá rồi, chỉ còn so hai ký tự: ${x} ${x < y ? '<' : '>'} ${y} nên xâu ${x < y ? 'x' : 'y'} đứng trước.` });
   return out;
 })();
+const PX = [31, 46, 70, 108]; // box width of each level
+const px = (h, p) => (p + 0.5) * 38 * 2 ** h + 4;
+const py = (h) => 20 + (H - h) * 52;
+
+function Walk({ word, s }) {
+  const [ah, ap] = s.at;
+  const nodes = [];
+  for (let h = H; h >= 0; h--) for (let p = 0; p < 2 ** (H - h); p++) {
+    const up = h >= ah && ap >> (h - ah) === p, under = h < ah && p >> (ah - h) === ap;
+    const left = under && s.sign && p >> (ah - 1 - h) === 2 * ap;
+    nodes.push({ h, p, k: up ? (h === ah ? 'now' : 'way') : left ? (s.sign === '=' ? 'same' : 'diff') : under ? '' : 'off', top: left && h === ah - 1 });
+  }
+  return (
+    <svg viewBox="0 0 312 196" className="sx-walk" role="img" aria-label={`Cây của xâu ${word}, đang đứng ở nút ${cut(word, ah, ap)}`}>
+      {nodes.filter((v) => v.h < H).map((v) => <path key={`e${v.h}-${v.p}`} className={'sx-we ' + v.k} d={`M${px(v.h + 1, v.p >> 1)} ${py(v.h + 1) + 16}L${px(v.h, v.p)} ${py(v.h) - 16}`} />)}
+      {nodes.map((v) => (
+        <g key={`${v.h}-${v.p}`} className={`sx-w ${v.k}${v.top ? ' top' : ''}`} transform={`translate(${px(v.h, v.p)} ${py(v.h)})`}>
+          <rect x={-PX[v.h] / 2} y="-16" width={PX[v.h]} height="32" rx="8" />
+          <text y="6">{cut(word, v.h, v.p)}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 export function StrCompare() {
   const { s, controls } = useSteps(cmpSteps);
+  const tone = s.sign === '=' ? 'c-green' : s.sign === '≠' ? 'c-red' : 'c-yellow';
   return (
-    <Frame title="So sánh hai xâu bằng hash" hint="mỗi bước bỏ được một nửa" controls={controls}>
-      <div className="sx-cmp">
-        <i className="sx-win" style={{ left: `${s.lo * 12.5}%`, width: `${s.n * 12.5}%` }} />
-        {[A, B].map((x, r) => (
-          <div className="sx-line" key={r}>
-            {[...x].map((c, i) => {
-              const inside = i >= s.lo && i < s.lo + s.n, left = inside && i < s.lo + s.n / 2;
-              const tone = s.end && inside ? (r ? 'c-red' : 'c-green') : s.left && left ? (s.left === 'same' ? 'c-green' : 'c-red') : '';
-              return <span key={i} className={(inside ? '' : 'out ') + tone}>{c}</span>;
-            })}
-          </div>
-        ))}
+    <Frame title="So sánh hai xâu x và y" hint="hai cây đi xuống cùng lúc" controls={controls}>
+      <div className="sx-duo">
+        {PAIR.map((w, i) => <div className="sx-col" key={w}><h6>cây của xâu {NAMES[i]}</h6><Walk word={w} s={s} /></div>)}
       </div>
-      <Say tag={s.h}>{s.text}</Say>
+      <div className={'sx-vs ' + tone}>
+        <small>{s.at[0] ? 'con trái' : 'ký tự ở lá'}</small>
+        <b>{s.x || '?'}</b><i>{s.sign || 'và'}</i><b>{s.y || '?'}</b>
+      </div>
+      <Say tag={s.tag}>{s.text}</Say>
     </Frame>
   );
 }
 
 // ---------- the tree of the new string: which nodes are new, which are shared
-const S0 = 'abacabad', H = 3, C = 'x';
+const S0 = 'abacabad', C = 'x';
 const BOX = [38, 54, 86, 134], GAP = 64;
 const cx = (h, p) => (p + 0.5) * 70 * 2 ** h;
 const cy = (h) => 24 + (H - h) * GAP;
