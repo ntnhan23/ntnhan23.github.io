@@ -8,21 +8,25 @@ const S = (i) => 'S' + '₀₁₂₃₄₅₆₇₈₉'[i];
 const paint = (s, l, r, c) => s.slice(0, l - 1) + c.repeat(r - l + 1) + s.slice(r);
 const byText = (list) => list.map((_, i) => i).sort((a, b) => (list[a].s < list[b].s ? -1 : list[a].s > list[b].s ? 1 : a - b));
 
-// ---------- the sample of the statement, one operation at a time
+// ---------- the sample of the statement, one operation at a time, in the two lists the solution keeps:
+// S in the order the strings were made (operation 1 copies from it), st sorted (operation 2 reads it)
 const OPS = ['2 1', '1 0 3 4 b', '2 2', '1 0 1 5 a', '2 1', '2 3', '1 0 4 4 b', '2 2', '1 2 2 4 b', '2 4', '2 5', '1 1 3 3 a', '2 3', '1 0 5 5 z', '2 5', '2 7'];
+const ROWS = 1 + OPS.filter((op) => op[0] === '1').length;
 const listSteps = (() => {
-  const list = [{ s: 'abaca' }];
-  const out = [{ op: 'S₀', list: [...list], text: 'Ban đầu danh sách chỉ có S₀.' }];
+  const list = [{ s: 'abaca' }], printed = [];
+  const out = [{ op: 'bắt đầu', list: [...list], printed: [], text: 'Cả hai danh sách đều chỉ có S₀.' }];
   for (const op of OPS) {
     const [t, ...x] = op.split(' ');
     if (t === '1') {
       const [p, l, r] = x.map(Number);
-      list.push({ s: paint(list[p].s, l, r, x[3]), l, r });
+      list.push({ s: paint(list[p].s, l, r, x[3]) });
       const id = list.length - 1;
-      out.push({ op, list: [...list], now: id, text: `Chép ${S(p)} ra, gán ${l === r ? `vị trí ${l}` : `các vị trí ${l} đến ${r}`} thành ${x[3]}, được ${S(id)}.` });
+      out.push({ op, list: [...list], printed: [...printed], from: p, now: id, l, r,
+        text: `Lấy ${S(p)} ở bên trái, gán ${l === r ? `vị trí ${l}` : `các vị trí ${l} đến ${r}`} thành ${x[3]}, được ${S(id)}. Thêm ${S(id)} vào cả hai bên.` });
     } else {
       const hit = byText(list)[x[0] - 1];
-      out.push({ op, list: [...list], hit, text: `Xâu đứng thứ ${x[0]} là ${S(hit)}, in ra ${hit}.` });
+      printed.push(hit);
+      out.push({ op, list: [...list], printed: [...printed], hit, text: `Xâu đứng thứ ${x[0]} ở bên phải là ${S(hit)}, in ra ${hit}.` });
     }
   }
   return out;
@@ -31,17 +35,29 @@ const listSteps = (() => {
 export function StrList() {
   const { s, controls } = useSteps(listSteps);
   const at = byText(s.list);
+  const tone = (id) => (s.hit === id ? ' hit' : s.from === id ? ' from' : s.now === id ? ' now' : '');
+  const word = (x, id) => (
+    <span className="sx-word">
+      {[...x.s].map((c, i) => <i key={i} className={s.now === id && i + 1 >= s.l && i + 1 <= s.r ? 'on' : ''}>{c}</i>)}
+    </span>
+  );
   return (
-    <Frame title="Danh sách xâu, luôn xếp theo từ điển" hint="chạy từng thao tác trong ví dụ của đề" controls={controls}>
-      <div className="sx-list" style={{ '--rows': 7 }}>
-        {Array.from({ length: 7 }, (_, i) => <span key={i} className={'sx-no' + (i < at.length ? '' : ' off') + (i < at.length && at[i] === s.hit ? ' hit' : '')} style={{ '--at': i }}>{i + 1}</span>)}
-        {s.list.map((x, id) => (
-          <div key={id} className={'sx-row' + (s.hit === id ? ' hit' : '') + (s.now === id ? ' now' : '')} style={{ '--at': at.indexOf(id) }}>
-            <b>S<sub>{id}</sub></b>
-            {[...x.s].map((c, i) => <i key={i} className={i + 1 >= x.l && i + 1 <= x.r ? 'c-yellow' : ''}>{c}</i>)}
+    <Frame title="Chạy ví dụ của đề" hint="mỗi xâu nằm ở cả hai danh sách" controls={controls}>
+      <div className="sx-two" style={{ '--rows': ROWS }}>
+        <div className="sx-col">
+          <h6>theo thứ tự tạo ra</h6>
+          <div className="sx-rows">
+            {s.list.map((x, id) => <div key={id} className={'sx-r' + tone(id)} style={{ '--at': id }}><b>S<sub>{id}</sub></b>{word(x, id)}</div>)}
           </div>
-        ))}
+        </div>
+        <div className="sx-col">
+          <h6>theo thứ tự từ điển</h6>
+          <div className="sx-rows">
+            {s.list.map((x, id) => <div key={id} className={'sx-r' + (s.from === id ? '' : tone(id))} style={{ '--at': at.indexOf(id) }}><small>{at.indexOf(id) + 1}</small>{word(x, id)}<b>S<sub>{id}</sub></b></div>)}
+          </div>
+        </div>
       </div>
+      <div className="sx-out"><small>in ra</small>{s.printed.map((v, i) => <span key={i} className={s.hit !== undefined && i === s.printed.length - 1 ? 'hit' : ''}>{v}</span>)}</div>
       <Say tag={s.op}>{s.text}</Say>
     </Frame>
   );
@@ -187,7 +203,7 @@ export function StrRank() {
   const { s, controls } = useSteps(rankSteps);
   return (
     <Frame title="Xếp hạng từ lá lên gốc" hint="5 xâu dài 4, số to là hạng của đoạn chữ ghi dưới nó" controls={controls}>
-      <div className="sx-list tall" style={{ '--rows': WORDS.length }}>
+      <div className="sx-list" style={{ '--rows': WORDS.length }}>
         {WORDS.map((w, id) => (
           <div key={id} className="sx-row" style={{ '--at': s.at ? s.at.indexOf(id) : id }}>
             <b>S<sub>{id}</sub></b>
