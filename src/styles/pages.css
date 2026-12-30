@@ -17,6 +17,14 @@
 .toc{padding:10px 14px;border-left:2px solid var(--hair);text-decoration:none;color:var(--mute);font-size:15px;line-height:1.35}
 .toc.sub{padding:6px 14px 6px 28px;font-size:13.5px}
 .toc.sub:hover{padding-left:34px!important}
+/* subtasks of the problem being read, folded away for the others */
+.toc.sub2{padding:5px 14px 5px 42px;font-size:13px}
+.toc.sub2:hover{padding-left:48px!important}
+.toc.in{color:var(--ink)}
+.tocst{display:grid;flex:none;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.tocst.open{grid-template-rows:1fr}
+.tocst>div{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.tocst{transition:none}}
 .toc.on{border-left-color:var(--gold-t);color:var(--ink);font-weight:600}
 @media (min-width:900px){.tocnav{position:sticky;top:20px;max-height:calc(calc(100vh / var(--z)) - 40px);overflow-y:auto;scrollbar-width:thin}}
 @media (max-width:899px){.toc.sub{display:none}}
@@ -934,6 +942,8 @@ html.past-hero body:has(.herosec) .bsky :is(.bsx-br,.bsm-br){opacity:1}
   .tocm summary::after{content:'+';color:var(--gold-t);transition:rotate .3s}
   .tocm[open] summary::after{rotate:45deg}
   .tocml{display:flex;flex-direction:column;padding-bottom:6px}
+  .tocms{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 12px;border-left:2px solid var(--hair)}
+  .tocms a{padding:7px 12px;border:1px solid var(--hair);border-radius:99px;color:var(--mute);font-size:13.5px;line-height:1.2;text-decoration:none}
 }
 @media (max-width:560px){
   .navbar{position:relative}
@@ -1197,8 +1207,8 @@ text.nf-c4{stroke:var(--tile)}
 .t-night .nf-note .nf-k1{color:#BFD6FF}.t-night .nf-note .nf-k2{color:#FFC2B8}
 .nf-note.below{position:static;max-width:none;width:fit-content;margin:6px auto 14px;rotate:0deg}
 /* switching a post to its translation: text fades out, the twin fades in */
-.art :is(.arthead h1,.arttags,.md,.tocm),.tocnav>a.toc{transition:opacity .32s ease,translate .32s cubic-bezier(.2,.7,.2,1)}
-.art.lsw-out :is(.arthead h1,.arttags,.md,.tocm),.lsw-out-nav .tocnav>a.toc{opacity:0;translate:0 6px;transition-duration:.24s}
+.art :is(.arthead h1,.arttags,.md,.tocm),.tocnav>a.toc,.tocst>div{transition:opacity .32s ease,translate .32s cubic-bezier(.2,.7,.2,1)}
+.art.lsw-out :is(.arthead h1,.arttags,.md,.tocm),.lsw-out-nav :is(.tocnav>a.toc,.tocst>div){opacity:0;translate:0 6px;transition-duration:.24s}
 .nf-pos{fill:color-mix(in srgb,var(--a-blue) 12%,transparent);stroke:none}
 .nf-bd{stroke:var(--art);stroke-width:2.6;stroke-dasharray:10 6}
 .nf-pt{stroke:var(--tile);stroke-width:2}

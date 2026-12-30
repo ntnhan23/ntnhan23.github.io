@@ -1,4 +1,4 @@
-import { createElement, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Fragment, createElement, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -126,17 +126,30 @@ export default function BlogPost({ learn = false }) {
   // The table of contents lists the two shallowest heading levels of the post.
   const top = headings.length ? Math.min(...headings.map((h) => h.level)) : 1;
   const toc = headings.filter((h) => h.level <= top + 1);
+  // Solution posts go one level deeper: the "Subtask ..." headings, each under the entry it belongs to.
+  // `part` is the shallowest heading above, so that only the problem being read shows its subtasks.
+  const nav = [];
+  if (!learn) {
+    let part = '', under = '';
+    for (const h of headings) {
+      if (h.level <= top) part = h.id;
+      if (h.level <= top + 1) { under = h.id; nav.push({ ...h, part }); } else if (h.level === top + 2 && /^Subtask\b/i.test(h.text)) nav.push({ ...h, part, under, short: h.text.split(':')[0] });
+    }
+  }
+  const spied = learn ? toc : nav;
+  const here = nav.find((h) => h.id === active) || nav[0] || {};
+  const subtasksOf = (match) => nav.filter((h) => h.under && match(h));
 
   // Highlight the section being read.
   useEffect(() => {
-    if (!toc.length) return undefined;
+    if (!spied.length) return undefined;
     // Checked a few times a second, not on every frame: while the page is flying past,
     // nothing should ask the browser to stop and measure.
     let timer = 0;
     const update = () => {
       timer = 0;
       let current = '';
-      for (const h of toc) {
+      for (const h of spied) {
         const el = document.getElementById(h.id);
         if (el && el.getBoundingClientRect().top <= 140) current = h.id;
       }
@@ -225,9 +238,19 @@ export default function BlogPost({ learn = false }) {
             ? <a href="/learn" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Learn</a>
             : <a href="/blog" className="mono" style={{ padding: '14px 0', textDecoration: 'none' }}>← Blog</a>}
           {toc.length > 0 && <div className="mono" style={{ color: 'var(--mute)', padding: '18px 0 8px' }}>{learn ? (lang === 'vi' ? 'Trong bài' : 'In this lesson') : 'In this post'}</div>}
-          {toc.map((h) => (
-            <a key={h.id} href={`#${h.id}`} className={'toc' + (h.level > top ? ' sub' : '') + (h.id === active ? ' on' : '')}>{h.text}</a>
-          ))}
+          {toc.map((h) => {
+            const subtasks = subtasksOf((v) => v.under === h.id), open = subtasks.length > 0 && subtasks[0].part === here.part;
+            return (
+              <Fragment key={h.id}>
+                <a href={`#${h.id}`} className={'toc' + (h.level > top ? ' sub' : '') + (h.id === active ? ' on' : here.under === h.id ? ' in' : '')}>{h.text}</a>
+                {subtasks.length > 0 && (
+                  <div className={'tocst' + (open ? ' open' : '')} inert={!open}>
+                    <div>{subtasks.map((v) => <a key={v.id} href={`#${v.id}`} className={'toc sub2' + (v.id === active ? ' on' : '')}>{v.short}</a>)}</div>
+                  </div>
+                )}
+              </Fragment>
+            );
+          })}
         </nav>
 
         <article className="art f0" lang={lang}>
@@ -246,7 +269,17 @@ export default function BlogPost({ learn = false }) {
           {toc.length > 0 && (
             <details className="tocm">
               <summary className="mono">In this post</summary>
-              <div className="tocml">{toc.filter((h) => h.level <= top).map((h) => <a key={h.id} href={`#${h.id}`} className="toc">{h.text}</a>)}</div>
+              <div className="tocml">
+                {toc.filter((h) => h.level <= top).map((h) => {
+                  const subtasks = subtasksOf((v) => v.part === h.id);
+                  return (
+                    <Fragment key={h.id}>
+                      <a href={`#${h.id}`} className="toc">{h.text}</a>
+                      {subtasks.length > 0 && <div className="tocms">{subtasks.map((v) => <a key={v.id} href={`#${v.id}`}>{v.short}</a>)}</div>}
+                    </Fragment>
+                  );
+                })}
+              </div>
             </details>
           )}
           <div className="md">
