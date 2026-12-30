@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Frame } from './Plane';
+import { Frame, Say } from './Plane';
+import { useSteps } from './useSteps';
 
 // VOI 2027, Bài 1, last subtask: dp[i] = max f(j) for i − R ≤ j ≤ i − L with f(j) = dp[j] + suf[j + 1],
 // kept in a monotonic deque. The whole run is computed once and shown one move at a time.
@@ -39,33 +39,16 @@ function run() {
 }
 
 const steps = run();
-const end = steps.length - 1;
-// time to see the move, then to read its sentence
-const dwell = (text) => 1400 + 45 * text.length;
 
 export default function JobDeque() {
-  const [k, setK] = useState(0);
-  const [play, setPlay] = useState(false);
-  useEffect(() => {
-    if (!play) return undefined;
-    const t = setTimeout(() => { setK(Math.min(end, k + 1)); if (k + 1 >= end) setPlay(false); }, dwell(steps[k].text));
-    return () => clearTimeout(t);
-  }, [play, k]);
-  const go = (v) => { setPlay(false); setK(Math.max(0, Math.min(end, v))); };
-  const s = steps[k];
+  const { s, controls } = useSteps(steps);
   const lo = Math.max(0, s.i - R), hi = s.i - L;
   // chips drawn in the deque row: the ones inside plus the one that is leaving
   const chips = s.gone === undefined ? s.q : s.side === 'back' ? [...s.q, s.gone] : [s.gone, ...s.q];
   const cols = { gridTemplateColumns: `repeat(${n + 1}, 1fr)` };
   return (
     <Frame title="Deque chạy từng bước" hint={`w = ${w.slice(1).map(num).join(', ')} với L = ${L}, R = ${R}`}
-      controls={<>
-        <button type="button" className="nf-btn" onClick={() => go(k - 1)} disabled={!k}>← Lùi</button>
-        <button type="button" className="nf-btn" onClick={() => go(k + 1)} disabled={k === end}>Tiếp →</button>
-        <button type="button" className={'nf-btn' + (play ? ' on' : '')} onClick={() => { if (!play && k === end) setK(0); setPlay(!play); }}>{play ? '❚❚ Dừng' : '▶ Tự chạy'}</button>
-        <button type="button" className="nf-btn" onClick={() => go(0)} disabled={!k}>Về đầu</button>
-        <span className="jx-pos">{k} / {end}</span>
-      </>}>
+      controls={controls}>
       <div className="jx-dq">
         <span className="jx-ln">j</span>
         <div className="jx-line idx" style={cols}>{Array.from({ length: n + 1 }, (_, j) => <span key={j} className={j === s.i ? 'cur' : ''}>{j}</span>)}</div>
@@ -90,7 +73,7 @@ export default function JobDeque() {
           <small>cuối</small>
         </div>
       </div>
-      <div className="jx-say" aria-live="polite"><b>i = {s.i}</b><p>{s.text}</p></div>
+      <Say tag={`i = ${s.i}`}>{s.text}</Say>
     </Frame>
   );
 }

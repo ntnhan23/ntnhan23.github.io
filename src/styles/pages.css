@@ -1289,6 +1289,46 @@ text.nf-c3{stroke:var(--tile)}
 @keyframes jx-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media (max-width:640px){.jx-row{padding:18px 6px 8px}.jx-slot{padding:0 2px}.jx-slot.gap,.jx-row .jx-slot:has(>.jx-cut.on){margin-left:12px}.jx-row .jx-cut.on{margin-left:-20px}.jx-card b{font-size:21px}.jx-card small{font-size:12px}.jx-days{padding:0 6px}.jx-day{font-size:14px}.jx-day+.jx-day{margin-left:12px}.jx-day::before{left:3px;right:3px}.jx-day small{font-size:13px}.jx-total{font-size:19px}.jx-say{min-height:72px;padding:12px 10px;font-size:14px}.jx-lay{padding:18px 6px 6px}.jx-lrow{grid-template-columns:44px repeat(6,1fr) 30px}.jx-lrow .jx-slot{padding:0 2px}.jx-ln{font-size:15px}.jx-plus,.jx-none{font-size:16px}.jx-dq{grid-template-columns:36px 1fr;padding:14px 6px 4px}.jx-line{font-size:16px}.jx-line.idx{font-size:14px}.jx-f,.jx-d{margin:0 1px;border-radius:6px}.jx-q{gap:5px}.jx-chips{gap:5px;padding:0 5px}.jx-chip{width:48px;--shut:-53px}}
 @media (prefers-reduced-motion:reduce){.jx-row *,.jx-lay *,.jx-dq *,.jx-day,.jx-total *{animation:none!important;transition:none!important}}
+/* VOI 2027, Bài 2 (src/figs/Strings.jsx) */
+.sx-list{--h:36px;position:relative;height:calc(var(--rows)*var(--h));max-width:400px;margin:18px auto 6px}
+.sx-list.tall{--h:56px;max-width:460px}
+.sx-no{position:absolute;left:0;top:calc(var(--at)*var(--h));width:26px;font:400 17px/calc(var(--h) - 4px) 'Patrick Hand','Comic Sans MS',cursive;color:var(--mute);text-align:right;transition:opacity .4s}
+.sx-no.off{opacity:.25}.sx-no.hit{color:var(--ok)}
+.sx-row{position:absolute;left:0;right:0;top:0;height:calc(var(--h) - 4px);display:flex;align-items:center;gap:5px;box-sizing:border-box;padding:0 8px;border:1.8px solid transparent;border-radius:10px;font:400 20px/1 'Patrick Hand','Comic Sans MS',cursive;color:var(--ink);transform:translateY(calc(var(--at)*var(--h)));transition:transform .7s cubic-bezier(.4,0,.2,1),background-color .35s,border-color .35s}
+.sx-no~.sx-row{left:36px}
+.sx-row>b{flex:none;width:36px;font-weight:400;color:var(--mute)}
+.sx-row sub,.jx-tip sub{font-size:.7em;line-height:0}
+.sx-row>i{display:grid;place-items:center;flex:0 1 44px;height:28px;font-style:normal;border-radius:7px;border:1.5px solid var(--a,var(--hair));background:var(--c,transparent)}
+.sx-row.hit{border-color:var(--a-green);background:var(--c-green)}
+.sx-row.now>i{animation:jx-drop .5s cubic-bezier(.34,1.4,.64,1) backwards}
+.sx-cells{display:flex;flex:1;gap:6px}
+.sx-cells span{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;height:48px;border:1.6px solid var(--a);border-radius:9px;background:var(--c)}
+.sx-cells b{font-weight:400;font-size:21px;animation:jx-pop .45s}
+.sx-cells small{font-size:16px;line-height:1;color:var(--mute)}
+.sx-rank{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;min-height:36px;margin:10px 12px 0;font:400 17px/1 'Patrick Hand','Comic Sans MS',cursive;color:var(--mute)}
+.sx-rank small{font-size:15px}.sx-rank em{font-style:normal}
+.sx-rank span{padding:6px 11px;border:1.5px solid var(--a-blue);border-radius:99px;animation:jx-in .45s cubic-bezier(.34,1.4,.64,1)}
+.sx-rank b{font-weight:400;color:var(--ink)}
+.sx-cmp{position:relative;max-width:480px;margin:22px auto 12px;padding:0}
+.sx-line{display:grid;grid-template-columns:repeat(8,1fr);padding:4px 0}
+.sx-line span{display:grid;place-items:center;height:42px;margin:0 4px;border:1.6px solid var(--a,var(--hair));border-radius:9px;background:var(--c,transparent);font:400 22px/1 'Patrick Hand','Comic Sans MS',cursive;color:var(--ink);transition:background-color .35s,border-color .35s,opacity .35s}
+.sx-line .out{opacity:.35}
+.sx-win{position:absolute;top:-4px;bottom:-4px;box-sizing:border-box;border:2.6px solid var(--a-yellow);border-radius:12px;transition:left .5s cubic-bezier(.4,0,.2,1),width .5s cubic-bezier(.4,0,.2,1)}
+.sx-pick{display:flex;justify-content:center;gap:6px;max-width:560px;margin:0 auto;padding:18px 10px 12px}
+.sx-pick button{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 1 52px;min-width:0;padding:5px 0 4px;border:1.6px solid var(--art);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;transition:background-color .25s,border-color .25s}
+.sx-pick b{font:400 22px/1.1 'Patrick Hand','Comic Sans MS',cursive}.sx-pick small{font:400 13px/1.1 'Patrick Hand','Comic Sans MS',cursive;color:var(--mute)}
+.sx-pick button:hover{border-color:var(--gold)}.sx-pick .on{border-color:var(--a-yellow);background:var(--c-yellow)}
+.sx-pick button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sx-tree{display:block;width:100%;max-width:600px;margin:0 auto}
+.sx-n rect{fill:var(--c);stroke:var(--a);stroke-width:1.8}
+.sx-n text{fill:var(--ink);font:400 22px/1 'Patrick Hand','Comic Sans MS',cursive;text-anchor:middle}
+.sx-n.new{--c:var(--c-blue);--a:var(--a-blue)}.sx-n.full{--c:var(--c-yellow);--a:var(--a-yellow)}
+.sx-n.old{--c:transparent;--a:var(--mute);opacity:.55}.sx-n.old rect{stroke-dasharray:5 4}
+.sx-n.new,.sx-n.full{animation:sx-show .45s}
+.sx-e{stroke:var(--mute);stroke-width:1.6;opacity:.45}.sx-e.new{stroke:var(--a-blue);stroke-width:2.4;opacity:1}.sx-e.full{stroke:var(--a-yellow);stroke-width:2.4;opacity:1}
+@keyframes sx-show{from{opacity:0}}
+@media (max-width:640px){.sx-list{margin-inline:4px}.sx-row{gap:4px;padding:0 5px}.sx-no~.sx-row{left:30px}.sx-row>b{width:30px}.sx-cells{gap:4px}.sx-cells b{font-size:19px}.sx-rank{min-height:68px;align-content:center}.sx-cmp{margin-inline:10px}.sx-line span{margin:0 2px;height:38px}.sx-pick{gap:4px;padding:14px 4px 8px}.sx-n text{font-size:25px}}
+@media (prefers-reduced-motion:reduce){.sx-list *,.sx-cmp *,.sx-tree *,.sx-rank *{animation:none!important;transition:none!important}}
 @media (max-width:640px){.nf-lab{font-size:27px;stroke-width:6px}.nf-t{font-size:21px}.nf-dot{r:13}.nf-hit{r:30}.nf-h:hover .nf-dot,.nf-h:focus-visible .nf-dot{r:15}}
 
 /* End of a Learn lesson: previous / next cards and the way back to the shelf */

@@ -73,3 +73,8 @@ export function Lab({ pl, at, cls, children }) {
   const left = x > pl.w - 95, low = y < 30;
   return <text x={left ? x - 14 : x + 14} y={low ? y + 26 : y - 10} textAnchor={left ? 'end' : 'start'} className={'nf-lab ' + cls}>{children}</text>;
 }
+
+// The sentence under a step-by-step figure (useSteps.jsx).
+export function Say({ tag, children }) {
+  return <div className="jx-say" aria-live="polite"><b>{tag}</b><p>{children}</p></div>;
+}
