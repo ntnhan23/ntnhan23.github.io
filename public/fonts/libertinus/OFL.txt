@@ -1,6 +1,6 @@
 Copyright The Libertinus Project Authors (github.com/alerque/libertinus)
 
-These files are the Libertinus Serif web fonts as served by Google Fonts (version 7.051), with the glyph bounding boxes recomputed. In the bold Vietnamese file, 13 letters with stacked accents were redrawn by tools/fix_vi_bold.py.
+These files are the Libertinus Serif web fonts as served by Google Fonts (version 7.051), with the glyph bounding boxes recomputed. In the bold Vietnamese file, 13 letters with stacked accents were redrawn by tools/fix_vi_bold.py. In the regular, bold and italic files, tools/fix_vi_marks.py then moved crowded Vietnamese accents apart and redrew the bold letters with a horn on u.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
