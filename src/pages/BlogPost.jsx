@@ -126,14 +126,14 @@ export default function BlogPost({ learn = false }) {
   // The table of contents lists the two shallowest heading levels of the post.
   const top = headings.length ? Math.min(...headings.map((h) => h.level)) : 1;
   const toc = headings.filter((h) => h.level <= top + 1);
-  // Solution posts go one level deeper: the "Subtask ..." headings, each under the entry it belongs to.
+  // Solution posts go one level deeper: the "Subtask ..." and "Cách khác" headings, each under the entry it belongs to.
   // `part` is the shallowest heading above, so that only the problem being read shows its subtasks.
   const nav = [];
   if (!learn) {
     let part = '', under = '';
     for (const h of headings) {
       if (h.level <= top) part = h.id;
-      if (h.level <= top + 1) { under = h.id; nav.push({ ...h, part }); } else if (h.level === top + 2 && /^Subtask\b/i.test(h.text)) nav.push({ ...h, part, under, short: h.text.split(':')[0] });
+      if (h.level <= top + 1) { under = h.id; nav.push({ ...h, part }); } else if (h.level === top + 2 && /^(Subtask|Cách khác)\b/i.test(h.text)) nav.push({ ...h, part, under, short: h.text.split(':')[0] });
     }
   }
   const spied = learn ? toc : nav;
